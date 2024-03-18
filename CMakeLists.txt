@@ -1,11 +1,13 @@
-cmake_minimum_required(VERSION 3.27)
+cmake_minimum_required(VERSION 3.20)
 project(ENCODE)
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS On)
 
 set(CMAKE_CXX_STANDARD 20)
 add_compile_options(-std=c++20 -O3)
 
 add_executable(ENCODE main.cpp
-        ItkChipTraits.hpp
         HitMapGenerator.hpp
-        bitstream.hpp
-        Encoder.hpp)
+        Bitstream.hpp
+        Encoder.hpp
+        MemoryWrapper.hpp)
