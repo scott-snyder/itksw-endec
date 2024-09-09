@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "HitMap.hpp"
+#include "HitMap.hpp.old"
 #include "interfaces/ItkChip.hpp"
 using HitMap = itk::utils::HitMap<itkpix::frontend::ItkChip::nCol, itkpix::frontend::ItkChip::nRow, uint16_t>;
 

@@ -48,7 +48,11 @@ class StreamDecoder {
    *
    */
   void decode() {
-    uint64_t ccol, tag, ctrl, qrow, intTag;
+    uint64_t ccol;
+    uint64_t tag;
+    uint64_t ctrl;
+    uint64_t qrow;
+    uint64_t intTag;
     bool is_neighbor{false}, is_last{true};
     auto fetch_ccol = [&]() -> bool {
       auto result = data.fetch(ccol, 6);
