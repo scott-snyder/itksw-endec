@@ -6,11 +6,10 @@
 
 #include "BinaryTree.hpp"
 #include "Bitstream.hpp"
-#include "HitMap.hpp.old"
+#include "interfaces/HitMap.hpp"
 #include "interfaces/ItkChip.hpp"
 #include "interfaces/Options.hpp"
-
-using HitMap = itk::utils::HitMap<itkpix::frontend::ItkChip::nCol, itkpix::frontend::ItkChip::nRow, uint16_t>;
+using HitMap = itk::data::HitMap;
 namespace itkpix::codec {
 using DataArray = std::array<uint64_t, 1 << 16>;
 using BitStreamArrayWriter = BitStreamWriter<DataArray>;

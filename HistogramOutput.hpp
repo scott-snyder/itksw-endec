@@ -2,9 +2,9 @@
 
 #include <cstdint>
 
-#include "HitMap.hpp.old"
+#include "interfaces/HitMap.hpp"
 #include "interfaces/ItkChip.hpp"
-using HitMap = itk::utils::HitMap<itkpix::frontend::ItkChip::nCol, itkpix::frontend::ItkChip::nRow, uint16_t>;
+using HitMap = itk::data::HitMap;
 
 class HistogramOutput {
  public:

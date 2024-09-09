@@ -24,7 +24,9 @@ add_executable(encode main.cpp
 
 add_executable(test_HitMap tests/test_HitMap.cpp)
 target_link_libraries(test_HitMap PRIVATE Catch2::Catch2WithMain)
+add_executable(test_encodeLUT tests/test_encodeLUT.cpp)
+target_link_libraries(test_encodeLUT PRIVATE Catch2::Catch2WithMain)
 include_directories(.)
 include(CTest)
 include(Catch)
-catch_discover_tests(test_HitMap)
+catch_discover_tests(test_HitMap test_encodeLUT)
