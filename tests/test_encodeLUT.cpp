@@ -1,5 +1,3 @@
-#define CATCH_CONFIG_MAIN
-
 #include "BinaryTree.hpp"
 #include "ItkpixQCoreEncodingLUT.h"
 #include "catch2/catch_test_macros.hpp"

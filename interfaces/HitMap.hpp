@@ -68,6 +68,9 @@ class Event;
  private:
   std::vector<DataType> data_{std::vector<DataType>(Rows * Cols, 0)};
 };
+using HitMapQcore = HitMap<ItkChip::nCCol, ItkChip::nQRow, uint64_t>;
+
 }  // namespace detail
 using HitMap = detail::HitMap<>;
+using HitMapQcore = detail::HitMapQcore;
 }  // namespace itk::utils

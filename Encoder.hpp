@@ -9,15 +9,17 @@
 #include "interfaces/HitMap.hpp"
 #include "interfaces/ItkChip.hpp"
 #include "interfaces/Options.hpp"
-using HitMap = itk::data::HitMap;
+
 namespace itkpix::codec {
+namespace detail {
 using DataArray = std::array<uint64_t, 1 << 16>;
 using BitStreamArrayWriter = BitStreamWriter<DataArray>;
 using BitSreamVectorWriter = BitStreamWriter<std::vector<uint64_t>>;
 
-template <typename Writer = BitStreamArrayWriter,
-    typename ChipTraits = itkpix::frontend::ItkChip>
+template <typename Writer = BitSreamVectorWriter, typename ChipTraits = itkpix::frontend::ItkChip>
 class Encoder : public ChipTraits {
+  using HitMap = itk::data::HitMap;
+  using BinaryTreeLUT = itkpix::codec::BinaryTreeLUT;
  public:
   explicit Encoder(Writer::buffer_type *data, Options options = Options{})
       : data_(data), writer_(*data, options.enable_id ? 3 : 1), opts_{options} {}
@@ -28,7 +30,6 @@ class Encoder : public ChipTraits {
   bool add_event(HitMap const &hitmap, bool last = false) {
     if (currEvent_ == 0) {
       writer_.write(currStream_, 8);
-      writer_.write(0xff, 8);
       currStream_++;
     } else {
       // add internal tag
@@ -71,16 +72,16 @@ class Encoder : public ChipTraits {
       for (uint32_t pix_row = row; pix_row < row + ChipTraits::nRowInQRow; pix_row++) {
         for (uint32_t pix_col = col; pix_col < col + ChipTraits::nColInCCol; pix_col++) {
           if (hitmap(pix_col, pix_row)) {
-            lut_index |= 0x1 << i;
-            i++;
+            lut_index |= (0x1 << i);
             tots[hits++] = (hitmap(pix_col, pix_row) - 1);
           }
+          i++;
         }
       }
       if (opts_.compress_hitmap) {
         uint32_t encoded;
         auto len = BinaryTreeLUT::encode(lut_index, encoded);
-        writer_.write(encoded, len);
+        writer_.write(encoded>>(30-len), len);
       } else {
         writer_.write(lut_index, 16);
       }
@@ -122,4 +123,6 @@ class Encoder : public ChipTraits {
   uint32_t currStream_{};
   Options opts_{};
 };
+}
+using Encoder = detail::Encoder<>;
 }  // namespace itkpix::codec
