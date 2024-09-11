@@ -61,9 +61,18 @@ class Event;
   bool operator!=(const HitMap &other) const { return !(*this == other); }
 
   void add_hit(uint16_t col, uint16_t row, uint16_t tot) { this->operator()(col, row) = tot; }
-
+  void start_event(uint16_t  tag) {}
+  void end_event() {}
   void fill_all(DataType value) { std::fill(data_.begin(), data_.end(), value); }
   void clear() { fill_all(DataType(0)); }
+  size_t hits() {
+    size_t counts = 0;
+    for(const auto &d: data_) if(d>0) counts++;
+    return counts;
+  }
+  double occupancy() {
+    return (hits()*100) / static_cast<double>(data_.size());
+  }
 
  private:
   std::vector<DataType> data_{std::vector<DataType>(Rows * Cols, 0)};
