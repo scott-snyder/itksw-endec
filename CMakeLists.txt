@@ -13,7 +13,7 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(Catch2)
 
-add_compile_options(-std=c++20 -O3)
+add_compile_options(-std=c++20 -O3 -mtune=skylake -march=skylake  -mavx2)
 
 add_executable(encode main.cpp
         HitMapGenerator.hpp

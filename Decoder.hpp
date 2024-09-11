@@ -54,7 +54,6 @@ class StreamDecoder {
     uint64_t ccol = 999999;
     uint64_t tag;
     uint64_t qrow;
-    bool first = true;
     bool is_neighbor{false}, is_last{true};
     auto fetch_ccol = [&]() mutable -> bool {
       bool result;
