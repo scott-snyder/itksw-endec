@@ -15,13 +15,8 @@ FetchContent_MakeAvailable(Catch2)
 
 add_compile_options(-std=c++20 -O3 -mtune=skylake -march=skylake  -mavx2)
 
-add_executable(encode main.cpp
-        HitMapGenerator.hpp
-        Bitstream.hpp
-        Encoder.hpp
-        MemoryWrapper.hpp
-        interfaces/Event.hpp)
-
+add_executable(roundtrip_example roundtrip_example.cpp)
+add_executable(print_example print_example.cpp)
 add_executable(test_all
         tests/test_HitMap.cpp
         tests/test_encodeLUT.cpp

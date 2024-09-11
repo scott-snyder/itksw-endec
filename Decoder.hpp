@@ -24,9 +24,10 @@ namespace itkpix::codec {
  * @tparam OutPut The type of output processor
  * @tparam Opts Decoder options
  */
-template <itkpix::concepts::DataBuffer T, itkpix::concepts::DecoderOutput OutPut>
+template <itkpix::concepts::DataBuffer T, itkpix::concepts::DecoderOutput OutPut, bool EnableLogging=false>
 class StreamDecoder {
   using ItkChip = itkpix::frontend::ItkChip;
+  static inline print<EnableLogging> logger;
  public:
   StreamDecoder(T const &data_, OutPut &proc, Options options = Options())
       : data(data_, options.enable_id ? 3 : 0), out(proc), options_(options) {}
