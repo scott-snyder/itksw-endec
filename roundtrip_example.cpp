@@ -52,7 +52,7 @@ int main() {
     n_bits += streams[i].size() * 64;
   }
   std::cout << "Number of bits: " << n_bits << std::endl;
-  std::cout << "Decode throughput: " << n_bits/(duration.count()) / 1'000'000 << "\n";
+  std::cout << "Decode throughput: " << n_bits/(duration.count()) / 1'000'000 << "Gbps\n";
   // validate
   std::cout << "Validate N = " << N << " events\n";
   start = std::chrono::high_resolution_clock::now();
