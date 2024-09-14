@@ -13,7 +13,7 @@ static inline Event from_hitmap(HitMap const &hitmap) {
 static inline HitMap from_event(Event const &event) {
   HitMap result;
   for (auto const &e : event.hits) {
-    result.add_hit(e.col, e.row, e.tot);
+    result.add_hit({e.col, e.row, e.tot});
   }
   return result;
 }

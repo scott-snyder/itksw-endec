@@ -11,11 +11,11 @@
 #include "Bitstream.hpp"
 #include "interfaces/DataBuffer.hpp"
 #include "interfaces/DecoderOutput.hpp"
+#include "interfaces/Hit.hpp"
 #include "interfaces/ItkChip.hpp"
 #include "interfaces/Options.hpp"
-#include <bitset>
 #include "print_utils.hpp"
-static inline print<false> logger;
+[[maybe_unused]] static inline print<false> logger;
 namespace itkpix::codec {
 /**
  * @class StreamDecoder
@@ -24,10 +24,13 @@ namespace itkpix::codec {
  * @tparam OutPut The type of output processor
  * @tparam Opts Decoder options
  */
-template <itkpix::concepts::DataBuffer T, itkpix::concepts::DecoderOutput OutPut, bool EnableLogging=false>
+using Hit = itk::data::Hit;
+template <itkpix::concepts::DataBuffer T, itkpix::concepts::DecoderOutput<Hit> OutPut,
+          bool EnableLogging = false>
 class StreamDecoder {
   using ItkChip = itkpix::frontend::ItkChip;
   static inline print<EnableLogging> logger;
+
  public:
   StreamDecoder(T const &data_, OutPut &proc, Options options = Options())
       : data(data_, options.enable_id ? 3 : 0), out(proc), options_(options) {}
@@ -68,7 +71,7 @@ class StreamDecoder {
         logger.internal_tag(intTag);
         out.start_event(intTag);
       }
-      if(ccol == 0) return false;
+      if (ccol == 0) return false;
       return result;
     };
     auto fetch_ctrl = [&]() mutable -> bool {
@@ -84,38 +87,42 @@ class StreamDecoder {
       uint32_t decoded{};
       auto len = BinaryTreeLUT::decode(hit_map, decoded);
       data.advance(len);
-      logger.hitmap(hit_map>>(30-len), len, decoded);
-      auto hits = std::popcount(decoded);
+      logger.hitmap(hit_map >> (30 - len), len, decoded);
+      // auto hits = std::popcount(decoded);
+      auto hits = BinaryTreeLUT::hit_lut_length[decoded];
       auto [result1, tots] = data.fetch(hits * 4);
       logger.tot(tots, hits);
       int hit_count = hits;
-      for(int i = 0; i < 16 ; ++i) {
-        if((decoded&(1<<i)) == 0) continue;
-        auto col_offset = i % 8;
-        auto row_offset = i / 8;
-        auto col = (ccol-1) * ItkChip::nColInCCol + col_offset;
-        auto row = qrow * ItkChip::nRowInQRow + row_offset;
+      auto h = BinaryTreeLUT::hit_lut[decoded];
+      uint16_t col_base = (ccol - 1) * ItkChip::nColInCCol;
+      uint16_t row_base = qrow * ItkChip::nRowInQRow;
+      for (int i = 0; i < hits; ++i) {
+        uint16_t col = col_base + uint16_t(h[i].first);
+        uint16_t row = row_base + uint16_t(h[i].second);
         hit_count--;
-        auto tot = (tots >> (hit_count*4)) & 0xf;
-        out.add_hit(col, row, tot+1);
+        uint16_t tot = ((tots >> (hit_count * 4)) & 0xf) + 1;
+        // hit_cache[i] = {col, row, tot};
+        out.add_hit({col, row, tot});
       }
+      // out.add_hits(hit_cache.data(), hits);
       return result;
     };
     bool result;
     std::tie(result, tag) = data.fetch(8);
     logger.tag(tag);
     out.start_event(tag);
-    while (data.left() > 6 && ccol!=0) {
+    while (data.left() > 6 && ccol != 0) {
       if (is_last) {
         auto success = fetch_ccol();
-        if(!success) break;
-      };
+        if (!success) break;
+      }
       fetch_ctrl();
       if (!is_neighbor) {
         bool result;
         std::tie(result, qrow) = data.fetch(8);
         logger.qrow(qrow);
-      } else  qrow++;
+      } else
+        qrow++;
       fetch_hitmap();
     }
   }

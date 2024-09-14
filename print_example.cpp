@@ -12,7 +12,7 @@ using HitmapGenerator = itkpix::endec::HitMapGenerator;
 using HitMap = itk::data::HitMap;
 
 int main() {
-  HitmapGenerator gen(0.0001, 42);
+  HitmapGenerator gen(0.01, 42);
   HitMap hitmap;
   using EncodedStream = std::vector<uint64_t>;
   gen.generate(hitmap);

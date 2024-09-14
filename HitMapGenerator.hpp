@@ -4,8 +4,9 @@
 #include <random>
 
 #include "interfaces/ItkChip.hpp"
+#include "interfaces/Hit.hpp"
 #include "interfaces/EventDataOutput.hpp"
-
+using Hit = itk::data::Hit;
 namespace itkpix::endec {
 namespace detail {
 template <typename Frontend = itkpix::frontend::ItkChip>
@@ -17,13 +18,13 @@ class HitMapGenerator {
   }
 
   template <typename... DataOutputs>
-    requires(itkpix::concepts::DecoderOutput<DataOutputs> && ...)
+    requires(itkpix::concepts::DecoderOutput<DataOutputs, Hit> && ...)
   void generate(DataOutputs&... outputs) {
-    Frontend::iterate_by_q_core([this, &outputs...](int col, int row) {
+    Frontend::iterate_by_q_core([this, &outputs...](uint16_t col, uint16_t row) {
       auto hit_prob = hitProb_(generator_);
       if (hit_prob < occupancy_) {
         auto tot = totProb_(generator_);
-        (outputs.add_hit(col, row, tot), ...);
+        (outputs.add_hit({col, row, tot}), ...);
       }
     });
   }

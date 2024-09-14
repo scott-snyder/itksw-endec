@@ -4,25 +4,12 @@
 #include <vector>
 #include <iostream>
 #include "concepts/VectorLike.hpp"
+#include "interfaces/Hit.hpp"
 #include "interfaces/ItkChip.hpp"
 
 namespace itk::data {
 namespace detail {
 using ItkChip = itkpix::frontend::ItkChip;
-
-struct Hit {
-  Hit() = default;
-  Hit(uint16_t col, uint16_t row, uint16_t tot) : col(col), row(row), tot(tot) {}
-  Hit(const Hit& other) = default;
-  Hit(Hit&& other) = default;
-  Hit& operator=(const Hit& other) = default;
-  Hit& operator=(Hit&& other) = default;
-  bool operator==(const Hit& other) const { return col == other.col && row == other.row && tot == other.tot; }
-  bool operator!=(const Hit& other) const { return !(*this == other); }
-  uint16_t col{};
-  uint16_t row{};
-  uint16_t tot{};
-};
 
 template <typename T = std::vector<Hit>>
   requires itk::concepts::VectorLike<T, Hit>
@@ -39,11 +26,11 @@ struct Event {
   bool operator!=(const Event& other) const { return !(*this == other); }
 
   uint16_t tag{};
-  [[gnu::always_inline]] void add_hit(Hit hit) { hits.emplace_back(hit); }
+  [[gnu::always_inline]] void add_hit(Hit hit) {hits.emplace_back(hit);}
+  [[gnu::always_inline]] void add_hits(Hit const *hit, size_t n) { hits.insert(hits.end(), hit, hit + n); }
   T hits;
 };
 }  // namespace detail
 
 using Event = detail::Event<>;
-using Hit = detail::Hit;
 }  // namespace itk::data
