@@ -33,7 +33,7 @@ class StreamDecoder {
 
  public:
   StreamDecoder(T const &data_, OutPut &proc, Options options = Options())
-      : data(data_, options.enable_id ? 3 : 0), out(proc), options_(options) {}
+      : data(data_, options.enable_id ? 3 : 1), out(proc), options_(options) {}
 
   ~StreamDecoder() = default;
 
