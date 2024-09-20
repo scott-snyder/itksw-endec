@@ -14,7 +14,8 @@ using HitMap = itk::data::HitMap;
 struct EventOutput {
   void start_event(uint16_t tag) { event.tag = tag; };
   void end_event();
-  void add_hit(uint16_t col, uint16_t row, uint16_t tot) { event.add_hit({col, row, tot}); }
+  void add_hit(Hit hit) { event.add_hit({hit.col, hit.row, hit.tot}); }
+  void add_hits(Hit *data, size_t n) { event.add_hits(data ,n); }
   itk::data::Event event;
 };
 

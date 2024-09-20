@@ -24,23 +24,45 @@ class BinaryTreeLUT {
       return encode_(decoded, encoded);
   }
 
-  static inline constexpr uint32_t decode(uint32_t encoded, uint32_t &decoded) {
+  [[gnu::always_inline]] static inline constexpr uint32_t decode(uint32_t encoded, uint32_t &decoded) {
     if constexpr (USE_LUT) {
       auto _encoded = encoded & 0x3fffffff;
-      auto [_decoded, _offset, _length] = lut1[_encoded >> (30 - LUT_LEN)];
+      auto [_decoded, _offset, _length] = lut_top[_encoded >> (30 - LUT_LEN)];
       uint32_t hitmap = _decoded;
       decoded = hitmap;
       if (_offset == 0xff) return _length;
       _encoded = (_encoded >> _offset) & 0x3fff;
-      auto [_hitmap, length2] = lut2[_encoded];
+      auto [_hitmap, length2] = lut_bottom[_encoded];
       decoded &= 0xff;
       decoded |= uint16_t(_hitmap) << 8;
-
       return _length + length2;
     } else
       return decode_(encoded, decoded);
   }
-
+ private:
+  using HitLutEntry = std::pair<uint8_t,uint8_t>;
+  using HitLutRow = std::array<HitLutEntry, 16>;
+  using HitLutType = std::array<HitLutRow, 1<<16>;
+  static inline constexpr auto create_hit_lut_length_() {
+    std::array<uint8_t, 1<<16> result{};
+    for(uint32_t i = 0; i < (1<<16); i++)
+      result[i] = std::popcount(i);
+    return result;
+  }
+  static inline constexpr auto create_hit_lut_() {
+    HitLutType result{};
+    for (uint32_t hitmap = 0; hitmap < (1 << 16); ++hitmap) {
+      int index{};
+      for (uint8_t bit = 0; bit < 16; ++bit) {
+        if((hitmap & (1<< bit)) == 0) continue;
+        result[hitmap][index++] = {bit % 8, bit / 8};
+      }
+    }
+    return result;
+  }
+ public:
+  static inline HitLutType hit_lut {create_hit_lut_()};
+  static inline std::array<uint8_t, (1<<16)> hit_lut_length{create_hit_lut_length_()};
  private:
   using LUT1_entry = std::tuple<uint16_t, uint8_t, uint8_t>;
   using LUT2_entry = std::tuple<uint8_t, uint8_t>;
@@ -48,7 +70,7 @@ class BinaryTreeLUT {
   using LUT2_type = std::conditional_t<USE_LUT, std::array<LUT2_entry, 1 << (30 - LUT_LEN)>, void *>;
   using LUT_ENCODE_type = std::conditional_t<USE_LUT, std::array<uint64_t, (1 << 16)>, void *>;
 
-  static inline constexpr auto create_lut1_() {
+  static inline constexpr auto create_lut_top_() {
     LUT1_type lut;
     for (uint32_t i = 0; i < (1 << LUT_LEN); i++) {
       uint32_t decoded{};
@@ -65,9 +87,10 @@ class BinaryTreeLUT {
     return lut;
   };
 
-  static inline LUT1_type lut1{create_lut1_()};
-
-  static inline constexpr auto create_lut2_() {
+ public:
+  static inline LUT1_type lut_top{create_lut_top_()};
+ private:
+  static inline constexpr auto create_lut_bottom_() {
     LUT2_type lut;
     for (uint32_t i = 0; i < 1 << (30 - LUT_LEN); i++) {
       uint32_t decoded{};
@@ -76,9 +99,9 @@ class BinaryTreeLUT {
     }
     return lut;
   }
-
-  static inline LUT2_type lut2{create_lut2_()};
-
+ public:
+  static inline LUT2_type lut_bottom{create_lut_bottom_()};
+ private:
   static inline constexpr auto create_lut_encode_() {
     LUT_ENCODE_type lut;
     lut[0] = 0;
@@ -123,12 +146,12 @@ class BinaryTreeLUT {
     return pos;
   }
 
-  static constexpr inline uint32_t decode_(uint32_t encoded, uint32_t &decoded) {
+  [[gnu::always_inline]] static constexpr uint32_t decode_(uint32_t encoded, uint32_t &decoded) {
     return decode_impl_<true>(encoded, decoded);
   }
 
   template <bool DECODE_ALL = true>
-  static constexpr inline uint32_t decode_impl_(uint32_t encoded, uint32_t &decoded) {
+  [[gnu::always_inline]] static constexpr uint32_t decode_impl_(uint32_t encoded, uint32_t &decoded) {
     uint32_t pos{};
     uint32_t S1{};
     uint32_t S2t{};

@@ -6,17 +6,17 @@
 #include "HitMapGenerator.hpp"
 #include "MemoryWrapper.hpp"
 #include "interfaces/Options.hpp"
+#include <tuple>
+#include <bit>
 
 using HitmapGenerator = itkpix::endec::HitMapGenerator;
-
-int main() {
-  constexpr size_t N = 10000;
+constexpr size_t N = 10000;
   HitmapGenerator gen(0.2, 42);
   std::vector<HitMap> hit_maps(N);
   std::vector<HitMap> output(N);
   using EncodedStream = std::vector<uint64_t>;
   std::vector<EncodedStream> streams;
-
+void generate() {
   // generate and encode events
   std::cout << "Generate N = " << N << " events\n";
   auto start = std::chrono::high_resolution_clock::now();
@@ -33,18 +33,18 @@ int main() {
   auto end = std::chrono::high_resolution_clock::now();
   std::chrono::duration<double, std::milli> duration = end - start;
   std::cout << "Generation time: " << duration.count() << " ms\n";
-
-  // decode
+}
+void decode() {
   std::cout << "Decode N = " << N << " events\n";
-  start =
+  auto start =
       std::chrono::high_resolution_clock::now();
   for (int i = 0; i < N; ++i) {
     MemWrapper<uint64_t> mem(streams[i].data(), streams[i].size());
     itkpix::codec::StreamDecoder<MemWrapper<uint64_t>, HitMap> decoder(mem, output[i]);
     decoder.decode();
   }
-  end = std::chrono::high_resolution_clock::now();
-  duration = end - start;
+  auto end = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double, std::milli> duration = end - start;
   std::cout << "Decode time: " << duration.count() << " ms\n";
   double n_bits = 0;
   for (int i = 0; i < N; ++i) {
@@ -52,18 +52,26 @@ int main() {
     n_bits += streams[i].size() * 64;
   }
   std::cout << "Number of bits: " << n_bits << std::endl;
-  std::cout << "Decode throughput: " << n_bits/(duration.count()) / 1'000'000 << "Gbps\n";
-  // validate
-  std::cout << "Validate N = " << N << " events\n";
-  start = std::chrono::high_resolution_clock::now();
+  std::cout << "Decode throughput: " << n_bits/(duration.count()) / 1'000'000 << " Gbps\n";
+}
+
+void validate() {
+   std::cout << "Validate N = " << N << " events\n";
+  auto start = std::chrono::high_resolution_clock::now();
   for (int i = 0; i < N; ++i) {
     if (output[i] != hit_maps[i]) {
       std::cout << "Validation failed for hit map #" << i << "\n";
     }
   }
-  end = std::chrono::high_resolution_clock::now();
-  duration = end - start;
+  auto end = std::chrono::high_resolution_clock::now();
+  auto duration = end - start;
   std::cout << "Validation time: " << duration.count() << " ms\n";
 
+}
+
+int main() {
+ generate();
+ decode();
+ validate();
   return 0;
 }

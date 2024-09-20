@@ -2,8 +2,8 @@
 #include <cstdlib>
 #include <iostream>
 #include <vector>
-//#include "interfaces/Event.hpp"
 #include "interfaces/ItkChip.hpp"
+#include "interfaces//Hit.hpp"
 namespace itk::data {
 namespace detail {
 using ItkChip = itkpix::frontend::ItkChip;
@@ -60,7 +60,12 @@ class Event;
   bool operator==(const HitMap &other) const { return data_ == other.data_; }
   bool operator!=(const HitMap &other) const { return !(*this == other); }
 
-  void add_hit(uint16_t col, uint16_t row, uint16_t tot) { this->operator()(col, row) = tot; }
+  void add_hit(Hit hit) { this->operator()(hit.col, hit.row) = hit.tot; }
+  void add_hits(Hit *data, size_t n) {
+    for(int i = 0;i<n;i++) {
+      this->operator()(data[i].col, data[i].row) = data[i].tot;
+    }
+  }
   void start_event(uint16_t  tag) {}
   void end_event() {}
   void fill_all(DataType value) { std::fill(data_.begin(), data_.end(), value); }
