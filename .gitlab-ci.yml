@@ -2,8 +2,8 @@ image: gitlab-registry.cern.ch/linuxsupport/alma9-base
 
 test:
   before_script:
-    - sudo yum update -y
-    - sudo yum install -y cmake make gcc-c++
+    - yum update -y
+    - yum install -y cmake make gcc-c++
   script:
     - cmake -B build -S .
     - cmake --build build/
