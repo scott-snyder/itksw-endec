@@ -2,3 +2,4 @@ cmake-*
 bazel-*
 .idea
 build
+.vscode

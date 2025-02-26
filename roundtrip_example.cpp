@@ -55,23 +55,25 @@ void decode() {
   std::cout << "Decode throughput: " << n_bits/(duration.count()) / 1'000'000 << " Gbps\n";
 }
 
-void validate() {
+bool validate() {
    std::cout << "Validate N = " << N << " events\n";
   auto start = std::chrono::high_resolution_clock::now();
+  bool success = true;
   for (int i = 0; i < N; ++i) {
     if (output[i] != hit_maps[i]) {
       std::cout << "Validation failed for hit map #" << i << "\n";
+      success = false;
     }
   }
   auto end = std::chrono::high_resolution_clock::now();
   auto duration = end - start;
   std::cout << "Validation time: " << duration.count() << " ms\n";
-
+  return success;
 }
 
 int main() {
  generate();
  decode();
- validate();
-  return 0;
+ bool success = validate();
+ return success ? 0 : 255;
 }
