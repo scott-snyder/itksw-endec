@@ -3,7 +3,7 @@ image: gitlab-registry.cern.ch/linuxsupport/alma9-base
 test:
   before_script:
     - yum update -y
-    - yum install -y cmake make gcc-c++
+    - yum install -y cmake make gcc-c++ git
   script:
     - cmake -B build -S .
     - cmake --build build/
