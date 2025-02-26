@@ -13,15 +13,23 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(Catch2)
 
-add_compile_options(-std=c++20 -O3 -mtune=skylake -march=skylake  -mavx2)
+add_compile_options(-std=c++20 -O3 -mtune=skylake -march=skylake -mavx2)
+
+# Define the library part with Hit.cpp
+add_library(codec_library Hit.cpp)
 
 add_executable(roundtrip_example roundtrip_example.cpp)
 add_executable(print_example print_example.cpp)
 add_executable(test_all
         tests/test_HitMap.cpp
         tests/test_encodeLUT.cpp
-	tests/test_codec.cpp)
-target_link_libraries(test_all PRIVATE Catch2::Catch2WithMain)
+        tests/test_codec.cpp)
+
+# Link the library to the executables along with Catch2
+target_link_libraries(test_all PRIVATE Catch2::Catch2WithMain codec_library)
+target_link_libraries(roundtrip_example PRIVATE codec_library)
+target_link_libraries(print_example PRIVATE codec_library)
+
 include_directories(.)
 include(CTest)
 include(Catch)
