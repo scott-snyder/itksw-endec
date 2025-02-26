@@ -87,4 +87,4 @@ using HitMapQcore = HitMap<ItkChip::nCCol, ItkChip::nQRow, uint64_t>;
 }  // namespace detail
 using HitMap = detail::HitMap<>;
 using HitMapQcore = detail::HitMapQcore;
-}  // namespace itk::utils
+}  // namespace itk::data

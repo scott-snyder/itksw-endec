@@ -16,7 +16,10 @@ FetchContent_MakeAvailable(Catch2)
 add_compile_options(-std=c++20 -O3 -mtune=skylake -march=skylake -mavx2)
 
 # Define the library part with Hit.cpp
-add_library(codec_library Hit.cpp)
+add_library(codec_library
+        Hit.cpp
+        QCoreHit.cpp
+)
 
 add_executable(roundtrip_example roundtrip_example.cpp)
 add_executable(print_example print_example.cpp)
