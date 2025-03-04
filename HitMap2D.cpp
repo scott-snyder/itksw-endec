@@ -63,4 +63,28 @@ void HitMap2D::set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
 
 static_assert(itk::pixel::datafmt::concepts::HitMap<HitMap2D, HitVec, std::vector<QCoreHit>>);
 
+
+void HitSum2D::add_hit(uint16_t col, uint16_t row) {
+    this->operator()(col, row) = this->operator()(col, row) + 1;
+}
+
+HitSum2D::sum_t HitSum2D::get_sum(uint16_t col, uint16_t row) {
+    return this->operator()(col, row);
+}
+
+void HitSum2D::add_qcore(uint16_t col, uint16_t row, uint16_t hitmap) {
+    for (int col_off = 0; col_off < 8; col_off++) {
+        for (int row_off = 0; row_off < 2; row_off++) {
+            auto hit = (hitmap >> (col_off + row_off*8)) & 0b1;
+            this->operator()(col*8 + col_off, row*2 + row_off) += 1;
+        }
+    }
+}
+
+uint32_t HitSum2D::get_status() {
+    return 0; // ?
+}
+
+static_assert(itk::pixel::datafmt::concepts::HitSum<HitSum2D>);
+
 }  // namespace itk::data
