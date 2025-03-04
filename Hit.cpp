@@ -12,7 +12,7 @@ bool Hit::operator==(const Hit& other) const {
 bool Hit::operator!=(const Hit& other) const { return !(*this == other); }
 
 void Hit::clear() {
-    tot = 0xF;
+    tot = 0x0; // 0xf?
 }
 
 uint16_t Hit::get_col() {

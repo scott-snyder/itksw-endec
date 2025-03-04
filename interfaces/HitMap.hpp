@@ -3,12 +3,13 @@
 #include <iostream>
 #include <vector>
 #include "interfaces/ItkChip.hpp"
-#include "interfaces//Hit.hpp"
+#include "interfaces/Hit.hpp"
+#include "interfaces/QCoreHit.hpp"
 namespace itk::data {
 namespace detail {
 using ItkChip = itkpix::frontend::ItkChip;
 /**
- * @class HitMap
+ * @class Map2D
  * @brief A class template for holdinga 2D hit map.
  *
  * This class provides a 2-dimensional hit map
@@ -19,34 +20,24 @@ using ItkChip = itkpix::frontend::ItkChip;
  */
 template <size_t Cols = ItkChip::nCol,
     size_t Rows = ItkChip::nRow, typename DataType = uint16_t>
-class HitMap {
+class Map2D {
 class Event;
  public:
-  HitMap() = default;
-  ~HitMap() = default;
-  /**
-   * @brief Constructs a HitMap instance from Event.
-   *
-   * This constructor initializes a HitMap from an itk::data::Event object
-   * by iterating over its hits and adding them to the HitMap.
-   *
-   * @param event An itk::data::Event object containing hit data.
-   */
-  explicit HitMap(const Event &event) {
-    for (auto const &e : event.hits) this->add_hit(e.col, e.row, e.tot);
-  }
-  HitMap(const HitMap &other) : data_(other.data_) {}
+ Map2D() = default;
+  ~Map2D() = default;
 
-  HitMap(HitMap &&other) noexcept : data_(std::move(other.data_)) {}
+  Map2D(const Map2D &other) : data_(other.data_) {}
 
-  HitMap &operator=(const HitMap &other) {
+  Map2D(Map2D &&other) noexcept : data_(std::move(other.data_)) {}
+
+  Map2D &operator=(const Map2D &other) {
     if (this != &other) {
       data_ = other.data_;
     }
     return *this;
   }
 
-  HitMap &operator=(HitMap &&other) noexcept {
+  Map2D &operator=(Map2D &&other) noexcept {
     if (this != &other) {
       data_ = std::move(other.data_);
     }
@@ -57,19 +48,14 @@ class Event;
 
   DataType &operator()(size_t col, size_t row) { return data_[row * Cols + col]; };
 
-  bool operator==(const HitMap &other) const { return data_ == other.data_; }
-  bool operator!=(const HitMap &other) const { return !(*this == other); }
+  bool operator==(const Map2D &other) const { return data_ == other.data_; }
+  bool operator!=(const Map2D &other) const { return !(*this == other); }
 
-  void add_hit(Hit hit) { this->operator()(hit.col, hit.row) = hit.tot; }
-  void add_hits(Hit *data, size_t n) {
-    for(int i = 0;i<n;i++) {
-      this->operator()(data[i].col, data[i].row) = data[i].tot;
-    }
-  }
   void start_event(uint16_t  tag) {}
   void end_event() {}
   void fill_all(DataType value) { std::fill(data_.begin(), data_.end(), value); }
   void clear() { fill_all(DataType(0)); }
+
   size_t hits() {
     size_t counts = 0;
     for(const auto &d: data_) if(d>0) counts++;
@@ -82,9 +68,30 @@ class Event;
  private:
   std::vector<DataType> data_{std::vector<DataType>(Rows * Cols, 0)};
 };
-using HitMapQcore = HitMap<ItkChip::nCCol, ItkChip::nQRow, uint64_t>;
+using HitMapQcore = Map2D<ItkChip::nCCol, ItkChip::nQRow, uint64_t>;
 
 }  // namespace detail
-using HitMap = detail::HitMap<>;
+
+class HitVec; // need to declare because of circular dependency HitMap <=> HitVec
+
+class HitMap2D : public detail::Map2D<itkpix::frontend::ItkChip::nCol, itkpix::frontend::ItkChip::nRow, uint16_t> {
+public:
+  HitMap2D() = default;
+  HitMap2D(const HitVec& hit_vec);
+  HitMap2D(const std::vector<QCoreHit>& qcore_vec);
+
+  void add_hit(Hit hit);
+  void add_hits(Hit *data, size_t n);
+
+  // fulfill concept
+  // clear implemented in base class
+  uint32_t get_status();
+  uint16_t get_hit(uint16_t col, uint16_t row);
+  void set_hit(uint16_t col, uint16_t row, uint16_t tot);
+  uint64_t get_qcore(uint16_t qcol, uint16_t qrow);
+  void set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot);
+};
+
+using HitMap = HitMap2D;
 using HitMapQcore = detail::HitMapQcore;
 }  // namespace itk::data

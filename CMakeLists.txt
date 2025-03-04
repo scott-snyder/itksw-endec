@@ -19,6 +19,8 @@ add_compile_options(-std=c++20 -O3 -mtune=skylake -march=skylake -mavx2)
 add_library(codec_library
         Hit.cpp
         QCoreHit.cpp
+        HitVec.cpp
+        HitMap2D.cpp
 )
 
 add_executable(roundtrip_example roundtrip_example.cpp)
