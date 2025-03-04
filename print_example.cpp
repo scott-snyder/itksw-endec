@@ -18,7 +18,7 @@ int main() {
   gen.generate(hitmap);
   EncodedStream stream;
   itkpix::codec::Encoder encoder(&stream);
-  encoder.add_event(hitmap,true);
+  encoder.add_event(0, hitmap, true);
   MemWrapper<uint64_t> mem(stream.data(), stream.size());
   HitMap output;
   itkpix::codec::StreamDecoder<MemWrapper<uint64_t>, HitMap, true> decoder(mem, output);

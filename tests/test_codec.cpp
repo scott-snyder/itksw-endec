@@ -23,7 +23,7 @@ bool test_encode_decode(const Event &event) {
   HitMap hitmap = itk::data::utils::from_event(event);
   std::vector<uint64_t> stream;
   itkpix::codec::Encoder encoder(&stream);
-  encoder.add_event(hitmap, true);
+  encoder.add_event(0, hitmap, true);
   EventOutput output;
   MemWrapper<uint64_t> mem(stream.data(), stream.size());
   itkpix::codec::StreamDecoder<MemWrapper<uint64_t>, EventOutput> decoder(mem, output);

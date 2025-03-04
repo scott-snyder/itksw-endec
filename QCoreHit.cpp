@@ -10,7 +10,7 @@ bool QCoreHit::operator==(const QCoreHit& other) const {
 }
 
 void QCoreHit::clear() {
-    qtot = 0xffffffffffffffff;
+    qtot = 0; // 0xffffffffffffffff ?
 }
 
 uint16_t QCoreHit::get_qcol() {

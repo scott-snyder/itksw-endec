@@ -27,14 +27,15 @@ class Encoder : public ChipTraits {
     data_ = data;
     writer_ = Writer(*data, opts_.enable_id ? 3 : 1);
   }
-  bool add_event(HitMap const &hitmap, bool last = false) {
-    if (currEvent_ == 0) {
-      writer_.write(currStream_, 8);
-      currStream_++;
-    } else {
-      // add internal tag
-      uint16_t tag = currEvent_ | (0xf << 8);
-      writer_.write(tag, 11);
+  bool add_event(uint8_t tag, HitMap const &hitmap, bool last = false) {
+    if (opts_.enable_tag) {
+      if (currEvent_ == 0) {
+        writer_.write(tag, 8);
+      } else {
+        // add internal tag
+        uint16_t int_tag = tag | (0xf << 8);
+        writer_.write(int_tag, 11);
+      }
     }
     encode_event(hitmap);
     currEvent_++;
@@ -120,7 +121,6 @@ class Encoder : public ChipTraits {
   Writer writer_;
   Writer::buffer_type *data_{};
   uint32_t currEvent_{};
-  uint32_t currStream_{};
   Options opts_{};
 };
 }

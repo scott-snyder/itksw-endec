@@ -27,7 +27,7 @@ void generate() {
     itkpix::codec::Encoder encoder(&stream);
     // add additional word to stream
     stream.push_back(0);
-    encoder.add_event(hit_maps[i], true);
+    encoder.add_event(i&0xff, hit_maps[i], true);
     streams.emplace_back(stream);
   }
   auto end = std::chrono::high_resolution_clock::now();
