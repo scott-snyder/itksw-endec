@@ -224,7 +224,7 @@ struct BitStreamWriter {
     return i_word + offset;
   }
 
-  std::size_t constexpr size() { return _size; }
+  std::size_t constexpr size() const { return _size; }
 
   Buffer &data;
   std::size_t Offset;

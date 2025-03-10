@@ -22,6 +22,7 @@ add_library(codec_library
         HitVec.cpp
         HitMap2D.cpp
         BinaryTree.cpp
+        EndecCommon.cpp
 )
 
 add_executable(roundtrip_example roundtrip_example.cpp)

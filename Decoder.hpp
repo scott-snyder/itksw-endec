@@ -9,6 +9,7 @@
 
 #include "BinaryTree.hpp"
 #include "Bitstream.hpp"
+#include "EndecCommon.hpp"
 #include "interfaces/DataBuffer.hpp"
 #include "interfaces/DecoderOutput.hpp"
 #include "interfaces/Hit.hpp"
@@ -17,6 +18,7 @@
 #include "print_utils.hpp"
 [[maybe_unused]] static inline print<false> logger;
 namespace itkpix::codec {
+
 /**
  * @class StreamDecoder
  * @brief Decode a ITK pixel data stream
@@ -33,7 +35,7 @@ class StreamDecoder {
 
  public:
   StreamDecoder(T const &data_, OutPut &proc, Options options = Options())
-      : data(data_, options.enable_id ? 3 : 1), out(proc), options_(options) {}
+      : data(data_, reserved_bits(options)), out(proc), options_(options) {}
 
   ~StreamDecoder() = default;
 
@@ -108,9 +110,15 @@ class StreamDecoder {
       return result;
     };
     bool result;
-    std::tie(result, tag) = data.fetch(8);
-    logger.tag(tag);
-    out.start_event(tag);
+    if (options_.enable_tag){
+      std::tie(result, tag) = data.fetch(8);
+      logger.tag(tag);
+      out.start_event(tag);
+    }
+    else {
+      logger.tag(0);
+      out.start_event(0);
+    }
     while (data.left() > 6 && ccol != 0) {
       if (is_last) {
         auto success = fetch_ccol();

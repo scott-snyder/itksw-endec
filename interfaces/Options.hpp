@@ -8,6 +8,7 @@ struct Options {
   bool compress_hitmap = true;
   bool enable_tag = true;
   bool enable_tot = true;
+  bool enable_eos = true;
   uint8_t chip_id = 0;
   uint8_t events = 1;
   uint8_t orphan_bits = 6;
