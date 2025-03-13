@@ -7,7 +7,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace itk::pixel::datafmt {
+namespace itk::itkpix::endec {
 
 namespace concepts {
 
@@ -82,4 +82,4 @@ concept HitSum =
 
 }  // namespace concepts
 
-}  // namespace itk::pixel::datafmt
+}  // namespace itk::itkpix::endec

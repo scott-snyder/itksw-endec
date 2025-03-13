@@ -2,7 +2,7 @@
 #include "concepts/DataFmt.hpp"
 #include <concepts>
 
-namespace itk::data {
+namespace itk::itkpix::endec {
 QCoreHit::QCoreHit(uint16_t qcol, uint16_t qrow, uint64_t qtot) : qcol(qcol), qrow(qrow), qtot(qtot) {}
 
 bool QCoreHit::operator==(const QCoreHit& other) const {
@@ -37,6 +37,6 @@ void QCoreHit::set_qtot(uint64_t qtot) {
     this->qtot = qtot;
 }
 
-static_assert(itk::pixel::datafmt::concepts::QCoreHit<QCoreHit>);
+static_assert(concepts::QCoreHit<QCoreHit>);
 
 }  // namespace itk::data

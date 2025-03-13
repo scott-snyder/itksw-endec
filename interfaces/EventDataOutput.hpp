@@ -1,6 +1,6 @@
 #pragma once
 
-namespace itkpix::codec {
+namespace itk::itkpix::endec {
 #include <concepts>
 #include <cstdint>
 template <class T>

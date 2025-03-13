@@ -2,7 +2,8 @@
 #include "concepts/DataFmt.hpp"
 #include <concepts>
 
-namespace itk::data {
+namespace itk::itkpix::endec {
+
 Hit::Hit(uint16_t col, uint16_t row, uint16_t tot) : col(col), row(row), tot(tot) {}
 
 bool Hit::operator==(const Hit& other) const {
@@ -39,6 +40,6 @@ void Hit::set_tot(uint16_t tot) {
     this->tot = tot;
 }
 
-static_assert(itk::pixel::datafmt::concepts::Hit<Hit>);
+static_assert(concepts::Hit<Hit>);
 
 }  // namespace itk::data

@@ -5,10 +5,10 @@
 #include "interfaces/ItkChip.hpp"
 #include "interfaces/Hit.hpp"
 #include "interfaces/QCoreHit.hpp"
-namespace itk::data {
+namespace itk::itkpix::endec {
 namespace detail {
-using ItkChip = itkpix::frontend::ItkChip;
-/**
+
+  /**
  * @class Map2D
  * @brief A class template for holdinga 2D hit map.
  *
@@ -18,7 +18,7 @@ using ItkChip = itkpix::frontend::ItkChip;
  * @tparam Rows Number of rows in the hit map.
  * @tparam DataType Type of the data stored for each hit.
  */
-template <size_t Cols = ItkChip::nCol,
+template <size_t Cols = itk::itkpix::endec::ItkChip::nCol,
     size_t Rows = ItkChip::nRow, typename DataType = uint16_t>
 class Map2D {
 class Event;
@@ -68,13 +68,13 @@ class Event;
  private:
   std::vector<DataType> data_{std::vector<DataType>(Rows * Cols, 0)};
 };
-using HitMapQcore = Map2D<ItkChip::nCCol, ItkChip::nQRow, uint64_t>;
+using HitMapQcore = Map2D<itk::itkpix::endec::ItkChip::nCCol, itk::itkpix::endec::ItkChip::nQRow, uint64_t>;
 
 }  // namespace detail
 
 class HitVec; // need to declare because of circular dependency HitMap <=> HitVec
 
-class HitMap2D : public detail::Map2D<itkpix::frontend::ItkChip::nCol, itkpix::frontend::ItkChip::nRow, uint16_t> {
+class HitMap2D : public detail::Map2D<itk::itkpix::endec::ItkChip::nCol, itk::itkpix::endec::ItkChip::nRow, uint16_t> {
 public:
   HitMap2D() = default;
   HitMap2D(const HitVec& hit_vec);
@@ -92,7 +92,7 @@ public:
   void set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot);
 };
 
-class HitSum2D : public detail::Map2D<itkpix::frontend::ItkChip::nCol, itkpix::frontend::ItkChip::nRow, int> {
+class HitSum2D : public detail::Map2D<itk::itkpix::endec::ItkChip::nCol, itk::itkpix::endec::ItkChip::nRow, int> {
 public:
   using sum_t = int;
 

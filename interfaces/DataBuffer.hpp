@@ -1,6 +1,6 @@
 #pragma once
 #include <concepts>
-namespace itkpix::concepts {
+namespace itk::itkpix::endec {
 
 template <typename T>
 concept DataBuffer = requires(T t, std::size_t s) {

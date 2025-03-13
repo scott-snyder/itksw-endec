@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace itkpix::codec {
+namespace itk::itkpix::endec {
 struct Options {
   bool enable_id = true;
   bool compress_hitmap = true;

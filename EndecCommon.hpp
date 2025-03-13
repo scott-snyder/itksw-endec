@@ -2,6 +2,6 @@
 
 #include "interfaces/Options.hpp"
 
-namespace itkpix::codec {
+namespace itk::itkpix::endec {
 int reserved_bits(Options& options);
 }

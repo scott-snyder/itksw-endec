@@ -1,6 +1,6 @@
 #include "EndecCommon.hpp"
 
-namespace itkpix::codec {
+namespace itk::itkpix::endec {
 int reserved_bits(Options& options) {
     int reserved = 0;
     if (options.enable_id) {

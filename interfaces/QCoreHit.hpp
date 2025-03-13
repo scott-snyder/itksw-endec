@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 
-namespace itk::data {
+namespace itk::itkpix::endec {
     struct QCoreHit {
         QCoreHit() = default;
         ~QCoreHit() noexcept = default;

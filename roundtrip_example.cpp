@@ -9,13 +9,13 @@
 #include <tuple>
 #include <bit>
 
-using HitmapGenerator = itkpix::endec::HitMapGenerator;
 constexpr size_t N = 10000;
-  HitmapGenerator gen(0.2, 42);
-  std::vector<HitMap> hit_maps(N);
-  std::vector<HitMap> output(N);
-  using EncodedStream = std::vector<uint64_t>;
-  std::vector<EncodedStream> streams;
+itk::itkpix::endec::HitMapGenerator gen(0.2, 42);
+std::vector<itk::itkpix::endec::HitMap> hit_maps(N);
+std::vector<itk::itkpix::endec::HitMap> output(N);
+using EncodedStream = std::vector<uint64_t>;
+std::vector<EncodedStream> streams;
+
 void generate() {
   // generate and encode events
   std::cout << "Generate N = " << N << " events\n";
@@ -24,7 +24,7 @@ void generate() {
     gen.generate(hit_maps[i]);
     auto occ = hit_maps[i].occupancy();
     EncodedStream stream;
-    itkpix::codec::Encoder encoder(&stream);
+    itk::itkpix::endec::Encoder encoder(&stream);
     // add additional word to stream
     stream.push_back(0);
     encoder.add_event(i&0xff, hit_maps[i], true);
@@ -39,8 +39,8 @@ void decode() {
   auto start =
       std::chrono::high_resolution_clock::now();
   for (int i = 0; i < N; ++i) {
-    MemWrapper<uint64_t> mem(streams[i].data(), streams[i].size());
-    itkpix::codec::StreamDecoder<MemWrapper<uint64_t>, HitMap> decoder(mem, output[i]);
+    itk::itkpix::endec::MemWrapper<uint64_t> mem(streams[i].data(), streams[i].size());
+    itk::itkpix::endec::StreamDecoder<itk::itkpix::endec::MemWrapper<uint64_t>, itk::itkpix::endec::HitMap> decoder(mem, output[i]);
     decoder.decode();
   }
   auto end = std::chrono::high_resolution_clock::now();

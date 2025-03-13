@@ -3,16 +3,16 @@
 #include <cstdint>
 #include <vector>
 #include <iostream>
+#include "interfaces/ItkChip.hpp"
 #include "concepts/VectorLike.hpp"
 #include "interfaces/Hit.hpp"
-#include "interfaces/ItkChip.hpp"
 
-namespace itk::data {
+namespace itk::itkpix::endec {
 namespace detail {
-using ItkChip = itkpix::frontend::ItkChip;
+using ItkChip = itk::itkpix::endec::ItkChip;
 
 template <typename T = std::vector<Hit>>
-  requires itk::concepts::VectorLike<T, Hit>
+  requires itk::itkpix::endec::VectorLike<T, Hit>
 struct Event {
   Event() = default;
   explicit Event(uint16_t tag) : tag(tag) {}

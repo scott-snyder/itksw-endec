@@ -1,10 +1,10 @@
 #include "interfaces/HitVec.hpp"
 #include "concepts/DataFmt.hpp"
 
-namespace itk::data {
+namespace itk::itkpix::endec {
     HitVec::HitVec(const HitMap& hmap) {
-        for (int col = 0; col < itkpix::frontend::ItkChip::nCol; col++) {
-            for (int row = 0; row < itkpix::frontend::ItkChip::nRow; row++) {
+        for (int col = 0; col < ItkChip::nCol; col++) {
+            for (int row = 0; row < ItkChip::nRow; row++) {
                 uint16_t tot = hmap(col, row);
                 if (tot != 0xf) {
                     hits.push_back(hit_t(col, row, tot));
@@ -38,5 +38,5 @@ namespace itk::data {
         }
     }
 
-    static_assert(itk::pixel::datafmt::concepts::HitVec<HitVec, HitMap>);
+    static_assert(concepts::HitVec<HitVec, HitMap>);
 }

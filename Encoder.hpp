@@ -11,7 +11,7 @@
 #include "interfaces/ItkChip.hpp"
 #include "interfaces/Options.hpp"
 
-namespace itkpix::codec {
+namespace itk::itkpix::endec {
 
 namespace detail {
 
@@ -19,16 +19,14 @@ using DataArray = std::array<uint64_t, 1 << 16>;
 using BitStreamArrayWriter = BitStreamWriter<DataArray>;
 using BitSreamVectorWriter = BitStreamWriter<std::vector<uint64_t>>;
 
-template <typename Writer = BitSreamVectorWriter, typename ChipTraits = itkpix::frontend::ItkChip>
+template <typename Writer = BitSreamVectorWriter, typename ChipTraits = ItkChip>
 class Encoder : public ChipTraits {
-  using HitMap = itk::data::HitMap;
-  using BinaryTreeLUT = itkpix::codec::BinaryTreeLUT;
  public:
   explicit Encoder(Writer::buffer_type *data, Options options = Options{})
-      : data_(data), writer_(*data, itkpix::codec::reserved_bits(options)), opts_{options} {}
+      : data_(data), writer_(*data, reserved_bits(options)), opts_{options} {}
   void new_stream(Writer::buffer_type *data) {
     data_ = data;
-    writer_ = Writer(*data, itkpix::codec::reserved_bits(opts_));
+    writer_ = Writer(*data, reserved_bits(opts_));
   }
   bool add_event(uint8_t tag, HitMap const &hitmap, bool last = false) {
     if (opts_.enable_tag) {

@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <memory>
 
-namespace itkpix::codec {
+namespace itk::itkpix::endec {
 class BinaryTreeLUT {
 private:
   static constexpr bool USE_LUT = true;

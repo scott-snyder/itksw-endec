@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 
-namespace itk::data {
+namespace itk::itkpix::endec {
 struct Hit {
   Hit(const Hit& other) = default;
   Hit(Hit&& other) = default;

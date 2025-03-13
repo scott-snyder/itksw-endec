@@ -2,7 +2,7 @@
 
 #include <concepts>
 
-namespace itkpix::concepts {
+namespace itk::itkpix::endec {
 template <class T>
 concept HitData = requires(T hit) {
   { hit.col } -> std::same_as<uint16_t &>;

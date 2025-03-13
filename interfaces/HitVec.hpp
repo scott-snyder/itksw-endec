@@ -5,7 +5,7 @@
 #include "Hit.hpp"
 #include "HitMap.hpp"
 
-namespace itk::data {
+namespace itk::itkpix::endec {
     struct HitVec {
         using hit_t = Hit; // Define hit type
         

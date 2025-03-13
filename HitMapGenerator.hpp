@@ -6,10 +6,10 @@
 #include "interfaces/ItkChip.hpp"
 #include "interfaces/Hit.hpp"
 #include "interfaces/EventDataOutput.hpp"
-using Hit = itk::data::Hit;
-namespace itkpix::endec {
+
+namespace itk::itkpix::endec {
 namespace detail {
-template <typename Frontend = itkpix::frontend::ItkChip>
+template <typename Frontend = ItkChip>
 class HitMapGenerator {
  public:
   HitMapGenerator(float occupancy, uint32_t seed)
@@ -18,7 +18,7 @@ class HitMapGenerator {
   }
 
   template <typename... DataOutputs>
-    requires(itkpix::concepts::DecoderOutput<DataOutputs, Hit> && ...)
+    requires(DecoderOutput<DataOutputs, Hit> && ...)
   void generate(DataOutputs&... outputs) {
     Frontend::iterate_by_q_core([this, &outputs...](uint16_t col, uint16_t row) {
       auto hit_prob = hitProb_(generator_);

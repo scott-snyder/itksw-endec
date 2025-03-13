@@ -2,6 +2,8 @@
 
 #include <cstddef>
 
+namespace itk::itkpix::endec {
+
 template <typename T>
 class MemWrapper {
  public:
@@ -27,3 +29,5 @@ class MemWrapper {
   T *_start;
   std::size_t _size;
 };
+
+}

@@ -17,7 +17,7 @@
 #include "interfaces/Options.hpp"
 #include "print_utils.hpp"
 [[maybe_unused]] static inline print<false> logger;
-namespace itkpix::codec {
+namespace itk::itkpix::endec {
 
 /**
  * @class StreamDecoder
@@ -26,11 +26,9 @@ namespace itkpix::codec {
  * @tparam OutPut The type of output processor
  * @tparam Opts Decoder options
  */
-using Hit = itk::data::Hit;
-template <itkpix::concepts::DataBuffer T, itkpix::concepts::DecoderOutput<Hit> OutPut,
+template <itk::itkpix::endec::DataBuffer T, itk::itkpix::endec::DecoderOutput<Hit> OutPut,
           bool EnableLogging = false>
 class StreamDecoder {
-  using ItkChip = itkpix::frontend::ItkChip;
   static inline print<EnableLogging> logger;
 
  public:
@@ -144,4 +142,4 @@ class StreamDecoder {
   OutPut &out;
   const Options options_{};
 };
-}  // namespace itkpix::codec
+}

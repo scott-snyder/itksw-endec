@@ -5,7 +5,7 @@
 #include <type_traits>
 #include <bitset>
 
-namespace itkpix::codec {
+namespace itk::itkpix::endec {
 template <typename T>
 [[gnu::always_inline]] static inline constexpr T bit_extract(T value, std::size_t start, std::size_t len)
   requires(std::is_unsigned_v<T>)
@@ -183,7 +183,7 @@ struct BitStreamWriter {
     auto i_bit = index % nBits;
     auto left = nBits - i_bit;
     if (N <= left) {
-      itkpix::codec::bit_insert(value, data[i_word], left - N, N);
+      bit_insert(value, data[i_word], left - N, N);
       index += N;
       if (N == left) index += Offset;
       return true;
@@ -192,8 +192,8 @@ struct BitStreamWriter {
     if (w2 <= nBitsInWord) {
       auto word_1 = value >> w2;
       auto word_2 = value;
-      itkpix::codec::bit_insert(word_1, data[i_word], 0, left);
-      itkpix::codec::bit_insert(word_2, data[i_word + 1], nBitsInWord - w2, w2);
+      bit_insert(word_1, data[i_word], 0, left);
+      bit_insert(word_2, data[i_word + 1], nBitsInWord - w2, w2);
       index += (N + Offset);
       if (w2 == nBitsInWord) index += Offset;
       return true;
@@ -202,9 +202,9 @@ struct BitStreamWriter {
     auto word_1 = value >> i_bit;
     auto word_2 = value >> (Offset + i_bit);
     auto word_3 = value;
-    itkpix::codec::bit_insert(word_1, data[i_word], 0, left);
-    itkpix::codec::bit_insert(word_2, data[i_word + 1], 0, nBitsInWord);
-    itkpix::codec::bit_insert(word_3, data[i_word + 2], nBitsInWord - w3, w3);
+    bit_insert(word_1, data[i_word], 0, left);
+    bit_insert(word_2, data[i_word + 1], 0, nBitsInWord);
+    bit_insert(word_3, data[i_word + 2], nBitsInWord - w3, w3);
     index += (2 * Offset + N);
     return true;
   }

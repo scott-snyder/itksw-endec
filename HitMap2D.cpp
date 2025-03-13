@@ -3,7 +3,7 @@
 #include "interfaces/HitVec.hpp"
 #include <concepts>
 
-namespace itk::data {
+namespace itk::itkpix::endec {
 
 HitMap2D::HitMap2D(const HitVec& hit_vec) {
     for (auto hit : hit_vec.hits) {
@@ -61,7 +61,7 @@ void HitMap2D::set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
     }
 }
 
-static_assert(itk::pixel::datafmt::concepts::HitMap<HitMap2D, HitVec, std::vector<QCoreHit>>);
+static_assert(concepts::HitMap<HitMap2D, HitVec, std::vector<QCoreHit>>);
 
 
 void HitSum2D::add_hit(uint16_t col, uint16_t row) {
@@ -85,6 +85,6 @@ uint32_t HitSum2D::get_status() {
     return 0; // ?
 }
 
-static_assert(itk::pixel::datafmt::concepts::HitSum<HitSum2D>);
+static_assert(concepts::HitSum<HitSum2D>);
 
 }  // namespace itk::data
