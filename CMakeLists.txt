@@ -5,14 +5,14 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS On)
 set(CMAKE_CXX_STANDARD 20)
 include(FetchContent)
 
-# FetchContent_Declare(
-#         Catch2
-#         GIT_REPOSITORY https://github.com/catchorg/Catch2.git
-#         GIT_TAG v3.4.0
-# )
+FetchContent_Declare(
+        Catch2
+        GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+        GIT_TAG v3.4.0
+)
 
-# FetchContent_MakeAvailable(Catch2)
-find_package(Catch2 3 REQUIRED)
+FetchContent_MakeAvailable(Catch2)
+# find_package(Catch2 3 REQUIRED)
 
 
 add_compile_options(-std=c++20 -O3 -mtune=skylake -march=skylake -mavx2)
