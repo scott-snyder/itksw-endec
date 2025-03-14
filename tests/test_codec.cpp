@@ -1,10 +1,10 @@
 #include <vector>
-#include "Decoder.hpp"
-#include "Encoder.hpp"
-#include "MemoryWrapper.hpp"
-#include "interfaces/Event.hpp"
-#include "interfaces/HitMap.hpp"
-#include "interfaces/utils.hpp"
+#include "endec/Decoder.hpp"
+#include "endec/Encoder.hpp"
+#include "endec/MemoryWrapper.hpp"
+#include "endec/Event.hpp"
+#include "endec/HitMap.hpp"
+#include "endec/utils.hpp"
 #include "catch2/catch_test_macros.hpp"
 
 using namespace itk::itkpix::endec;

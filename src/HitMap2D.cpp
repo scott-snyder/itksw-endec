@@ -1,6 +1,6 @@
-#include "interfaces/HitMap.hpp"
-#include "concepts/DataFmt.hpp"
-#include "interfaces/HitVec.hpp"
+#include "endec/HitMap.hpp"
+#include "interface/DataFmt.hpp"
+#include "endec/HitVec.hpp"
 #include <concepts>
 
 namespace itk::itkpix::endec {

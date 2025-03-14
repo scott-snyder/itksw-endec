@@ -2,9 +2,11 @@
 #include <cstdlib>
 #include <iostream>
 #include <vector>
-#include "interfaces/ItkChip.hpp"
-#include "interfaces/Hit.hpp"
-#include "interfaces/QCoreHit.hpp"
+
+#include "endec/ItkChip.hpp"
+#include "endec/Hit.hpp"
+#include "endec/QCoreHit.hpp"
+
 namespace itk::itkpix::endec {
 namespace detail {
 

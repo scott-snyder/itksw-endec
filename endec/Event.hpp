@@ -1,11 +1,12 @@
 #pragma once
 
+#include "concepts/VectorLike.hpp"
+#include "endec/ItkChip.hpp"
+#include "endec/Hit.hpp"
+
 #include <cstdint>
 #include <vector>
 #include <iostream>
-#include "interfaces/ItkChip.hpp"
-#include "concepts/VectorLike.hpp"
-#include "interfaces/Hit.hpp"
 
 namespace itk::itkpix::endec {
 namespace detail {

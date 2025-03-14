@@ -1,6 +1,7 @@
-#include "EndecCommon.hpp"
+#include "endec/utils.hpp"
 
 namespace itk::itkpix::endec {
+
 int reserved_bits(Options& options) {
     int reserved = 0;
     if (options.enable_id) {
@@ -11,4 +12,5 @@ int reserved_bits(Options& options) {
     }
     return reserved;
 }
+
 }

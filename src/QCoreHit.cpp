@@ -1,5 +1,5 @@
-#include "interfaces/QCoreHit.hpp"
-#include "concepts/DataFmt.hpp"
+#include "endec/QCoreHit.hpp"
+#include "interface/DataFmt.hpp"
 #include <concepts>
 
 namespace itk::itkpix::endec {

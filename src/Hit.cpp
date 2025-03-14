@@ -1,5 +1,5 @@
-#include "interfaces/Hit.hpp"
-#include "concepts/DataFmt.hpp"
+#include "endec/Hit.hpp"
+#include "interface/DataFmt.hpp"
 #include <concepts>
 
 namespace itk::itkpix::endec {

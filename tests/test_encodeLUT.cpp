@@ -1,10 +1,10 @@
-#include "BinaryTree.hpp"
+#include "endec/BinaryTree.hpp"
 #include "ItkpixQCoreEncodingLUT.h"
 #include "catch2/catch_test_macros.hpp"
 
 TEST_CASE("Compare to YARR encoding LUT", "[YARR LUT]") {
   using namespace itk::itkpix::endec;
-  
+
   for (int i = 0; i < (1 << 16); i++) {
     uint32_t hitmap1 = 0;
     uint32_t len1 = BinaryTreeLUT::encode(i, hitmap1);

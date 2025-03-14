@@ -1,0 +1,91 @@
+// Data Formats for ITkPix
+// as taken from https://gitlab.cern.ch/orion/interfaces/itk-daq
+
+/*!
+ *  @file outcallback.hpp
+ *  @brief Interfaces for ITkPix encoder output callback.
+ */
+#pragma once
+
+#include <cstdint>
+
+namespace itk::itkpix::endec {
+
+/**
+ * @struct OutputError
+ * @brief Callback on event decoding error.
+ */
+struct OutputError {
+
+  /// @brief Encoding errors.
+  enum error_t {
+    UNDEFINED         = 0, ///< undefined
+    QCOL_RANGE_ERROR  = 1, ///< qcol out of range
+    QROW_RANGE_ERROR  = 2, ///< qrow out of range
+    QROW_ORDER_ERROR  = 3, ///< incorrect order of qrow
+    WRONG_STATE_ERROR = 4, ///< wrong state
+    TOT_NOHIT_ERROR   = 5  ///< appeared "no hit" ToT = 0xF, which should never appear
+  };
+
+  error_t code; ///< error code
+  uint8_t qcol; ///< error qcol
+  uint8_t qrow; ///< error qrow
+
+};
+
+namespace intf {
+
+/**
+ * @class OutputCallback
+ * @brief Callback interface for output.
+ */
+class OutputCallback {
+public:
+  /// @brief Destructor.
+  virtual ~OutputCallback() = default;
+
+  /// @brief Create a new stream and start a new event
+  virtual void out_init() = 0;
+
+  /// @brief Complete the event and start the next one.
+  /// @param nbits - number of output bits of the completed event.
+  virtual void out_next(uint8_t nbits) = 0;
+
+  /// @brief Complete the event and finalize the stream.
+  /// @param nbits - number of output bits of the last event,
+  /// all padding bits are filled with zeroes.
+  virtual void out_done(uint8_t nbits) = 0;
+
+  /// @brief Output 64-bit data word for current event.
+  /// @param data - 64 bit data frame
+  virtual void out_data(uint64_t data) = 0;
+
+
+  /// @brief Callback on encoding error.
+  /// @param error - event error
+  /// @return - feedback on error, 0 - continue decoding, 1 - drop the rest of the event
+  virtual uint8_t on_error(OutputError error) = 0;
+};
+
+} // intf
+
+namespace concepts {
+
+template<typename T>
+concept OutputCallback =
+  std::destructible<T> and
+  requires(T self, uint8_t tag) {
+    { self.out_init(tag) } -> std::same_as<void>;
+    { self.out_next(tag) } -> std::same_as<void>;
+    { self.out_done() } -> std::same_as<void>;
+  } and
+  requires(T self, uint64_t data) {
+    { self.out_data(data) } -> std::same_as<void>;
+  } and
+  requires(T self, OutputError error) {
+    { self.on_error(error) } -> std::same_as<uint8_t>;
+  };
+
+} // concepts
+
+} // itk::itkpix::encoder

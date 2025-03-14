@@ -7,14 +7,14 @@
 #include <iostream>
 #include <type_traits>
 
-#include "BinaryTree.hpp"
-#include "Bitstream.hpp"
-#include "EndecCommon.hpp"
-#include "interfaces/DataBuffer.hpp"
-#include "interfaces/DecoderOutput.hpp"
-#include "interfaces/Hit.hpp"
-#include "interfaces/ItkChip.hpp"
-#include "interfaces/Options.hpp"
+#include "concepts/DataBuffer.hpp"
+#include "concepts/DecoderOutput.hpp"
+#include "endec/BinaryTree.hpp"
+#include "endec/Bitstream.hpp"
+#include "endec/utils.hpp"
+#include "endec/Hit.hpp"
+#include "endec/ItkChip.hpp"
+#include "endec/Options.hpp"
 #include "print_utils.hpp"
 [[maybe_unused]] static inline print<false> logger;
 namespace itk::itkpix::endec {

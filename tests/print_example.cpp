@@ -1,12 +1,12 @@
 #include <chrono>
 
-#include "Decoder.hpp"
-#include "Encoder.hpp"
-#include "HistogramOutput.hpp"
-#include "HitMapGenerator.hpp"
-#include "MemoryWrapper.hpp"
-#include "interfaces/HitMap.hpp"
-#include "interfaces/Options.hpp"
+#include "endec/Decoder.hpp"
+#include "endec/Encoder.hpp"
+#include "endec/HistogramOutput.hpp"
+#include "endec/HitMapGenerator.hpp"
+#include "endec/MemoryWrapper.hpp"
+#include "endec/HitMap.hpp"
+#include "endec/Options.hpp"
 
 using namespace itk::itkpix::endec;
 

@@ -3,9 +3,8 @@
 #include <cstdint>
 #include <random>
 
-#include "interfaces/ItkChip.hpp"
-#include "interfaces/Hit.hpp"
-#include "interfaces/EventDataOutput.hpp"
+#include "endec/ItkChip.hpp"
+#include "endec/Hit.hpp"
 
 namespace itk::itkpix::endec {
 namespace detail {

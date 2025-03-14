@@ -1,8 +1,14 @@
 #pragma once
-#include "interfaces/Event.hpp"
-#include "interfaces/HitMap.hpp"
+
+#include "endec/Event.hpp"
+#include "endec/HitMap.hpp"
+#include "endec/Options.hpp"
+
 namespace itk::itkpix::endec {
-static inline Event from_hitmap(HitMap const &hitmap) {
+
+int reserved_bits(Options& options);
+
+inline Event from_hitmap(HitMap const &hitmap) {
   Event result;
   ItkChip::iterate_by_q_core([&hitmap, &result](uint16_t col, uint16_t row) mutable {
     auto tot = hitmap(col, row);
@@ -10,7 +16,8 @@ static inline Event from_hitmap(HitMap const &hitmap) {
   });
   return result;
 }
-static inline HitMap from_event(Event const &event) {
+
+inline HitMap from_event(Event const &event) {
   HitMap result;
   for (auto const &e : event.hits) {
     result.add_hit({e.col, e.row, e.tot});

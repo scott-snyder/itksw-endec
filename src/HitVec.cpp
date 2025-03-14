@@ -1,5 +1,5 @@
-#include "interfaces/HitVec.hpp"
-#include "concepts/DataFmt.hpp"
+#include "endec/HitVec.hpp"
+#include "interface/DataFmt.hpp"
 
 namespace itk::itkpix::endec {
     HitVec::HitVec(const HitMap& hmap) {

@@ -2,8 +2,9 @@
 
 #include <cstdint>
 
-#include "interfaces/HitMap.hpp"
-#include "interfaces/ItkChip.hpp"
+#include "endec/HitMap.hpp"
+#include "endec/ItkChip.hpp"
+
 namespace itk::itkpix::endec {
 
 class HistogramOutput {

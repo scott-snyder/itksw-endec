@@ -4,12 +4,11 @@
 #include <random>
 #include <vector>
 
-#include "BinaryTree.hpp"
-#include "EndecCommon.hpp"
-#include "Bitstream.hpp"
-#include "interfaces/HitMap.hpp"
-#include "interfaces/ItkChip.hpp"
-#include "interfaces/Options.hpp"
+#include "endec/BinaryTree.hpp"
+#include "endec/Bitstream.hpp"
+#include "endec/HitMap.hpp"
+#include "endec/ItkChip.hpp"
+#include "endec/Options.hpp"
 
 namespace itk::itkpix::endec {
 

@@ -1,4 +1,4 @@
-#include "BinaryTree.hpp"
+#include "endec/BinaryTree.hpp"
 
 namespace itk::itkpix::endec {
 

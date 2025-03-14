@@ -1,9 +1,9 @@
 #define CATCH_CONFIG_MAIN
 
 #include "catch2/catch_test_macros.hpp"
-#include "interfaces/Event.hpp"
-#include "interfaces/HitMap.hpp"
-#include "interfaces/utils.hpp"
+#include "endec/Event.hpp"
+#include "endec/HitMap.hpp"
+#include "endec/utils.hpp"
 #include <iostream>
 
 using namespace itk::itkpix::endec;

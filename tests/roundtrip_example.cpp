@@ -1,11 +1,11 @@
 #include <chrono>
 
-#include "Decoder.hpp"
-#include "Encoder.hpp"
-#include "HistogramOutput.hpp"
-#include "HitMapGenerator.hpp"
-#include "MemoryWrapper.hpp"
-#include "interfaces/Options.hpp"
+#include "endec/Decoder.hpp"
+#include "endec/Encoder.hpp"
+#include "endec/HistogramOutput.hpp"
+#include "endec/HitMapGenerator.hpp"
+#include "endec/MemoryWrapper.hpp"
+#include "endec/Options.hpp"
 #include <tuple>
 #include <bit>
 
