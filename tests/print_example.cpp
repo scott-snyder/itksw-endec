@@ -6,7 +6,6 @@
 #include "endec/HitMapGenerator.hpp"
 #include "endec/MemoryWrapper.hpp"
 #include "endec/HitMap.hpp"
-#include "endec/Options.hpp"
 
 using namespace itk::itkpix::endec;
 

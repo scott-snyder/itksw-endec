@@ -8,7 +8,7 @@
 #include "endec/Bitstream.hpp"
 #include "endec/HitMap.hpp"
 #include "endec/ItkChip.hpp"
-#include "endec/Options.hpp"
+#include "endec/EncoderOptions.hpp"
 
 namespace itk::itkpix::endec {
 
@@ -21,11 +21,11 @@ using BitSreamVectorWriter = BitStreamWriter<std::vector<uint64_t>>;
 template <typename Writer = BitSreamVectorWriter, typename ChipTraits = ItkChip>
 class Encoder : public ChipTraits {
  public:
-  explicit Encoder(Writer::buffer_type *data, Options options = Options{})
-      : data_(data), writer_(*data, reserved_bits(options)), opts_{options} {}
+  explicit Encoder(Writer::buffer_type *data, EncoderOptions options = EncoderOptions{})
+      : data_(data), writer_(*data, reserved_bits(options.base)), opts_{options} {}
   void new_stream(Writer::buffer_type *data) {
     data_ = data;
-    writer_ = Writer(*data, reserved_bits(opts_));
+    writer_ = Writer(*data, reserved_bits(opts_.base));
   }
   bool add_event(uint8_t tag, HitMap const &hitmap, bool last = false) {
     if (opts_.enable_tag) {
@@ -40,7 +40,7 @@ class Encoder : public ChipTraits {
     encode_event(hitmap);
     currEvent_++;
     if (currEvent_ == opts_.events || last) {
-      if (opts_.enable_id) writer_.setHeaders(opts_.chip_id);
+      if (opts_.base.en_chip_id) writer_.setHeaders(opts_.chip_id);
       currEvent_ = 0;
       return false;
     }
@@ -80,14 +80,14 @@ class Encoder : public ChipTraits {
           i++;
         }
       }
-      if (opts_.compress_hitmap) {
+      if (!opts_.base.raw_hitmap) {
         uint32_t encoded;
         auto len = BinaryTreeLUT::encode(lut_index, encoded);
         writer_.write(encoded>>(30-len), len);
       } else {
         writer_.write(lut_index, 16);
       }
-      if (!opts_.enable_tot) return;
+      if (opts_.base.drop_tot) return;
       for (i = 0; i < hits; i++) {
         writer_.write(tots[i], 4);
       }
@@ -122,7 +122,7 @@ class Encoder : public ChipTraits {
   Writer writer_;
   Writer::buffer_type *data_{};
   uint32_t currEvent_{};
-  Options opts_{};
+  EncoderOptions opts_{};
 };
 }
 using Encoder = detail::Encoder<>;

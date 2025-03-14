@@ -2,7 +2,7 @@
 
 #include "endec/Event.hpp"
 #include "endec/HitMap.hpp"
-#include "endec/Options.hpp"
+#include "interface/options.hpp"
 
 namespace itk::itkpix::endec {
 

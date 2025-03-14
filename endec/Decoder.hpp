@@ -14,8 +14,9 @@
 #include "endec/utils.hpp"
 #include "endec/Hit.hpp"
 #include "endec/ItkChip.hpp"
-#include "endec/Options.hpp"
+#include "endec/DecoderOptions.hpp"
 #include "print_utils.hpp"
+
 [[maybe_unused]] static inline print<false> logger;
 namespace itk::itkpix::endec {
 
@@ -26,14 +27,14 @@ namespace itk::itkpix::endec {
  * @tparam OutPut The type of output processor
  * @tparam Opts Decoder options
  */
-template <itk::itkpix::endec::DataBuffer T, itk::itkpix::endec::DecoderOutput<Hit> OutPut,
+template <DataBuffer T, DecoderOutput<Hit> OutPut,
           bool EnableLogging = false>
 class StreamDecoder {
   static inline print<EnableLogging> logger;
 
  public:
-  StreamDecoder(T const &data_, OutPut &proc, Options options = Options())
-      : data(data_, reserved_bits(options)), out(proc), options_(options) {}
+  StreamDecoder(T const &data_, OutPut &proc, DecoderOptions options = DecoderOptions())
+      : data(data_, reserved_bits(options.base)), out(proc), options_(options) {}
 
   ~StreamDecoder() = default;
 
@@ -140,6 +141,6 @@ class StreamDecoder {
 
   BitStreamReader<T> data;
   OutPut &out;
-  const Options options_{};
+  const DecoderOptions options_{};
 };
 }

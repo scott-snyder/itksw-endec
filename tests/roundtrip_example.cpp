@@ -5,7 +5,6 @@
 #include "endec/HistogramOutput.hpp"
 #include "endec/HitMapGenerator.hpp"
 #include "endec/MemoryWrapper.hpp"
-#include "endec/Options.hpp"
 #include <tuple>
 #include <bit>
 
