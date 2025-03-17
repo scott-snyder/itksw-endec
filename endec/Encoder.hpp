@@ -21,14 +21,18 @@ using BitSreamVectorWriter = BitStreamWriter<std::vector<uint64_t>>;
 template <typename Writer = BitSreamVectorWriter, typename ChipTraits = ItkChip>
 class Encoder : public ChipTraits {
  public:
-  explicit Encoder(Writer::buffer_type *data, EncoderOptions options = EncoderOptions{})
-      : data_(data), writer_(*data, reserved_bits(options.base)), opts_{options} {}
+  explicit Encoder(Writer::buffer_type *data, Options options = Options{}, int n_events=1)
+      : data_(data)
+      , writer_(*data, reserved_bits(options))
+      , opts_{options}
+      , enc_opts_()
+      , n_events_(n_events) {}
   void new_stream(Writer::buffer_type *data) {
     data_ = data;
-    writer_ = Writer(*data, reserved_bits(opts_.base));
+    writer_ = Writer(*data, reserved_bits(opts_));
   }
   bool add_event(uint8_t tag, HitMap const &hitmap, bool last = false) {
-    if (opts_.enable_tag) {
+    if (enc_opts_.enable_tag) {
       if (currEvent_ == 0) {
         writer_.write(tag, 8);
       } else {
@@ -39,8 +43,8 @@ class Encoder : public ChipTraits {
     }
     encode_event(hitmap);
     currEvent_++;
-    if (currEvent_ == opts_.events || last) {
-      if (opts_.base.en_chip_id) writer_.setHeaders(opts_.chip_id);
+    if (currEvent_ == n_events_ || last) {
+      if (opts_.en_chip_id) writer_.setHeaders(enc_opts_.chip_id);
       currEvent_ = 0;
       return false;
     }
@@ -80,14 +84,14 @@ class Encoder : public ChipTraits {
           i++;
         }
       }
-      if (!opts_.base.raw_hitmap) {
+      if (!opts_.raw_hitmap) {
         uint32_t encoded;
         auto len = BinaryTreeLUT::encode(lut_index, encoded);
         writer_.write(encoded>>(30-len), len);
       } else {
         writer_.write(lut_index, 16);
       }
-      if (opts_.base.drop_tot) return;
+      if (opts_.drop_tot) return;
       for (i = 0; i < hits; i++) {
         writer_.write(tots[i], 4);
       }
@@ -122,7 +126,9 @@ class Encoder : public ChipTraits {
   Writer writer_;
   Writer::buffer_type *data_{};
   uint32_t currEvent_{};
-  EncoderOptions opts_{};
+  Options opts_{};
+  EncoderOptions enc_opts_{};
+  int n_events_;
 };
 }
 using Encoder = detail::Encoder<>;

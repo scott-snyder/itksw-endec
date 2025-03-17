@@ -1,0 +1,141 @@
+#include "endec/EncCore.hpp"
+
+#include "interface/enccore.hpp"
+#include "endec/utils.hpp"
+
+namespace itk::itkpix::endec {
+
+EncCore::EncCore
+    ( Options opt
+    , EncCore::OutputCallback& cb)
+    : opt_(opt), cb_(cb), enc_opt_{}
+    , reserved_bits_(reserved_bits(opt))
+    , enc_stream_(opt, this)
+    {}
+
+EncCore::EncCore
+    ( Options opt
+    , EncCore::OutputCallback& cb
+    , EncoderOptions enc_opt)
+    : opt_(opt), cb_(cb), enc_opt_{enc_opt}
+    , reserved_bits_(reserved_bits(opt))
+    , enc_stream_(opt, this, enc_opt.enable_tag)
+    {}
+
+// Interface methods
+
+void EncCore::initialize() {
+    es_ = false;
+    ns_ = false;
+    clear_buffer();
+    cb_.out_init();
+    enc_stream_.initialize();
+}
+
+void EncCore::finalize() {
+    enc_stream_.finalize();
+    bool needs_filler = bits_left() < 6 && !opt_.en_eos;
+    flush_buffer();
+    // Add filler frame
+    if (needs_filler) {
+        flush_buffer();
+    }
+    cb_.out_done();
+}
+
+void EncCore::evt_init(uint8_t tag) {
+    enc_stream_.evt_init(tag);    
+}
+
+void EncCore::evt_next(uint8_t tag) {
+    enc_stream_.evt_next(tag);
+}
+
+void EncCore::evt_done() {
+    enc_stream_.evt_done();
+}
+
+void EncCore::add_hit(uint16_t col, uint16_t row, uint16_t tot) {
+    enc_stream_.add_hit(col, row, tot);
+}
+
+void EncCore::add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
+    enc_stream_.add_hmap(qcol, qrow, hmap, tots);
+}
+
+void EncCore::add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
+    enc_stream_.add_qcore(qcol, qrow, qtot);
+}
+
+// Private
+
+void EncCore::stream_init() {
+    ns_ = true; // cleared when next frame is finished
+}
+
+void EncCore::stream_done() {
+    es_ = true; // cleared when next frame is finished
+}
+
+void EncCore::stream_bits(uint64_t bits, uint8_t num) {
+    push_token(bits, num);
+}
+
+uint8_t EncCore::on_error(OutputError error) {
+    return cb_.on_error(error);
+}
+
+// Buffer related stuff
+
+void EncCore::clear_buffer() {
+    buf_ = 0;
+    buf_used_ = reserved_bits_;
+}
+
+void EncCore::push_token(uint64_t token, int bits) {
+    while (bits > bits_left()) {
+        int left = bits_left();
+        uint64_t partial = token & mask(left);
+        push_partial(partial, left);
+        token = token >> left;
+        bits -= left;
+    }
+    push_partial(token, bits);
+}
+
+void EncCore::push_partial(uint64_t token, int bits) {
+    int shift = bits_left() - bits;
+    assert(shift >= 0);
+    buf_ = buf_ | (token << shift);
+    buf_used_ += bits;
+    if (bits_left() == 0) {
+        flush_buffer();
+    }
+}
+
+void EncCore::flush_buffer() {
+    // Build header
+    int header_size = 0;
+    uint64_t header = 0;
+    if (opt_.en_eos) {
+        header_size += 1;
+        if (enc_opt_.rd53b_not_rd53c) { // Use NS, not ES
+            header |= (ns_ ? 1UL : 0UL) << 63;
+        }
+        else {
+            header |= (es_ ? 1UL : 0UL) << 63;
+        }
+    }
+    es_ = false;
+    ns_ = false;
+    if (opt_.en_chip_id) {
+        header |= enc_opt_.chip_id << (64 - 2 - header_size);
+    }
+
+    cb_.out_data(header | buf_);
+    clear_buffer();
+}
+
+static_assert(concepts::EncCore<EncCore>);
+
+}  // namespace itk::itkpix::endec

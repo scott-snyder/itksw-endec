@@ -15,14 +15,16 @@ FetchContent_MakeAvailable(Catch2)
 # find_package(Catch2 3 REQUIRED)
 
 
-add_compile_options(-std=c++20 -O3 -mtune=skylake -march=skylake -mavx2)
+# add_compile_options(-std=c++20 -O3 -mtune=skylake -march=skylake -mavx2)
+add_compile_options(-std=c++20 -g)
 
 # Define the library part
-file(GLOB_RECURSE CODEC_SOURCES src/*.cpp)
+file(GLOB CODEC_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
 add_library(codec_library ${CODEC_SOURCES})
 
 add_executable(roundtrip_example tests/roundtrip_example.cpp)
 add_executable(print_example tests/print_example.cpp)
+add_executable(enccore_example tests/enccore_example.cpp)
 add_executable(test_all
         tests/test_HitMap.cpp
         tests/test_encodeLUT.cpp
@@ -32,9 +34,11 @@ add_executable(test_all
 target_link_libraries(test_all PRIVATE Catch2::Catch2WithMain codec_library)
 target_link_libraries(roundtrip_example PRIVATE codec_library)
 target_link_libraries(print_example PRIVATE codec_library)
+target_link_libraries(enccore_example PRIVATE codec_library)
 target_include_directories(test_all PRIVATE ${CMAKE_SOURCE_DIR})
 target_include_directories(roundtrip_example PRIVATE ${CMAKE_SOURCE_DIR})
 target_include_directories(print_example PRIVATE ${CMAKE_SOURCE_DIR})
+target_include_directories(enccore_example PRIVATE ${CMAKE_SOURCE_DIR})
 
 include_directories(.)
 include(CTest)

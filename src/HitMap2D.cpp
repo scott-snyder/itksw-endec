@@ -1,6 +1,7 @@
 #include "endec/HitMap.hpp"
 #include "interface/DataFmt.hpp"
 #include "endec/HitVec.hpp"
+#include "endec/utils.hpp"
 #include <concepts>
 
 namespace itk::itkpix::endec {
@@ -43,10 +44,10 @@ uint64_t HitMap2D::get_qcore(uint16_t qcol, uint16_t qrow) {
     auto qtot = 0;
     for (int col_off = 0; col_off < 8; col_off++) {
         for (int row_off = 0; row_off < 2; row_off++) {
-            int col = qcol*8 + col_off;
-            int row = qrow*2 + row_off;
+            int col, row;
+            std::tie(col, row) = qcore_to_global(qcol, qrow, col_off, row_off);
             auto tot = get_hit(col, row);
-            qtot = qtot | (tot << ((col_off + row_off*8)*4));
+            qtot = qtot_set_hit(qtot, col_off, row_off, tot);
         }
     }
     return qtot;
@@ -55,8 +56,10 @@ uint64_t HitMap2D::get_qcore(uint16_t qcol, uint16_t qrow) {
 void HitMap2D::set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
     for (int col_off = 0; col_off < 8; col_off++) {
         for (int row_off = 0; row_off < 2; row_off++) {
-            auto tot = (qtot >> ((col_off + row_off*8)*4)) & 0xf;
-            set_hit(qcol*8 + col_off, qrow*2 + row_off, tot);
+            int col, row;
+            std::tie(col, row) = qcore_to_global(qcol, qrow, col_off, row_off);
+            auto tot = qtot_get_hit(qtot, col_off, row_off);
+            set_hit(col, row, tot);
         }
     }
 }
@@ -72,11 +75,15 @@ HitSum2D::sum_t HitSum2D::get_sum(uint16_t col, uint16_t row) {
     return this->operator()(col, row);
 }
 
-void HitSum2D::add_qcore(uint16_t col, uint16_t row, uint16_t hitmap) {
+void HitSum2D::add_qcore(uint16_t qcol, uint16_t qrow, uint16_t hitmap) {
     for (int col_off = 0; col_off < 8; col_off++) {
         for (int row_off = 0; row_off < 2; row_off++) {
-            auto hit = (hitmap >> (col_off + row_off*8)) & 0b1;
-            this->operator()(col*8 + col_off, row*2 + row_off) += 1;
+            int col, row;
+            std::tie(col, row) = qcore_to_global(qcol, qrow, col_off, row_off);
+            int index = qcore_offset_to_index(col_off, row_off);
+            if ((hitmap >> index) & 1 != 0) {
+                this->operator()(col, row) += 1;
+            }
         }
     }
 }

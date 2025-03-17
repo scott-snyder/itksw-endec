@@ -1,0 +1,78 @@
+#include "endec/EncCore.hpp"
+#include "endec/EncStream.hpp"
+#include "interface/outcallback.hpp"
+
+#include "endec/Decoder.hpp"
+#include "endec/HistogramOutput.hpp"
+#include "endec/MemoryWrapper.hpp"
+
+#include <iostream>
+#include <vector>
+
+using namespace itk::itkpix::endec;
+
+class DummyCallback : public intf::OutputCallback {
+  void out_init() {
+    printf("> out_init\n");
+  }
+  void out_done() {
+    printf("> out_done\n");
+  }
+  void out_data(uint64_t data) {
+    frames.push_back(data);
+    printf("> out_data(0x%016lx)\n", data);
+  }
+  uint8_t on_error(OutputError error) {
+    printf("> on_error\n");
+    return 0;
+  }
+
+public:
+
+  std::vector<uint64_t> frames;
+};
+
+class DummyStreamCallback : public intf::StreamCallback {
+  void stream_init() {
+    printf("> stream_init\n");
+  }
+  void stream_done() {
+    printf("> stream_done\n");
+  }
+  void stream_bits(uint64_t data, uint8_t num) {
+    printf("> out_data(0x%016lx, %d)\n", data, num);
+  }
+  uint8_t on_error(OutputError error) {
+    printf("> on_error\n");
+    return 0;
+  }
+};
+
+int main() {
+  Options opt;
+  opt.en_chip_id = false;
+  EncoderOptions enc_opt{.rd53b_not_rd53c = true};
+  DummyCallback cb;
+  EncCore core(opt, cb, enc_opt);
+  // DummyStreamCallback cb;
+  // EncStream core(opt, &cb);
+  core.initialize();
+  core.evt_init(1); // tag 1
+  core.add_hit(0, 0, 0x5);
+  core.evt_done();
+  core.evt_next(2); // tag 2
+  core.add_hit(0, 0, 0x5);
+  core.evt_done();
+  core.finalize();
+  
+  // Try decode
+  auto stream = cb.frames;
+  MemWrapper<uint64_t> mem(stream.data(), stream.size());
+  HitMap output;
+  StreamDecoder<MemWrapper<uint64_t>, HitMap, true> decoder(mem, output, opt);
+  decoder.decode();
+  std::cout << std::endl;
+
+  return 0;
+}
+

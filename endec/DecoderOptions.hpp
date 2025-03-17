@@ -5,7 +5,6 @@
 namespace itk::itkpix::endec {
 
   struct DecoderOptions {
-    Options base;
     bool enable_tag = true;
   };
 

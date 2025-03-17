@@ -33,8 +33,11 @@ class StreamDecoder {
   static inline print<EnableLogging> logger;
 
  public:
-  StreamDecoder(T const &data_, OutPut &proc, DecoderOptions options = DecoderOptions())
-      : data(data_, reserved_bits(options.base)), out(proc), options_(options) {}
+  StreamDecoder(T const &data_, OutPut &proc, Options options = Options())
+      : data(data_, reserved_bits(options))
+      , out(proc)
+      , options_(options) 
+      , dec_options_() {}
 
   ~StreamDecoder() = default;
 
@@ -109,7 +112,7 @@ class StreamDecoder {
       return result;
     };
     bool result;
-    if (options_.enable_tag){
+    if (dec_options_.enable_tag){
       std::tie(result, tag) = data.fetch(8);
       logger.tag(tag);
       out.start_event(tag);
@@ -141,6 +144,7 @@ class StreamDecoder {
 
   BitStreamReader<T> data;
   OutPut &out;
-  const DecoderOptions options_{};
+  const Options options_{};
+  const DecoderOptions dec_options_{};
 };
 }

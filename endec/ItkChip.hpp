@@ -35,4 +35,4 @@ struct ItkChip {
     }
   }
 };
-}  // namespace itkpix::frontend
+}

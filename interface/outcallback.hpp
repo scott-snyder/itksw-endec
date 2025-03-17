@@ -8,6 +8,7 @@
 #pragma once
 
 #include <cstdint>
+#include <concepts>
 
 namespace itk::itkpix::endec {
 
@@ -44,26 +45,28 @@ public:
   /// @brief Destructor.
   virtual ~OutputCallback() = default;
 
-  /// @brief Create a new stream and start a new event
+  /// @brief Mark start of stream
   virtual void out_init() = 0;
 
-  /// @brief Complete the event and start the next one.
-  /// @param nbits - number of output bits of the completed event.
-  virtual void out_next(uint8_t nbits) = 0;
-
-  /// @brief Complete the event and finalize the stream.
-  /// @param nbits - number of output bits of the last event,
-  /// all padding bits are filled with zeroes.
-  virtual void out_done(uint8_t nbits) = 0;
+  /// @brief Finalize the stream
+  virtual void out_done() = 0;
 
   /// @brief Output 64-bit data word for current event.
   /// @param data - 64 bit data frame
   virtual void out_data(uint64_t data) = 0;
 
-
   /// @brief Callback on encoding error.
   /// @param error - event error
   /// @return - feedback on error, 0 - continue decoding, 1 - drop the rest of the event
+  virtual uint8_t on_error(OutputError error) = 0;
+};
+
+class StreamCallback {
+public:
+  virtual ~StreamCallback() = default;
+  virtual void stream_init() = 0;
+  virtual void stream_done() = 0;
+  virtual void stream_bits(uint64_t bits, uint8_t num) = 0;
   virtual uint8_t on_error(OutputError error) = 0;
 };
 
@@ -81,6 +84,20 @@ concept OutputCallback =
   } and
   requires(T self, uint64_t data) {
     { self.out_data(data) } -> std::same_as<void>;
+  } and
+  requires(T self, OutputError error) {
+    { self.on_error(error) } -> std::same_as<uint8_t>;
+  };
+
+template<typename T>
+concept StreamCallback =
+  std::destructible<T> and
+  requires(T self) {
+    { self.stream_init() } -> std::same_as<void>;
+    { self.stream_done() } -> std::same_as<void>;
+  } and
+  requires(T self, uint64_t data, uint8_t num) {
+    { self.stream_bits(data, num) } -> std::same_as<void>;
   } and
   requires(T self, OutputError error) {
     { self.on_error(error) } -> std::same_as<uint8_t>;

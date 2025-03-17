@@ -1,28 +1,76 @@
 #pragma once
 
-#include "endec/Event.hpp"
-#include "endec/HitMap.hpp"
+#include "endec/ItkChip.hpp"
 #include "interface/options.hpp"
+
+#include <tuple>
+#include <cstdint>
 
 namespace itk::itkpix::endec {
 
-int reserved_bits(Options& options);
+constexpr uint8_t ZERO_TOT = 0xf;
+constexpr uint64_t QCORE_ZERO_TOT = ~0;
 
-inline Event from_hitmap(HitMap const &hitmap) {
-  Event result;
-  ItkChip::iterate_by_q_core([&hitmap, &result](uint16_t col, uint16_t row) mutable {
-    auto tot = hitmap(col, row);
-    if (tot > 0) result.add_hit({col, row, tot});
-  });
-  return result;
+inline int reserved_bits(Options& options) {
+  int reserved = 0;
+  if (options.en_chip_id) {
+      reserved += 2;
+  }
+  if (options.en_eos) {
+      reserved += 1;
+  }
+  return reserved;
 }
 
-inline HitMap from_event(Event const &event) {
-  HitMap result;
-  for (auto const &e : event.hits) {
-    result.add_hit({e.col, e.row, e.tot});
+inline uint64_t mask(int N) {
+  return (1 << N) - 1;
+}
+
+// Global coordinates to qcol, qrow, qcol_off, qrow_off
+inline std::tuple<int, int, int, int> global_to_qcore(int col, int row) {
+  int qcol = col / ItkChip::nColInCCol;
+  int qrow = row / ItkChip::nRowInQRow;
+  int qcol_off = col % ItkChip::nColInCCol;
+  int qrow_off = row % ItkChip::nRowInQRow;
+  return {qcol, qrow, qcol_off, qrow_off};
+}
+
+// qcol, qrow, qcol_off, qrow_off to col, row
+inline std::tuple<int, int> qcore_to_global(int qcol, int qrow, int qcol_off, int qrow_off) {
+  int col = qcol * ItkChip::nColInCCol + qcol_off;
+  int row = qrow * ItkChip::nRowInQRow + qrow_off;
+  return {col, row};
+}
+
+inline int qcore_offset_to_index(int qcol_off, int qrow_off) {
+  return qcol_off + qrow_off * ItkChip::nColInCCol;
+}
+
+// Returns qcol_off, qrow_off
+inline std::tuple<int, int> qcore_index_to_offset(int index) {
+  int row_off = index / ItkChip::nColInCCol;
+  int col_off = index % ItkChip::nColInCCol;
+  return {col_off, row_off};
+}
+
+inline uint64_t qtot_set_hit(uint64_t qtot, int col_off, int row_off, uint8_t tot) {
+  int index_shift = qcore_offset_to_index(col_off, row_off)*4;
+  qtot = qtot & ~(0xf << index_shift); // clear space
+  return qtot | (tot & 0xf) << index_shift;
+}
+
+inline uint8_t qtot_get_hit(uint64_t qtot, int col_off, int row_off) {
+  return (qtot >> (qcore_offset_to_index(col_off, row_off)*4)) & 0xf;
+}
+
+inline int hitmap_count_hits(uint16_t hitmap) {
+  int cnt = 0;
+  for (int i = 0; i < 16; i++) {
+    if ((hitmap >> i) & 1 == 1) {
+      cnt ++;
+    }
   }
-  return result;
+  return cnt;
 }
 
 }
