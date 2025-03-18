@@ -56,13 +56,23 @@ int main() {
   EncCore core(opt, cb, enc_opt);
   // DummyStreamCallback cb;
   // EncStream core(opt, &cb);
+  // core.initialize();
+  // core.evt_init(1); // tag 1
+  // core.add_hit(0, 0, 0x5);
+  // core.evt_done();
+  // core.evt_next(2); // tag 2
+  // core.add_hit(0, 0, 0x5);
+  // core.evt_done();
+  // core.finalize();
+
   core.initialize();
-  core.evt_init(1); // tag 1
-  core.add_hit(0, 0, 0x5);
-  core.evt_done();
-  core.evt_next(2); // tag 2
-  core.add_hit(0, 0, 0x5);
-  core.evt_done();
+  core.evt_init(1);
+  std::vector<Hit> hits =
+    {{346, 104, 1}, {347, 104, 2}, {395, 92, 3},
+    {395, 91, 4},  {396, 91, 5},  {396, 92, 6}};
+  for (auto& hit : hits) {
+    core.add_hit(hit.get_col(), hit.get_row(), hit.get_tot());
+  }
   core.finalize();
   
   // Try decode

@@ -7,29 +7,29 @@
 
 namespace itk::itkpix::endec {
 
-EncStream::EncStream(Options opt, EncStream::OutputCallback* cb, bool enable_tag)
+EncStream::EncStream(Options opt, EncStream::OutputCallback& cb, bool enable_tag)
     : opt_(opt), cb_(cb), enable_tag_{enable_tag} {}
 
-EncStream::EncStream(Options opt, EncStream::OutputCallback* cb)
+EncStream::EncStream(Options opt, EncStream::OutputCallback& cb)
     : opt_(opt), cb_(cb), enable_tag_{true} {}
 
 // Interface methods
 
 void EncStream::initialize() {
-    cb_->stream_init();
+    cb_.stream_init();
     reset_state();
 }
 
 void EncStream::finalize() {
-    cb_->stream_done();
+    cb_.stream_done();
 }
 
 void EncStream::evt_init(uint8_t tag) {
-    cb_->stream_bits(tag, 8);
+    cb_.stream_bits(tag, 8);
 }
 
 void EncStream::evt_next(uint8_t tag) {
-    cb_->stream_bits(0x700 | tag, 11);
+    cb_.stream_bits(0x700 | tag, 11);
 }
 
 void EncStream::evt_done() {
@@ -86,7 +86,7 @@ void EncStream::reset_state() {
 
 bool EncStream::throw_error(uint8_t qcol, uint8_t qrow, OutputError::error_t code) {
     OutputError err{.code = code, .qcol = qcol, .qrow = qrow};
-    int ret = cb_->on_error(err);
+    int ret = cb_.on_error(err);
     if (ret == 1) { // Drop rest
         return true; // -> Abort
     }
@@ -101,11 +101,13 @@ bool EncStream::throw_error(uint8_t qcol, uint8_t qrow, OutputError::error_t cod
 // This is more or less a consequence of add_hit
 // being part of the interfaces
 void EncStream::add_hit_internal(uint16_t col, uint16_t row, uint16_t tot) {
-    // std::cout << "add_hit_internal(" << col << ", " << row << ", " << tot << ")" << std::endl;
-
     Hit hit(col, row, tot);
     int qcol, qrow, qcol_off, qrow_off;
     std::tie(qcol, qrow, qcol_off, qrow_off) = global_to_qcore(col, row);
+
+    // std::cout << "add_hit_internal(" << col << ", " << row << ", " << tot << ")" << std::endl;
+    // std::cout << "\t" << "qcol=" << qcol+1 << " qrow=" << qrow
+    //     << " qcol_off=" << qcol_off << " qrow_off=" << qrow_off << std::endl;
 
     // Bound checking
     if (qcol < 0 || qcol >= ItkChip::nCCol) {
@@ -138,6 +140,9 @@ void EncStream::add_hit_internal(uint16_t col, uint16_t row, uint16_t tot) {
         current_qcore_ = QCoreHit(hit);
         current_qcore_valid_ = true;
     }
+
+    // printf("- current: %016lx\n", current_qcore_.get_qtot());
+    // printf("- buffer : %016lx\n", buffered_qcore_.get_qtot());
 }
 
 void EncStream::flush_current_qcore() {
@@ -172,12 +177,12 @@ bool EncStream::flush_buffered_qcore(int new_qcol) {
     }
 
     if (last_sent_qcol_ != buffered_qcol) {
-        cb_->stream_bits(buffered_qcol+1, 6);
+        cb_.stream_bits(buffered_qcol+1, 6);
     }
-    cb_->stream_bits(is_last ? 1 : 0, 1);
-    cb_->stream_bits(is_neighbour ? 1 : 0, 1);
+    cb_.stream_bits(is_last ? 1 : 0, 1);
+    cb_.stream_bits(is_neighbour ? 1 : 0, 1);
     if (!is_neighbour) {
-        cb_->stream_bits(buffered_qcore_.get_qrow(), 8);
+        cb_.stream_bits(buffered_qcore_.get_qrow(), 8);
     }
     
     // QCore encoding code adapted from original encoder
@@ -189,22 +194,23 @@ bool EncStream::flush_buffered_qcore(int new_qcol) {
         for (uint32_t pix_col = 0; pix_col < ItkChip::nColInCCol; pix_col++) {
             uint8_t tot = qtot_get_hit(buffered_qcore_.get_qtot(), pix_col, pix_row);
             if (tot != ZERO_TOT) {
-                lut_index |= (0x1 << i);
+                lut_index |= (0x1 << qcore_offset_to_index(pix_col, pix_row));
                 tots[hits++] = tot;
             }
             i++;
         }
     }
+    // std::cout << "LUT INDEX qcore=" << buffered_qcol << "," << buffered_qrow << " " << std::hex << lut_index << std::dec <<std::endl;
     if (!opt_.raw_hitmap) {
         uint32_t encoded;
         auto len = BinaryTreeLUT::encode(lut_index, encoded);
-        cb_->stream_bits(encoded>>(30-len), len);
+        cb_.stream_bits(encoded>>(30-len), len);
     } else {
-        cb_->stream_bits(lut_index, 16);
+        cb_.stream_bits(lut_index, 16);
     }
     if (!opt_.drop_tot) {
         for (int i = 0; i < hits; i++) {
-            cb_->stream_bits(tots[i], 4);
+            cb_.stream_bits(tots[i], 4);
         }
     }
 
@@ -214,6 +220,6 @@ bool EncStream::flush_buffered_qcore(int new_qcol) {
     return true;
 }
 
-// static_assert(concepts::EncCore<EncStream>);
+static_assert(concepts::EncCore<EncStream>);
 
 }  // namespace itk::itkpix::endec

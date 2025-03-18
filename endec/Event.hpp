@@ -4,6 +4,7 @@
 #include "endec/ItkChip.hpp"
 #include "endec/Hit.hpp"
 #include "endec/HitMap.hpp"
+#include "endec/utils.hpp"
 
 #include <cstdint>
 #include <vector>
@@ -38,12 +39,11 @@ using Event = detail::Event<>;
 
 // Copied from utils:
 
-// TODO: ToT definition below is outdated
 inline Event from_hitmap(HitMap const &hitmap) {
   Event result;
   ItkChip::iterate_by_q_core([&hitmap, &result](uint16_t col, uint16_t row) mutable {
     auto tot = hitmap(col, row);
-    if (tot > 0) result.add_hit({col, row, tot});
+    if (tot != ZERO_TOT) result.add_hit({col, row, tot});
   });
   return result;
 }

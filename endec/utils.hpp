@@ -55,8 +55,8 @@ inline std::tuple<int, int> qcore_index_to_offset(int index) {
 
 inline uint64_t qtot_set_hit(uint64_t qtot, int col_off, int row_off, uint8_t tot) {
   int index_shift = qcore_offset_to_index(col_off, row_off)*4;
-  qtot = qtot & ~(0xf << index_shift); // clear space
-  return qtot | (tot & 0xf) << index_shift;
+  qtot = qtot & ~(0xfUL << index_shift); // clear space
+  return qtot | (tot & 0xfUL) << index_shift;
 }
 
 inline uint8_t qtot_get_hit(uint64_t qtot, int col_off, int row_off) {

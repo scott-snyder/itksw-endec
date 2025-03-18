@@ -18,8 +18,8 @@ public:
 
     EncStream() = delete;
     ~EncStream() = default;
-    EncStream(Options opt, OutputCallback* cb);
-    EncStream(Options opt, OutputCallback* cb, bool enable_tag);
+    EncStream(Options opt, OutputCallback& cb);
+    EncStream(Options opt, OutputCallback& cb, bool enable_tag);
 
     void initialize();
     void finalize();
@@ -40,7 +40,7 @@ private:
     bool flush_buffered_qcore(int new_qcol); // return success
 
     Options opt_;
-    OutputCallback* cb_;
+    OutputCallback& cb_;
     bool enable_tag_; // custom setting to drop tag
 
     // Keep track of last qrow

@@ -67,7 +67,7 @@ class Event;
     return (hits()*100) / static_cast<double>(data_.size());
   }
 
- private:
+ protected:
   std::vector<DataType> data_{std::vector<DataType>(Rows * Cols, 0)};
 };
 using HitMapQcore = Map2D<itk::itkpix::endec::ItkChip::nCCol, itk::itkpix::endec::ItkChip::nQRow, uint64_t>;
@@ -78,7 +78,7 @@ class HitVec; // need to declare because of circular dependency HitMap <=> HitVe
 
 class HitMap2D : public detail::Map2D<itk::itkpix::endec::ItkChip::nCol, itk::itkpix::endec::ItkChip::nRow, uint16_t> {
 public:
-  HitMap2D() = default;
+  HitMap2D();
   HitMap2D(const HitVec& hit_vec);
   HitMap2D(const std::vector<QCoreHit>& qcore_vec);
 
@@ -92,6 +92,8 @@ public:
   void set_hit(uint16_t col, uint16_t row, uint16_t tot);
   uint64_t get_qcore(uint16_t qcol, uint16_t qrow);
   void set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot);
+
+  size_t hits();
 };
 
 class HitSum2D : public detail::Map2D<itk::itkpix::endec::ItkChip::nCol, itk::itkpix::endec::ItkChip::nRow, int> {

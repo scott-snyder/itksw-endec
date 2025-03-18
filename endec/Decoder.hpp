@@ -104,7 +104,7 @@ class StreamDecoder {
         uint16_t col = col_base + uint16_t(h[i].first);
         uint16_t row = row_base + uint16_t(h[i].second);
         hit_count--;
-        uint16_t tot = ((tots >> (hit_count * 4)) & 0xf) + 1;
+        uint16_t tot = ((tots >> (hit_count * 4)) & 0xf);
         // hit_cache[i] = {col, row, tot};
         out.add_hit({col, row, tot});
       }

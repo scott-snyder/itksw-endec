@@ -5,15 +5,22 @@
 #include "endec/HistogramOutput.hpp"
 #include "endec/HitMapGenerator.hpp"
 #include "endec/MemoryWrapper.hpp"
+#include "endec/ItkChip.hpp"
+#include "interface/options.hpp"
+#include "endec/EncoderOptions.hpp"
 #include <tuple>
 #include <bit>
 
-constexpr size_t N = 10000;
-itk::itkpix::endec::HitMapGenerator gen(0.2, 42);
-std::vector<itk::itkpix::endec::HitMap> hit_maps(N);
-std::vector<itk::itkpix::endec::HitMap> output(N);
+using namespace itk::itkpix::endec;
+
+constexpr size_t N = 1000;
+HitMapGenerator gen(0.2, 42);
+std::vector<HitMap> hit_maps(N);
+std::vector<HitMap> output(N);
 using EncodedStream = std::vector<uint64_t>;
 std::vector<EncodedStream> streams;
+
+Options opt;
 
 void generate() {
   // generate and encode events
@@ -23,10 +30,13 @@ void generate() {
     gen.generate(hit_maps[i]);
     auto occ = hit_maps[i].occupancy();
     EncodedStream stream;
-    itk::itkpix::endec::Encoder encoder(&stream);
+    Encoder encoder(opt, EncoderOptions{});
+    encoder.set_stream(&stream);
+    encoder.initialize();
+    encoder.encode(0xff, hit_maps[i]);
+    encoder.finalize();
     // add additional word to stream
     stream.push_back(0);
-    encoder.add_event(i&0xff, hit_maps[i], true);
     streams.emplace_back(stream);
   }
   auto end = std::chrono::high_resolution_clock::now();
@@ -38,8 +48,8 @@ void decode() {
   auto start =
       std::chrono::high_resolution_clock::now();
   for (int i = 0; i < N; ++i) {
-    itk::itkpix::endec::MemWrapper<uint64_t> mem(streams[i].data(), streams[i].size());
-    itk::itkpix::endec::StreamDecoder<itk::itkpix::endec::MemWrapper<uint64_t>, itk::itkpix::endec::HitMap> decoder(mem, output[i]);
+    MemWrapper<uint64_t> mem(streams[i].data(), streams[i].size());
+    StreamDecoder<MemWrapper<uint64_t>, HitMap> decoder(mem, output[i], opt);
     decoder.decode();
   }
   auto end = std::chrono::high_resolution_clock::now();
@@ -59,6 +69,14 @@ bool validate() {
   auto start = std::chrono::high_resolution_clock::now();
   bool success = true;
   for (int i = 0; i < N; ++i) {
+    // for (int col = 0; col < ItkChip::nCol; col ++) {
+    //   for (int row = 0; row < ItkChip::nRow; row ++) {
+    //     if (output[i](col, row) != hit_maps[i](col, row)) {
+    //       std::cout << "Failing pixel (" << col << "," << row << "), exp="
+    //         << hit_maps[i](col, row) << " got=" << output[i](col, row) << std::endl;
+    //     }
+    //   }
+    // }
     if (output[i] != hit_maps[i]) {
       std::cout << "Validation failed for hit map #" << i << "\n";
       success = false;

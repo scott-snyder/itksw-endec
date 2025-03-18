@@ -33,7 +33,7 @@ class HitMapGenerator {
   int occupancy_;
   std::mt19937 generator_{seed_};
   std::uniform_int_distribution<uint32_t> hitProb_{0, 1000000};
-  std::uniform_int_distribution<uint8_t> totProb_{1, 15};
+  std::uniform_int_distribution<uint8_t> totProb_{0, 14};
 };
 }
 using HitMapGenerator = detail::HitMapGenerator<>;

@@ -10,7 +10,7 @@
 
 namespace itk::itkpix::endec {
 
-class EncCore : public intf::StreamCallback {
+class EncCore : intf::StreamCallback {
 public:
     using OutputCallback = itk::itkpix::endec::intf::OutputCallback;
 

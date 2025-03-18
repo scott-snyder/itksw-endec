@@ -3,6 +3,8 @@
 #include "interface/enccore.hpp"
 #include "endec/utils.hpp"
 
+#include <iostream>
+
 namespace itk::itkpix::endec {
 
 EncCore::EncCore
@@ -10,7 +12,7 @@ EncCore::EncCore
     , EncCore::OutputCallback& cb)
     : opt_(opt), cb_(cb), enc_opt_{}
     , reserved_bits_(reserved_bits(opt))
-    , enc_stream_(opt, this)
+    , enc_stream_(opt, *this)
     {}
 
 EncCore::EncCore
@@ -19,7 +21,7 @@ EncCore::EncCore
     , EncoderOptions enc_opt)
     : opt_(opt), cb_(cb), enc_opt_{enc_opt}
     , reserved_bits_(reserved_bits(opt))
-    , enc_stream_(opt, this, enc_opt.enable_tag)
+    , enc_stream_(opt, *this, enc_opt.enable_tag)
     {}
 
 // Interface methods
@@ -34,6 +36,7 @@ void EncCore::initialize() {
 
 void EncCore::finalize() {
     enc_stream_.finalize();
+    // std::cout << "Remaining buffer: " << std::hex << buf_ << std::dec << std::endl;
     bool needs_filler = bits_left() < 6 && !opt_.en_eos;
     flush_buffer();
     // Add filler frame
@@ -78,6 +81,12 @@ void EncCore::stream_done() {
 }
 
 void EncCore::stream_bits(uint64_t bits, uint8_t num) {
+    // std::cout << "EncCore> ";
+    // for (int i = num-1; i >= 0; i--) {
+    //     std::cout << ((bits >> i) & 1);
+    // }
+    // std::cout << " [" << std::hex << bits << std::dec << "] " << std::endl;
+    // std::cout << "\t\t" << std::hex << buf_ << std::dec << std::endl;
     push_token(bits, num);
 }
 
@@ -95,9 +104,8 @@ void EncCore::clear_buffer() {
 void EncCore::push_token(uint64_t token, int bits) {
     while (bits > bits_left()) {
         int left = bits_left();
-        uint64_t partial = token & mask(left);
+        uint64_t partial = (token & (mask(left) << (bits-left))) >> (bits-left);
         push_partial(partial, left);
-        token = token >> left;
         bits -= left;
     }
     push_partial(token, bits);

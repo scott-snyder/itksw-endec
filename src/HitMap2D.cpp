@@ -6,13 +6,19 @@
 
 namespace itk::itkpix::endec {
 
+HitMap2D::HitMap2D() {
+    fill_all(ZERO_TOT);
+}
+
 HitMap2D::HitMap2D(const HitVec& hit_vec) {
+    fill_all(ZERO_TOT);
     for (auto hit : hit_vec.hits) {
         add_hit(hit);
     }
 }
 
 HitMap2D::HitMap2D(const std::vector<QCoreHit>& qcore_vec) {
+    fill_all(ZERO_TOT);
     for (auto h : qcore_vec) {
         set_qcore(h.get_qcol(), h.get_qrow(), h.get_qtot());
     }
@@ -62,6 +68,12 @@ void HitMap2D::set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
             set_hit(col, row, tot);
         }
     }
+}
+
+size_t HitMap2D::hits() {
+    size_t counts = 0;
+    for(const auto &d: data_) if(d != ZERO_TOT) counts++;
+    return counts;
 }
 
 static_assert(concepts::HitMap<HitMap2D, HitVec, std::vector<QCoreHit>>);
