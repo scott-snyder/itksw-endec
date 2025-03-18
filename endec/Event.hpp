@@ -10,12 +10,12 @@
 #include <vector>
 #include <iostream>
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 namespace detail {
-using ItkChip = itk::itkpix::endec::ItkChip;
+using ItkChip = itk::itkpix::endec::codec::ItkChip;
 
 template <typename T = std::vector<Hit>>
-  requires itk::itkpix::endec::VectorLike<T, Hit>
+  requires itk::itkpix::endec::codec::VectorLike<T, Hit>
 struct Event {
   Event() = default;
   explicit Event(uint16_t tag) : tag(tag) {}

@@ -5,7 +5,7 @@
 
 #include <iostream>
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 
 EncCore::EncCore
     ( Options opt

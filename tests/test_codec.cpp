@@ -9,7 +9,7 @@
 
 #include <iostream>
 
-using namespace itk::itkpix::endec;
+using namespace itk::itkpix::endec::codec;
 
 struct EventOutput {
   void start_event(uint16_t tag) { event.tag = tag; };
@@ -49,7 +49,7 @@ bool test_encode_decode(const std::vector<Hit> &event) {
   // print_hmap(hitmap);
   // std::cout << "Prev hits " << hitmap.hits() << std::endl;
   std::vector<uint64_t> stream;
-  Encoder encoder(Options{}, EncoderOptions{});
+  Encoder encoder(itk::itkpix::endec::Options{}, EncoderOptions{});
   encoder.set_stream(&stream);
   encoder.initialize();
   encoder.encode(0, event);

@@ -10,7 +10,7 @@
 #include "endec/ItkChip.hpp"
 #include "endec/EncoderOptions.hpp"
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 
 namespace detail {
 

@@ -5,7 +5,7 @@
 
 #include <iostream>
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 
 EncStream::EncStream(Options opt, EncStream::OutputCallback& cb, bool enable_tag)
     : opt_(opt), cb_(cb), enable_tag_{enable_tag} {}

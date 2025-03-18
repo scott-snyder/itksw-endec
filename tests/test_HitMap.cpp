@@ -6,7 +6,7 @@
 #include "endec/utils.hpp"
 #include <iostream>
 
-using namespace itk::itkpix::endec;
+using namespace itk::itkpix::endec::codec;
 
 TEST_CASE("HitMap/Event basic operations", "[HitMap, Event]") {
   HitMap hitmap;

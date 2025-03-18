@@ -18,7 +18,7 @@
 #include "print_utils.hpp"
 
 [[maybe_unused]] static inline print<false> logger;
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 
 /**
  * @class StreamDecoder

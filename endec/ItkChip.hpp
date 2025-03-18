@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <functional>
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 struct ItkChip {
   static constexpr int nCol = 400;
   static constexpr int nRow = 384;

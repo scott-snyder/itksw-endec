@@ -6,7 +6,7 @@
 #include <tuple>
 #include <cstdint>
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 
 constexpr uint8_t ZERO_TOT = 0xf;
 constexpr uint64_t QCORE_ZERO_TOT = ~0;

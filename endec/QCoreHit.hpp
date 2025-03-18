@@ -5,7 +5,7 @@
 
 #include <cstdint>
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
     struct QCoreHit {
         QCoreHit();
         ~QCoreHit() noexcept = default;

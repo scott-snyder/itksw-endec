@@ -3,7 +3,7 @@
 #include <concepts>
 #include <ranges>
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 template <typename T, typename ValueType>
 concept VectorLike =
     std::ranges::range<T> && std::ranges::contiguous_range<T> && requires(T t, ValueType value, size_t i) {

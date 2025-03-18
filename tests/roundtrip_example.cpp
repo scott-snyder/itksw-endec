@@ -11,7 +11,7 @@
 #include <tuple>
 #include <bit>
 
-using namespace itk::itkpix::endec;
+using namespace itk::itkpix::endec::codec;
 
 constexpr size_t N = 1000;
 HitMapGenerator gen(0.2, 42);
@@ -20,7 +20,7 @@ std::vector<HitMap> output(N);
 using EncodedStream = std::vector<uint64_t>;
 std::vector<EncodedStream> streams;
 
-Options opt;
+itk::itkpix::endec::Options opt;
 
 void generate() {
   // generate and encode events

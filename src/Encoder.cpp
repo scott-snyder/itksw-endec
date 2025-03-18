@@ -2,7 +2,7 @@
 
 #include <iostream>
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 
 Encoder::Encoder(Options opt, EncoderOptions enc_opt)
     : core_(opt, *this, enc_opt)

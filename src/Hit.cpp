@@ -1,8 +1,9 @@
 #include "endec/Hit.hpp"
+#include "endec/utils.hpp"
 #include "interface/DataFmt.hpp"
 #include <concepts>
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 
 Hit::Hit(uint16_t col, uint16_t row, uint16_t tot) : col(col), row(row), tot(tot) {}
 
@@ -13,7 +14,7 @@ bool Hit::operator==(const Hit& other) const {
 bool Hit::operator!=(const Hit& other) const { return !(*this == other); }
 
 void Hit::clear() {
-    tot = 0x0; // 0xf?
+    tot = ZERO_TOT;
 }
 
 uint16_t Hit::get_col() {

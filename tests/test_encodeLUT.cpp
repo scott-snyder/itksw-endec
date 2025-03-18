@@ -3,7 +3,7 @@
 #include "catch2/catch_test_macros.hpp"
 
 TEST_CASE("Compare to YARR encoding LUT", "[YARR LUT]") {
-  using namespace itk::itkpix::endec;
+  using namespace itk::itkpix::endec::codec;
 
   for (int i = 0; i < (1 << 16); i++) {
     uint32_t hitmap1 = 0;

@@ -6,7 +6,7 @@
 #include "endec/ItkChip.hpp"
 #include "endec/Hit.hpp"
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 namespace detail {
 template <typename Frontend = ItkChip>
 class HitMapGenerator {

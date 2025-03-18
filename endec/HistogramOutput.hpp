@@ -5,7 +5,7 @@
 #include "endec/HitMap.hpp"
 #include "endec/ItkChip.hpp"
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 
 class HistogramOutput {
  public:
@@ -19,7 +19,7 @@ class HistogramOutput {
   
   private:
   size_t n_;
-  std::vector<itk::itkpix::endec::HitMap> hitmap_;
+  std::vector<HitMap> hitmap_;
   size_t index_{};
   HitMap &current_;
 };

@@ -5,7 +5,7 @@
 #include <type_traits>
 #include <bitset>
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 template <typename T>
 [[gnu::always_inline]] static inline constexpr T bit_extract(T value, std::size_t start, std::size_t len)
   requires(std::is_unsigned_v<T>)

@@ -5,7 +5,7 @@
 
 #include <concepts>
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 
 QCoreHit::QCoreHit()
     : qcol(-1), qrow(-1), qtot(QCORE_ZERO_TOT) {}

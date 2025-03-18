@@ -9,7 +9,7 @@
 #include "endec/HitMap.hpp"
 #include "interface/options.hpp"
 
-using namespace itk::itkpix::endec;
+using namespace itk::itkpix::endec::codec;
 
 int main() {
   HitMapGenerator gen(0.01, 42);
@@ -17,7 +17,7 @@ int main() {
   using EncodedStream = std::vector<uint64_t>;
   gen.generate(hitmap);
   EncodedStream stream;
-  Encoder encoder(Options{}, EncoderOptions{});
+  Encoder encoder(itk::itkpix::endec::Options{}, EncoderOptions{});
   encoder.set_stream(&stream);
   encoder.initialize();
   encoder.encode(0, hitmap);

@@ -1,7 +1,7 @@
 #include "endec/HitVec.hpp"
 #include "interface/DataFmt.hpp"
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
     HitVec::HitVec(const HitMap& hmap) {
         for (int col = 0; col < ItkChip::nCol; col++) {
             for (int row = 0; row < ItkChip::nRow; row++) {

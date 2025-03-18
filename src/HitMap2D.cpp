@@ -4,7 +4,7 @@
 #include "endec/utils.hpp"
 #include <concepts>
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 
 HitMap2D::HitMap2D() {
     fill_all(ZERO_TOT);

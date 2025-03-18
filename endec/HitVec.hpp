@@ -6,7 +6,7 @@
 #include "Hit.hpp"
 #include "HitMap.hpp"
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
     struct HitVec {
         using hit_t = Hit; // Define hit type
         

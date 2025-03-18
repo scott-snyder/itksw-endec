@@ -4,7 +4,7 @@
 #include "endec/EncCore.hpp"
 #include "interface/outcallback.hpp"
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 
 class Encoder : intf::OutputCallback {
 public:

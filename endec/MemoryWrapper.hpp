@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 
 template <typename T>
 class MemWrapper {

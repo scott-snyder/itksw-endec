@@ -1,6 +1,6 @@
 #include "endec/BinaryTree.hpp"
 
-namespace itk::itkpix::endec {
+namespace itk::itkpix::endec::codec {
 
 // Definitions of the static members using your constexpr functions:
 const BinaryTreeLUT::HitLutType BinaryTreeLUT::hit_lut = []{

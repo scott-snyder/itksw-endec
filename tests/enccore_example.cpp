@@ -9,6 +9,7 @@
 #include <iostream>
 #include <vector>
 
+using namespace itk::itkpix::endec::codec;
 using namespace itk::itkpix::endec;
 
 class DummyCallback : public intf::OutputCallback {
@@ -49,7 +50,7 @@ class DummyStreamCallback : public intf::StreamCallback {
 };
 
 int main() {
-  Options opt;
+  itk::itkpix::endec::Options opt;
   opt.en_chip_id = false;
   EncoderOptions enc_opt{.rd53b_not_rd53c = true};
   DummyCallback cb;
