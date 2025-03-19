@@ -1,6 +1,6 @@
 #include "itkpix-endec/Hit.hpp"
 #include "itkpix-endec/utils.hpp"
-#include "itkpix-endec/interface/DataFmt.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 #include <concepts>
 
 namespace itksw::itkpix::endec {

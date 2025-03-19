@@ -1,6 +1,6 @@
 #pragma once
 
-#include "itkpix-endec/interface/options.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 
 namespace itksw::itkpix::endec {
 

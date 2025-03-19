@@ -1,7 +1,7 @@
 #include "itkpix-endec/QCoreHit.hpp"
 #include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/utils.hpp"
-#include "itkpix-endec/interface/DataFmt.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 
 #include <concepts>
 

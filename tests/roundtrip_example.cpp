@@ -7,7 +7,7 @@
 #include "itkpix-endec/MemoryWrapper.hpp"
 #include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/EncoderOptions.hpp"
-#include "itkpix-endec/interface/options.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 #include <tuple>
 #include <bit>
 

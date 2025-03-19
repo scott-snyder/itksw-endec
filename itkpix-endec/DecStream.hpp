@@ -6,9 +6,7 @@
 
 #include "itkpix-endec/DecoderOptions.hpp"
 #include "itkpix-endec/ItkChip.hpp"
-#include "itkpix-endec/interface/options.hpp"
-#include "itkpix-endec/interface/evtcallback.hpp"
-#include "itkpix-endec/interface/deccore.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 
 namespace itksw::itkpix::endec {
 

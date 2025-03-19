@@ -1,5 +1,5 @@
 #include "itkpix-endec/DecCore.hpp"
-#include "itkpix-endec/interface/deccore.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 
 namespace itksw::itkpix::endec {
 

@@ -1,6 +1,6 @@
 #include "itkpix-endec/EncCore.hpp"
 #include "itkpix-endec/EncStream.hpp"
-#include "itkpix-endec/interface/outcallback.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 #include "itkpix-endec/Decoder.hpp"
 #include "itkpix-endec/HistogramOutput.hpp"
 #include "itkpix-endec/MemoryWrapper.hpp"

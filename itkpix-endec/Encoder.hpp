@@ -2,7 +2,7 @@
 
 #include "itkpix-endec/HitMap.hpp"
 #include "itkpix-endec/EncCore.hpp"
-#include "itkpix-endec/interface/outcallback.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 
 namespace itksw::itkpix::endec {
 

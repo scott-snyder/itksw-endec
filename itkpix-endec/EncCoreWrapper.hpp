@@ -4,8 +4,7 @@
 #include <cassert>
 
 #include "itkpix-endec/EncCore.hpp"
-#include "itkpix-endec/interface/outcallback.hpp"
-#include "itkpix-endec/interface/enccore.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 
 namespace itksw::itkpix::endec {
 

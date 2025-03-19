@@ -5,8 +5,7 @@
 
 #include "itkpix-endec/EncoderOptions.hpp"
 #include "itkpix-endec/EncStream.hpp"
-#include "itkpix-endec/interface/options.hpp"
-#include "itkpix-endec/interface/outcallback.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 
 namespace itksw::itkpix::endec {
 

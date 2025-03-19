@@ -7,7 +7,7 @@
 #include "itkpix-endec/HitMapGenerator.hpp"
 #include "itkpix-endec/MemoryWrapper.hpp"
 #include "itkpix-endec/HitMap.hpp"
-#include "itkpix-endec/interface/options.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 
 using namespace itksw::itkpix::endec;
 

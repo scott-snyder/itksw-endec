@@ -1,5 +1,5 @@
 #include "itkpix-endec/HitMap.hpp"
-#include "itkpix-endec/interface/DataFmt.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 #include "itkpix-endec/HitVec.hpp"
 #include "itkpix-endec/utils.hpp"
 #include <concepts>

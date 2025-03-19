@@ -1,7 +1,7 @@
 #pragma once
 
 #include "itkpix-endec/ItkChip.hpp"
-#include "itkpix-endec/interface/options.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 
 #include <tuple>
 #include <cstdint>

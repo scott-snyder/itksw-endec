@@ -1,7 +1,7 @@
 #include "itkpix-endec/EncCore.hpp"
 #include "itkpix-endec/utils.hpp"
 
-#include "itkpix-endec/interface/enccore.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 
 #include <iostream>
 
