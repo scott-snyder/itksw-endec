@@ -1,8 +1,8 @@
-#include "endec/Encoder.hpp"
+#include "itkpix-endec/Encoder.hpp"
 
 #include <iostream>
 
-namespace itk::itkpix::endec::codec {
+namespace itksw::itkpix::endec {
 
 Encoder::Encoder(Options opt, EncoderOptions enc_opt)
     : core_(opt, *this, enc_opt)

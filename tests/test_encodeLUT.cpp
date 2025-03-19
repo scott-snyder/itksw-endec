@@ -1,9 +1,9 @@
-#include "endec/BinaryTree.hpp"
+#include "itkpix-endec/BinaryTree.hpp"
 #include "ItkpixQCoreEncodingLUT.h"
 #include "catch2/catch_test_macros.hpp"
 
 TEST_CASE("Compare to YARR encoding LUT", "[YARR LUT]") {
-  using namespace itk::itkpix::endec::codec;
+  using namespace itksw::itkpix::endec;
 
   for (int i = 0; i < (1 << 16); i++) {
     uint32_t hitmap1 = 0;

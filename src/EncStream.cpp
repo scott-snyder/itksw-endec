@@ -1,11 +1,11 @@
-#include "endec/EncStream.hpp"
-#include "endec/utils.hpp"
-#include "endec/BinaryTree.hpp"
-#include "interface/enccore.hpp"
+#include "itkpix-endec/EncStream.hpp"
+#include "itkpix-endec/utils.hpp"
+#include "itkpix-endec/BinaryTree.hpp"
+#include "itkpix-endec/interface/enccore.hpp"
 
 #include <iostream>
 
-namespace itk::itkpix::endec::codec {
+namespace itksw::itkpix::endec {
 
 EncStream::EncStream(Options opt, EncStream::OutputCallback& cb, bool enable_tag)
     : opt_(opt), cb_(cb), enable_tag_{enable_tag} {}

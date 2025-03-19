@@ -1,8 +1,7 @@
-#include "endec/DecCore.hpp"
+#include "itkpix-endec/DecCore.hpp"
+#include "itkpix-endec/interface/deccore.hpp"
 
-#include "interface/deccore.hpp"
-
-namespace itk::itkpix::endec::codec {
+namespace itksw::itkpix::endec {
 
 DecCore::DecCore(Options opt, EventCallback& cb)
     : opt_(opt), cb_(cb) {}

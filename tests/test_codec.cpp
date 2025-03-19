@@ -1,15 +1,15 @@
 #include <vector>
-#include "endec/Decoder.hpp"
-#include "endec/Encoder.hpp"
-#include "endec/MemoryWrapper.hpp"
-#include "endec/Event.hpp"
-#include "endec/HitMap.hpp"
-#include "endec/utils.hpp"
+#include "itkpix-endec/Decoder.hpp"
+#include "itkpix-endec/Encoder.hpp"
+#include "itkpix-endec/MemoryWrapper.hpp"
+#include "itkpix-endec/Event.hpp"
+#include "itkpix-endec/HitMap.hpp"
+#include "itkpix-endec/utils.hpp"
 #include "catch2/catch_test_macros.hpp"
 
 #include <iostream>
 
-using namespace itk::itkpix::endec::codec;
+using namespace itksw::itkpix::endec;
 
 struct EventOutput {
   void start_event(uint16_t tag) { event.tag = tag; };
@@ -49,7 +49,7 @@ bool test_encode_decode(const std::vector<Hit> &event) {
   // print_hmap(hitmap);
   // std::cout << "Prev hits " << hitmap.hits() << std::endl;
   std::vector<uint64_t> stream;
-  Encoder encoder(itk::itkpix::endec::Options{}, EncoderOptions{});
+  Encoder encoder(Options{}, EncoderOptions{});
   encoder.set_stream(&stream);
   encoder.initialize();
   encoder.encode(0, event);

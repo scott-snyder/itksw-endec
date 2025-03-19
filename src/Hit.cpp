@@ -1,9 +1,9 @@
-#include "endec/Hit.hpp"
-#include "endec/utils.hpp"
-#include "interface/DataFmt.hpp"
+#include "itkpix-endec/Hit.hpp"
+#include "itkpix-endec/utils.hpp"
+#include "itkpix-endec/interface/DataFmt.hpp"
 #include <concepts>
 
-namespace itk::itkpix::endec::codec {
+namespace itksw::itkpix::endec {
 
 Hit::Hit(uint16_t col, uint16_t row, uint16_t tot) : col(col), row(row), tot(tot) {}
 

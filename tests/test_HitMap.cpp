@@ -1,12 +1,12 @@
 #define CATCH_CONFIG_MAIN
 
 #include "catch2/catch_test_macros.hpp"
-#include "endec/Event.hpp"
-#include "endec/HitMap.hpp"
-#include "endec/utils.hpp"
+#include "itkpix-endec/Event.hpp"
+#include "itkpix-endec/HitMap.hpp"
+#include "itkpix-endec/utils.hpp"
 #include <iostream>
 
-using namespace itk::itkpix::endec::codec;
+using namespace itksw::itkpix::endec;
 
 TEST_CASE("HitMap/Event basic operations", "[HitMap, Event]") {
   HitMap hitmap;

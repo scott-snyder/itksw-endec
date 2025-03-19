@@ -1,5 +1,5 @@
-#include "endec/EncCoreWrapper.hpp"
+#include "itkpix-endec/EncCoreWrapper.hpp"
 
-namespace itk::itkpix::endec::codec {
+namespace itksw::itkpix::endec {
     static_assert(concepts::EncCore<EncCoreWrapper<intf::OutputCallback>>);
 }

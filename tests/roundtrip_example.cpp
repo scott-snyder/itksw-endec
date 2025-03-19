@@ -1,17 +1,17 @@
 #include <chrono>
 
-#include "endec/Decoder.hpp"
-#include "endec/Encoder.hpp"
-#include "endec/HistogramOutput.hpp"
-#include "endec/HitMapGenerator.hpp"
-#include "endec/MemoryWrapper.hpp"
-#include "endec/ItkChip.hpp"
-#include "interface/options.hpp"
-#include "endec/EncoderOptions.hpp"
+#include "itkpix-endec/Decoder.hpp"
+#include "itkpix-endec/Encoder.hpp"
+#include "itkpix-endec/HistogramOutput.hpp"
+#include "itkpix-endec/HitMapGenerator.hpp"
+#include "itkpix-endec/MemoryWrapper.hpp"
+#include "itkpix-endec/ItkChip.hpp"
+#include "itkpix-endec/EncoderOptions.hpp"
+#include "itkpix-endec/interface/options.hpp"
 #include <tuple>
 #include <bit>
 
-using namespace itk::itkpix::endec::codec;
+using namespace itksw::itkpix::endec;
 
 constexpr size_t N = 1000;
 HitMapGenerator gen(0.2, 42);
@@ -20,7 +20,7 @@ std::vector<HitMap> output(N);
 using EncodedStream = std::vector<uint64_t>;
 std::vector<EncodedStream> streams;
 
-itk::itkpix::endec::Options opt;
+itksw::itkpix::endec::Options opt;
 
 void generate() {
   // generate and encode events

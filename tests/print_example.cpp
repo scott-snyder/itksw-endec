@@ -1,15 +1,15 @@
 #include <chrono>
 
-#include "endec/Decoder.hpp"
-#include "endec/Encoder.hpp"
-#include "endec/EncoderOptions.hpp"
-#include "endec/HistogramOutput.hpp"
-#include "endec/HitMapGenerator.hpp"
-#include "endec/MemoryWrapper.hpp"
-#include "endec/HitMap.hpp"
-#include "interface/options.hpp"
+#include "itkpix-endec/Decoder.hpp"
+#include "itkpix-endec/Encoder.hpp"
+#include "itkpix-endec/EncoderOptions.hpp"
+#include "itkpix-endec/HistogramOutput.hpp"
+#include "itkpix-endec/HitMapGenerator.hpp"
+#include "itkpix-endec/MemoryWrapper.hpp"
+#include "itkpix-endec/HitMap.hpp"
+#include "itkpix-endec/interface/options.hpp"
 
-using namespace itk::itkpix::endec::codec;
+using namespace itksw::itkpix::endec;
 
 int main() {
   HitMapGenerator gen(0.01, 42);
@@ -17,7 +17,7 @@ int main() {
   using EncodedStream = std::vector<uint64_t>;
   gen.generate(hitmap);
   EncodedStream stream;
-  Encoder encoder(itk::itkpix::endec::Options{}, EncoderOptions{});
+  Encoder encoder(Options{}, EncoderOptions{});
   encoder.set_stream(&stream);
   encoder.initialize();
   encoder.encode(0, hitmap);

@@ -1,10 +1,10 @@
-#include "endec/HitMap.hpp"
-#include "interface/DataFmt.hpp"
-#include "endec/HitVec.hpp"
-#include "endec/utils.hpp"
+#include "itkpix-endec/HitMap.hpp"
+#include "itkpix-endec/interface/DataFmt.hpp"
+#include "itkpix-endec/HitVec.hpp"
+#include "itkpix-endec/utils.hpp"
 #include <concepts>
 
-namespace itk::itkpix::endec::codec {
+namespace itksw::itkpix::endec {
 
 HitMap2D::HitMap2D() {
     fill_all(ZERO_TOT);

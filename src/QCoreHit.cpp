@@ -1,11 +1,11 @@
-#include "endec/QCoreHit.hpp"
-#include "endec/ItkChip.hpp"
-#include "endec/utils.hpp"
-#include "interface/DataFmt.hpp"
+#include "itkpix-endec/QCoreHit.hpp"
+#include "itkpix-endec/ItkChip.hpp"
+#include "itkpix-endec/utils.hpp"
+#include "itkpix-endec/interface/DataFmt.hpp"
 
 #include <concepts>
 
-namespace itk::itkpix::endec::codec {
+namespace itksw::itkpix::endec {
 
 QCoreHit::QCoreHit()
     : qcol(-1), qrow(-1), qtot(QCORE_ZERO_TOT) {}

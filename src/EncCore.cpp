@@ -1,11 +1,11 @@
-#include "endec/EncCore.hpp"
+#include "itkpix-endec/EncCore.hpp"
+#include "itkpix-endec/utils.hpp"
 
-#include "interface/enccore.hpp"
-#include "endec/utils.hpp"
+#include "itkpix-endec/interface/enccore.hpp"
 
 #include <iostream>
 
-namespace itk::itkpix::endec::codec {
+namespace itksw::itkpix::endec {
 
 EncCore::EncCore
     ( Options opt
@@ -146,4 +146,4 @@ void EncCore::flush_buffer() {
 
 static_assert(concepts::EncCore<EncCore>);
 
-}  // namespace itk::itkpix::endec
+} 

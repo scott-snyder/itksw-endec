@@ -1,16 +1,14 @@
-#include "endec/EncCore.hpp"
-#include "endec/EncStream.hpp"
-#include "interface/outcallback.hpp"
-
-#include "endec/Decoder.hpp"
-#include "endec/HistogramOutput.hpp"
-#include "endec/MemoryWrapper.hpp"
+#include "itkpix-endec/EncCore.hpp"
+#include "itkpix-endec/EncStream.hpp"
+#include "itkpix-endec/interface/outcallback.hpp"
+#include "itkpix-endec/Decoder.hpp"
+#include "itkpix-endec/HistogramOutput.hpp"
+#include "itkpix-endec/MemoryWrapper.hpp"
 
 #include <iostream>
 #include <vector>
 
-using namespace itk::itkpix::endec::codec;
-using namespace itk::itkpix::endec;
+using namespace itksw::itkpix::endec;
 
 class DummyCallback : public intf::OutputCallback {
   void out_init() {
@@ -50,7 +48,7 @@ class DummyStreamCallback : public intf::StreamCallback {
 };
 
 int main() {
-  itk::itkpix::endec::Options opt;
+  Options opt;
   opt.en_chip_id = false;
   EncoderOptions enc_opt{.rd53b_not_rd53c = true};
   DummyCallback cb;
