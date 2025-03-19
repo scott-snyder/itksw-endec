@@ -26,6 +26,6 @@ void DecCore::decode(const std::span<const uint64_t> buff64) {
 
 }
 
-static_assert(concepts::DecCore<DecCore>);
+static_assert(itk::itkpix::endec::concepts::DecCore<DecCore>);
 
 }

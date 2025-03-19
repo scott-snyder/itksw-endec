@@ -10,7 +10,8 @@ namespace itksw::itkpix::endec {
 
 class DecCore {
 public:
-    using EventCallback = itksw::itkpix::endec::intf::EventCallback;
+    using EventCallback = itk::itkpix::endec::intf::EventCallback;
+    using Options = itk::itkpix::endec::Options;
 
     ~DecCore() = default;
     DecCore(Options opt, EventCallback& cb);
