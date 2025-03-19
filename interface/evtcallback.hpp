@@ -8,6 +8,7 @@
 #pragma once
 
 #include <cstdint>
+#include <concepts>
 
 namespace itk::itkpix::endec {
 

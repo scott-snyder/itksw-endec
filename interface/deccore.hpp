@@ -9,6 +9,7 @@
 
 #include <span>
 #include <functional>
+#include <concepts>
 
 #include "options.hpp"
 #include "evtcallback.hpp"

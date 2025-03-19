@@ -9,7 +9,7 @@
 namespace itk::itkpix::endec::codec {
 
 constexpr uint8_t ZERO_TOT = 0xf;
-constexpr uint64_t QCORE_ZERO_TOT = ~0;
+constexpr uint64_t QCORE_ZERO_TOT = ~0; // 0xffff....
 
 inline int reserved_bits(Options& options) {
   int reserved = 0;
