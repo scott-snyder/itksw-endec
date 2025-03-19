@@ -220,6 +220,6 @@ bool EncStream::flush_buffered_qcore(int new_qcol) {
     return true;
 }
 
-static_assert(concepts::EncCore<EncStream>);
+static_assert(itk::itkpix::endec::concepts::EncCore<EncStream>);
 
 }  // namespace itk::itkpix::endec

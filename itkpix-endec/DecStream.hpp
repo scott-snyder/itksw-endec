@@ -37,7 +37,9 @@ enum class DecCBType {
 
 class DecStream {
 public:
-    using EventCallback = intf::EventCallback;
+    using EventCallback = itk::itkpix::endec::intf::EventCallback;
+    using Options = itk::itkpix::endec::Options;
+    using EventError = itk::itkpix::endec::EventError;
 
     ~DecStream() = default;
     DecStream(Options opt, EventCallback& cb

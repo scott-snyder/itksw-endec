@@ -12,7 +12,7 @@
 #include "options.hpp"
 #include "outcallback.hpp"
 
-namespace itksw::itkpix::endec {
+namespace itk::itkpix::endec {
 
 namespace intf {
 

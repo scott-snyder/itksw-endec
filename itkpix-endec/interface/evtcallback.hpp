@@ -10,7 +10,7 @@
 #include <cstdint>
 #include <concepts>
 
-namespace itksw::itkpix::endec {
+namespace itk::itkpix::endec {
 
 /**
  * @struct EventError

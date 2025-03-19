@@ -10,6 +10,7 @@
 #include <iostream>
 
 using namespace itksw::itkpix::endec;
+using namespace itk::itkpix::endec; // interface
 
 struct EventOutput {
   void start_event(uint16_t tag) { event.tag = tag; };

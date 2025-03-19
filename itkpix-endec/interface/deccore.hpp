@@ -15,7 +15,7 @@
 #include "evtcallback.hpp"
 
 
-namespace itksw::itkpix::endec {
+namespace itk::itkpix::endec {
 
 namespace intf {
 

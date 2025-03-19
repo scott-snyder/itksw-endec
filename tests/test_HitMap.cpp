@@ -7,6 +7,7 @@
 #include <iostream>
 
 using namespace itksw::itkpix::endec;
+using namespace itk::itkpix::endec; // interface
 
 TEST_CASE("HitMap/Event basic operations", "[HitMap, Event]") {
   HitMap hitmap;

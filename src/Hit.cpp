@@ -41,6 +41,6 @@ void Hit::set_tot(uint16_t tot) {
     this->tot = tot;
 }
 
-static_assert(concepts::Hit<Hit>);
+static_assert(itk::itkpix::endec::concepts::Hit<Hit>);
 
 }  // namespace itk::data

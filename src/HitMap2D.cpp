@@ -76,7 +76,7 @@ size_t HitMap2D::hits() {
     return counts;
 }
 
-static_assert(concepts::HitMap<HitMap2D, HitVec, std::vector<QCoreHit>>);
+static_assert(itk::itkpix::endec::concepts::HitMap<HitMap2D, HitVec, std::vector<QCoreHit>>);
 
 
 void HitSum2D::add_hit(uint16_t col, uint16_t row) {
@@ -104,6 +104,6 @@ uint32_t HitSum2D::get_status() {
     return 0; // ?
 }
 
-static_assert(concepts::HitSum<HitSum2D>);
+static_assert(itk::itkpix::endec::concepts::HitSum<HitSum2D>);
 
 }  // namespace itk::data

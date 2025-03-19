@@ -6,8 +6,11 @@
 
 namespace itksw::itkpix::endec {
 
-class Encoder : intf::OutputCallback {
+class Encoder : itk::itkpix::endec::intf::OutputCallback {
 public:
+    using Options = itk::itkpix::endec::Options;
+    using OutputError = itk::itkpix::endec::OutputError;
+
     Encoder(Options opt, EncoderOptions enc_opt);
     ~Encoder() = default;
 

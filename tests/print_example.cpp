@@ -10,6 +10,7 @@
 #include "itkpix-endec/interface/endec.hpp"
 
 using namespace itksw::itkpix::endec;
+using namespace itk::itkpix::endec; // interface
 
 int main() {
   HitMapGenerator gen(0.01, 42);

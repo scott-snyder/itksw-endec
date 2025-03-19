@@ -33,7 +33,7 @@ class StreamDecoder {
   static inline print<EnableLogging> logger;
 
  public:
-  StreamDecoder(T const &data_, OutPut &proc, Options options = Options())
+  StreamDecoder(T const &data_, OutPut &proc, itk::itkpix::endec::Options options = itk::itkpix::endec::Options())
       : data(data_, reserved_bits(options))
       , out(proc)
       , options_(options) 
@@ -144,7 +144,7 @@ class StreamDecoder {
 
   BitStreamReader<T> data;
   OutPut &out;
-  const Options options_{};
+  const itk::itkpix::endec::Options options_{};
   const DecoderOptions dec_options_{};
 };
 }

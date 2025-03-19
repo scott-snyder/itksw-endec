@@ -9,6 +9,7 @@
 #include <vector>
 
 using namespace itksw::itkpix::endec;
+using namespace itk::itkpix::endec; // interface
 
 class DummyCallback : public intf::OutputCallback {
   void out_init() {

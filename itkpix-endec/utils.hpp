@@ -11,7 +11,7 @@ namespace itksw::itkpix::endec {
 constexpr uint8_t ZERO_TOT = 0xf;
 constexpr uint64_t QCORE_ZERO_TOT = ~0; // 0xffff....
 
-inline int reserved_bits(Options& options) {
+inline int reserved_bits(itk::itkpix::endec::Options& options) {
   int reserved = 0;
   if (options.en_chip_id) {
       reserved += 2;

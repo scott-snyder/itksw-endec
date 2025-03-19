@@ -144,6 +144,6 @@ void EncCore::flush_buffer() {
     clear_buffer();
 }
 
-static_assert(concepts::EncCore<EncCore>);
+static_assert(itk::itkpix::endec::concepts::EncCore<EncCore>);
 
 } 

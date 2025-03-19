@@ -7,7 +7,7 @@
  */
 #pragma once
 
-namespace itksw::itkpix::endec {
+namespace itk::itkpix::endec {
 
   /// @brief Common encoder/decoder options.
   struct Options {

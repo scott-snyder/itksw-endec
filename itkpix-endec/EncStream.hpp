@@ -13,7 +13,9 @@ namespace itksw::itkpix::endec {
 
 class EncStream {
 public:
-    using OutputCallback = itksw::itkpix::endec::intf::StreamCallback;
+    using OutputCallback = itk::itkpix::endec::intf::StreamCallback;
+    using Options = itk::itkpix::endec::Options;
+    using OutputError = itk::itkpix::endec::OutputError;
 
     EncStream() = delete;
     ~EncStream() = default;

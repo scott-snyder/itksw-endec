@@ -12,6 +12,7 @@
 #include <bit>
 
 using namespace itksw::itkpix::endec;
+using namespace itk::itkpix::endec; // interface
 
 constexpr size_t N = 1000;
 HitMapGenerator gen(0.2, 42);
@@ -20,7 +21,7 @@ std::vector<HitMap> output(N);
 using EncodedStream = std::vector<uint64_t>;
 std::vector<EncodedStream> streams;
 
-itksw::itkpix::endec::Options opt;
+Options opt;
 
 void generate() {
   // generate and encode events

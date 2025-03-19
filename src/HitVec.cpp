@@ -38,5 +38,5 @@ namespace itksw::itkpix::endec {
         }
     }
 
-    static_assert(concepts::HitVec<HitVec, HitMap>);
+    static_assert(itk::itkpix::endec::concepts::HitVec<HitVec, HitMap>);
 }

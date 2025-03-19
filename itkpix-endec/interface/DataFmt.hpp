@@ -7,7 +7,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace itksw::itkpix::endec {
+namespace itk::itkpix::endec {
 
 namespace concepts {
 

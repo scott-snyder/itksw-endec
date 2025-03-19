@@ -88,6 +88,6 @@ void QCoreHit::set_qtot(uint64_t qtot) {
     this->qtot = qtot;
 }
 
-static_assert(concepts::QCoreHit<QCoreHit>);
+static_assert(itk::itkpix::endec::concepts::QCoreHit<QCoreHit>);
 
 }  // namespace itk::data

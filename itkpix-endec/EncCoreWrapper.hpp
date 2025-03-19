@@ -9,9 +9,11 @@
 namespace itksw::itkpix::endec {
 
 template<typename T>
-class EncCoreWrapper : intf::OutputCallback {
+class EncCoreWrapper : itk::itkpix::endec::intf::OutputCallback {
 public:
     using OutputCallback = T;
+    using Options = itk::itkpix::endec::Options;
+    using OutputError = itk::itkpix::endec::OutputError;
 
     EncCoreWrapper(Options opt, OutputCallback& cb)
         : core_(opt, *this), cb_(cb) {
