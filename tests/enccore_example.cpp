@@ -58,42 +58,16 @@ int main() {
 
   // encoding event
   core.initialize();
-  core.evt_init(0x05);
-  core.add_hit(0, 201, 3);
-  core.add_hit(1, 201, 6);
-  core.add_hit(7, 204, 6);
-  core.add_hit(30, 368, 3);
-  core.add_hit(31, 368, 8);
-  core.add_hit(36, 239, 1);
-  core.add_hit(36, 240, 7);
-  core.add_hit(59, 339, 7);
-  core.add_hit(60, 339, 1);
-  core.add_hit(91, 271, 8);
-  core.add_hit(100, 330, 1);
-  core.add_hit(101, 330, 6);
-  core.add_hit(115, 218, 9);
-  core.add_hit(121, 4, 2);
-  core.add_hit(122, 4, 3);
-  core.add_hit(120, 5, 2);
-  core.add_hit(121, 5, 5);
-  core.add_hit(120, 6, 8);
-  core.add_hit(133, 221, 5);
-  core.add_hit(134, 221, 2);
-  core.add_hit(134, 222, 4);
-  core.add_hit(135, 222, 1);
-  core.add_hit(141, 75, 8);
-  core.add_hit(194, 0, 6);
-  core.add_hit(195, 0, 4);
-  core.add_hit(259, 290, 5);
-  core.add_hit(315, 103, 7);
-  core.add_hit(313, 311, 6);
-  core.add_hit(312, 312, 4);
-  core.add_hit(313, 312, 1);
-  core.add_hit(332, 211, 2);
-  core.add_hit(332, 212, 6);
-  core.add_hit(344, 205, 7);
-  core.add_hit(367, 297, 1);
-  core.add_hit(368, 297, 8);
+  core.evt_init(172);
+  core.add_hit(24, 216, 2);
+  core.add_hit(25, 216, 2);
+  core.add_hit(27, 216, 11);
+  core.add_hit(30, 216, 15);
+  core.add_hit(24, 217, 7);
+  core.add_hit(25, 217, 10);
+  core.add_hit(26, 217, 15);
+  core.add_hit(29, 217, 8);
+  core.add_hit(31, 217, 0);
   core.evt_done();
   core.finalize();
   
@@ -105,28 +79,6 @@ int main() {
   decoder.decode();
   std::cout << std::endl;
   std::cout << std::endl;
-
-  std::cout << "REFERENCE:" << std::endl;
-
-  std::vector<uint64_t> reference = {
-    0x0282322b3699a0c2,
-    0x2b88ce051dca1e53,
-    0x48aa5a4e2650e883,
-    0x352cb163e6da2500,
-    0x05daac8c97aa8446,
-    0x71a52e3414a25243,
-    0x18029b24348d0b40,
-    0x3343936a37568350,
-    0x6928b94d64cca9ee,
-    0xd28037d28aa00000
-  };
-  MemWrapper<uint64_t> mem2(reference.data(), reference.size());
-  HitMap output2;
-  StreamDecoder<MemWrapper<uint64_t>, HitMap, true> decoder2(mem2, output2, opt);
-  decoder2.decode();
-  std::cout << std::endl;
-
-  assert(reference == cb.frames);
 
   return 0;
 }

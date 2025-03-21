@@ -6,7 +6,7 @@
 
 #include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/EncoderOptions.hpp"
-#include "itkpix-endec/QCoreHit.hpp"
+#include "itkpix-endec/QCoreHitInclusive.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 
 namespace itksw::itkpix::endec {
@@ -50,10 +50,10 @@ private:
     // Keep track of the last built qcore, until it's clear
     // whether it's the last one
     bool buffered_valid_{false};
-    QCoreHit buffered_qcore_;
+    QCoreHitInclusive buffered_qcore_;
     // Building the current qcore when add_hit is called
     // multiple times
-    QCoreHit current_qcore_;
+    QCoreHitInclusive current_qcore_;
     bool current_qcore_valid_ = false;
 };
 

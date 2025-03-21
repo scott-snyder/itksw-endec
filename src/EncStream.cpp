@@ -79,8 +79,8 @@ void EncStream::reset_state() {
     last_q_row_.fill(-1);
     last_sent_qcol_ = -1;
     buffered_valid_ = false;
-    buffered_qcore_ = QCoreHit();
-    current_qcore_ = QCoreHit();
+    buffered_qcore_ = QCoreHitInclusive();
+    current_qcore_ = QCoreHitInclusive();
     current_qcore_valid_ = false;
 }
 
@@ -132,12 +132,12 @@ void EncStream::add_hit_internal(uint16_t col, uint16_t row, uint16_t tot) {
         }
         else {
             flush_current_qcore();
-            current_qcore_ = QCoreHit(hit);
+            current_qcore_ = QCoreHitInclusive(hit);
             current_qcore_valid_ = true;
         }
     }
     else {
-        current_qcore_ = QCoreHit(hit);
+        current_qcore_ = QCoreHitInclusive(hit);
         current_qcore_valid_ = true;
     }
 
@@ -192,8 +192,9 @@ bool EncStream::flush_buffered_qcore(int new_qcol) {
     int i = 0;
     for (uint32_t pix_row = 0; pix_row < ItkChip::nRowInQRow; pix_row++) {
         for (uint32_t pix_col = 0; pix_col < ItkChip::nColInCCol; pix_col++) {
-            uint8_t tot = qtot_get_hit(buffered_qcore_.get_qtot(), pix_col, pix_row);
-            if (tot != ZERO_TOT) {
+            uint8_t tot = buffered_qcore_.get_tot(pix_col, pix_row);
+            bool has_hit = buffered_qcore_.has_hit(pix_col, pix_row);
+            if (has_hit) {
                 lut_index |= (0x1 << qcore_offset_to_index(pix_col, pix_row));
                 tots[hits++] = tot;
             }
