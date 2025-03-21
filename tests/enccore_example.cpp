@@ -7,6 +7,7 @@
 
 #include <iostream>
 #include <vector>
+#include <cassert>
 
 using namespace itksw::itkpix::endec;
 using namespace itk::itkpix::endec; // interface
@@ -51,28 +52,49 @@ class DummyStreamCallback : public intf::StreamCallback {
 int main() {
   Options opt;
   opt.en_chip_id = false;
-  EncoderOptions enc_opt{.rd53b_not_rd53c = true};
+  EncoderOptions enc_opt{.rd53b_not_rd53c = false};
   DummyCallback cb;
   EncCore core(opt, cb, enc_opt);
-  // DummyStreamCallback cb;
-  // EncStream core(opt, &cb);
-  // core.initialize();
-  // core.evt_init(1); // tag 1
-  // core.add_hit(0, 0, 0x5);
-  // core.evt_done();
-  // core.evt_next(2); // tag 2
-  // core.add_hit(0, 0, 0x5);
-  // core.evt_done();
-  // core.finalize();
 
+  // encoding event
   core.initialize();
-  core.evt_init(1);
-  std::vector<Hit> hits =
-    {{346, 104, 1}, {347, 104, 2}, {395, 92, 3},
-    {395, 91, 4},  {396, 91, 5},  {396, 92, 6}};
-  for (auto& hit : hits) {
-    core.add_hit(hit.get_col(), hit.get_row(), hit.get_tot());
-  }
+  core.evt_init(0x05);
+  core.add_hit(0, 201, 3);
+  core.add_hit(1, 201, 6);
+  core.add_hit(7, 204, 6);
+  core.add_hit(30, 368, 3);
+  core.add_hit(31, 368, 8);
+  core.add_hit(36, 239, 1);
+  core.add_hit(36, 240, 7);
+  core.add_hit(59, 339, 7);
+  core.add_hit(60, 339, 1);
+  core.add_hit(91, 271, 8);
+  core.add_hit(100, 330, 1);
+  core.add_hit(101, 330, 6);
+  core.add_hit(115, 218, 9);
+  core.add_hit(121, 4, 2);
+  core.add_hit(122, 4, 3);
+  core.add_hit(120, 5, 2);
+  core.add_hit(121, 5, 5);
+  core.add_hit(120, 6, 8);
+  core.add_hit(133, 221, 5);
+  core.add_hit(134, 221, 2);
+  core.add_hit(134, 222, 4);
+  core.add_hit(135, 222, 1);
+  core.add_hit(141, 75, 8);
+  core.add_hit(194, 0, 6);
+  core.add_hit(195, 0, 4);
+  core.add_hit(259, 290, 5);
+  core.add_hit(315, 103, 7);
+  core.add_hit(313, 311, 6);
+  core.add_hit(312, 312, 4);
+  core.add_hit(313, 312, 1);
+  core.add_hit(332, 211, 2);
+  core.add_hit(332, 212, 6);
+  core.add_hit(344, 205, 7);
+  core.add_hit(367, 297, 1);
+  core.add_hit(368, 297, 8);
+  core.evt_done();
   core.finalize();
   
   // Try decode
@@ -82,6 +104,29 @@ int main() {
   StreamDecoder<MemWrapper<uint64_t>, HitMap, true> decoder(mem, output, opt);
   decoder.decode();
   std::cout << std::endl;
+  std::cout << std::endl;
+
+  std::cout << "REFERENCE:" << std::endl;
+
+  std::vector<uint64_t> reference = {
+    0x0282322b3699a0c2,
+    0x2b88ce051dca1e53,
+    0x48aa5a4e2650e883,
+    0x352cb163e6da2500,
+    0x05daac8c97aa8446,
+    0x71a52e3414a25243,
+    0x18029b24348d0b40,
+    0x3343936a37568350,
+    0x6928b94d64cca9ee,
+    0xd28037d28aa00000
+  };
+  MemWrapper<uint64_t> mem2(reference.data(), reference.size());
+  HitMap output2;
+  StreamDecoder<MemWrapper<uint64_t>, HitMap, true> decoder2(mem2, output2, opt);
+  decoder2.decode();
+  std::cout << std::endl;
+
+  assert(reference == cb.frames);
 
   return 0;
 }

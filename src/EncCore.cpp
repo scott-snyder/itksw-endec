@@ -4,6 +4,7 @@
 #include "itkpix-endec/interface/endec.hpp"
 
 #include <iostream>
+#include <cassert>
 
 namespace itksw::itkpix::endec {
 
@@ -107,6 +108,7 @@ void EncCore::push_token(uint64_t token, int bits) {
         uint64_t partial = (token & (mask(left) << (bits-left))) >> (bits-left);
         push_partial(partial, left);
         bits -= left;
+        token = token & mask(bits); // remove sent bits
     }
     push_partial(token, bits);
 }
@@ -115,6 +117,7 @@ void EncCore::push_partial(uint64_t token, int bits) {
     int shift = bits_left() - bits;
     assert(shift >= 0);
     buf_ = buf_ | (token << shift);
+    assert((buf_ >> (64-reserved_bits_)) == 0);
     buf_used_ += bits;
     if (bits_left() == 0) {
         flush_buffer();
