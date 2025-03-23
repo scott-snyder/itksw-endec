@@ -32,7 +32,7 @@ else()
 
         add_executable(roundtrip_example tests/roundtrip_example.cpp)
         add_executable(print_example tests/print_example.cpp)
-        add_executable(enccore_example tests/enccore_example.cpp)
+        add_executable(endec_example tests/endec_example.cpp)
         add_executable(test_all
                 tests/test_HitMap.cpp
                 tests/test_encodeLUT.cpp
@@ -42,11 +42,11 @@ else()
         target_link_libraries(test_all PRIVATE Catch2::Catch2WithMain itkpix_endec)
         target_link_libraries(roundtrip_example PRIVATE itkpix_endec)
         target_link_libraries(print_example PRIVATE itkpix_endec)
-        target_link_libraries(enccore_example PRIVATE itkpix_endec)
+        target_link_libraries(endec_example PRIVATE itkpix_endec)
         target_include_directories(test_all PRIVATE ${CODEC_INCLUDE_DIR})
         target_include_directories(roundtrip_example PRIVATE ${CODEC_INCLUDE_DIR})
         target_include_directories(print_example PRIVATE ${CODEC_INCLUDE_DIR})
-        target_include_directories(enccore_example PRIVATE ${CODEC_INCLUDE_DIR})
+        target_include_directories(endec_example PRIVATE ${CODEC_INCLUDE_DIR})
 
         include_directories(.)
         include(CTest)

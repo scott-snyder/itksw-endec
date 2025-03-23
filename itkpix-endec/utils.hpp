@@ -22,6 +22,7 @@ inline int reserved_bits(itk::itkpix::endec::Options& options) {
   return reserved;
 }
 
+// Mask first N bits (from LSB)
 inline uint64_t mask(int N) {
   return (1 << N) - 1;
 }

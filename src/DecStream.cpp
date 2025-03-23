@@ -1,14 +1,19 @@
 #include "itkpix-endec/DecStream.hpp"
 #include "itkpix-endec/BinaryTree.hpp"
+#include "itkpix-endec/print_utils.hpp"
+
+#include <cassert>
 
 namespace itksw::itkpix::endec {
 
 static constexpr int MAX_QCOL = ItkChip::nCCol - 1; // (0-based), TODO review, there are special codes
 static constexpr int MAX_QROW = ItkChip::nQRow - 1; // (0-based)
 
+static print<true> printer;
+
 DecStream::DecStream(Options opt, EventCallback& cb
-    , DecStreamProvider& source, DecCBType cb_behav)
-    : opt_(opt), cb_ (cb_), source_(source), cb_behav_(cb_behav) {
+    , DecStreamProvider* source, DecCBType cb_behav, bool print)
+    : opt_(opt), cb_(cb), source_(source), cb_behav_(cb_behav), print_(print) {
     reset_state();
 }
 
@@ -43,7 +48,8 @@ bool DecStream::decode_next() {
 
     switch (state_) {
     case DecState::TAG:
-        if (did_work = source_.fetch(8, &out)) {
+        if (did_work = fetch_internal(8, &out)) {
+            token_out(out, 8, TokenType::Tag);
             cb_.evt_init(out & 0xff);
             state_ = DecState::COL1;
         }
@@ -56,7 +62,7 @@ bool DecStream::decode_next() {
             state_ = DecState::CTRL_BITS;
         }
         else {
-            if (did_work = source_.fetch(3, &out)) {
+            if (did_work = fetch_internal(3, &out)) {
                 if (out == 0b111) {
                     state_ = DecState::TAG;
                 }
@@ -69,12 +75,13 @@ bool DecStream::decode_next() {
         break;
 
     case DecState::COL2:
-        if (did_work = source_.fetch(3, &out)) {
+        if (did_work = fetch_internal(3, &out)) {
             cur_qcol_ |= out;
             if (cur_qcol_ == 0) {
                 state_ = DecState::EOS;
             }
             else {
+                token_out(out, 6, TokenType::CCol);
                 cur_qcol_ --; // move to 0-based
                 if (cur_qcol_ > MAX_QCOL) {
                     throw_error(EventError::QCOL_RANGE_ERROR);
@@ -85,9 +92,10 @@ bool DecStream::decode_next() {
         break;
 
     case DecState::CTRL_BITS:
-        if (did_work = source_.fetch(2, &out)) {
-            cur_is_last_ = (out & 0b10) == 1;
-            cur_is_neighbour_ = (out & 0b01) == 1;
+        if (did_work = fetch_internal(2, &out)) {
+            token_out(out, 2, TokenType::Ctrl);
+            cur_is_last_ = (out & 0b10) != 0;
+            cur_is_neighbour_ = (out & 0b01) != 0;
             state_ = DecState::ROW;
         }
         break;
@@ -105,10 +113,11 @@ bool DecStream::decode_next() {
             did_work = true;
         }
         else {
-            if (did_work = source_.fetch(8, &out)) {
+            if (did_work = fetch_internal(8, &out)) {
                 if (out > MAX_QROW) {
                     throw_error(EventError::QROW_RANGE_ERROR);
                 }
+                token_out(out, 8, TokenType::QRow);
                 cur_qrow_ = out;
                 last_q_row_[cur_qcol_] = cur_qrow_;
                 state_ = DecState::HMAP;
@@ -117,17 +126,20 @@ bool DecStream::decode_next() {
         break;
 
     case DecState::HMAP:
-        if (did_work = source_.peek(30, &out)) {
+        if (did_work = peek_internal(30, &out)) {
             auto len = BinaryTreeLUT::decode(out, cur_hitmap_);
-            if (!source_.fetch(len, &out)) {
+            if (!fetch_internal(len, &out)) {
                 throw_error(EventError::UNDEFINED); // source consistency
             }
+            token_out(out, len, TokenType::Hitmap);
             cur_hits_ = BinaryTreeLUT::hit_lut_length[cur_hitmap_];
+            state_ = DecState::TOTS;
         }
         break;
 
     case DecState::TOTS:
-        if (did_work = source_.fetch(cur_hits_*4, &out)) {
+        if (did_work = fetch_internal(cur_hits_*4, &out)) {
+            token_out(out, 4*cur_hits_, TokenType::ToT);
             if (cb_behav_ == DecCBType::HIT) {
                 int hit_count = cur_hits_;
                 auto h = BinaryTreeLUT::hit_lut[cur_hitmap_];
@@ -143,9 +155,11 @@ bool DecStream::decode_next() {
             }
             else if (cb_behav_ == DecCBType::HITMAP_TOT) {
                 // Unimplemented
+                assert(false);
             }
             else if (cb_behav_ == DecCBType::QCORE_TOT) {
                 // Unimplemented
+                assert(false);
             }
             else {
                 // Nothing to do
@@ -167,6 +181,10 @@ void DecStream::decode_all() {
     while(decode_next()) {}
 }
 
+void DecStream::set_source(DecStreamProvider* source) {
+    source_ = source;
+}
+
 void DecStream::reset_state() {
     state_ = DecState::TAG;
     cur_qcol_ = 0;
@@ -174,6 +192,51 @@ void DecStream::reset_state() {
     cur_is_last_ = true;
     cur_is_neighbour_ = false;
     last_q_row_ = std::array<int, ItkChip::nCCol>{-1};
+}
+
+bool DecStream::fetch_internal(int N_bits, uint64_t* out) {
+    if (source_ == nullptr) {
+        return false;
+    }
+    FetchResult result = source_->fetch(N_bits, out);
+    
+    return result != FetchResult::OutOfData;
+}
+
+bool DecStream::peek_internal(int N_bits, uint64_t* out) {
+    if (source_ == nullptr) {
+        return false;
+    }
+    return source_->peek(N_bits, out);
+}
+
+void DecStream::token_out(uint64_t val, int N, TokenType tt) {
+    if (!print_) {
+        return;
+    }
+    switch (tt) {
+        case TokenType::Tag:
+            printer.tag(val);
+            break;
+        case TokenType::IntTag:
+            printer.internal_tag(val);
+            break;
+        case TokenType::CCol:
+            printer.ccol(val);
+            break;
+        case TokenType::QRow:
+            printer.qrow(val);
+            break;
+        case TokenType::Hitmap:
+            printer.hitmap(val, N, cur_hitmap_);
+            break;
+        case TokenType::ToT:
+            printer.tot(val, N/4);
+            break;
+        case TokenType::Ctrl:
+            printer.ctrl(val);
+            break;
+    }
 }
 
 }

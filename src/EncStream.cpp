@@ -42,9 +42,6 @@ void EncStream::add_hit(uint16_t col, uint16_t row, uint16_t tot) {
     add_hit_internal(col, row, tot);
 }
 
-// TODO: As of now using add_hmap to force tot = 15 will not actually send it,
-// because the QCore encoding code skips these values.
-// A warning will be given, however.
 void EncStream::add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
     int tot_ptr = hitmap_count_hits(hmap); // index into 4-bit chunks in ToT
     for (int index = 15; index >= 0; index --) {

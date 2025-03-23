@@ -1,9 +1,10 @@
 #include "itkpix-endec/EncCore.hpp"
+#include "itkpix-endec/DecCore.hpp"
 #include "itkpix-endec/EncStream.hpp"
-#include "itkpix-endec/interface/endec.hpp"
 #include "itkpix-endec/Decoder.hpp"
 #include "itkpix-endec/HistogramOutput.hpp"
 #include "itkpix-endec/MemoryWrapper.hpp"
+#include "itkpix-endec/interface/endec.hpp"
 
 #include <iostream>
 #include <vector>
@@ -49,6 +50,33 @@ class DummyStreamCallback : public intf::StreamCallback {
   }
 };
 
+class DummyEventCallback : public itk::itkpix::endec::intf::EventCallback {
+public:
+  ~DummyEventCallback() = default;
+  void evt_init(uint8_t tag) {
+    printf("> evt_init(tag=%d)\n", tag);
+  }
+  void evt_next(uint8_t tag) {
+    printf("> evt_next(tag=%d)\n", tag);
+  }
+  void evt_done() {
+    printf("> evt_done\n");
+  }
+  void add_hit(uint16_t col, uint16_t row, uint16_t tot) {
+    printf("> add_hit(col=%d, row=%d, tot=%d)\n", col, row, tot);
+  }
+  void add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
+    printf("> add_hmap(qcol=%d, qrow=%d, hmap=%x, tots=%lx)\n", qcol, qrow, hmap, tots);
+  }
+  void add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
+    printf("> add_qcore(qcol=%d, qrow=%d, qtot=%lx)\n", qcol, qrow, qtot);
+  }
+  uint8_t on_error(EventError error) {
+    printf("> on_error(code=%d, qcol=%d, qrow=%d)\n", error.code, error.qcol, error.qrow);
+    return 0;
+  }
+};
+
 int main() {
   Options opt;
   opt.en_chip_id = false;
@@ -71,7 +99,7 @@ int main() {
   core.evt_done();
   core.finalize();
   
-  // Try decode
+  // Try decode with print
   auto stream = cb.frames;
   MemWrapper<uint64_t> mem(stream.data(), stream.size());
   HitMap output;
@@ -79,6 +107,13 @@ int main() {
   decoder.decode();
   std::cout << std::endl;
   std::cout << std::endl;
+
+  // Try decode with DecCore
+  DummyEventCallback evt_cb;
+  DecCore dec(opt, evt_cb);
+  dec.initialize();
+  dec.decode(cb.frames);
+  dec.finalize();
 
   return 0;
 }
