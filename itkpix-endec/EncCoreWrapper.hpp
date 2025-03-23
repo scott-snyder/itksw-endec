@@ -8,6 +8,7 @@
 
 namespace itksw::itkpix::endec {
 
+// For use in Orion...
 template<typename T>
 class EncCoreWrapper : itk::itkpix::endec::intf::OutputCallback {
 public:

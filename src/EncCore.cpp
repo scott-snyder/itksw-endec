@@ -10,20 +10,19 @@ namespace itksw::itkpix::endec {
 
 EncCore::EncCore
     ( Options opt
-    , EncCore::OutputCallback& cb)
-    : opt_(opt), cb_(cb), enc_opt_{}
-    , reserved_bits_(reserved_bits(opt))
-    , enc_stream_(opt, *this)
-    {}
-
-EncCore::EncCore
-    ( Options opt
     , EncCore::OutputCallback& cb
-    , EncoderOptions enc_opt)
+    , EncoderOptions enc_opt )
     : opt_(opt), cb_(cb), enc_opt_{enc_opt}
     , reserved_bits_(reserved_bits(opt))
     , enc_stream_(opt, *this, enc_opt.enable_tag)
-    {}
+    {
+    // Check for unimplemented options
+    assert(opt.en_l1id == false);
+    assert(opt.en_bcid == false);
+    assert(opt.en_crc == false);
+    assert(opt.drop_tot == false);
+    assert(opt.raw_hitmap == false);
+}
 
 // Interface methods
 

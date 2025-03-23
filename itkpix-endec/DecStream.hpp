@@ -84,6 +84,7 @@ private:
     bool print_;
 
     DecState state_;
+    bool internal_tag_;
     int cur_qcol_;
     int cur_qrow_;
     std::array<int, ItkChip::nCCol> last_q_row_;

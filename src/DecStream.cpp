@@ -50,7 +50,12 @@ bool DecStream::decode_next() {
     case DecState::TAG:
         if (did_work = fetch_internal(8, &out)) {
             token_out(out, 8, TokenType::Tag);
-            cb_.evt_init(out & 0xff);
+            if (internal_tag_) {
+                cb_.evt_next(out & 0xff);
+            }
+            else {
+                cb_.evt_init(out & 0xff);
+            }
             state_ = DecState::COL1;
         }
         break;
@@ -64,6 +69,8 @@ bool DecStream::decode_next() {
         else {
             if (did_work = fetch_internal(3, &out)) {
                 if (out == 0b111) {
+                    internal_tag_ = true;
+                    cb_.evt_done(); // finish old event
                     state_ = DecState::TAG;
                 }
                 else {
@@ -170,6 +177,7 @@ bool DecStream::decode_next() {
         break;
 
     case DecState::EOS:
+        cb_.evt_done();
         did_work = false;
         break;
     }
@@ -187,11 +195,14 @@ void DecStream::set_source(DecStreamProvider* source) {
 
 void DecStream::reset_state() {
     state_ = DecState::TAG;
+    internal_tag_ = false;
     cur_qcol_ = 0;
     cur_qrow_ = 0;
+    last_q_row_ = std::array<int, ItkChip::nCCol>{-1};
     cur_is_last_ = true;
     cur_is_neighbour_ = false;
-    last_q_row_ = std::array<int, ItkChip::nCCol>{-1};
+    cur_hitmap_ = 0;
+    cur_hits_ = 0;
 }
 
 bool DecStream::fetch_internal(int N_bits, uint64_t* out) {

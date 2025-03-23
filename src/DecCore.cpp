@@ -5,7 +5,14 @@
 namespace itksw::itkpix::endec {
 
 DecCore::DecCore(Options opt, EventCallback& cb)
-    : opt_(opt), cb_(cb), dec_stream_(opt, cb, nullptr, DecCBType::HIT) {}
+    : opt_(opt), cb_(cb), dec_stream_(opt, cb, nullptr, DecCBType::HIT, false) {
+    // Check for unimplemented options
+    assert(opt.en_l1id == false);
+    assert(opt.en_bcid == false);
+    assert(opt.en_crc == false);
+    assert(opt.drop_tot == false);
+    assert(opt.raw_hitmap == false);
+}
 
 void DecCore::initialize() {
     leftover_ = 0;
@@ -60,7 +67,7 @@ void DecCore::decode(const std::span<const uint8_t> buff) {
 
 void DecCore::decode(const std::span<const uint64_t> buff64) {
     Span64Mapper mapper
-        (leftover_, leftover_bits_
+        ( leftover_, leftover_bits_
         , reserved_bits(opt_), buff64
         );
     MemStreamProvider prov(mapper);

@@ -1,0 +1,124 @@
+#include "itkpix-endec/OutputCallbacks.hpp"
+#include "itkpix-endec/data_utils.hpp"
+
+namespace itksw::itkpix::endec {
+
+// MultiOutputCallback
+
+MultiOutputCallback::MultiOutputCallback(
+    std::vector<std::shared_ptr<itk::itkpix::endec::intf::OutputCallback>> callbacks
+) : callbacks_(std::move(callbacks)) {}
+
+void MultiOutputCallback::add_callback
+    (std::shared_ptr<itk::itkpix::endec::intf::OutputCallback> callback) {
+    callbacks_.push_back(std::move(callback));
+}
+
+void MultiOutputCallback::out_init() {
+    for (auto& callback : callbacks_) {
+        callback->out_init();
+    }
+}
+
+void MultiOutputCallback::out_done() {
+    for (auto& callback : callbacks_) {
+        callback->out_done();
+    }
+}
+
+void MultiOutputCallback::out_data(uint64_t data) {
+    for (auto& callback : callbacks_) {
+        callback->out_data(data);
+    }
+}
+
+uint8_t MultiOutputCallback::on_error(itk::itkpix::endec::OutputError error) {
+    uint8_t result = 0;
+    for (auto& callback : callbacks_) {
+        result |= callback->on_error(error);
+    }
+    return result;
+}
+
+// PrintOutputCallback
+
+PrintOutputCallback::PrintOutputCallback(bool data_only, bool roundtrip)
+    : data_only_(data_only), roundtrip_(roundtrip) {}
+
+void PrintOutputCallback::out_init() {
+    if (!data_only_) {
+        if (roundtrip_) {
+            // to make it compatible with deccore call names
+            printf("initialize()\n");
+        }
+        else {
+            printf("out_init()\n");
+        }
+    }
+}
+
+void PrintOutputCallback::out_done() {
+    if (!data_only_) {
+        if (roundtrip_) {
+            // to make it compatible with deccore call names
+            printf("finalize()\n");
+        }
+        else {
+            printf("out_done()\n");
+        }
+    }
+}
+
+void PrintOutputCallback::out_data(uint64_t data) {
+    if (data_only_) {
+        printf("%lx\n", data);
+    }
+    else {
+        if (roundtrip_) {
+            printf("decode(%016lx)\n", data);
+        }
+        else {
+            printf("out_data(%016lx)\n", data);
+        }
+    }
+}
+
+uint8_t PrintOutputCallback::on_error(itk::itkpix::endec::OutputError error) {
+    fprintf(stderr, "on_error(%s)\n", out_error_to_string(error).c_str());
+    return 0;
+}
+
+// Vec64OutputCallback
+
+void Vec64OutputCallback::out_init() {}
+void Vec64OutputCallback::out_done() {}
+
+void Vec64OutputCallback::out_data(uint64_t data) {
+    frames_.push_back(data);
+}
+
+uint8_t Vec64OutputCallback::on_error(itk::itkpix::endec::OutputError error) {
+    // printf("on_error: %s\n", out_error_to_string(error));
+    return 0;
+}
+
+// PrintStreamCallback
+
+void PrintStreamCallback::stream_init() {
+    printf("stream_init()\n");
+}
+
+void PrintStreamCallback::stream_done() {
+    printf("stream_done()\n");
+}
+
+void PrintStreamCallback::stream_bits(uint64_t data, uint8_t num) {
+    printf("out_data(%016lx, %d)\n", data, num);
+}
+
+uint8_t PrintStreamCallback::on_error(itk::itkpix::endec::OutputError error) {
+    printf("on_error(%s)\n", out_error_to_string(error).c_str());
+    return 0;
+}
+
+}

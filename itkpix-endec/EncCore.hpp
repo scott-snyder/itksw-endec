@@ -16,8 +16,7 @@ public:
     using OutputError = itk::itkpix::endec::OutputError;
 
     ~EncCore() = default;
-    EncCore(Options opt, OutputCallback& cb);
-    EncCore(Options opt, OutputCallback& cb, EncoderOptions enc_opt);
+    EncCore(Options opt, OutputCallback& cb, EncoderOptions enc_opt=EncoderOptions{});
 
     void initialize();
     void finalize();

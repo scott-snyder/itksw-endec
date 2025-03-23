@@ -37,8 +37,6 @@ struct Event {
 
 using Event = detail::Event<>;
 
-// Copied from utils:
-
 inline Event from_hitmap(HitMap const &hitmap) {
   Event result;
   ItkChip::iterate_by_q_core([&hitmap, &result](uint16_t col, uint16_t row) mutable {
@@ -56,4 +54,4 @@ inline HitMap from_event(Event const &event) {
   return result;
 }
 
-}  // namespace itk::data
+}
