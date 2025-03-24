@@ -1,9 +1,7 @@
 #include <vector>
-#include "itkpix-endec/Decoder.hpp"
 #include "itkpix-endec/DecCore.hpp"
 #include "itkpix-endec/EventCallbacks.hpp"
 #include "itkpix-endec/Encoder.hpp"
-#include "itkpix-endec/MemoryWrapper.hpp"
 #include "itkpix-endec/Event.hpp"
 #include "itkpix-endec/HitMap.hpp"
 #include "itkpix-endec/utils.hpp"

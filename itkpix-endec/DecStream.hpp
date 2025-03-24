@@ -4,7 +4,6 @@
 #include <cassert>
 #include <array>
 
-#include "itkpix-endec/DecoderOptions.hpp"
 #include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 

@@ -4,9 +4,7 @@
 #include "itkpix-endec/EventCallbacks.hpp"
 #include "itkpix-endec/Encoder.hpp"
 #include "itkpix-endec/EncoderOptions.hpp"
-#include "itkpix-endec/HistogramOutput.hpp"
 #include "itkpix-endec/HitMapGenerator.hpp"
-#include "itkpix-endec/MemoryWrapper.hpp"
 #include "itkpix-endec/HitMap.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 

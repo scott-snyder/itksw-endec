@@ -5,7 +5,6 @@
 #include <span>
 #include <tuple>
 
-#include "itkpix-endec/DecoderOptions.hpp"
 #include "itkpix-endec/DecStream.hpp"
 #include "itkpix-endec/Bitstream.hpp"
 #include "itkpix-endec/interface/endec.hpp"
