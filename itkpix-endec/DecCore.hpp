@@ -68,7 +68,7 @@ public:
     using Options = itk::itkpix::endec::Options;
 
     ~DecCore() = default;
-    DecCore(Options opt, EventCallback& cb);
+    DecCore(Options opt, EventCallback& cb, bool print=false);
 
     void initialize();
     void finalize();

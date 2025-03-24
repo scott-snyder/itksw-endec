@@ -4,6 +4,7 @@
 #include <random>
 
 #include "itkpix-endec/ItkChip.hpp"
+#include "itkpix-endec/concepts/DecoderOutput.hpp"
 #include "itkpix-endec/Hit.hpp"
 
 namespace itksw::itkpix::endec {

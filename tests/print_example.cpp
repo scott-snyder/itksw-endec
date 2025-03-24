@@ -1,6 +1,7 @@
 #include <chrono>
 
-#include "itkpix-endec/Decoder.hpp"
+#include "itkpix-endec/DecCore.hpp"
+#include "itkpix-endec/EventCallbacks.hpp"
 #include "itkpix-endec/Encoder.hpp"
 #include "itkpix-endec/EncoderOptions.hpp"
 #include "itkpix-endec/HistogramOutput.hpp"
@@ -13,7 +14,7 @@ using namespace itksw::itkpix::endec;
 using namespace itk::itkpix::endec; // interface
 
 int main() {
-  HitMapGenerator gen(0.01, 42);
+  HitMapGenerator gen(0.001, 42);
   HitMap hitmap;
   using EncodedStream = std::vector<uint64_t>;
   gen.generate(hitmap);
@@ -23,10 +24,17 @@ int main() {
   encoder.initialize();
   encoder.encode(0, hitmap);
   encoder.finalize();
-  MemWrapper<uint64_t> mem(stream.data(), stream.size());
+
+  // for (auto elem : stream) {
+  //   printf("%016lx\n", elem);
+  // }
+
   HitMap output;
-  StreamDecoder<MemWrapper<uint64_t>, HitMap, true> decoder(mem, output);
-  decoder.decode();
+  HitMapCallback cb(output);
+  DecCore dec_core(Options{}, cb, true);
+  dec_core.initialize();
+  dec_core.decode(stream);
+  dec_core.finalize();
   std::cout << "\n";
   return 0;
 }

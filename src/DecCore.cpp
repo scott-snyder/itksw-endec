@@ -4,8 +4,8 @@
 
 namespace itksw::itkpix::endec {
 
-DecCore::DecCore(Options opt, EventCallback& cb)
-    : opt_(opt), cb_(cb), dec_stream_(opt, cb, nullptr, DecCBType::HIT, false) {
+DecCore::DecCore(Options opt, EventCallback& cb, bool print)
+    : opt_(opt), cb_(cb), dec_stream_(opt, cb, nullptr, DecCBType::HIT, print) {
     // Check for unimplemented options
     assert(opt.en_l1id == false);
     assert(opt.en_bcid == false);
