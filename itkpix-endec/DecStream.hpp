@@ -19,7 +19,7 @@ enum class FetchResult {
 class DecStreamProvider {
 public:
     virtual ~DecStreamProvider() = default;
-    virtual bool peek(int N_bits, uint64_t* out) = 0;
+    virtual bool peek(int N_bits, uint64_t* out, bool pad=false) = 0;
     virtual FetchResult fetch(int N_bits, uint64_t* out) = 0;
     virtual uint64_t get_cur_header() = 0;
 };
@@ -72,7 +72,7 @@ public:
 
 private:
     bool fetch_internal(int N_bits, uint64_t* out);
-    bool peek_internal(int N_bits, uint64_t* out);
+    bool peek_internal(int N_bits, uint64_t* out, bool pad=false);
     void token_out(uint64_t val, int N, TokenType tt);
     void throw_error(EventError::error_t code);
     void reset_state();

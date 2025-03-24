@@ -1,12 +1,15 @@
 #include <chrono>
 
 #include "itkpix-endec/Decoder.hpp"
+#include "itkpix-endec/DecCore.hpp"
 #include "itkpix-endec/Encoder.hpp"
 #include "itkpix-endec/HistogramOutput.hpp"
 #include "itkpix-endec/HitMapGenerator.hpp"
+#include "itkpix-endec/EventCallbacks.hpp"
 #include "itkpix-endec/MemoryWrapper.hpp"
 #include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/EncoderOptions.hpp"
+#include "itkpix-endec/data_utils.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 #include <tuple>
 #include <bit>
@@ -37,7 +40,7 @@ void generate() {
     encoder.encode(0xff, hit_maps[i]);
     encoder.finalize();
     // add additional word to stream
-    stream.push_back(0);
+    // stream.push_back(0);
     streams.emplace_back(stream);
   }
   auto end = std::chrono::high_resolution_clock::now();
@@ -49,9 +52,11 @@ void decode() {
   auto start =
       std::chrono::high_resolution_clock::now();
   for (int i = 0; i < N; ++i) {
-    MemWrapper<uint64_t> mem(streams[i].data(), streams[i].size());
-    StreamDecoder<MemWrapper<uint64_t>, HitMap> decoder(mem, output[i], opt);
-    decoder.decode();
+    HitMapCallback cb(output[i]);
+    DecCore dec_core(opt, cb);
+    dec_core.initialize();
+    dec_core.decode(streams[i]);
+    dec_core.finalize();
   }
   auto end = std::chrono::high_resolution_clock::now();
   std::chrono::duration<double, std::milli> duration = end - start;
@@ -79,7 +84,9 @@ bool validate() {
     //   }
     // }
     if (output[i] != hit_maps[i]) {
+      // save_hitmap_calls(hit_maps[i], "failed.txt");
       std::cout << "Validation failed for hit map #" << i << "\n";
+      return false;
       success = false;
     }
   }

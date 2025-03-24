@@ -52,7 +52,7 @@ class MemStreamProvider : public DecStreamProvider {
 public:
     MemStreamProvider(Span64Mapper& mapper);
     ~MemStreamProvider() = default;
-    bool peek(int N_bits, uint64_t* out) override;
+    bool peek(int N_bits, uint64_t* out, bool pad=false) override; // pad = fill with 0's if less than N_bits available
     FetchResult fetch(int N_bits, uint64_t* out) override;
     uint64_t get_cur_header() override;
 

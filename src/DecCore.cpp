@@ -86,17 +86,33 @@ static_assert(itk::itkpix::endec::concepts::DecCore<DecCore>);
 MemStreamProvider::MemStreamProvider(Span64Mapper& mapper) 
     : mapper_(mapper), cur_pos_(0) {}
 
-bool MemStreamProvider::peek(int N_bits, uint64_t* out) {
-    int end_pos = cur_pos_ + N_bits - 1;
-    if (end_pos >= mapper_.N_bits()) {
-        return false;
+bool MemStreamProvider::peek(int N_bits, uint64_t* out, bool pad) {
+    if (N_bits == 0) {
+        return true;
     }
+    int end_pos = cur_pos_ + N_bits - 1;
     bool wraps_word;
-    *out = mapper_.get_bits(cur_pos_, end_pos, &wraps_word);
+    if (end_pos >= mapper_.N_bits()) {
+        if (pad) {
+            end_pos = mapper_.N_bits() - 1;
+            int new_N = end_pos - cur_pos_ + 1;
+            *out = mapper_.get_bits(cur_pos_, end_pos, &wraps_word);
+            *out = *out << (N_bits - new_N);
+        }
+        else {
+            return false;
+        }
+    }
+    else {
+        *out = mapper_.get_bits(cur_pos_, end_pos, &wraps_word);
+    }
     return true;
 }
 
 FetchResult MemStreamProvider::fetch(int N_bits, uint64_t* out) {
+    if (N_bits == 0) {
+        return FetchResult::Okay;
+    }
     int end_pos = cur_pos_ + N_bits - 1;
     if (end_pos >= mapper_.N_bits()) {
         return FetchResult::OutOfData;
@@ -215,7 +231,7 @@ std::tuple<int, int> Span64Mapper::map_global(int index) {
         //           v=first_entry_bits-1
         // 0xhhh-----01234....012 (first word)
         word = 0;
-        bit = first_entry_bits_ - 1;
+        bit = first_entry_bits_ - 1 - index;
     }
     else {
         index -= first_entry_bits_; // index is now within sp_;

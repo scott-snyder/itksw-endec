@@ -30,7 +30,6 @@ std::string evt_error_to_string(itk::itkpix::endec::EventError& evt);
 void call_enccore(EncCore& core, std::string cmd);
 void call_deccore(DecCore& core, std::string cmd);
 
-// void save_hitmap_calls(HitMap& map, std::string& file);
-// void read_hitmap_calls(HitMap& map, std::string& file);
+void save_hitmap_calls(HitMap& map, std::string file, int tag=0);
 
 }

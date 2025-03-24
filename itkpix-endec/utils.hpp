@@ -24,7 +24,12 @@ inline int reserved_bits(itk::itkpix::endec::Options& options) {
 
 // Mask first N bits (from LSB)
 inline uint64_t mask(int N) {
-  return (1 << N) - 1;
+  if (N == 64) {
+    return ~0;
+  }
+  else {
+    return (1UL << N) - 1;
+  }
 }
 
 // Global coordinates to qcol, qrow, qcol_off, qrow_off

@@ -1,8 +1,12 @@
 #include "itkpix-endec/data_utils.hpp"
+#include "itkpix-endec/utils.hpp"
+#include "itkpix-endec/ItkChip.hpp"
 
 #include <algorithm>
 #include <cassert>
 #include <sstream>
+#include <fstream>
+#include <iostream>
 
 namespace itksw::itkpix::endec {
 
@@ -246,6 +250,21 @@ void call_deccore(DecCore& core, std::string cmd) {
     else {
         throw std::invalid_argument("Unknown command: " + cmd);
     }
+}
+
+void save_hitmap_calls(HitMap& map, std::string file_path, int tag) {
+    std::ofstream file;
+    file.open(file_path);
+    file << "initialize()" << std::endl;
+    file << "evt_init(" << tag << ")" << std::endl;
+    ItkChip::iterate_by_q_core([&] (int col, int row) {
+        if (map(col, row) != ZERO_TOT) {
+            file << "add_hit(" << col << "," << row << "," << map(col, row) << ")" << std::endl;
+        }
+    });
+    file << "evt_done()" << std::endl;
+    file << "finalize()" << std::endl;
+    file.close();
 }
 
 }

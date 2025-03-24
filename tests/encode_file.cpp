@@ -18,12 +18,13 @@ int main(int argc, char** argv) {
     print_parse_options_help(std::cerr);
     print_parse_enc_options_help(std::cerr);
     std::cerr << "\t--data_only (default off)\n" << std::endl;
-    std::cerr << "\t--roundtrip (default off)\n" << std::endl;
+    // std::cerr << "\t--roundtrip (default off)\n" << std::endl;
     return 1;
   }
 
   bool data_only = cmd_option_exists(argv, argv+argc, "--data_only");
-  bool roundtrip = cmd_option_exists(argv, argv+argc, "--roundtrip");
+  // bool roundtrip = cmd_option_exists(argv, argv+argc, "--roundtrip");
+  bool roundtrip = true;
 
   Options opt = parse_options(argv, argc);
   EncoderOptions enc_opt = parse_enc_options(argv, argc);

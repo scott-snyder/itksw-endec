@@ -22,7 +22,7 @@ void DecStream::initialize() {
 }
 
 void DecStream::finalize() {
-    if (state_ != DecState::EOS) {
+    if (!opt_.en_eos && state_ != DecState::EOS) {
         throw_error(EventError::TRUNCATED_STREAM);
     }
 }
@@ -133,10 +133,11 @@ bool DecStream::decode_next() {
         break;
 
     case DecState::HMAP:
-        if (did_work = peek_internal(30, &out)) {
+        if (did_work = peek_internal(30, &out, true)) {
             auto len = BinaryTreeLUT::decode(out, cur_hitmap_);
             if (!fetch_internal(len, &out)) {
-                throw_error(EventError::UNDEFINED); // source consistency
+                // can happen, because of peek_internal pad=true
+                throw_error(EventError::TRUNCATED_STREAM);
             }
             token_out(out, len, TokenType::Hitmap);
             cur_hits_ = BinaryTreeLUT::hit_lut_length[cur_hitmap_];
@@ -214,11 +215,12 @@ bool DecStream::fetch_internal(int N_bits, uint64_t* out) {
     return result != FetchResult::OutOfData;
 }
 
-bool DecStream::peek_internal(int N_bits, uint64_t* out) {
+// pad -> if less than N_bits are available, fill with 0 (for hitmap)
+bool DecStream::peek_internal(int N_bits, uint64_t* out, bool pad) {
     if (source_ == nullptr) {
         return false;
     }
-    return source_->peek(N_bits, out);
+    return source_->peek(N_bits, out, pad);
 }
 
 void DecStream::token_out(uint64_t val, int N, TokenType tt) {

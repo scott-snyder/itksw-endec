@@ -1,4 +1,5 @@
 #include "itkpix-endec/EventCallbacks.hpp"
+#include "itkpix-endec/data_utils.hpp"
 
 namespace itksw::itkpix::endec {
 
@@ -106,7 +107,7 @@ void PrintEventCallback::add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
 }
 
 uint8_t PrintEventCallback::on_error(itk::itkpix::endec::EventError error) {
-  printf("on_error(code=%d, qcol=%d, qrow=%d)\n", error.code, error.qcol, error.qrow);
+  printf("on_error(%s)\n", evt_error_to_string(error).c_str());
   return 0;
 }
 

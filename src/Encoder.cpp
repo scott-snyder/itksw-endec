@@ -18,26 +18,11 @@ void Encoder::finalize() {
 
 void Encoder::encode(uint8_t tag, const HitMap &hmap) {
     core_.evt_init(tag);
-    // for (int col = 0; col < ItkChip::nCol; col ++) {
-    //     for (int row = 0; row < ItkChip::nRow; row ++) {
-    //         if (hmap(col, row) != ZERO_TOT) {
-    //             core_.add_hit(col, row, hmap(col, row));
-    //         }
-    //     }
-    // }
-    for (int qcol = 0; qcol < ItkChip::nCCol; qcol ++) {
-        for (int qrow = 0; qrow < ItkChip::nQRow; qrow ++) {
-            for (int qcol_off = 0; qcol_off < ItkChip::nColInCCol; qcol_off ++) {
-                for (int qrow_off = 0; qrow_off < ItkChip::nRowInQRow; qrow_off ++) {
-                    int col, row;
-                    std::tie(col, row) = qcore_to_global(qcol, qrow, qcol_off, qrow_off);
-                    if (hmap(col, row) != ZERO_TOT) {
-                        core_.add_hit(col, row, hmap(col, row));
-                    }
-                }
-            }
+    ItkChip::iterate_by_q_core([&] (int col, int row) {
+        if (hmap(col, row) != ZERO_TOT) {
+            core_.add_hit(col, row, hmap(col, row));
         }
-    }
+    });
     core_.evt_done();
 }
 
