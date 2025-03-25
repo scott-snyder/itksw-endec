@@ -1,0 +1,223 @@
+#include "itkpix-endec/EncStream.hpp"
+#include "itkpix-endec/utils.hpp"
+#include "itkpix-endec/BinaryTree.hpp"
+#include "itkpix-endec/interface/endec.hpp"
+
+#include <iostream>
+
+namespace itksw::itkpix::endec {
+
+EncStream::EncStream(Options opt, EncStream::OutputCallback& cb, bool enable_tag)
+    : opt_(opt), cb_(cb), enable_tag_{enable_tag} {}
+
+EncStream::EncStream(Options opt, EncStream::OutputCallback& cb)
+    : opt_(opt), cb_(cb), enable_tag_{true} {}
+
+// Interface methods
+
+void EncStream::initialize() {
+    cb_.stream_init();
+    reset_state();
+}
+
+void EncStream::finalize() {
+    cb_.stream_done();
+}
+
+void EncStream::evt_init(uint8_t tag) {
+    cb_.stream_bits(tag, 8);
+}
+
+void EncStream::evt_next(uint8_t tag) {
+    cb_.stream_bits(0x700 | tag, 11);
+}
+
+void EncStream::evt_done() {
+    flush_current_qcore();
+    flush_buffered_qcore(-1);
+    reset_state();
+}
+
+void EncStream::add_hit(uint16_t col, uint16_t row, uint16_t tot) {
+    add_hit_internal(col, row, tot);
+}
+
+void EncStream::add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
+    int tot_ptr = hitmap_count_hits(hmap); // index into 4-bit chunks in ToT
+    for (int index = 15; index >= 0; index --) {
+        int col_off, row_off;
+        std::tie(col_off, row_off) = qcore_index_to_offset(index);
+        if (((hmap >> index) & 1) == 1) {
+            uint8_t tot = (tots >> (tot_ptr*4)) & 0xf;
+            tot_ptr -= 1;
+
+            int col, row;
+            std::tie(col, row) = qcore_to_global(qcol, qrow, col_off, row_off);
+            add_hit_internal(col, row, tot);
+        }
+    }
+}
+
+void EncStream::add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
+    for (int index = 15; index >= 0; index --) {
+        int col_off, row_off;
+        std::tie(col_off, row_off) = qcore_index_to_offset(index);
+        int col, row;
+        std::tie(col, row) = qcore_to_global(qcol, qrow, col_off, row_off);
+
+        uint8_t tot = qtot_get_hit(qtot, col_off, row_off);
+        add_hit_internal(col, row, tot);
+    }
+}
+
+// Private
+
+void EncStream::reset_state() {
+    last_q_row_.fill(-1);
+    last_sent_qcol_ = -1;
+    buffered_valid_ = false;
+    buffered_qcore_ = QCoreHitInclusive();
+    current_qcore_ = QCoreHitInclusive();
+    current_qcore_valid_ = false;
+}
+
+bool EncStream::throw_error(uint8_t qcol, uint8_t qrow, OutputError::error_t code) {
+    OutputError err{.code = code, .qcol = qcol, .qrow = qrow};
+    int ret = cb_.on_error(err);
+    if (ret == 1) { // Drop rest
+        return true; // -> Abort
+    }
+    else {
+        return false;
+    }
+}
+
+// Funnel each add_hit/add_hmap/add_qcore call through this
+// for simplicity, even though calling add_hmap/add_qcore
+// already guarantees the qcore to be complete.
+// This is more or less a consequence of add_hit
+// being part of the interfaces
+void EncStream::add_hit_internal(uint16_t col, uint16_t row, uint16_t tot) {
+    Hit hit(col, row, tot);
+    int qcol, qrow, qcol_off, qrow_off;
+    std::tie(qcol, qrow, qcol_off, qrow_off) = global_to_qcore(col, row);
+
+    // std::cout << "add_hit_internal(" << col << ", " << row << ", " << tot << ")" << std::endl;
+    // std::cout << "\t" << "qcol=" << qcol+1 << " qrow=" << qrow
+    //     << " qcol_off=" << qcol_off << " qrow_off=" << qrow_off << std::endl;
+
+    // Bound checking
+    if (qcol < 0 || qcol >= ItkChip::nCCol) {
+        if (throw_error(qcol, qrow, OutputError::QCOL_RANGE_ERROR)) {
+            return;
+        }
+    }
+    if (qrow < 0 || qrow >= ItkChip::nQRow) {
+        if (throw_error(qcol, qrow, OutputError::QROW_RANGE_ERROR)) {
+            return;
+        }
+    }
+    if (tot == ZERO_TOT) {
+        if (throw_error(qcol, qrow, OutputError::TOT_NOHIT_ERROR)) {
+            return;
+        }
+    }
+
+    if (current_qcore_valid_) {
+        if (current_qcore_.get_qcol() == qcol && current_qcore_.get_qrow() == qrow) {
+            current_qcore_.set_hit(hit); // accumulate
+        }
+        else {
+            flush_current_qcore();
+            current_qcore_ = QCoreHitInclusive(hit);
+            current_qcore_valid_ = true;
+        }
+    }
+    else {
+        current_qcore_ = QCoreHitInclusive(hit);
+        current_qcore_valid_ = true;
+    }
+
+    // printf("- current: %016lx\n", current_qcore_.get_qtot());
+    // printf("- buffer : %016lx\n", buffered_qcore_.get_qtot());
+}
+
+void EncStream::flush_current_qcore() {
+    if (!current_qcore_valid_) return;
+
+    int qcol = current_qcore_.get_qcol();
+    // false because current is in the same qcol
+    if (!flush_buffered_qcore(qcol)) {
+        return;
+    }
+    buffered_qcore_ = current_qcore_;
+    buffered_valid_ = true;
+    current_qcore_valid_ = false;
+}
+
+bool EncStream::flush_buffered_qcore(int new_qcol) {
+    if (!buffered_valid_) return true;
+
+    int buffered_qcol = buffered_qcore_.get_qcol();
+    int buffered_qrow = buffered_qcore_.get_qrow();
+    bool is_last = (new_qcol != buffered_qcol);
+    bool is_neighbour = false;
+    int last_qrow = last_q_row_[buffered_qcol];
+    if (last_qrow >= 0
+        && last_qrow == buffered_qrow - 1) {
+        is_neighbour = true;
+    }
+    else if (last_qrow > buffered_qrow) {
+        if (throw_error(buffered_qcol, buffered_qrow, OutputError::QROW_ORDER_ERROR)) {
+            return false;
+        }
+    }
+
+    if (last_sent_qcol_ != buffered_qcol) {
+        cb_.stream_bits(buffered_qcol+1, 6);
+    }
+    cb_.stream_bits(is_last ? 1 : 0, 1);
+    cb_.stream_bits(is_neighbour ? 1 : 0, 1);
+    if (!is_neighbour) {
+        cb_.stream_bits(buffered_qcore_.get_qrow(), 8);
+    }
+    
+    // QCore encoding code adapted from original encoder
+    int hits{};
+    uint16_t lut_index = 0x0000;
+    std::array<uint8_t, 16> tots{};
+    int i = 0;
+    for (uint32_t pix_row = 0; pix_row < ItkChip::nRowInQRow; pix_row++) {
+        for (uint32_t pix_col = 0; pix_col < ItkChip::nColInCCol; pix_col++) {
+            uint8_t tot = buffered_qcore_.get_tot(pix_col, pix_row);
+            bool has_hit = buffered_qcore_.has_hit(pix_col, pix_row);
+            if (has_hit) {
+                lut_index |= (0x1 << qcore_offset_to_index(pix_col, pix_row));
+                tots[hits++] = tot;
+            }
+            i++;
+        }
+    }
+    // std::cout << "LUT INDEX qcore=" << buffered_qcol << "," << buffered_qrow << " " << std::hex << lut_index << std::dec <<std::endl;
+    if (!opt_.raw_hitmap) {
+        uint32_t encoded;
+        auto len = BinaryTreeLUT::encode(lut_index, encoded);
+        cb_.stream_bits(encoded>>(30-len), len);
+    } else {
+        cb_.stream_bits(lut_index, 16);
+    }
+    if (!opt_.drop_tot) {
+        for (int i = 0; i < hits; i++) {
+            cb_.stream_bits(tots[i], 4);
+        }
+    }
+
+    last_sent_qcol_ = buffered_qcol;
+    last_q_row_[buffered_qcol] = buffered_qrow;
+    buffered_valid_ = false;
+    return true;
+}
+
+static_assert(itk::itkpix::endec::concepts::EncCore<EncStream>);
+
+}  // namespace itk::itkpix::endec

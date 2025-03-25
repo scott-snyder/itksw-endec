@@ -1,0 +1,14 @@
+image: gitlab-registry.cern.ch/linuxsupport/alma9-base
+
+test:
+  before_script:
+    - yum update -y
+    - yum install -y cmake make gcc-c++ git
+  script:
+    - cmake -B build -S .
+    - cmake --build build/
+    - ./build/test_all
+    - ./build/roundtrip_example
+    - ./build/encode_file ./tests/example_encode_file.txt --roundtrip > tmp.txt
+    - ./build/decode_file ./tmp.txt > tmp2.txt
+    - diff ./tests/example_encode_file.txt tmp2.txt
