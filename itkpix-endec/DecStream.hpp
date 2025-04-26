@@ -11,16 +11,15 @@ namespace itksw::itkpix::endec {
 
 enum class FetchResult {
     Okay,
-    HeaderChanged,
-    OutOfData
+    EndOfStream,
+    EndOfData
 };
 
-class DecStreamProvider {
-public:
-    virtual ~DecStreamProvider() = default;
-    virtual bool peek(int N_bits, uint64_t* out, bool pad=false) = 0;
-    virtual FetchResult fetch(int N_bits, uint64_t* out) = 0;
-    virtual uint64_t get_cur_header() = 0;
+template<typename T>
+concept DecStreamProvider = requires(T t, int n_bits, uint64_t* out) {
+    { t.peek(n_bits, out) } -> std::same_as<bool>;
+    { t.peek(n_bits, out, true) } -> std::same_as<bool>;
+    { t.fetch(n_bits, out) } -> std::same_as<FetchResult>;
 };
 
 enum class DecState {
@@ -51,6 +50,7 @@ enum class TokenType {
     Ctrl
 };
 
+template <DecStreamProvider StreamProvider>
 class DecStream {
 public:
     using EventCallback = itk::itkpix::endec::intf::EventCallback;
@@ -59,7 +59,7 @@ public:
 
     ~DecStream() = default;
     DecStream(Options opt, EventCallback& cb
-        , DecStreamProvider* source, DecCBType cb_behav_, bool print=false);
+        , StreamProvider* source, DecCBType cb_behav_, bool print=false);
 
     void initialize();
     void finalize();
@@ -67,7 +67,7 @@ public:
     bool decode_next();
     void decode_all(); // decode until stream ends
 
-    void set_source(DecStreamProvider* source);
+    void set_source(StreamProvider* source);
 
 private:
     bool fetch_internal(int N_bits, uint64_t* out);
@@ -78,7 +78,7 @@ private:
 
     Options opt_;
     EventCallback& cb_;
-    DecStreamProvider* source_;
+    StreamProvider* source_;
     DecCBType cb_behav_;
     bool print_;
 
@@ -94,3 +94,5 @@ private:
 };
 
 }
+
+#include "DecStream.ipp"

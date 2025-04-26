@@ -11,23 +11,27 @@ static constexpr int MAX_QROW = ItkChip::nQRow - 1; // (0-based)
 
 static print<true> printer;
 
-DecStream::DecStream(Options opt, EventCallback& cb
-    , DecStreamProvider* source, DecCBType cb_behav, bool print)
+template <DecStreamProvider StreamProvider>
+DecStream<StreamProvider>::DecStream(Options opt, EventCallback& cb
+    , StreamProvider* source, DecCBType cb_behav, bool print)
     : opt_(opt), cb_(cb), source_(source), cb_behav_(cb_behav), print_(print) {
     reset_state();
 }
 
-void DecStream::initialize() {
+template <DecStreamProvider StreamProvider>
+void DecStream<StreamProvider>::initialize() {
     reset_state();
 }
 
-void DecStream::finalize() {
+template <DecStreamProvider StreamProvider>
+void DecStream<StreamProvider>::finalize() {
     if (!opt_.en_eos && state_ != DecState::EOS) {
         throw_error(EventError::TRUNCATED_STREAM);
     }
 }
 
-void DecStream::throw_error(EventError::error_t code) {
+template <DecStreamProvider StreamProvider>
+void DecStream<StreamProvider>::throw_error(EventError::error_t code) {
     EventError error{
         .code = code,
         .qcol = (uint8_t) cur_qcol_,
@@ -42,7 +46,8 @@ void DecStream::throw_error(EventError::error_t code) {
     }
 }
 
-bool DecStream::decode_next() {
+template <DecStreamProvider StreamProvider>
+bool DecStream<StreamProvider>::decode_next() {
     bool did_work = true;
     uint64_t out; // output variable
 
@@ -186,15 +191,18 @@ bool DecStream::decode_next() {
     return did_work;
 }
 
-void DecStream::decode_all() {
+template <DecStreamProvider StreamProvider>
+void DecStream<StreamProvider>::decode_all() {
     while(decode_next()) {}
 }
 
-void DecStream::set_source(DecStreamProvider* source) {
+template <DecStreamProvider StreamProvider>
+void DecStream<StreamProvider>::set_source(StreamProvider* source) {
     source_ = source;
 }
 
-void DecStream::reset_state() {
+template <DecStreamProvider StreamProvider>
+void DecStream<StreamProvider>::reset_state() {
     state_ = DecState::TAG;
     internal_tag_ = false;
     cur_qcol_ = 0;
@@ -206,24 +214,23 @@ void DecStream::reset_state() {
     cur_hits_ = 0;
 }
 
-bool DecStream::fetch_internal(int N_bits, uint64_t* out) {
-    if (source_ == nullptr) {
-        return false;
-    }
+template <DecStreamProvider StreamProvider>
+bool DecStream<StreamProvider>::fetch_internal(int N_bits, uint64_t* out) {
+    assert(source_ != nullptr);
     FetchResult result = source_->fetch(N_bits, out);
     
-    return result != FetchResult::OutOfData;
+    return result != FetchResult::EndOfData;
 }
 
 // pad -> if less than N_bits are available, fill with 0 (for hitmap)
-bool DecStream::peek_internal(int N_bits, uint64_t* out, bool pad) {
-    if (source_ == nullptr) {
-        return false;
-    }
+template <DecStreamProvider StreamProvider>
+bool DecStream<StreamProvider>::peek_internal(int N_bits, uint64_t* out, bool pad) {
+    assert(source_ != nullptr);
     return source_->peek(N_bits, out, pad);
 }
 
-void DecStream::token_out(uint64_t val, int N, TokenType tt) {
+template <DecStreamProvider StreamProvider>
+void DecStream<StreamProvider>::token_out(uint64_t val, int N, TokenType tt) {
     if (!print_) {
         return;
     }

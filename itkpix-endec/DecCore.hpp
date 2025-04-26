@@ -11,54 +11,23 @@
 
 namespace itksw::itkpix::endec {
 
-// Map bitstream within a span over 64 bit words (+ an additional previous word)
-// The first might be leftover bits from a previous decoding pass
-// The purpose is to be able to index the bits as a continuous stream,
-// even though they are actually split between frames and separated by headers
-// The indexing is done in reading direction, so (number = index % 10)
-// 0xhhh-----01234....012 (first word)
-// 0xhhh3456789012....890
-// 0xhhh1234567890....789
-// first should be full frame, or at least contain header, unless it has no bits
-class Span64Mapper {
+class MemStreamProvider {
 public:
-    Span64Mapper
-        ( uint64_t first, int first_bits
-        , int header_size, const std::span<const uint64_t>& sp
-        );
+    MemStreamProvider
+        (uint64_t leftover, int leftover_bits
+         , int reserved_bits, const uint64_t* data, int data_size);
 
-    size_t N_bits();
-    size_t N_headers();
-    size_t get_frame_offset(); // first bits
-    uint64_t get_bits(int start_index, int end_index, bool* wraps_word_out);
-    uint64_t get_header(int header_index);
-    int header_index(int bit_index);
-private:
-    // bit index to word, bit_in_word
-    std::tuple<int, int> map_global(int index);
-    // 0 = first_entry, rest indexes into sp_
-    uint64_t get_word(int word_idx);
-
-    uint64_t first_entry_;
-    int first_entry_bits_;
-    int header_size_;
-    const std::span<const uint64_t>& sp_;
-};
-
-// TODO Span8Mapper with custom FELIX ordering
-
-class MemStreamProvider : public DecStreamProvider {
-public:
-    MemStreamProvider(Span64Mapper& mapper);
-    ~MemStreamProvider() = default;
-    bool peek(int N_bits, uint64_t* out, bool pad=false) override; // pad = fill with 0's if less than N_bits available
-    FetchResult fetch(int N_bits, uint64_t* out) override;
-    uint64_t get_cur_header() override;
+    FetchResult fetch(int N_bits, uint64_t* out);
+    bool peek(int N_bits, uint64_t* out, bool pad=false);
 
     bool get_leftover(uint64_t* bits_out, int* N_bits_out);
 private:
-    Span64Mapper& mapper_;
-    int cur_pos_; // current reader bit index
+    uint64_t cur_word_; // Without header
+    int cur_bits_;
+    int cur_index_;
+    int reserved_bits_;
+    const uint64_t* data_;
+    int data_size_;
 };
 
 class DecCore {
@@ -82,7 +51,7 @@ public:
 private:
     Options opt_;
     EventCallback& cb_;
-    DecStream dec_stream_;
+    DecStream<MemStreamProvider> dec_stream_;
 
     // Buffer unprocessed data between calls
     uint64_t leftover_;
