@@ -16,9 +16,8 @@ enum class FetchResult {
 };
 
 template<typename T>
-concept DecStreamProvider = requires(T t, int n_bits, uint64_t* out) {
-    { t.peek(n_bits, out) } -> std::same_as<bool>;
-    { t.peek(n_bits, out, true) } -> std::same_as<bool>;
+concept DecStreamProvider = requires(T t, int n_bits, uint64_t* out, bool pad) {
+    { t.peek(n_bits, out, pad) } -> std::same_as<bool>;
     { t.fetch(n_bits, out) } -> std::same_as<FetchResult>;
 };
 
@@ -64,17 +63,17 @@ public:
     void initialize();
     void finalize();
 
-    bool decode_next();
+    inline bool decode_next();
     void decode_all(); // decode until stream ends
 
     void set_source(StreamProvider* source);
 
 private:
-    bool fetch_internal(int N_bits, uint64_t* out);
-    bool peek_internal(int N_bits, uint64_t* out, bool pad=false);
-    void token_out(uint64_t val, int N, TokenType tt);
-    void throw_error(EventError::error_t code);
-    void reset_state();
+    inline bool fetch_internal(int N_bits, uint64_t* out);
+    inline bool peek_internal(int N_bits, uint64_t* out, bool pad=false);
+    inline void token_out(uint64_t val, int N, TokenType tt);
+    inline void throw_error(EventError::error_t code);
+    inline void reset_state();
 
     Options opt_;
     EventCallback& cb_;

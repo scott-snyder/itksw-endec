@@ -23,8 +23,8 @@ else()
         FetchContent_MakeAvailable(Catch2)
         # find_package(Catch2 3 REQUIRED)
 
-        # add_compile_options(-std=c++20 -O3 -mtune=skylake -march=skylake -mavx2)
-        add_compile_options(-std=c++20 -g)
+        add_compile_options(-std=c++20 -O3 -mavx2)
+        # add_compile_options(-std=c++20 -g)
 
         # Define the library part
         add_library(itkpix_endec ${CODEC_SOURCES})
@@ -37,6 +37,7 @@ else()
         add_executable(test_all
                 tests/test_HitMap.cpp
                 tests/test_encodeLUT.cpp
+                tests/test_MemStreamProvider.cpp
                 tests/test_codec.cpp)
 
         # Link the library to the executables along with Catch2

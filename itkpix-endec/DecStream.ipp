@@ -31,7 +31,7 @@ void DecStream<StreamProvider>::finalize() {
 }
 
 template <DecStreamProvider StreamProvider>
-void DecStream<StreamProvider>::throw_error(EventError::error_t code) {
+inline void DecStream<StreamProvider>::throw_error(EventError::error_t code) {
     EventError error{
         .code = code,
         .qcol = (uint8_t) cur_qcol_,
@@ -47,7 +47,7 @@ void DecStream<StreamProvider>::throw_error(EventError::error_t code) {
 }
 
 template <DecStreamProvider StreamProvider>
-bool DecStream<StreamProvider>::decode_next() {
+inline bool DecStream<StreamProvider>::decode_next() {
     bool did_work = true;
     uint64_t out; // output variable
 
@@ -202,7 +202,7 @@ void DecStream<StreamProvider>::set_source(StreamProvider* source) {
 }
 
 template <DecStreamProvider StreamProvider>
-void DecStream<StreamProvider>::reset_state() {
+inline void DecStream<StreamProvider>::reset_state() {
     state_ = DecState::TAG;
     internal_tag_ = false;
     cur_qcol_ = 0;
@@ -215,7 +215,7 @@ void DecStream<StreamProvider>::reset_state() {
 }
 
 template <DecStreamProvider StreamProvider>
-bool DecStream<StreamProvider>::fetch_internal(int N_bits, uint64_t* out) {
+inline bool DecStream<StreamProvider>::fetch_internal(int N_bits, uint64_t* out) {
     assert(source_ != nullptr);
     FetchResult result = source_->fetch(N_bits, out);
     
@@ -224,13 +224,13 @@ bool DecStream<StreamProvider>::fetch_internal(int N_bits, uint64_t* out) {
 
 // pad -> if less than N_bits are available, fill with 0 (for hitmap)
 template <DecStreamProvider StreamProvider>
-bool DecStream<StreamProvider>::peek_internal(int N_bits, uint64_t* out, bool pad) {
+inline bool DecStream<StreamProvider>::peek_internal(int N_bits, uint64_t* out, bool pad) {
     assert(source_ != nullptr);
     return source_->peek(N_bits, out, pad);
 }
 
 template <DecStreamProvider StreamProvider>
-void DecStream<StreamProvider>::token_out(uint64_t val, int N, TokenType tt) {
+inline void DecStream<StreamProvider>::token_out(uint64_t val, int N, TokenType tt) {
     if (!print_) {
         return;
     }

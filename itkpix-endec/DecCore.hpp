@@ -5,30 +5,13 @@
 #include <span>
 #include <tuple>
 
+#include "itkpix-endec/MemStreamProvider.hpp"
 #include "itkpix-endec/DecStream.hpp"
 #include "itkpix-endec/Bitstream.hpp"
 #include "itkpix-endec/interface/endec.hpp"
+#include "itkpix-endec/utils.hpp"
 
 namespace itksw::itkpix::endec {
-
-class MemStreamProvider {
-public:
-    MemStreamProvider
-        (uint64_t leftover, int leftover_bits
-         , int reserved_bits, const uint64_t* data, int data_size);
-
-    FetchResult fetch(int N_bits, uint64_t* out);
-    bool peek(int N_bits, uint64_t* out, bool pad=false);
-
-    bool get_leftover(uint64_t* bits_out, int* N_bits_out);
-private:
-    uint64_t cur_word_; // Without header
-    int cur_bits_;
-    int cur_index_;
-    int reserved_bits_;
-    const uint64_t* data_;
-    int data_size_;
-};
 
 class DecCore {
 public:

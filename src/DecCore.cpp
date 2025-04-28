@@ -68,7 +68,7 @@ void DecCore::decode(const std::span<const uint8_t> buff) {
 }
 
 void DecCore::decode(const std::span<const uint64_t> buff64) {
-    MemStreamProvider_ITkPixV2 prov(leftover_, leftover_bits_
+    MemStreamProvider prov(leftover_, leftover_bits_
         , reserved_bits(opt_), buff64.data(), buff64.size());
     dec_stream_.set_source(&prov);
     dec_stream_.decode_all();
@@ -79,94 +79,5 @@ void DecCore::decode(const std::span<const uint64_t> buff64) {
 }
 
 static_assert(itk::itkpix::endec::concepts::DecCore<DecCore>);
-
-// MemStreamProvider ITkPixV2
-
-MemStreamProvider_ITkPixV2::MemStreamProvider_ITkPixV2 
-    (uint64_t leftover, int leftover_bits
-     , int reserved_bits
-     , const uint64_t* data
-     , int data_size)
-    : data_(data), data_size_(data_size), reserved_bits_(reserved_bits) {
-    if (leftover_bits == 0) {
-        if (data_size_ > 0) {
-            cur_word_ = data_[0] & mask(64-reserved_bits);
-            cur_bits_ = 64-reserved_bits;
-        }
-        else {
-            cur_bits_ = 0;
-        }
-        cur_index_ = 0;
-    }
-    else {
-        cur_word_ = leftover;
-        cur_bits_ = leftover_bits;
-        cur_index_ = -1;
-    }
-}
-
-FetchResult MemStreamProvider_ITkPixV2::fetch(int N_bits, uint64_t* out) {
-    if (N_bits >= cur_bits_) {
-        // Prepare first part of current word
-        int shift1 = N_bits - cur_bits_;
-        *out = (cur_word_ & mask(cur_bits_)) << shift1;
-
-        // Fetch new word
-        cur_index_ += 1;
-        if (cur_index_ >= data_size_) {
-            return FetchResult::EndOfData;
-        }
-        cur_word_ = data_[cur_index_] & mask(64-reserved_bits_);
-        cur_bits_ = 64-reserved_bits_;
-
-        // Second part (shift1 bits) of the output from new word
-        int diff2 = 64-reserved_bits_-shift1;
-        uint64_t part2 = (cur_word_ >> diff2) & mask(shift1);
-        cur_bits_ -= shift1;
-        *out = *out | part2;
-        return FetchResult::Okay;
-    }
-    else { // N_bits <= cur_bits_;
-        int diff = cur_bits_ - N_bits;
-        *out = (cur_word_ >> diff) & mask(N_bits);
-        cur_bits_ -= N_bits;
-        return FetchResult::Okay;
-    }
-}
-
-bool MemStreamProvider_ITkPixV2::peek(int N_bits, uint64_t* out, bool pad) {
-    if (N_bits > cur_bits_) {
-        // Prepare first part of current word
-        int shift1 = N_bits - cur_bits_;
-        *out = cur_word_ << shift1;
-
-        // Peek new word
-        int temp_index = cur_index_ + 1;
-        if (temp_index >= data_size_) {
-            if (pad) {
-                return true;
-            }
-            else {
-                return false;
-            }
-        }
-        uint64_t temp_word = data_[temp_index] & mask(64-reserved_bits_);
-
-        // Second part (shift1 bits) of the output from new word
-        int diff2 = 64-reserved_bits_-shift1;
-        uint64_t part2 = (temp_word >> diff2) & mask(shift1);
-        *out = *out | part2;
-        return true;
-    }
-    else { // N_bits <= cur_bits_;
-        int diff = cur_bits_ - N_bits;
-        *out = (cur_word_ >> diff) & mask(N_bits);
-        return true;
-    }    
-}
-
-bool MemStreamProvider_ITkPixV2::get_leftover(uint64_t* bits_out, int* N_bits_out) {
-    return true;
-}
 
 }
