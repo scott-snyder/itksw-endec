@@ -24,6 +24,7 @@ public:
             // Fetch new word
             cur_index_ += 1;
             if (cur_index_ >= data_size_) {
+                cur_index_ -= 1;
                 return FetchResult::EndOfData;
             }
             cur_word_ = data_[cur_index_] & mask(64-reserved_bits_);

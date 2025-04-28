@@ -11,27 +11,31 @@ static constexpr int MAX_QROW = ItkChip::nQRow - 1; // (0-based)
 
 static print<true> printer;
 
-template <DecStreamProvider StreamProvider>
-DecStream<StreamProvider>::DecStream(Options opt, EventCallback& cb
+template <DecStreamProvider StreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
+DecStream<StreamProvider, TCallback>::DecStream(Options opt, EventCallback& cb
     , StreamProvider* source, DecCBType cb_behav, bool print)
     : opt_(opt), cb_(cb), source_(source), cb_behav_(cb_behav), print_(print) {
     reset_state();
 }
 
-template <DecStreamProvider StreamProvider>
-void DecStream<StreamProvider>::initialize() {
+template <DecStreamProvider StreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
+void DecStream<StreamProvider, TCallback>::initialize() {
     reset_state();
 }
 
-template <DecStreamProvider StreamProvider>
-void DecStream<StreamProvider>::finalize() {
+template <DecStreamProvider StreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
+void DecStream<StreamProvider, TCallback>::finalize() {
     if (!opt_.en_eos && state_ != DecState::EOS) {
         throw_error(EventError::TRUNCATED_STREAM);
     }
 }
 
-template <DecStreamProvider StreamProvider>
-inline void DecStream<StreamProvider>::throw_error(EventError::error_t code) {
+template <DecStreamProvider StreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
+inline void DecStream<StreamProvider, TCallback>::throw_error(EventError::error_t code) {
     EventError error{
         .code = code,
         .qcol = (uint8_t) cur_qcol_,
@@ -46,8 +50,9 @@ inline void DecStream<StreamProvider>::throw_error(EventError::error_t code) {
     }
 }
 
-template <DecStreamProvider StreamProvider>
-inline bool DecStream<StreamProvider>::decode_next() {
+template <DecStreamProvider StreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
+inline bool DecStream<StreamProvider, TCallback>::decode_next() {
     bool did_work = true;
     uint64_t out; // output variable
 
@@ -191,18 +196,21 @@ inline bool DecStream<StreamProvider>::decode_next() {
     return did_work;
 }
 
-template <DecStreamProvider StreamProvider>
-void DecStream<StreamProvider>::decode_all() {
+template <DecStreamProvider StreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
+void DecStream<StreamProvider, TCallback>::decode_all() {
     while(decode_next()) {}
 }
 
-template <DecStreamProvider StreamProvider>
-void DecStream<StreamProvider>::set_source(StreamProvider* source) {
+template <DecStreamProvider StreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
+void DecStream<StreamProvider, TCallback>::set_source(StreamProvider* source) {
     source_ = source;
 }
 
-template <DecStreamProvider StreamProvider>
-inline void DecStream<StreamProvider>::reset_state() {
+template <DecStreamProvider StreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
+inline void DecStream<StreamProvider, TCallback>::reset_state() {
     state_ = DecState::TAG;
     internal_tag_ = false;
     cur_qcol_ = 0;
@@ -214,8 +222,9 @@ inline void DecStream<StreamProvider>::reset_state() {
     cur_hits_ = 0;
 }
 
-template <DecStreamProvider StreamProvider>
-inline bool DecStream<StreamProvider>::fetch_internal(int N_bits, uint64_t* out) {
+template <DecStreamProvider StreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
+inline bool DecStream<StreamProvider, TCallback>::fetch_internal(int N_bits, uint64_t* out) {
     assert(source_ != nullptr);
     FetchResult result = source_->fetch(N_bits, out);
     
@@ -223,14 +232,16 @@ inline bool DecStream<StreamProvider>::fetch_internal(int N_bits, uint64_t* out)
 }
 
 // pad -> if less than N_bits are available, fill with 0 (for hitmap)
-template <DecStreamProvider StreamProvider>
-inline bool DecStream<StreamProvider>::peek_internal(int N_bits, uint64_t* out, bool pad) {
+template <DecStreamProvider StreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
+inline bool DecStream<StreamProvider, TCallback>::peek_internal(int N_bits, uint64_t* out, bool pad) {
     assert(source_ != nullptr);
     return source_->peek(N_bits, out, pad);
 }
 
-template <DecStreamProvider StreamProvider>
-inline void DecStream<StreamProvider>::token_out(uint64_t val, int N, TokenType tt) {
+template <DecStreamProvider StreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
+inline void DecStream<StreamProvider, TCallback>::token_out(uint64_t val, int N, TokenType tt) {
     if (!print_) {
         return;
     }

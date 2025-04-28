@@ -1,4 +1,3 @@
-#include "itkpix-endec/DecCore.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 #include "itkpix-endec/utils.hpp"
 
@@ -6,7 +5,8 @@
 
 namespace itksw::itkpix::endec {
 
-DecCore::DecCore(Options opt, EventCallback& cb, bool print)
+template <itk::itkpix::endec::concepts::EventCallback TCallback>
+DecCore<TCallback>::DecCore(Options opt, TCallback& cb, bool print)
     : opt_(opt), cb_(cb), dec_stream_(opt, cb, nullptr, DecCBType::HIT, print) {
     // Check for unimplemented options
     assert(opt.en_l1id == false);
@@ -16,23 +16,27 @@ DecCore::DecCore(Options opt, EventCallback& cb, bool print)
     assert(opt.raw_hitmap == false);
 }
 
-void DecCore::initialize() {
+template <itk::itkpix::endec::concepts::EventCallback TCallback>
+void DecCore<TCallback>::initialize() {
     leftover_ = 0;
     leftover_bits_ = 0;
     dec_stream_.initialize();
 }
 
-void DecCore::finalize() {
+template <itk::itkpix::endec::concepts::EventCallback TCallback>
+void DecCore<TCallback>::finalize() {
     dec_stream_.finalize();
 }
 
-void DecCore::decode(uint64_t data) {
+template <itk::itkpix::endec::concepts::EventCallback TCallback>
+void DecCore<TCallback>::decode(uint64_t data) {
     std::vector<uint64_t> vec{data};
     std::span<uint64_t> vec_span(vec.data(), vec.size());
     decode(vec_span);
 }
 
-void DecCore::decode(const std::span<const uint8_t> buff) {
+template <itk::itkpix::endec::concepts::EventCallback TCallback>
+void DecCore<TCallback>::decode(const std::span<const uint8_t> buff) {
     // Just reshuffle for now, but it would be more efficient to
     // have a custom mapper for this case
     std::vector<uint64_t> frames;
@@ -67,7 +71,8 @@ void DecCore::decode(const std::span<const uint8_t> buff) {
     decode(frames);
 }
 
-void DecCore::decode(const std::span<const uint64_t> buff64) {
+template <itk::itkpix::endec::concepts::EventCallback TCallback>
+void DecCore<TCallback>::decode(const std::span<const uint64_t> buff64) {
     MemStreamProvider prov(leftover_, leftover_bits_
         , reserved_bits(opt_), buff64.data(), buff64.size());
     dec_stream_.set_source(&prov);
@@ -78,6 +83,7 @@ void DecCore::decode(const std::span<const uint64_t> buff64) {
     dec_stream_.set_source(nullptr);
 }
 
-static_assert(itk::itkpix::endec::concepts::DecCore<DecCore>);
+static_assert(itk::itkpix::endec::concepts::DecCore
+    <DecCore<itk::itkpix::endec::intf::EventCallback>>);
 
 }

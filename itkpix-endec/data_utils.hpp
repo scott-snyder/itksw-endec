@@ -28,7 +28,44 @@ std::string out_error_to_string(itk::itkpix::endec::OutputError& err);
 std::string evt_error_to_string(itk::itkpix::endec::EventError& evt);
 
 void call_enccore(EncCore& core, std::string cmd);
-void call_deccore(DecCore& core, std::string cmd);
+
+template <itk::itkpix::endec::concepts::EventCallback TCallback>
+void call_deccore(DecCore<TCallback>& core, std::string cmd) {
+    std::istringstream iss(cmd);
+    std::string token;
+    iss >> token;
+
+    if (token == "initialize()") {
+        core.initialize();
+    }
+    else if (token == "finalize()") {
+        core.finalize();
+    }
+    // decode({a,b,c})
+    else if (token.rfind("decode({", 0) == 0) {
+        std::vector<uint64_t> data_vec;
+        size_t start = cmd.find('{') + 1;
+        size_t end = cmd.find('}');
+        std::string data_str = cmd.substr(start, end - start);
+        std::istringstream data_stream(data_str);
+        std::string data_token;
+        while (std::getline(data_stream, data_token, ',')) {
+            uint64_t data;
+            sscanf(data_token.c_str(), "%016lx", &data);
+            data_vec.push_back(data);
+        }
+        core.decode(data_vec);
+    }
+    // decode(a)
+    else if (token.rfind("decode(", 0) == 0) {
+        uint64_t data;
+        sscanf(cmd.c_str(), "decode(%016lx)", &data);
+        core.decode(data);
+    }
+    else {
+        throw std::invalid_argument("Unknown command: " + cmd);
+    }
+}
 
 void save_hitmap_calls(HitMap& map, std::string file, int tag=0);
 

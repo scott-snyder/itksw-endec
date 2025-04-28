@@ -13,13 +13,14 @@
 
 namespace itksw::itkpix::endec {
 
+template <itk::itkpix::endec::concepts::EventCallback TCallback>
 class DecCore {
 public:
-    using EventCallback = itk::itkpix::endec::intf::EventCallback;
     using Options = itk::itkpix::endec::Options;
+    using EventCallback = TCallback;
 
     ~DecCore() = default;
-    DecCore(Options opt, EventCallback& cb, bool print=false);
+    DecCore(Options opt, TCallback& cb, bool print=false);
 
     void initialize();
     void finalize();
@@ -33,8 +34,8 @@ public:
 
 private:
     Options opt_;
-    EventCallback& cb_;
-    DecStream<MemStreamProvider> dec_stream_;
+    TCallback& cb_;
+    DecStream<MemStreamProvider, TCallback> dec_stream_;
 
     // Buffer unprocessed data between calls
     uint64_t leftover_;
@@ -42,3 +43,5 @@ private:
 };
 
 }
+
+#include "DecCore.ipp"

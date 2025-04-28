@@ -49,10 +49,11 @@ enum class TokenType {
     Ctrl
 };
 
-template <DecStreamProvider StreamProvider>
+template <DecStreamProvider StreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
 class DecStream {
 public:
-    using EventCallback = itk::itkpix::endec::intf::EventCallback;
+    using EventCallback = TCallback;
     using Options = itk::itkpix::endec::Options;
     using EventError = itk::itkpix::endec::EventError;
 
