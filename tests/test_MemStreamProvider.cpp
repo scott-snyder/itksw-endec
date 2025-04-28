@@ -33,7 +33,7 @@ TEST_CASE("MemStreamProvider_2", "[MemStreamProvider]") {
   while (true) {
     uint64_t out = 0;
     auto result = prov.fetch(4, &out);
-    printf("0x%016lx\n", out);
+    // printf("0x%016lx\n", out);
     if (result != FetchResult::Okay) {
       break;
     }
