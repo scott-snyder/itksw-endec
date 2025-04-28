@@ -49,7 +49,7 @@ enum class TokenType {
     Ctrl
 };
 
-template <DecStreamProvider StreamProvider,
+template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
 class DecStream {
 public:
@@ -59,15 +59,18 @@ public:
 
     ~DecStream() = default;
     DecStream(Options opt, EventCallback& cb
-        , StreamProvider* source, DecCBType cb_behav_, bool print=false);
+        , TStreamProvider* source, DecCBType cb_behav_, bool print=false);
 
     void initialize();
     void finalize();
 
     inline bool decode_next();
-    void decode_all(); // decode until stream ends
+    // decode until stream ends
+    void decode_all();
+    // decode until stream ends, but requires full stream to be present
+    bool decode_full_stream(); 
 
-    void set_source(StreamProvider* source);
+    void set_source(TStreamProvider* source);
 
 private:
     inline bool fetch_internal(int N_bits, uint64_t* out);
@@ -76,9 +79,12 @@ private:
     inline void throw_error(EventError::error_t code);
     inline void reset_state();
 
+    inline bool decode_hitmap();
+    inline bool decode_tots();
+    
     Options opt_;
     EventCallback& cb_;
-    StreamProvider* source_;
+    TStreamProvider* source_;
     DecCBType cb_behav_;
     bool print_;
 

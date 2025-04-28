@@ -11,31 +11,31 @@ static constexpr int MAX_QROW = ItkChip::nQRow - 1; // (0-based)
 
 static print<true> printer;
 
-template <DecStreamProvider StreamProvider,
+template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-DecStream<StreamProvider, TCallback>::DecStream(Options opt, EventCallback& cb
-    , StreamProvider* source, DecCBType cb_behav, bool print)
+DecStream<TStreamProvider, TCallback>::DecStream(Options opt, EventCallback& cb
+    , TStreamProvider* source, DecCBType cb_behav, bool print)
     : opt_(opt), cb_(cb), source_(source), cb_behav_(cb_behav), print_(print) {
     reset_state();
 }
 
-template <DecStreamProvider StreamProvider,
+template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-void DecStream<StreamProvider, TCallback>::initialize() {
+void DecStream<TStreamProvider, TCallback>::initialize() {
     reset_state();
 }
 
-template <DecStreamProvider StreamProvider,
+template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-void DecStream<StreamProvider, TCallback>::finalize() {
+void DecStream<TStreamProvider, TCallback>::finalize() {
     if (!opt_.en_eos && state_ != DecState::EOS) {
         throw_error(EventError::TRUNCATED_STREAM);
     }
 }
 
-template <DecStreamProvider StreamProvider,
+template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-inline void DecStream<StreamProvider, TCallback>::throw_error(EventError::error_t code) {
+inline void DecStream<TStreamProvider, TCallback>::throw_error(EventError::error_t code) {
     EventError error{
         .code = code,
         .qcol = (uint8_t) cur_qcol_,
@@ -50,21 +50,22 @@ inline void DecStream<StreamProvider, TCallback>::throw_error(EventError::error_
     }
 }
 
-template <DecStreamProvider StreamProvider,
+template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-inline bool DecStream<StreamProvider, TCallback>::decode_next() {
+inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
     bool did_work = true;
     uint64_t out; // output variable
 
     switch (state_) {
     case DecState::TAG:
         if (did_work = fetch_internal(8, &out)) {
-            token_out(out, 8, TokenType::Tag);
             if (internal_tag_) {
                 cb_.evt_next(out & 0xff);
+                token_out(0b111 << 8 | out, 11, TokenType::IntTag);
             }
             else {
                 cb_.evt_init(out & 0xff);
+                token_out(out, 8, TokenType::Tag);
             }
             state_ = DecState::COL1;
         }
@@ -79,6 +80,7 @@ inline bool DecStream<StreamProvider, TCallback>::decode_next() {
         else {
             if (did_work = fetch_internal(3, &out)) {
                 if (out == 0b111) {
+                    reset_state(); // reset hit information
                     internal_tag_ = true;
                     cb_.evt_done(); // finish old event
                     state_ = DecState::TAG;
@@ -143,46 +145,13 @@ inline bool DecStream<StreamProvider, TCallback>::decode_next() {
         break;
 
     case DecState::HMAP:
-        if (did_work = peek_internal(30, &out, true)) {
-            auto len = BinaryTreeLUT::decode(out, cur_hitmap_);
-            if (!fetch_internal(len, &out)) {
-                // can happen, because of peek_internal pad=true
-                throw_error(EventError::TRUNCATED_STREAM);
-            }
-            token_out(out, len, TokenType::Hitmap);
-            cur_hits_ = BinaryTreeLUT::hit_lut_length[cur_hitmap_];
+        if (did_work = decode_hitmap()) {
             state_ = DecState::TOTS;
         }
         break;
 
     case DecState::TOTS:
-        if (did_work = fetch_internal(cur_hits_*4, &out)) {
-            token_out(out, 4*cur_hits_, TokenType::ToT);
-            if (cb_behav_ == DecCBType::HIT) {
-                int hit_count = cur_hits_;
-                auto h = BinaryTreeLUT::hit_lut[cur_hitmap_];
-                uint16_t col_base = cur_qcol_ * ItkChip::nColInCCol;
-                uint16_t row_base = cur_qrow_ * ItkChip::nRowInQRow;
-                for (int i = 0; i < cur_hits_; ++i) {
-                    uint16_t col = col_base + uint16_t(h[i].first);
-                    uint16_t row = row_base + uint16_t(h[i].second);
-                    hit_count--;
-                    uint16_t tot = ((out >> (hit_count * 4)) & 0xf);
-                    cb_.add_hit(col, row, tot);
-                }
-            }
-            else if (cb_behav_ == DecCBType::HITMAP_TOT) {
-                // Unimplemented
-                assert(false);
-            }
-            else if (cb_behav_ == DecCBType::QCORE_TOT) {
-                // Unimplemented
-                assert(false);
-            }
-            else {
-                // Nothing to do
-            }
-
+        if (did_work = decode_tots()) {
             state_ = DecState::COL1;
         }
         break;
@@ -196,21 +165,154 @@ inline bool DecStream<StreamProvider, TCallback>::decode_next() {
     return did_work;
 }
 
-template <DecStreamProvider StreamProvider,
+template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-void DecStream<StreamProvider, TCallback>::decode_all() {
+inline bool DecStream<TStreamProvider, TCallback>::decode_hitmap() {
+
+    uint64_t out;
+    if (!peek_internal(30, &out, true)) return false;
+
+    auto len = BinaryTreeLUT::decode(out, cur_hitmap_);
+    if (!fetch_internal(len, &out)) {
+        // can happen, because of peek_internal pad=true
+        throw_error(EventError::TRUNCATED_STREAM);
+    }
+    token_out(out, len, TokenType::Hitmap);
+    cur_hits_ = BinaryTreeLUT::hit_lut_length[cur_hitmap_];
+
+    return true;
+}
+
+template <DecStreamProvider TStreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
+inline bool DecStream<TStreamProvider, TCallback>::decode_tots() {
+
+    uint64_t out;
+    if (!fetch_internal(cur_hits_*4, &out)) return false;
+
+    token_out(out, 4*cur_hits_, TokenType::ToT);
+    if (cb_behav_ == DecCBType::HIT) {
+        int hit_count = cur_hits_;
+        auto h = BinaryTreeLUT::hit_lut[cur_hitmap_];
+        uint16_t col_base = cur_qcol_ * ItkChip::nColInCCol;
+        uint16_t row_base = cur_qrow_ * ItkChip::nRowInQRow;
+        for (int i = 0; i < cur_hits_; ++i) {
+            uint16_t col = col_base + uint16_t(h[i].first);
+            uint16_t row = row_base + uint16_t(h[i].second);
+            hit_count--;
+            uint16_t tot = ((out >> (hit_count * 4)) & 0xf);
+            cb_.add_hit(col, row, tot);
+        }
+    }
+    else if (cb_behav_ == DecCBType::HITMAP_TOT) {
+        // Unimplemented
+        assert(false);
+    }
+    else if (cb_behav_ == DecCBType::QCORE_TOT) {
+        // Unimplemented
+        assert(false);
+    }
+    else {
+        // Unknown option
+    }
+
+    return true;
+}
+
+template <DecStreamProvider TStreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
+void DecStream<TStreamProvider, TCallback>::decode_all() {
     while(decode_next()) {}
 }
 
-template <DecStreamProvider StreamProvider,
+// Reimplementation of the above/decode_next, but without saving
+// the state. Loosing the ability to perform decoding of
+// unfinished data, but should be faster
+template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-void DecStream<StreamProvider, TCallback>::set_source(StreamProvider* source) {
+bool DecStream<TStreamProvider, TCallback>::decode_full_stream() {
+    uint64_t out;
+
+    // Read the initial tag
+    if (!fetch_internal(8, &out)) return false;
+    token_out(out, 8, TokenType::Tag);
+    cb_.evt_init(out);
+
+    while (true) { // Col stream
+        // Read new column
+        read_column:
+
+        // Peek column of 11 bits, because it may be an actual column (6 bits)
+        // or an int tag (11 bits)
+        if (!peek_internal(11, &out, true)) return false;
+        if ((out >> 5) == 0) break; // EOS
+        if ((out >> 8) == 0b111) { // Int tag
+            // Still need to fetch the 11 bits of int tag
+            // TODO: maybe it's faster to write a "advance" function,
+            // which does not return the value, since out is not used in this case.
+            if (!fetch_internal(11, &out)) return false;
+
+            reset_state();
+            cb_.evt_done();
+            cb_.evt_next(out & 0xff);
+            token_out(out, 11, TokenType::IntTag);
+
+            goto read_column; // yes I know, very naughty
+        }
+        else {
+            // Fetch the 8 bits of the column
+            if (!fetch_internal(6, &out)) return false;
+            token_out(out, 6, TokenType::CCol);
+            cur_qcol_ = out - 1;
+        }
+
+        while (true) { // Row stream
+            if (!fetch_internal(2, &out)) return false;
+            cur_is_last_ = ((out >> 1) != 0);
+            cur_is_neighbour_ = ((out & 1) != 0);
+            token_out(out, 2, TokenType::Ctrl);
+
+            if (cur_is_neighbour_) { // Skip reading row
+                int last = last_q_row_[cur_qcol_];
+                if (last < 0) {
+                    throw_error(EventError::QROW_ORDER_ERROR);
+                    last = 0; // try with 0
+                }
+                cur_qrow_ = last + 1;
+                last_q_row_[cur_qcol_] ++;
+            }
+            else { // Read row
+                if (!fetch_internal(8, &out)) return false;
+                if (out > MAX_QROW) {
+                    throw_error(EventError::QROW_RANGE_ERROR);
+                }
+                token_out(out, 8, TokenType::QRow);
+                cur_qrow_ = out;
+                last_q_row_[cur_qcol_] = cur_qrow_;
+            }
+
+            if (!decode_hitmap()) return false;
+            if (!decode_tots()) return false;
+
+            if (cur_is_last_) {
+                break;
+            }
+        }
+    }
+
+    cb_.evt_done();
+    return true;
+}
+
+template <DecStreamProvider TStreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback>
+void DecStream<TStreamProvider, TCallback>::set_source(TStreamProvider* source) {
     source_ = source;
 }
 
-template <DecStreamProvider StreamProvider,
+template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-inline void DecStream<StreamProvider, TCallback>::reset_state() {
+inline void DecStream<TStreamProvider, TCallback>::reset_state() {
     state_ = DecState::TAG;
     internal_tag_ = false;
     cur_qcol_ = 0;
@@ -222,9 +324,9 @@ inline void DecStream<StreamProvider, TCallback>::reset_state() {
     cur_hits_ = 0;
 }
 
-template <DecStreamProvider StreamProvider,
+template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-inline bool DecStream<StreamProvider, TCallback>::fetch_internal(int N_bits, uint64_t* out) {
+inline bool DecStream<TStreamProvider, TCallback>::fetch_internal(int N_bits, uint64_t* out) {
     assert(source_ != nullptr);
     FetchResult result = source_->fetch(N_bits, out);
     
@@ -232,16 +334,16 @@ inline bool DecStream<StreamProvider, TCallback>::fetch_internal(int N_bits, uin
 }
 
 // pad -> if less than N_bits are available, fill with 0 (for hitmap)
-template <DecStreamProvider StreamProvider,
+template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-inline bool DecStream<StreamProvider, TCallback>::peek_internal(int N_bits, uint64_t* out, bool pad) {
+inline bool DecStream<TStreamProvider, TCallback>::peek_internal(int N_bits, uint64_t* out, bool pad) {
     assert(source_ != nullptr);
     return source_->peek(N_bits, out, pad);
 }
 
-template <DecStreamProvider StreamProvider,
+template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-inline void DecStream<StreamProvider, TCallback>::token_out(uint64_t val, int N, TokenType tt) {
+inline void DecStream<TStreamProvider, TCallback>::token_out(uint64_t val, int N, TokenType tt) {
     if (!print_) {
         return;
     }

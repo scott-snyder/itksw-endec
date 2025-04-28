@@ -76,6 +76,7 @@ void DecCore<TCallback>::decode(const std::span<const uint64_t> buff64) {
     MemStreamProvider prov(leftover_, leftover_bits_
         , reserved_bits(opt_), buff64.data(), buff64.size());
     dec_stream_.set_source(&prov);
+    // dec_stream_.decode_full_stream();
     dec_stream_.decode_all();
 
     assert(prov.get_leftover(&leftover_, &leftover_bits_));
