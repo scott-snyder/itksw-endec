@@ -11,16 +11,16 @@
 
 namespace itksw::itkpix::endec {
 
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
 class EncStream {
 public:
-    using OutputCallback = itk::itkpix::endec::intf::StreamCallback;
+    using OutputCallback = TStreamCallback;
     using Options = itk::itkpix::endec::Options;
     using OutputError = itk::itkpix::endec::OutputError;
 
     EncStream() = delete;
     ~EncStream() = default;
-    EncStream(Options opt, OutputCallback& cb);
-    EncStream(Options opt, OutputCallback& cb, bool enable_tag);
+    EncStream(Options opt, OutputCallback& cb, bool enable_tag=true);
 
     void initialize();
     void finalize();
@@ -58,3 +58,5 @@ private:
 };
 
 }
+
+#include "EncStream.ipp"

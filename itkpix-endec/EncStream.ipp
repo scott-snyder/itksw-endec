@@ -7,42 +7,50 @@
 
 namespace itksw::itkpix::endec {
 
-EncStream::EncStream(Options opt, EncStream::OutputCallback& cb, bool enable_tag)
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+EncStream<TStreamCallback>::EncStream
+    (Options opt, TStreamCallback& cb, bool enable_tag)
     : opt_(opt), cb_(cb), enable_tag_{enable_tag} {}
-
-EncStream::EncStream(Options opt, EncStream::OutputCallback& cb)
-    : opt_(opt), cb_(cb), enable_tag_{true} {}
 
 // Interface methods
 
-void EncStream::initialize() {
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+void EncStream<TStreamCallback>::initialize() {
     cb_.stream_init();
     reset_state();
 }
 
-void EncStream::finalize() {
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+void EncStream<TStreamCallback>::finalize() {
     cb_.stream_done();
 }
 
-void EncStream::evt_init(uint8_t tag) {
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+void EncStream<TStreamCallback>::evt_init(uint8_t tag) {
     cb_.stream_bits(tag, 8);
 }
 
-void EncStream::evt_next(uint8_t tag) {
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+void EncStream<TStreamCallback>::evt_next(uint8_t tag) {
     cb_.stream_bits(0x700 | tag, 11);
 }
 
-void EncStream::evt_done() {
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+void EncStream<TStreamCallback>::evt_done() {
     flush_current_qcore();
     flush_buffered_qcore(-1);
     reset_state();
 }
 
-void EncStream::add_hit(uint16_t col, uint16_t row, uint16_t tot) {
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+void EncStream<TStreamCallback>::add_hit
+    (uint16_t col, uint16_t row, uint16_t tot) {
     add_hit_internal(col, row, tot);
 }
 
-void EncStream::add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+void EncStream<TStreamCallback>::add_hmap
+    (uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
     int tot_ptr = hitmap_count_hits(hmap); // index into 4-bit chunks in ToT
     for (int index = 15; index >= 0; index --) {
         int col_off, row_off;
@@ -58,7 +66,9 @@ void EncStream::add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tot
     }
 }
 
-void EncStream::add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+void EncStream<TStreamCallback>::add_qcore
+    (uint8_t qcol, uint8_t qrow, uint64_t qtot) {
     for (int index = 15; index >= 0; index --) {
         int col_off, row_off;
         std::tie(col_off, row_off) = qcore_index_to_offset(index);
@@ -72,7 +82,8 @@ void EncStream::add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
 
 // Private
 
-void EncStream::reset_state() {
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+void EncStream<TStreamCallback>::reset_state() {
     last_q_row_.fill(-1);
     last_sent_qcol_ = -1;
     buffered_valid_ = false;
@@ -81,7 +92,9 @@ void EncStream::reset_state() {
     current_qcore_valid_ = false;
 }
 
-bool EncStream::throw_error(uint8_t qcol, uint8_t qrow, OutputError::error_t code) {
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+bool EncStream<TStreamCallback>::throw_error
+    (uint8_t qcol, uint8_t qrow, OutputError::error_t code) {
     OutputError err{.code = code, .qcol = qcol, .qrow = qrow};
     int ret = cb_.on_error(err);
     if (ret == 1) { // Drop rest
@@ -97,7 +110,9 @@ bool EncStream::throw_error(uint8_t qcol, uint8_t qrow, OutputError::error_t cod
 // already guarantees the qcore to be complete.
 // This is more or less a consequence of add_hit
 // being part of the interfaces
-void EncStream::add_hit_internal(uint16_t col, uint16_t row, uint16_t tot) {
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+void EncStream<TStreamCallback>::add_hit_internal
+    (uint16_t col, uint16_t row, uint16_t tot) {
     Hit hit(col, row, tot);
     int qcol, qrow, qcol_off, qrow_off;
     std::tie(qcol, qrow, qcol_off, qrow_off) = global_to_qcore(col, row);
@@ -142,7 +157,8 @@ void EncStream::add_hit_internal(uint16_t col, uint16_t row, uint16_t tot) {
     // printf("- buffer : %016lx\n", buffered_qcore_.get_qtot());
 }
 
-void EncStream::flush_current_qcore() {
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+void EncStream<TStreamCallback>::flush_current_qcore() {
     if (!current_qcore_valid_) return;
 
     int qcol = current_qcore_.get_qcol();
@@ -155,7 +171,8 @@ void EncStream::flush_current_qcore() {
     current_qcore_valid_ = false;
 }
 
-bool EncStream::flush_buffered_qcore(int new_qcol) {
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+bool EncStream<TStreamCallback>::flush_buffered_qcore(int new_qcol) {
     if (!buffered_valid_) return true;
 
     int buffered_qcol = buffered_qcore_.get_qcol();
@@ -218,6 +235,7 @@ bool EncStream::flush_buffered_qcore(int new_qcol) {
     return true;
 }
 
-static_assert(itk::itkpix::endec::concepts::EncCore<EncStream>);
+static_assert(itk::itkpix::endec::concepts::EncCore
+    <EncStream<itk::itkpix::endec::intf::StreamCallback>>);
 
-}  // namespace itk::itkpix::endec
+}

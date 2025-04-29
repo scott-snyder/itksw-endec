@@ -56,7 +56,7 @@ private:
     OutputCallback& cb_;
     EncoderOptions enc_opt_;
     int reserved_bits_;
-    EncStream enc_stream_;
+    EncStream<itk::itkpix::endec::intf::StreamCallback> enc_stream_;
 
     uint64_t buf_;
     int buf_used_;
