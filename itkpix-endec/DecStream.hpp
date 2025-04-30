@@ -31,8 +31,19 @@ public:
     inline bool decode_next();
     // decode until stream ends
     void decode_all();
+
+    // ----
+    // This function was implemented to check the performance impact of keeping
+    // track of the decoding state in this class, instead of
+    // just writing logic to decode the tokens in the right order.
+    // But it didn't seem to make much of a difference.
+    // I don't want to leave the code in, so that there is only one
+    // decoding logic to be debugged/extended.
+    // Still, I don't want to throw away the code, so it's just commented.
+    // Maybe it will be useful later.
+    // ----
     // decode until stream ends, but requires full stream to be present
-    bool decode_full_stream(); 
+    // bool decode_full_stream(); 
 
     void set_source(TStreamProvider* source);
 

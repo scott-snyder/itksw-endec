@@ -227,84 +227,85 @@ void DecStream<TStreamProvider, TCallback>::decode_all() {
     while(decode_next()) {}
 }
 
+// ---- FOR COMMENT SEE HEADER
 // Reimplementation of the above/decode_next, but without saving
 // the state. Loosing the ability to perform decoding of
 // unfinished data, but should be faster
-template <DecStreamProvider TStreamProvider,
-    itk::itkpix::endec::concepts::EventCallback TCallback>
-bool DecStream<TStreamProvider, TCallback>::decode_full_stream() {
-    uint64_t out;
+// template <DecStreamProvider TStreamProvider,
+//     itk::itkpix::endec::concepts::EventCallback TCallback>
+// bool DecStream<TStreamProvider, TCallback>::decode_full_stream() {
+//     uint64_t out;
 
-    // Read the initial tag
-    if (!fetch_internal(8, &out)) return false;
-    token_out(out, 8, TokenType::Tag);
-    cb_.evt_init(out);
+//     // Read the initial tag
+//     if (!fetch_internal(8, &out)) return false;
+//     token_out(out, 8, TokenType::Tag);
+//     cb_.evt_init(out);
 
-    while (true) { // Col stream
-        // Read new column
-        read_column:
+//     while (true) { // Col stream
+//         // Read new column
+//         read_column:
 
-        // Peek column of 11 bits, because it may be an actual column (6 bits)
-        // or an int tag (11 bits)
-        if (!peek_internal(11, &out, true)) return false;
-        if ((out >> 5) == 0) break; // EOS
-        if ((out >> 8) == 0b111) { // Int tag
-            // Still need to fetch the 11 bits of int tag
-            // TODO: maybe it's faster to write a "advance" function,
-            // which does not return the value, since out is not used in this case.
-            if (!fetch_internal(11, &out)) return false;
+//         // Peek column of 11 bits, because it may be an actual column (6 bits)
+//         // or an int tag (11 bits)
+//         if (!peek_internal(11, &out, true)) return false;
+//         if ((out >> 5) == 0) break; // EOS
+//         if ((out >> 8) == 0b111) { // Int tag
+//             // Still need to fetch the 11 bits of int tag
+//             // TODO: maybe it's faster to write a "advance" function,
+//             // which does not return the value, since out is not used in this case.
+//             if (!fetch_internal(11, &out)) return false;
 
-            reset_state();
-            cb_.evt_done();
-            cb_.evt_next(out & 0xff);
-            token_out(out, 11, TokenType::IntTag);
+//             reset_state();
+//             cb_.evt_done();
+//             cb_.evt_next(out & 0xff);
+//             token_out(out, 11, TokenType::IntTag);
 
-            goto read_column; // yes I know, very naughty
-        }
-        else {
-            // Fetch the 8 bits of the column
-            if (!fetch_internal(6, &out)) return false;
-            token_out(out, 6, TokenType::CCol);
-            cur_qcol_ = out - 1;
-        }
+//             goto read_column; // yes I know, very naughty
+//         }
+//         else {
+//             // Fetch the 8 bits of the column
+//             if (!fetch_internal(6, &out)) return false;
+//             token_out(out, 6, TokenType::CCol);
+//             cur_qcol_ = out - 1;
+//         }
 
-        while (true) { // Row stream
-            if (!fetch_internal(2, &out)) return false;
-            cur_is_last_ = ((out >> 1) != 0);
-            cur_is_neighbour_ = ((out & 1) != 0);
-            token_out(out, 2, TokenType::Ctrl);
+//         while (true) { // Row stream
+//             if (!fetch_internal(2, &out)) return false;
+//             cur_is_last_ = ((out >> 1) != 0);
+//             cur_is_neighbour_ = ((out & 1) != 0);
+//             token_out(out, 2, TokenType::Ctrl);
 
-            if (cur_is_neighbour_) { // Skip reading row
-                int last = last_q_row_[cur_qcol_];
-                if (last < 0) {
-                    throw_error(EventError::QROW_ORDER_ERROR);
-                    last = 0; // try with 0
-                }
-                cur_qrow_ = last + 1;
-                last_q_row_[cur_qcol_] ++;
-            }
-            else { // Read row
-                if (!fetch_internal(8, &out)) return false;
-                if (out > MAX_QROW) {
-                    throw_error(EventError::QROW_RANGE_ERROR);
-                }
-                token_out(out, 8, TokenType::QRow);
-                cur_qrow_ = out;
-                last_q_row_[cur_qcol_] = cur_qrow_;
-            }
+//             if (cur_is_neighbour_) { // Skip reading row
+//                 int last = last_q_row_[cur_qcol_];
+//                 if (last < 0) {
+//                     throw_error(EventError::QROW_ORDER_ERROR);
+//                     last = 0; // try with 0
+//                 }
+//                 cur_qrow_ = last + 1;
+//                 last_q_row_[cur_qcol_] ++;
+//             }
+//             else { // Read row
+//                 if (!fetch_internal(8, &out)) return false;
+//                 if (out > MAX_QROW) {
+//                     throw_error(EventError::QROW_RANGE_ERROR);
+//                 }
+//                 token_out(out, 8, TokenType::QRow);
+//                 cur_qrow_ = out;
+//                 last_q_row_[cur_qcol_] = cur_qrow_;
+//             }
 
-            if (!decode_hitmap()) return false;
-            if (!decode_tots()) return false;
+//             if (!decode_hitmap()) return false;
+//             if (!decode_tots()) return false;
 
-            if (cur_is_last_) {
-                break;
-            }
-        }
-    }
+//             if (cur_is_last_) {
+//                 break;
+//             }
+//         }
+//     }
 
-    cb_.evt_done();
-    return true;
-}
+//     cb_.evt_done();
+//     return true;
+// }
 
 template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
