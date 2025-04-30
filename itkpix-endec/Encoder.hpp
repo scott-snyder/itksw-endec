@@ -31,8 +31,8 @@ private:
     void out_data(uint64_t data);
     uint8_t on_error(OutputError error);
 
-    EncCore core_;
+    EncCore<itk::itkpix::endec::intf::OutputCallback> core_;
     std::vector<uint64_t>* stream_;
 }; // Encoder
 
-} 
+}

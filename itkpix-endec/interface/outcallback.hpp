@@ -34,6 +34,38 @@ struct OutputError {
 
 };
 
+namespace concepts {
+
+template<typename T>
+concept OutputCallback =
+  std::destructible<T> and
+  requires(T self) {
+    { self.out_init() } -> std::same_as<void>;
+    { self.out_done() } -> std::same_as<void>;
+  } and
+  requires(T self, uint64_t data) {
+    { self.out_data(data) } -> std::same_as<void>;
+  } and
+  requires(T self, OutputError error) {
+    { self.on_error(error) } -> std::same_as<uint8_t>;
+  };
+
+template<typename T>
+concept StreamCallback =
+  std::destructible<T> and
+  requires(T self) {
+    { self.stream_init() } -> std::same_as<void>;
+    { self.stream_done() } -> std::same_as<void>;
+  } and
+  requires(T self, uint64_t data, uint8_t num) {
+    { self.stream_bits(data, num) } -> std::same_as<void>;
+  } and
+  requires(T self, OutputError error) {
+    { self.on_error(error) } -> std::same_as<uint8_t>;
+  };
+
+} // concepts
+
 namespace intf {
 
 /**
@@ -72,37 +104,7 @@ public:
 
 } // intf
 
-namespace concepts {
-
-template<typename T>
-concept OutputCallback =
-  std::destructible<T> and
-  requires(T self, uint8_t tag) {
-    { self.out_init(tag) } -> std::same_as<void>;
-    { self.out_next(tag) } -> std::same_as<void>;
-    { self.out_done() } -> std::same_as<void>;
-  } and
-  requires(T self, uint64_t data) {
-    { self.out_data(data) } -> std::same_as<void>;
-  } and
-  requires(T self, OutputError error) {
-    { self.on_error(error) } -> std::same_as<uint8_t>;
-  };
-
-template<typename T>
-concept StreamCallback =
-  std::destructible<T> and
-  requires(T self) {
-    { self.stream_init() } -> std::same_as<void>;
-    { self.stream_done() } -> std::same_as<void>;
-  } and
-  requires(T self, uint64_t data, uint8_t num) {
-    { self.stream_bits(data, num) } -> std::same_as<void>;
-  } and
-  requires(T self, OutputError error) {
-    { self.on_error(error) } -> std::same_as<uint8_t>;
-  };
-
-} // concepts
+static_assert(concepts::OutputCallback<intf::OutputCallback>);
+static_assert(concepts::StreamCallback<intf::StreamCallback>);
 
 } // itk::itkpix::encoder

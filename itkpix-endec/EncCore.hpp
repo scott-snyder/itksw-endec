@@ -9,9 +9,10 @@
 
 namespace itksw::itkpix::endec {
 
+template<itk::itkpix::endec::concepts::OutputCallback TOutputCallback>
 class EncCore : itk::itkpix::endec::intf::StreamCallback {
 public:
-    using OutputCallback = itk::itkpix::endec::intf::OutputCallback;
+    using OutputCallback = TOutputCallback;
     using Options = itk::itkpix::endec::Options;
     using OutputError = itk::itkpix::endec::OutputError;
 
@@ -65,3 +66,5 @@ private:
 };
 
 }
+
+#include "EncCore.ipp"
