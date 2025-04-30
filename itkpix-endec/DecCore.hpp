@@ -20,7 +20,7 @@ public:
     using EventCallback = TCallback;
 
     ~DecCore() = default;
-    DecCore(Options opt, TCallback& cb, bool print=false);
+    DecCore(Options opt, TCallback& cb, TokenOutput* token_out=nullptr);
 
     void initialize();
     void finalize();

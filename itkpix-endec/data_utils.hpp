@@ -11,6 +11,7 @@
 #include <optional>
 #include <string>
 #include <iostream>
+#include <sstream>
 
 namespace itksw::itkpix::endec {
 

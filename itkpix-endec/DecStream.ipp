@@ -1,6 +1,5 @@
 #include "itkpix-endec/DecStream.hpp"
 #include "itkpix-endec/BinaryTree.hpp"
-#include "itkpix-endec/print_utils.hpp"
 
 #include <cassert>
 
@@ -9,13 +8,16 @@ namespace itksw::itkpix::endec {
 static constexpr int MAX_QCOL = ItkChip::nCCol - 1; // (0-based), TODO review, there are special codes
 static constexpr int MAX_QROW = ItkChip::nQRow - 1; // (0-based)
 
-static print<true> printer;
-
 template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-DecStream<TStreamProvider, TCallback>::DecStream(Options opt, EventCallback& cb
-    , TStreamProvider* source, DecCBType cb_behav, bool print)
-    : opt_(opt), cb_(cb), source_(source), cb_behav_(cb_behav), print_(print) {
+DecStream<TStreamProvider, TCallback>::DecStream
+    (Options opt, EventCallback& cb
+    , TStreamProvider* source, DecCBType cb_behav
+    , TokenOutput* token_out
+    )
+    : opt_(opt), cb_(cb), source_(source)
+    , cb_behav_(cb_behav)
+    , token_out_(token_out) {
     reset_state();
 }
 
@@ -343,32 +345,10 @@ inline bool DecStream<TStreamProvider, TCallback>::peek_internal(int N_bits, uin
 
 template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-inline void DecStream<TStreamProvider, TCallback>::token_out(uint64_t val, int N, TokenType tt) {
-    if (!print_) {
-        return;
-    }
-    switch (tt) {
-        case TokenType::Tag:
-            printer.tag(val);
-            break;
-        case TokenType::IntTag:
-            printer.internal_tag(val);
-            break;
-        case TokenType::CCol:
-            printer.ccol(val);
-            break;
-        case TokenType::QRow:
-            printer.qrow(val);
-            break;
-        case TokenType::Hitmap:
-            printer.hitmap(val, N, cur_hitmap_);
-            break;
-        case TokenType::ToT:
-            printer.tot(val, N/4);
-            break;
-        case TokenType::Ctrl:
-            printer.ctrl(val);
-            break;
+inline void DecStream<TStreamProvider, TCallback>::token_out
+    (uint64_t val, int N, TokenType tt) {
+    if (token_out_) {
+        token_out_->token_out(val, N, tt);
     }
 }
 

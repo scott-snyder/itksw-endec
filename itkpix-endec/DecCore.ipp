@@ -6,8 +6,8 @@
 namespace itksw::itkpix::endec {
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
-DecCore<TCallback>::DecCore(Options opt, TCallback& cb, bool print)
-    : opt_(opt), cb_(cb), dec_stream_(opt, cb, nullptr, DecCBType::HIT, print) {
+DecCore<TCallback>::DecCore(Options opt, TCallback& cb, TokenOutput* token_out)
+    : opt_(opt), cb_(cb), dec_stream_(opt, cb, nullptr, DecCBType::HIT, nullptr) {
     // Check for unimplemented options
     assert(opt.en_l1id == false);
     assert(opt.en_bcid == false);

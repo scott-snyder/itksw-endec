@@ -6,48 +6,9 @@
 
 #include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/interface/endec.hpp"
+#include "itkpix-endec/DecStreamDefs.hpp"
 
 namespace itksw::itkpix::endec {
-
-enum class FetchResult {
-    Okay,
-    EndOfStream,
-    EndOfData
-};
-
-template<typename T>
-concept DecStreamProvider = requires(T t, int n_bits, uint64_t* out, bool pad) {
-    { t.peek(n_bits, out, pad) } -> std::same_as<bool>;
-    { t.fetch(n_bits, out) } -> std::same_as<FetchResult>;
-};
-
-enum class DecState {
-    TAG,
-    COL1, // first 3 bit of col, indicating int_tag
-    COL2,
-    CTRL_BITS,
-    ROW,
-    HMAP,
-    TOTS,
-    EOS // finished
-};
-
-enum class DecCBType {
-    HIT,
-    HITMAP_TOT,
-    QCORE_TOT,
-    IGNORE
-};
-
-enum class TokenType {
-    Tag,
-    IntTag,
-    CCol,
-    QRow,
-    Hitmap,
-    ToT,
-    Ctrl
-};
 
 template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
@@ -59,7 +20,9 @@ public:
 
     ~DecStream() = default;
     DecStream(Options opt, EventCallback& cb
-        , TStreamProvider* source, DecCBType cb_behav_, bool print=false);
+        , TStreamProvider* source, DecCBType cb_behav
+        , TokenOutput* token_out=nullptr // null for no output
+        );
 
     void initialize();
     void finalize();
@@ -86,7 +49,7 @@ private:
     EventCallback& cb_;
     TStreamProvider* source_;
     DecCBType cb_behav_;
-    bool print_;
+    TokenOutput* token_out_;
 
     DecState state_;
     bool internal_tag_;
