@@ -11,7 +11,8 @@
 namespace itksw::itkpix::endec {
 
 template <DecStreamProvider TStreamProvider,
-    itk::itkpix::endec::concepts::EventCallback TCallback>
+    itk::itkpix::endec::concepts::EventCallback TCallback
+        = itk::itkpix::endec::intf::EventCallback> // make generic virtual interface default
 class DecStream {
 public:
     using EventCallback = TCallback;

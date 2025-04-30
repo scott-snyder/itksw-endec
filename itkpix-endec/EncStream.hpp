@@ -11,7 +11,8 @@
 
 namespace itksw::itkpix::endec {
 
-template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback
+    = itk::itkpix::endec::intf::StreamCallback> // make generic virtual interface default
 class EncStream {
 public:
     using OutputCallback = TStreamCallback;

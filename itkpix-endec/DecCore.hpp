@@ -13,7 +13,8 @@
 
 namespace itksw::itkpix::endec {
 
-template <itk::itkpix::endec::concepts::EventCallback TCallback>
+template <itk::itkpix::endec::concepts::EventCallback TCallback
+    = itk::itkpix::endec::intf::EventCallback> // make generic virtual interface default
 class DecCore {
 public:
     using Options = itk::itkpix::endec::Options;

@@ -9,7 +9,8 @@
 
 namespace itksw::itkpix::endec {
 
-template<itk::itkpix::endec::concepts::OutputCallback TOutputCallback>
+template<itk::itkpix::endec::concepts::OutputCallback TOutputCallback
+    = itk::itkpix::endec::intf::OutputCallback> // make generic virtual interface default
 class EncCore : itk::itkpix::endec::intf::StreamCallback {
 public:
     using OutputCallback = TOutputCallback;
