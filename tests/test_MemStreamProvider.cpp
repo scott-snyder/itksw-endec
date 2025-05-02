@@ -12,15 +12,15 @@ TEST_CASE("MemStreamProvider_1", "[MemStreamProvider]") {
     0b1010101010101010101010101010101010101010101010101010101010101010
   };
 
+  uint64_t out;
+  // Header of 1 bit -> 63 bits of data
   auto prov = MemStreamProvider(0, 0, 1, data.data(), data.size());
-  while (true) {
-    uint64_t out = 0;
-    auto result = prov.fetch(4, &out);
-    // printf("0x%016lx\n", out)
-    if (result != FetchResult::Okay) {
-      break;
-    }
+  for (int i = 0; i < 60/4; i++) {
+    REQUIRE(prov.fetch(4, &out) == FetchResult::Okay);
+    REQUIRE(out == 5);
   }
+  REQUIRE(prov.fetch(4, &out) == FetchResult::EndOfData);
+  REQUIRE(out == 4);
 }
 
 TEST_CASE("MemStreamProvider_2", "[MemStreamProvider]") {
@@ -29,13 +29,13 @@ TEST_CASE("MemStreamProvider_2", "[MemStreamProvider]") {
     0b1010101010101010101010101010101010101010101010101010101010101010 >> 1
   };
 
+  uint64_t out;
+  // Header of 1 bit -> 63*2=126 bits of data
   auto prov = MemStreamProvider(0, 0, 1, data.data(), data.size());
-  while (true) {
-    uint64_t out = 0;
-    auto result = prov.fetch(4, &out);
-    // printf("0x%016lx\n", out);
-    if (result != FetchResult::Okay) {
-      break;
-    }
+  for (int i = 0; i < 124/4; i++) {
+    REQUIRE(prov.fetch(4, &out) == FetchResult::Okay);
+    REQUIRE(out == 5);
   }
+  REQUIRE(prov.fetch(4, &out) == FetchResult::EndOfData);
+  REQUIRE(out == 4);
 }
