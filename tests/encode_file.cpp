@@ -6,7 +6,6 @@
 
 #include <iostream>
 #include <fstream>
-#include <optional>
 
 using namespace itksw::itkpix::endec;
 using namespace itk::itkpix::endec; // interface

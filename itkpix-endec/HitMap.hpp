@@ -1,6 +1,5 @@
 #pragma once
 #include <cstdlib>
-#include <iostream>
 #include <vector>
 
 #include "itkpix-endec/ItkChip.hpp"
@@ -78,9 +77,9 @@ class HitVec; // need to declare because of circular dependency HitMap <=> HitVe
 
 class HitMap2D : public detail::Map2D<ItkChip::nCol, ItkChip::nRow, uint16_t> {
 public:
-  HitMap2D();
-  HitMap2D(const HitVec& hit_vec);
-  HitMap2D(const std::vector<QCoreHit>& qcore_vec);
+  explicit HitMap2D();
+  explicit HitMap2D(const HitVec& hit_vec);
+  explicit HitMap2D(const std::vector<QCoreHit>& qcore_vec);
 
   void add_hit(Hit hit);
   void add_hits(Hit *data, size_t n);

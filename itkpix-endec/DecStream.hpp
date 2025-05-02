@@ -6,81 +6,62 @@
 
 #include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/interface/endec.hpp"
+#include "itkpix-endec/DecStreamDefs.hpp"
 
 namespace itksw::itkpix::endec {
 
-enum class FetchResult {
-    Okay,
-    HeaderChanged,
-    OutOfData
-};
-
-class DecStreamProvider {
-public:
-    virtual ~DecStreamProvider() = default;
-    virtual bool peek(int N_bits, uint64_t* out, bool pad=false) = 0;
-    virtual FetchResult fetch(int N_bits, uint64_t* out) = 0;
-    virtual uint64_t get_cur_header() = 0;
-};
-
-enum class DecState {
-    TAG,
-    COL1, // first 3 bit of col, indicating int_tag
-    COL2,
-    CTRL_BITS,
-    ROW,
-    HMAP,
-    TOTS,
-    EOS // finished
-};
-
-enum class DecCBType {
-    HIT,
-    HITMAP_TOT,
-    QCORE_TOT,
-    IGNORE
-};
-
-enum class TokenType {
-    Tag,
-    IntTag,
-    CCol,
-    QRow,
-    Hitmap,
-    ToT,
-    Ctrl
-};
-
+template <DecStreamProvider TStreamProvider,
+    itk::itkpix::endec::concepts::EventCallback TCallback
+        = itk::itkpix::endec::intf::EventCallback> // make generic virtual interface default
 class DecStream {
 public:
-    using EventCallback = itk::itkpix::endec::intf::EventCallback;
+    using EventCallback = TCallback;
     using Options = itk::itkpix::endec::Options;
     using EventError = itk::itkpix::endec::EventError;
 
     ~DecStream() = default;
     DecStream(Options opt, EventCallback& cb
-        , DecStreamProvider* source, DecCBType cb_behav_, bool print=false);
+        , TStreamProvider* source, DecCBType cb_behav
+        , TokenOutput* token_out=nullptr // null for no output
+        );
 
     void initialize();
     void finalize();
 
-    bool decode_next();
-    void decode_all(); // decode until stream ends
+    inline bool decode_next();
+    // decode until stream ends
+    void decode_all();
 
-    void set_source(DecStreamProvider* source);
+    // ----
+    // This function was implemented to check the performance impact of keeping
+    // track of the decoding state in this class, instead of
+    // just writing logic to decode the tokens in the right order.
+    // But it didn't seem to make much of a difference.
+    // I don't want to leave the code in, so that there is only one
+    // decoding logic to be debugged/extended.
+    // Still, I don't want to throw away the code, so it's just commented.
+    // Maybe it will be useful later.
+    // ----
+    // decode until stream ends, but requires full stream to be present
+    // bool decode_full_stream(); 
+
+    void set_source(TStreamProvider* source);
 
 private:
-    bool fetch_internal(int N_bits, uint64_t* out);
-    bool peek_internal(int N_bits, uint64_t* out, bool pad=false);
-    void token_out(uint64_t val, int N, TokenType tt);
-    void throw_error(EventError::error_t code);
-    void reset_state();
+    inline bool fetch_internal(size_t N_bits, uint64_t* out);
+    inline bool peek_internal(size_t N_bits, uint64_t* out, bool pad=false);
+    inline void token_out(uint64_t val, size_t N, TokenType tt);
+    inline void throw_error(EventError::error_t code);
+    inline void reset_state();
 
+    inline bool decode_hitmap();
+    inline bool decode_tots();
+    
     Options opt_;
     EventCallback& cb_;
-    DecStreamProvider* source_;
+    TStreamProvider* source_;
     DecCBType cb_behav_;
-    bool print_;
+    TokenOutput* token_out_;
 
     DecState state_;
     bool internal_tag_;
@@ -94,3 +75,5 @@ private:
 };
 
 }
+
+#include "DecStream.ipp"

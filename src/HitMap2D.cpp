@@ -2,7 +2,6 @@
 #include "itkpix-endec/interface/endec.hpp"
 #include "itkpix-endec/HitVec.hpp"
 #include "itkpix-endec/utils.hpp"
-#include <concepts>
 
 namespace itksw::itkpix::endec {
 
@@ -47,10 +46,11 @@ void HitMap2D::set_hit(uint16_t col, uint16_t row, uint16_t tot) {
 }
 
 uint64_t HitMap2D::get_qcore(uint16_t qcol, uint16_t qrow) {
-    auto qtot = 0;
+    uint64_t qtot = 0;
     for (int col_off = 0; col_off < 8; col_off++) {
         for (int row_off = 0; row_off < 2; row_off++) {
-            int col, row;
+            int col;
+            int row;
             std::tie(col, row) = qcore_to_global(qcol, qrow, col_off, row_off);
             auto tot = get_hit(col, row);
             qtot = qtot_set_hit(qtot, col_off, row_off, tot);
@@ -62,7 +62,8 @@ uint64_t HitMap2D::get_qcore(uint16_t qcol, uint16_t qrow) {
 void HitMap2D::set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
     for (int col_off = 0; col_off < 8; col_off++) {
         for (int row_off = 0; row_off < 2; row_off++) {
-            int col, row;
+            int col;
+            int row;
             std::tie(col, row) = qcore_to_global(qcol, qrow, col_off, row_off);
             auto tot = qtot_get_hit(qtot, col_off, row_off);
             set_hit(col, row, tot);
@@ -90,7 +91,8 @@ HitSum2D::sum_t HitSum2D::get_sum(uint16_t col, uint16_t row) {
 void HitSum2D::add_qcore(uint16_t qcol, uint16_t qrow, uint16_t hitmap) {
     for (int col_off = 0; col_off < 8; col_off++) {
         for (int row_off = 0; row_off < 2; row_off++) {
-            int col, row;
+            int col;
+            int row;
             std::tie(col, row) = qcore_to_global(qcol, qrow, col_off, row_off);
             int index = qcore_offset_to_index(col_off, row_off);
             if ((hitmap >> index) & 1 != 0) {

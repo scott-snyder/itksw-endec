@@ -9,13 +9,15 @@
 
 namespace itksw::itkpix::endec {
 
+template<itk::itkpix::endec::concepts::OutputCallback TOutputCallback
+    = itk::itkpix::endec::intf::OutputCallback> // make generic virtual interface default
 class EncCore : itk::itkpix::endec::intf::StreamCallback {
 public:
-    using OutputCallback = itk::itkpix::endec::intf::OutputCallback;
+    using OutputCallback = TOutputCallback;
     using Options = itk::itkpix::endec::Options;
     using OutputError = itk::itkpix::endec::OutputError;
 
-    ~EncCore() = default;
+    ~EncCore() override = default;
     EncCore(Options opt, OutputCallback& cb, EncoderOptions enc_opt=EncoderOptions{});
 
     void initialize();
@@ -42,11 +44,11 @@ private:
     // Push a new token to the stream,
     // can also be larger than the current buffer
     // Token is aligned to LSB
-    void push_token(uint64_t token, int bits);
+    void push_token(uint64_t token, size_t bits);
     // Push some bits to the stream,
     // but do not overflow buffer
     // Token is aligned to LSB
-    void push_partial(uint64_t token, int bits);
+    void push_partial(uint64_t token, size_t bits);
 
     inline int bits_left() {
         return 64 - buf_used_;
@@ -56,7 +58,7 @@ private:
     OutputCallback& cb_;
     EncoderOptions enc_opt_;
     int reserved_bits_;
-    EncStream enc_stream_;
+    EncStream<itk::itkpix::endec::intf::StreamCallback> enc_stream_;
 
     uint64_t buf_;
     int buf_used_;
@@ -65,3 +67,5 @@ private:
 };
 
 }
+
+#include "EncCore.ipp"

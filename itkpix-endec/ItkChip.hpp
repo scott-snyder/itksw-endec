@@ -1,8 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <functional>
-
 namespace itksw::itkpix::endec {
 struct ItkChip {
   static constexpr int nCol = 400;

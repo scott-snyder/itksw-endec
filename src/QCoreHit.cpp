@@ -1,9 +1,6 @@
 #include "itkpix-endec/QCoreHit.hpp"
-#include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/utils.hpp"
 #include "itkpix-endec/interface/endec.hpp"
-
-#include <concepts>
 
 namespace itksw::itkpix::endec {
 
@@ -60,19 +57,19 @@ void QCoreHit::clear() {
     qtot = QCORE_ZERO_TOT;
 }
 
-bool QCoreHit::is_empty() {
+bool QCoreHit::is_empty() const {
     return qtot == QCORE_ZERO_TOT;
 }
 
-uint16_t QCoreHit::get_qcol() {
+uint16_t QCoreHit::get_qcol() const {
     return qcol;
 }
 
-uint16_t QCoreHit::get_qrow() {
+uint16_t QCoreHit::get_qrow() const {
     return qrow;
 }
 
-uint64_t QCoreHit::get_qtot() {
+uint64_t QCoreHit::get_qtot() const {
     return qtot;
 }
 

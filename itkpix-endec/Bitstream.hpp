@@ -1,9 +1,7 @@
 #pragma once
 
 #include <cassert>
-#include <cstdint>
 #include <type_traits>
-#include <bitset>
 
 namespace itksw::itkpix::endec {
 template <typename T>
