@@ -35,7 +35,7 @@ else()
         add_executable(encode_file tests/encode_file.cpp)
         add_executable(decode_file tests/decode_file.cpp)
         add_executable(test_all
-                tests/test_HitMap.cpp
+                tests/test_DataFmt.cpp
                 tests/test_encodeLUT.cpp
                 tests/test_MemStreamProvider.cpp
                 tests/test_codec.cpp)

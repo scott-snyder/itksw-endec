@@ -100,6 +100,20 @@ inline void iterate_hitmap(uint16_t hitmap, std::function<void(int, int)> fn) {
   }
 }
 
+// Iterate over the tots. Also iterates empty hits
+inline void iterate_qtot
+  (uint64_t qtot
+  , std::function<void(int, int, uint8_t)> fn // int = offsets
+  ) {
+  int col_off;
+  int row_off;
+  for (int i = 0; i < 16; i ++) {
+    std::tie(col_off, row_off) = qcore_index_to_offset(i);
+    uint8_t tot = qtot_get_hit(qtot, col_off, row_off);
+    fn(col_off, row_off, tot);
+  }
+}
+
 inline int hitmap_count_hits(uint16_t hitmap) {
   int cnt = 0;
   for (int i = 0; i < 16; i++) {

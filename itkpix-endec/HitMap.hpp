@@ -42,17 +42,17 @@ struct HitMap final {
 
   // Others
   void set_hit(Hit& hit);
+  void set_hit(Hit&& hit);
 
   // Iterating
-  using PixelHitFn = std::function<void(uint16_t col, uint16_t row, uint16_t tot)>;
-  void iterate_hits(PixelHitFn fn) const;
+  void iterate_hits(std::function<void(Hit hit)> fn) const;
   
   ChipArray<uint16_t> tots;
 };
 
 // Helper functions
 
-// Outside of HitMap class to make it work with e.g. HitVec as well
+// Overloaded in HitVec
 int count_hits(const HitMap& hitmap);
 double occupancy(const HitMap& hitmap);
 

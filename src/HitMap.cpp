@@ -90,14 +90,18 @@ void HitMap::set_hit(Hit& hit) {
     set_hit(hit.col, hit.row, hit.tot);
 }
 
+void HitMap::set_hit(Hit&& hit) {
+    set_hit(hit.col, hit.row, hit.tot);
+}
+
 // Iterating
 
-void HitMap::iterate_hits(PixelHitFn fn) const {
+void HitMap::iterate_hits(std::function<void(Hit hit)> fn) const {
     for (size_t col = 0; col < ItkChip::nCol; col ++) {
         for (size_t row = 0; row < ItkChip::nRow; row ++) {
             uint16_t tot = get_hit(col, row);
             if (tot != ZERO_TOT) {
-                fn(col, row, tot);
+                fn(Hit(col, row, tot));
             }
         }
     }
@@ -107,7 +111,7 @@ void HitMap::iterate_hits(PixelHitFn fn) const {
 
 int count_hits(const HitMap& hitmap) {
   int count = 0;
-  hitmap.iterate_hits([&] (uint16_t col, uint16_t row, uint16_t tot) {
+  hitmap.iterate_hits([&] (Hit hit) {
     count += 1;
   });
   return count;
