@@ -48,9 +48,9 @@ public:
     void set_source(TStreamProvider* source);
 
 private:
-    inline bool fetch_internal(int N_bits, uint64_t* out);
-    inline bool peek_internal(int N_bits, uint64_t* out, bool pad=false);
-    inline void token_out(uint64_t val, int N, TokenType tt);
+    inline bool fetch_internal(size_t N_bits, uint64_t* out);
+    inline bool peek_internal(size_t N_bits, uint64_t* out, bool pad=false);
+    inline void token_out(uint64_t val, size_t N, TokenType tt);
     inline void throw_error(EventError::error_t code);
     inline void reset_state();
 

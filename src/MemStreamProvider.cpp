@@ -4,10 +4,10 @@
 namespace itksw::itkpix::endec {
 
 MemStreamProvider::MemStreamProvider 
-    (uint64_t leftover, int leftover_bits
-     , int reserved_bits
+    (uint64_t leftover, size_t leftover_bits
+     , size_t reserved_bits
      , const uint64_t* data
-     , int data_size)
+     , size_t data_size)
     : data_(data), data_size_(data_size), reserved_bits_(reserved_bits) {
     if (leftover_bits == 0) {
         if (data_size_ > 0) {
@@ -26,7 +26,7 @@ MemStreamProvider::MemStreamProvider
     }
 }
 
-bool MemStreamProvider::get_leftover(uint64_t* bits_out, int* N_bits_out) {
+bool MemStreamProvider::get_leftover(uint64_t* bits_out, size_t* N_bits_out) {
     if (cur_index_ == data_size_ - 1) {
         *N_bits_out = cur_bits_;
         *bits_out = cur_word_ & mask(cur_bits_);

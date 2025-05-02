@@ -116,7 +116,7 @@ void EncCore<TOutputCallback>::clear_buffer() {
 }
 
 template<itk::itkpix::endec::concepts::OutputCallback TOutputCallback>
-void EncCore<TOutputCallback>::push_token(uint64_t token, int bits) {
+void EncCore<TOutputCallback>::push_token(uint64_t token, size_t bits) {
     while (bits > bits_left()) {
         int left = bits_left();
         uint64_t partial = (token & (mask(left) << (bits-left))) >> (bits-left);
@@ -128,7 +128,7 @@ void EncCore<TOutputCallback>::push_token(uint64_t token, int bits) {
 }
 
 template<itk::itkpix::endec::concepts::OutputCallback TOutputCallback>
-void EncCore<TOutputCallback>::push_partial(uint64_t token, int bits) {
+void EncCore<TOutputCallback>::push_partial(uint64_t token, size_t bits) {
     int shift = bits_left() - bits;
     assert(shift >= 0);
     buf_ = buf_ | (token << shift);

@@ -40,7 +40,7 @@ private:
 
     // Buffer unprocessed data between calls
     uint64_t leftover_;
-    int leftover_bits_;
+    size_t leftover_bits_;
 };
 
 }

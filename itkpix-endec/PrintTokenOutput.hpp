@@ -7,7 +7,7 @@ namespace itksw::itkpix::endec {
 class PrintTokenOutput : public TokenOutput {
 public:
     ~PrintTokenOutput() = default;
-    void token_out(uint64_t val, int N, TokenType tt) override;
+    void token_out(uint64_t val, size_t N, TokenType tt) override;
 };
 
 }

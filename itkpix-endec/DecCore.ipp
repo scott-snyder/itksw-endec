@@ -49,13 +49,13 @@ void DecCore<TCallback>::decode(const std::span<const uint8_t> buff) {
             .qrow = 0
         });
     }
-    for (int i = 0; i < buff.size()/8; i++) {
+    for (size_t i = 0; i < buff.size()/8; i++) {
         // BIG TODO: check mapping, I'm going from memory
         // 4.5 6.7 0.1 2.3
         current = 0;
         uint32_t lower = 0;
         uint32_t upper = 0;
-        for (int j = 0; j < 8; j ++) {
+        for (size_t j = 0; j < 8; j ++) {
             if (j < 4) {
                 upper = upper << 8;
                 upper = upper | buff[i*8 + j];

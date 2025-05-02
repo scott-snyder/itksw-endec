@@ -329,7 +329,7 @@ inline void DecStream<TStreamProvider, TCallback>::reset_state() {
 
 template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-inline bool DecStream<TStreamProvider, TCallback>::fetch_internal(int N_bits, uint64_t* out) {
+inline bool DecStream<TStreamProvider, TCallback>::fetch_internal(size_t N_bits, uint64_t* out) {
     assert(source_ != nullptr);
     FetchResult result = source_->fetch(N_bits, out);
     
@@ -339,7 +339,7 @@ inline bool DecStream<TStreamProvider, TCallback>::fetch_internal(int N_bits, ui
 // pad -> if less than N_bits are available, fill with 0 (for hitmap)
 template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
-inline bool DecStream<TStreamProvider, TCallback>::peek_internal(int N_bits, uint64_t* out, bool pad) {
+inline bool DecStream<TStreamProvider, TCallback>::peek_internal(size_t N_bits, uint64_t* out, bool pad) {
     assert(source_ != nullptr);
     return source_->peek(N_bits, out, pad);
 }
@@ -347,7 +347,7 @@ inline bool DecStream<TStreamProvider, TCallback>::peek_internal(int N_bits, uin
 template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
 inline void DecStream<TStreamProvider, TCallback>::token_out
-    (uint64_t val, int N, TokenType tt) {
+    (uint64_t val, size_t N, TokenType tt) {
     if (token_out_) {
         token_out_->token_out(val, N, tt);
     }

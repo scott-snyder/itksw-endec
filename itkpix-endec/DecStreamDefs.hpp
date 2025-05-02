@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <cstddef>
 #include <concepts>
 
 namespace itksw::itkpix::endec {
@@ -12,7 +13,7 @@ enum class FetchResult {
 };
 
 template<typename T>
-concept DecStreamProvider = requires(T t, int n_bits, uint64_t* out, bool pad) {
+concept DecStreamProvider = requires(T t, size_t n_bits, uint64_t* out, bool pad) {
     { t.peek(n_bits, out, pad) } -> std::same_as<bool>;
     { t.fetch(n_bits, out) } -> std::same_as<FetchResult>;
 };
@@ -48,7 +49,7 @@ enum class TokenType {
 class TokenOutput {
   public:
     virtual ~TokenOutput() = default;
-    virtual void token_out(uint64_t val, int N, TokenType tt) = 0;
+    virtual void token_out(uint64_t val, size_t N, TokenType tt) = 0;
 };
 
 }

@@ -6,7 +6,7 @@ namespace itksw::itkpix::endec {
 
 static print<true> printer;
 
-void PrintTokenOutput::token_out(uint64_t val, int N, TokenType tt) {
+void PrintTokenOutput::token_out(uint64_t val, size_t N, TokenType tt) {
     uint32_t hitmap_decoded, hitmap_encoded; // declare for later
     switch (tt) {
         case TokenType::Tag:

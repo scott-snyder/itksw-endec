@@ -44,11 +44,11 @@ private:
     // Push a new token to the stream,
     // can also be larger than the current buffer
     // Token is aligned to LSB
-    void push_token(uint64_t token, int bits);
+    void push_token(uint64_t token, size_t bits);
     // Push some bits to the stream,
     // but do not overflow buffer
     // Token is aligned to LSB
-    void push_partial(uint64_t token, int bits);
+    void push_partial(uint64_t token, size_t bits);
 
     inline int bits_left() {
         return 64 - buf_used_;
