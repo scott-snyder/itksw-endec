@@ -1,111 +1,66 @@
 #pragma once
+
 #include <cstdlib>
 #include <iostream>
-#include <vector>
+#include <array>
+#include <memory>
 
 #include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/Hit.hpp"
 #include "itkpix-endec/QCoreHit.hpp"
 
 namespace itksw::itkpix::endec {
-namespace detail {
 
-  /**
- * @class Map2D
- * @brief A class template for holdinga 2D hit map.
- *
- * This class provides a 2-dimensional hit map
- *
- * @tparam Cols Number of columns in the hit map.
- * @tparam Rows Number of rows in the hit map.
- * @tparam DataType Type of the data stored for each hit.
- */
-template <size_t Cols = ItkChip::nCol,
-    size_t Rows = ItkChip::nRow, typename DataType = uint16_t>
-class Map2D {
-class Event;
- public:
- Map2D() = default;
-  ~Map2D() = default;
+// need to declare because of circular dependency HitMap <=> HitVec
+struct HitVec; 
 
-  Map2D(const Map2D &other) : data_(other.data_) {}
+struct HitMap final {
+  using ArrayType = std::array<std::array<uint16_t, ItkChip::nRow>, ItkChip::nCol>;
+  using ArrayPointerType = std::unique_ptr<ArrayType>;
+  
+  // Constructors
+  HitMap();
+  HitMap(const HitMap &other);
+  HitMap(HitMap &&other) noexcept;
+  HitMap(const HitVec& hit_vec);
+  HitMap(const std::vector<QCoreHit>& qcore_vec);
+  // Destructor
+  ~HitMap();
 
-  Map2D(Map2D &&other) noexcept : data_(std::move(other.data_)) {}
+  // Standard operators
+  HitMap& operator=(const HitMap &other);
+  HitMap& operator=(HitMap &&other) noexcept;
+  const uint16_t& operator()(uint16_t col, uint16_t row) const;
+  uint16_t& operator()(uint16_t col, uint16_t row);
+  bool operator==(const HitMap &other) const;
+  bool operator!=(const HitMap &other) const;
 
-  Map2D &operator=(const Map2D &other) {
-    if (this != &other) {
-      data_ = other.data_;
-    }
-    return *this;
-  }
+  // Helper functions
+  void fill_all(uint16_t value);
 
-  Map2D &operator=(Map2D &&other) noexcept {
-    if (this != &other) {
-      data_ = std::move(other.data_);
-    }
-    return *this;
-  }
-
-  const DataType &operator()(size_t col, size_t row) const { return data_[row * Cols + col]; };
-
-  DataType &operator()(size_t col, size_t row) { return data_[row * Cols + col]; };
-
-  bool operator==(const Map2D &other) const { return data_ == other.data_; }
-  bool operator!=(const Map2D &other) const { return !(*this == other); }
-
-  void start_event(uint16_t  tag) {}
-  void end_event() {}
-  void fill_all(DataType value) { std::fill(data_.begin(), data_.end(), value); }
-  void clear() { fill_all(DataType(0)); }
-
-  size_t hits() {
-    size_t counts = 0;
-    for(const auto &d: data_) if(d>0) counts++;
-    return counts;
-  }
-  double occupancy() {
-    return (hits()*100) / static_cast<double>(data_.size());
-  }
-
- protected:
-  std::vector<DataType> data_{std::vector<DataType>(Rows * Cols, 0)};
-};
-using HitMapQcore = Map2D<ItkChip::nCCol, ItkChip::nQRow, uint64_t>;
-
-}  // namespace detail
-
-class HitVec; // need to declare because of circular dependency HitMap <=> HitVec
-
-class HitMap2D : public detail::Map2D<ItkChip::nCol, ItkChip::nRow, uint16_t> {
-public:
-  HitMap2D();
-  HitMap2D(const HitVec& hit_vec);
-  HitMap2D(const std::vector<QCoreHit>& qcore_vec);
-
-  void add_hit(Hit hit);
-  void add_hits(Hit *data, size_t n);
-
-  // fulfill concept
-  // clear implemented in base class
-  uint32_t get_status();
-  uint16_t get_hit(uint16_t col, uint16_t row);
+  // Interface concept functions
+  void clear();
+  uint16_t get_hit(uint16_t col, uint16_t row) const;
   void set_hit(uint16_t col, uint16_t row, uint16_t tot);
-  uint64_t get_qcore(uint16_t qcol, uint16_t qrow);
+  uint64_t get_qcore(uint16_t qcol, uint16_t qrow) const;
   void set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot);
+  uint32_t get_status(); // to be deleted...
 
-  size_t hits();
+  // Others
+  void set_hit(Hit& hit);
+
+  // Iterating
+  using PixelIterFN = std::function<void(uint16_t col, uint16_t row, uint16_t tot)>;
+  void iterate_hits(PixelIterFN fn) const;
+  void iterate_pixels(PixelIterFN fn) const;
+  
+  ArrayPointerType tots;
 };
 
-class HitSum2D : public detail::Map2D<ItkChip::nCol, ItkChip::nRow, int> {
-public:
-  using sum_t = int;
+// Helper functions
 
-  void add_hit(uint16_t col, uint16_t row);
-  sum_t get_sum(uint16_t col, uint16_t row);
-  void add_qcore(uint16_t col, uint16_t row, uint16_t hitmap);
-  uint32_t get_status();
-};
+// Outside of HitMap class to make it work with e.g. HitVec as well
+int count_hits(const HitMap& hitmap);
+double occupancy(const HitMap& hitmap);
 
-using HitMap = HitMap2D;
-using HitMapQcore = HitSum2D;
-}  // namespace itk::data
+}

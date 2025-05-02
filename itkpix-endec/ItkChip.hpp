@@ -11,6 +11,7 @@ struct ItkChip {
   static constexpr int nRowInQRow = 2;
   static constexpr int nCCol = nCol / nColInCCol;
   static constexpr int nQRow = nRow / nRowInQRow;
+  static constexpr int nPixels = nCol * nRow;
 
   template <typename Func>
   static inline void iterate_q_core(int c_col, int q_row, Func func) {

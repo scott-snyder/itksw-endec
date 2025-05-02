@@ -14,8 +14,8 @@ TEST_CASE("HitMap/Event basic operations", "[HitMap, Event]") {
   ItkChip::iterate_by_q_core([hitmap](uint16_t col, uint16_t row) {
     REQUIRE(hitmap(col, row) == ZERO_TOT);
   });
-  hitmap.add_hit({4,339, 13});
-  hitmap.add_hit({14,128, 12});
+  hitmap.set_hit(4,339, 13);
+  hitmap.set_hit(14,128, 12);
   REQUIRE(hitmap(4,339) == 13);
   REQUIRE(hitmap(14,128) == 12);
   Event event(13);

@@ -22,14 +22,14 @@ QCoreHit::QCoreHit(Hit& hit) {
     this->qtot = qtot_set_hit(QCORE_ZERO_TOT, qcol_off, qrow_off, hit.get_tot());
 }
 
-bool QCoreHit::contains(uint16_t col, uint16_t row) {
+bool QCoreHit::contains(uint16_t col, uint16_t row) const {
     int qcol, qrow, qcol_off, qrow_off;
     std::tie(qcol, qrow, qcol_off, qrow_off)
         = global_to_qcore(col, row);
     return qcol == this->qcol && qrow == this->qrow;
 }
 
-bool QCoreHit::contains(Hit& hit) {
+bool QCoreHit::contains(Hit& hit) const {
     return contains(hit.get_col(), hit.get_row());
 }
 
@@ -64,15 +64,15 @@ bool QCoreHit::is_empty() {
     return qtot == QCORE_ZERO_TOT;
 }
 
-uint16_t QCoreHit::get_qcol() {
+uint16_t QCoreHit::get_qcol() const {
     return qcol;
 }
 
-uint16_t QCoreHit::get_qrow() {
+uint16_t QCoreHit::get_qrow() const {
     return qrow;
 }
 
-uint64_t QCoreHit::get_qtot() {
+uint64_t QCoreHit::get_qtot() const {
     return qtot;
 }
 
