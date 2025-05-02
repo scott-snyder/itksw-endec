@@ -5,22 +5,22 @@
 #include <array>
 
 #include "itkpix-endec/ItkChip.hpp"
-#include "itkpix-endec/EncoderOptions.hpp"
 #include "itkpix-endec/QCoreHitInclusive.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 
 namespace itksw::itkpix::endec {
 
+template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback
+    = itk::itkpix::endec::intf::StreamCallback> // make generic virtual interface default
 class EncStream {
 public:
-    using OutputCallback = itk::itkpix::endec::intf::StreamCallback;
+    using OutputCallback = TStreamCallback;
     using Options = itk::itkpix::endec::Options;
     using OutputError = itk::itkpix::endec::OutputError;
 
     EncStream() = delete;
     ~EncStream() = default;
-    EncStream(Options opt, OutputCallback& cb);
-    EncStream(Options opt, OutputCallback& cb, bool enable_tag);
+    EncStream(Options opt, OutputCallback& cb, bool enable_tag=true);
 
     void initialize();
     void finalize();
@@ -58,3 +58,5 @@ private:
 };
 
 }
+
+#include "EncStream.ipp"

@@ -1,7 +1,5 @@
 #include "itkpix-endec/Encoder.hpp"
 
-#include <iostream>
-
 namespace itksw::itkpix::endec {
 
 Encoder::Encoder(Options opt, EncoderOptions enc_opt)

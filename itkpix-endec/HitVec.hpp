@@ -14,7 +14,7 @@ struct HitVec {
     std::vector<hit_t> hits; // Must be accessible as a member
 
     HitVec() = default;
-    HitVec(const HitMap& hmap);
+    explicit HitVec(const HitMap& hmap);
 
     void clear();
     uint32_t get_status();

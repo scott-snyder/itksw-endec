@@ -8,7 +8,6 @@
 
 #include <cstdint>
 #include <vector>
-#include <iostream>
 
 namespace itksw::itkpix::endec {
 namespace detail {

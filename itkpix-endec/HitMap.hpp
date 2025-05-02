@@ -1,8 +1,7 @@
 #pragma once
 
 #include <cstdlib>
-#include <array>
-#include <memory>
+#include <vector>
 
 #include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/ChipArray.hpp"

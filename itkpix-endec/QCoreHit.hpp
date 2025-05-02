@@ -22,7 +22,7 @@ struct QCoreHit {
     bool operator==(const QCoreHit& other) const;
 
     void clear();
-    bool is_empty();
+    bool is_empty() const;
     uint16_t get_qcol() const;
     uint16_t get_qrow() const;
     uint64_t get_qtot() const;

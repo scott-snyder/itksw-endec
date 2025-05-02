@@ -1,4 +1,4 @@
-#include <chrono>
+#include <iostream>
 
 #include "itkpix-endec/DecCore.hpp"
 #include "itkpix-endec/EventCallbacks.hpp"
@@ -7,6 +7,7 @@
 #include "itkpix-endec/HitMapGenerator.hpp"
 #include "itkpix-endec/HitMap.hpp"
 #include "itkpix-endec/interface/endec.hpp"
+#include "itkpix-endec/PrintTokenOutput.hpp"
 
 using namespace itksw::itkpix::endec;
 using namespace itk::itkpix::endec; // interface
@@ -29,7 +30,8 @@ int main() {
 
   HitMap output;
   HitMapCallback cb(output);
-  DecCore dec_core(Options{}, cb, true);
+  PrintTokenOutput pout;
+  DecCore dec_core(Options{}, cb, &pout);
   dec_core.initialize();
   dec_core.decode(stream);
   dec_core.finalize();

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <iomanip>
 #include <iostream>
 #include <string>
+#include <cstdint>
 
 namespace itksw::itkpix::endec {
   template <bool enable>

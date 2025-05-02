@@ -3,6 +3,7 @@
 #include <array>
 #include <memory>
 #include <cstring>
+#include <functional>
 
 namespace itksw::itkpix::endec {
 

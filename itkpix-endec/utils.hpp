@@ -5,6 +5,7 @@
 
 #include <tuple>
 #include <cstdint>
+#include <cassert>
 
 namespace itksw::itkpix::endec {
 
@@ -22,14 +23,20 @@ inline int reserved_bits(itk::itkpix::endec::Options& options) {
   return reserved;
 }
 
-// Mask first N bits (from LSB)
-inline uint64_t mask(int N) {
+inline uint64_t mask(size_t N) {
+  assert(N <= 64);
   if (N == 64) {
     return ~0;
   }
   else {
     return (1UL << N) - 1;
   }
+}
+
+// Mask first N bits (from LSB)
+inline uint64_t mask(int N) {
+  assert(N >= 0);
+  return mask(static_cast<size_t>(N));
 }
 
 // Global coordinates to qcol, qrow, qcol_off, qrow_off
@@ -71,11 +78,12 @@ inline uint8_t qtot_get_hit(uint64_t qtot, int col_off, int row_off) {
 
 inline uint16_t hitmap_from_qtot(uint64_t qtot) {
   uint16_t result = 0;
-  int col_off, row_off;
+  int col_off;
+  int row_off;
   for (int i = 0; i < 16; i ++) {
     std::tie(col_off, row_off) = qcore_index_to_offset(i);
     uint8_t tot = qtot_get_hit(qtot, col_off, row_off);
-    if (tot /= ZERO_TOT) {
+    if (tot != ZERO_TOT) {
       result = result | (1 << i);
     }
   }
@@ -95,7 +103,7 @@ inline void iterate_hitmap(uint16_t hitmap, std::function<void(int, int)> fn) {
 inline int hitmap_count_hits(uint16_t hitmap) {
   int cnt = 0;
   for (int i = 0; i < 16; i++) {
-    if ((hitmap >> i) & 1 == 1) {
+    if (((hitmap >> i) & 1) == 1) {
       cnt ++;
     }
   }

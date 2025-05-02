@@ -4,7 +4,6 @@
 #include "itkpix-endec/Event.hpp"
 #include "itkpix-endec/HitMap.hpp"
 #include "itkpix-endec/utils.hpp"
-#include <iostream>
 
 using namespace itksw::itkpix::endec;
 using namespace itk::itkpix::endec; // interface

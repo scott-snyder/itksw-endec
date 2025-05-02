@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cassert>
-#include <sstream>
 #include <fstream>
 #include <iostream>
 
@@ -21,7 +20,7 @@ char* get_cmd_option(char ** begin, char ** end, const std::string& option) {
     {
         return *itr;
     }
-    return 0;
+    return nullptr;
 }
 bool cmd_option_exists(char** begin, char** end, const std::string& option) {
     return std::find(begin, end, option) != end;
@@ -34,13 +33,13 @@ std::optional<bool> get_bool_option
         std::string opt_str(opt_cstr);
         assert(opt_str == "true" || opt_str == "false");
         if (opt_str == "true") {
-            return std::optional<bool>(true);
+            return {true};
         }
         else {
-            return std::optional<bool>(false);
+            return {false};
         }
     }
-    return std::optional<bool>();
+    return {};
 }
 
 std::string bool_to_string(bool b) {
@@ -106,7 +105,7 @@ void print_parse_enc_options_help(std::ostream& out) {
     out << "\t--rd53b_not_rd53c <true/false> (default "
         << bool_to_string(default_opts.rd53b_not_rd53c) << ")" << std::endl;
     out << "\t--chip_id <int> (default "
-        << (int) default_opts.chip_id << ")" << std::endl;
+        << static_cast<int>(default_opts.chip_id) << ")" << std::endl;
 }
 
 std::string options_to_string(Options& opt) {
@@ -160,99 +159,7 @@ std::string evt_error_to_string(EventError& evt) {
     return result;
 }
 
-void call_enccore(EncCore& core, std::string cmd) {
-    std::istringstream iss(cmd);
-    std::string token;
-    iss >> token;
-
-    if (token == "initialize()") {
-        core.initialize();
-        // printf("initialize()\n");
-    }
-    else if (token == "finalize()") {
-        core.finalize();
-        // printf("finalize()\n");
-    }
-    else if (token.rfind("evt_init", 0) == 0) {
-        uint8_t tag;
-        sscanf(cmd.c_str(), "evt_init(%hhu)", &tag);
-        core.evt_init(tag);
-        // printf("evt_init(%hhu)\n", tag);
-    }
-    else if (token.rfind("evt_next", 0) == 0) {
-        uint8_t tag;
-        sscanf(cmd.c_str(), "evt_next(%hhu)", &tag);
-        core.evt_next(tag);
-        // printf("evt_next(%hhu)\n", tag);
-    }
-    else if (token.rfind("evt_done", 0) == 0) {
-        core.evt_done();
-        // printf("evt_done()\n");
-    }
-    else if (token.rfind("add_hit", 0) == 0) {
-        uint16_t col, row, tot;
-        sscanf(cmd.c_str(), "add_hit(%hu,%hu,%hu)", &col, &row, &tot);
-        core.add_hit(col, row, tot);
-        // printf("add_hit(%hu,%hu,%hu)\n", col, row, tot);
-    }
-    else if (token.rfind("add_hmap", 0) == 0) {
-        uint8_t qcol, qrow;
-        uint16_t hmap;
-        uint64_t tots;
-        sscanf(cmd.c_str(), "add_hmap(%hhu,%hhu,%hu,%lu)", &qcol, &qrow, &hmap, &tots);
-        core.add_hmap(qcol, qrow, hmap, tots);
-        // printf("add_hmap(%hhu,%hhu,%hu,%lu)\n", qcol, qrow, hmap, tots);
-    }
-    else if (token.rfind("add_qcore", 0) == 0) {
-        uint8_t qcol, qrow;
-        uint64_t qtot;
-        sscanf(cmd.c_str(), "add_qcore(%hhu,%hhu,%lu)", &qcol, &qrow, &qtot);
-        core.add_qcore(qcol, qrow, qtot);
-        // printf("add_qcore(%hhu,%hhu,%lu)\n", qcol, qrow, qtot);
-    }
-    else {
-        throw std::invalid_argument("Unknown command: " + cmd);
-    }
-}
-
-void call_deccore(DecCore& core, std::string cmd) {
-    std::istringstream iss(cmd);
-    std::string token;
-    iss >> token;
-
-    if (token == "initialize()") {
-        core.initialize();
-    }
-    else if (token == "finalize()") {
-        core.finalize();
-    }
-    // decode({a,b,c})
-    else if (token.rfind("decode({", 0) == 0) {
-        std::vector<uint64_t> data_vec;
-        size_t start = cmd.find('{') + 1;
-        size_t end = cmd.find('}');
-        std::string data_str = cmd.substr(start, end - start);
-        std::istringstream data_stream(data_str);
-        std::string data_token;
-        while (std::getline(data_stream, data_token, ',')) {
-            uint64_t data;
-            sscanf(data_token.c_str(), "%016lx", &data);
-            data_vec.push_back(data);
-        }
-        core.decode(data_vec);
-    }
-    // decode(a)
-    else if (token.rfind("decode(", 0) == 0) {
-        uint64_t data;
-        sscanf(cmd.c_str(), "decode(%016lx)", &data);
-        core.decode(data);
-    }
-    else {
-        throw std::invalid_argument("Unknown command: " + cmd);
-    }
-}
-
-void save_hitmap_calls(HitMap& map, std::string file_path, int tag) {
+void save_hitmap_calls(HitMap& map, const std::string& file_path, int tag) {
     std::ofstream file;
     file.open(file_path);
     file << "initialize()" << std::endl;
