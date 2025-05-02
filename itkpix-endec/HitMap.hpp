@@ -1,11 +1,11 @@
 #pragma once
 
 #include <cstdlib>
-#include <iostream>
 #include <array>
 #include <memory>
 
 #include "itkpix-endec/ItkChip.hpp"
+#include "itkpix-endec/ChipArray.hpp"
 #include "itkpix-endec/Hit.hpp"
 #include "itkpix-endec/QCoreHit.hpp"
 
@@ -15,28 +15,23 @@ namespace itksw::itkpix::endec {
 struct HitVec; 
 
 struct HitMap final {
-  using ArrayType = std::array<std::array<uint16_t, ItkChip::nRow>, ItkChip::nCol>;
-  using ArrayPointerType = std::unique_ptr<ArrayType>;
-  
   // Constructors
   HitMap();
   HitMap(const HitMap &other);
-  HitMap(HitMap &&other) noexcept;
-  HitMap(const HitVec& hit_vec);
-  HitMap(const std::vector<QCoreHit>& qcore_vec);
+  HitMap(HitMap &&other) noexcept = default;
+  explicit HitMap(const HitVec& hit_vec);
+  explicit HitMap(const std::vector<QCoreHit>& qcore_vec);
   // Destructor
-  ~HitMap();
+  ~HitMap() = default;
 
   // Standard operators
-  HitMap& operator=(const HitMap &other);
-  HitMap& operator=(HitMap &&other) noexcept;
+  HitMap& operator=(const HitMap &other) = default;
+  HitMap& operator=(HitMap &&other) noexcept = default;
+  bool operator==(const HitMap &other) const = default;
+  bool operator!=(const HitMap &other) const = default;
+
   const uint16_t& operator()(uint16_t col, uint16_t row) const;
   uint16_t& operator()(uint16_t col, uint16_t row);
-  bool operator==(const HitMap &other) const;
-  bool operator!=(const HitMap &other) const;
-
-  // Helper functions
-  void fill_all(uint16_t value);
 
   // Interface concept functions
   void clear();
@@ -50,11 +45,10 @@ struct HitMap final {
   void set_hit(Hit& hit);
 
   // Iterating
-  using PixelIterFN = std::function<void(uint16_t col, uint16_t row, uint16_t tot)>;
-  void iterate_hits(PixelIterFN fn) const;
-  void iterate_pixels(PixelIterFN fn) const;
+  using PixelHitFn = std::function<void(uint16_t col, uint16_t row, uint16_t tot)>;
+  void iterate_hits(PixelHitFn fn) const;
   
-  ArrayPointerType tots;
+  ChipArray<uint16_t> tots;
 };
 
 // Helper functions

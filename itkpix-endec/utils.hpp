@@ -82,6 +82,16 @@ inline uint16_t hitmap_from_qtot(uint64_t qtot) {
   return result;
 }
 
+inline void iterate_hitmap(uint16_t hitmap, std::function<void(int, int)> fn) {
+  int col_off, row_off;
+  for (int i = 0; i < 16; i++) {
+    if ((hitmap >> i) & 1 == 1) {
+      std::tie(col_off, row_off) = qcore_index_to_offset(i);
+      fn(col_off, row_off);
+    }
+  }
+}
+
 inline int hitmap_count_hits(uint16_t hitmap) {
   int cnt = 0;
   for (int i = 0; i < 16; i++) {

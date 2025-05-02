@@ -11,19 +11,14 @@ namespace itksw::itkpix::endec {
 // Constructors
 
 HitMap::HitMap() {
-    tots = std::make_unique<ArrayType>(); // allocate
     clear();
 }
 
 HitMap::HitMap(const HitMap &other) {
-    tots = std::make_unique<ArrayType>(); // allocate
-    std::memcpy(tots.get(), other.tots.get(), sizeof(ArrayType));
+    tots = ChipArray(other.tots);
 }
 
-HitMap::HitMap(HitMap &&other) noexcept = default;
-
 HitMap::HitMap(const HitVec& hit_vec) {
-    tots = std::make_unique<ArrayType>(); // allocate
     clear();
     for (auto hit : hit_vec.hits) {
         set_hit(hit);
@@ -31,56 +26,26 @@ HitMap::HitMap(const HitVec& hit_vec) {
 }
 
 HitMap::HitMap(const std::vector<QCoreHit>& qcore_vec) {
-    tots = std::make_unique<ArrayType>(); // allocate
     clear();
     for (auto& h : qcore_vec) {
         set_qcore(h.get_qcol(), h.get_qrow(), h.get_qtot());
     }
 }
 
-// Destructor
-
-HitMap::~HitMap() = default;
-
-// Standard operators
-
-HitMap& HitMap::operator=(const HitMap &other) {
-    if (this != &other) {
-        *tots = *(other.tots);
-    }
-    return *this;
-}
-
-HitMap& HitMap::operator=(HitMap &&other) noexcept = default;
+// Operators
 
 const uint16_t& HitMap::operator()(uint16_t col, uint16_t row) const {
-    return (*tots)[col][row];
+    return tots(col, row);
 }
 
 uint16_t& HitMap::operator()(uint16_t col, uint16_t row) {
-    return (*tots)[col][row];
-};
-
-bool HitMap::operator==(const HitMap &other) const {
-    return *tots == *(other.tots);
-}
-
-bool HitMap::operator!=(const HitMap &other) const {
-    return !(*this == other);
-}
-
-// Helper functions
-
-void HitMap::fill_all(uint16_t value) {
-    for (auto& row : *tots) {
-        std::fill(row.begin(), row.end(), value);
-    }
+    return tots(col, row);
 }
 
 // Interface concept functions
 
 void HitMap::clear() {
-    fill_all(ZERO_TOT);
+    tots.fill_all(ZERO_TOT);
 }
 
 uint16_t HitMap::get_hit(uint16_t col, uint16_t row) const {
@@ -127,21 +92,13 @@ void HitMap::set_hit(Hit& hit) {
 
 // Iterating
 
-void HitMap::iterate_hits(PixelIterFN fn) const {
+void HitMap::iterate_hits(PixelHitFn fn) const {
     for (size_t col = 0; col < ItkChip::nCol; col ++) {
         for (size_t row = 0; row < ItkChip::nRow; row ++) {
             uint16_t tot = get_hit(col, row);
             if (tot != ZERO_TOT) {
                 fn(col, row, tot);
             }
-        }
-    }
-}
-
-void HitMap::iterate_pixels(PixelIterFN fn) const {
-    for (size_t col = 0; col < ItkChip::nCol; col ++) {
-        for (size_t row = 0; row < ItkChip::nRow; row ++) {
-            fn(col, row, get_hit(col, row));
         }
     }
 }
