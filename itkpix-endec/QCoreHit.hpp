@@ -10,7 +10,7 @@ namespace itksw::itkpix::endec {
         QCoreHit();
         ~QCoreHit() noexcept = default;
         QCoreHit(uint16_t qcol, uint16_t qrow, uint64_t qtot);
-        QCoreHit(Hit& hit); // create from single hit
+        explicit QCoreHit(Hit& hit); // create from single hit
 
         bool contains(uint16_t col, uint16_t row);
         bool contains(Hit& hit);
@@ -21,10 +21,10 @@ namespace itksw::itkpix::endec {
         bool operator==(const QCoreHit& other) const;
 
         void clear();
-        bool is_empty();
-        uint16_t get_qcol();
-        uint16_t get_qrow();
-        uint64_t get_qtot();
+        bool is_empty() const;
+        uint16_t get_qcol() const;
+        uint16_t get_qrow() const;
+        uint64_t get_qtot() const;
         void set_qcol(uint16_t qcol);
         void set_qrow(uint16_t qrow);
         void set_qtot(uint64_t qtot);

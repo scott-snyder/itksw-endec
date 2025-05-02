@@ -6,7 +6,6 @@
 #include "itkpix-endec/EncoderOptions.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 
-#include <tuple>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -29,7 +28,7 @@ std::string out_error_to_string(itk::itkpix::endec::OutputError& err);
 std::string evt_error_to_string(itk::itkpix::endec::EventError& evt);
 
 template <itk::itkpix::endec::concepts::OutputCallback TCallback>
-void call_enccore(EncCore<TCallback>& core, std::string cmd) {
+void call_enccore(EncCore<TCallback>& core, const std::string& cmd) {
     std::istringstream iss(cmd);
     std::string token;
     iss >> token;
@@ -54,21 +53,25 @@ void call_enccore(EncCore<TCallback>& core, std::string cmd) {
         core.evt_done();
     }
     else if (token.rfind("add_hit", 0) == 0) {
-        uint16_t col, row, tot;
+        uint16_t col;
+        uint16_t row;
+        uint16_t tot;
         sscanf(cmd.c_str(), "add_hit(%hu,%hu,%hu)", &col, &row, &tot);
         core.add_hit(col, row, tot);
     }
     else if (token.rfind("add_hmap", 0) == 0) {
-        uint8_t qcol, qrow;
+        uint16_t qcol;
+        uint16_t qrow;
         uint16_t hmap;
         uint64_t tots;
-        sscanf(cmd.c_str(), "add_hmap(%hhu,%hhu,%hu,%lu)", &qcol, &qrow, &hmap, &tots);
+        sscanf(cmd.c_str(), "add_hmap(%hu,%hu,%hu,%lu)", &qcol, &qrow, &hmap, &tots);
         core.add_hmap(qcol, qrow, hmap, tots);
     }
     else if (token.rfind("add_qcore", 0) == 0) {
-        uint8_t qcol, qrow;
+        uint16_t qcol;
+        uint16_t qrow;
         uint64_t qtot;
-        sscanf(cmd.c_str(), "add_qcore(%hhu,%hhu,%lu)", &qcol, &qrow, &qtot);
+        sscanf(cmd.c_str(), "add_qcore(%hu,%hu,%lu)", &qcol, &qrow, &qtot);
         core.add_qcore(qcol, qrow, qtot);
     }
     else {
@@ -77,7 +80,7 @@ void call_enccore(EncCore<TCallback>& core, std::string cmd) {
 }
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
-void call_deccore(DecCore<TCallback>& core, std::string cmd) {
+void call_deccore(DecCore<TCallback>& core, const std::string& cmd) {
     std::istringstream iss(cmd);
     std::string token;
     iss >> token;
@@ -114,6 +117,6 @@ void call_deccore(DecCore<TCallback>& core, std::string cmd) {
     }
 }
 
-void save_hitmap_calls(HitMap& map, std::string file, int tag=0);
+void save_hitmap_calls(HitMap& map, const std::string& file, int tag=0);
 
 }

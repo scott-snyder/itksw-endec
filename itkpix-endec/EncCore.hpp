@@ -17,7 +17,7 @@ public:
     using Options = itk::itkpix::endec::Options;
     using OutputError = itk::itkpix::endec::OutputError;
 
-    ~EncCore() = default;
+    ~EncCore() override = default;
     EncCore(Options opt, OutputCallback& cb, EncoderOptions enc_opt=EncoderOptions{});
 
     void initialize();

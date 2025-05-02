@@ -1,9 +1,6 @@
-#include "itkpix-endec/EncStream.hpp"
 #include "itkpix-endec/utils.hpp"
 #include "itkpix-endec/BinaryTree.hpp"
 #include "itkpix-endec/interface/endec.hpp"
-
-#include <iostream>
 
 namespace itksw::itkpix::endec {
 

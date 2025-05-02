@@ -2,10 +2,9 @@
 #pragma once
 
 #include <cstdint>
-#include <tuple>
-
+#include <cassert>
 #include "itkpix-endec/utils.hpp"
-#include "itkpix-endec/DecStream.hpp"
+#include "itkpix-endec/DecStreamDefs.hpp"
 
 namespace itksw::itkpix::endec {
 
@@ -57,12 +56,7 @@ public:
             // Peek new word
             size_t temp_index = cur_index_ + 1;
             if (temp_index >= data_size_) {
-                if (pad) {
-                    return true;
-                }
-                else {
-                    return false;
-                }
+                return pad;
             }
             uint64_t temp_word = data_[temp_index] & mask(64-reserved_bits_);
 

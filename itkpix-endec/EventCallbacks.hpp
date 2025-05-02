@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cassert>
-#include <iostream>
 #include <memory>
 
 #include "itkpix-endec/interface/endec.hpp"
@@ -11,10 +10,10 @@ namespace itksw::itkpix::endec {
 
 class MultiEventCallback : public itk::itkpix::endec::intf::EventCallback {
 public:
-    MultiEventCallback(
+    explicit MultiEventCallback(
         std::vector<std::shared_ptr<itk::itkpix::endec::intf::EventCallback>> callbacks
     );
-    ~MultiEventCallback() = default;
+    ~MultiEventCallback() override = default;
 
     void add_callback(std::shared_ptr<itk::itkpix::endec::intf::EventCallback> callback);
     
@@ -31,7 +30,7 @@ private:
 
 class HitMapCallback {
 public:
-    HitMapCallback(HitMap& map);
+    explicit HitMapCallback(HitMap& map);
     ~HitMapCallback() = default;
 
     void evt_init(uint8_t tag);
@@ -49,7 +48,7 @@ private:
 
 class PrintEventCallback : public itk::itkpix::endec::intf::EventCallback {
 public:
-    ~PrintEventCallback() = default;
+    ~PrintEventCallback() override = default;
 
     void evt_init(uint8_t tag) override;
     void evt_next(uint8_t tag) override;

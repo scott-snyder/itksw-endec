@@ -16,9 +16,9 @@ struct Hit {
   bool operator==(const Hit& other) const;
 
   void clear();
-  uint16_t get_col();
-  uint16_t get_row();
-  uint16_t get_tot();
+  uint16_t get_col() const;
+  uint16_t get_row() const;
+  uint16_t get_tot() const;
   void set_col(uint16_t col);
   void set_row(uint16_t row);
   void set_tot(uint16_t tot);

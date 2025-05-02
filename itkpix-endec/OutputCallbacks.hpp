@@ -3,7 +3,6 @@
 #include <vector>
 #include <memory>
 #include <cassert>
-#include <iostream>
 
 #include "itkpix-endec/interface/endec.hpp"
 
@@ -13,10 +12,10 @@ namespace itksw::itkpix::endec {
 
 class MultiOutputCallback : public itk::itkpix::endec::intf::OutputCallback {
 public:
-    MultiOutputCallback(
+    explicit MultiOutputCallback(
         std::vector<std::shared_ptr<itk::itkpix::endec::intf::OutputCallback>> callbacks
     );
-    ~MultiOutputCallback() = default;
+    ~MultiOutputCallback() override = default;
 
     void add_callback(std::shared_ptr<itk::itkpix::endec::intf::OutputCallback> callback);
     
@@ -30,8 +29,8 @@ private:
 
 class PrintOutputCallback : public itk::itkpix::endec::intf::OutputCallback {
 public:
-    PrintOutputCallback(bool data_only=false, bool roundtrip=false);
-    ~PrintOutputCallback() = default;
+    explicit PrintOutputCallback(bool data_only=false, bool roundtrip=false);
+    ~PrintOutputCallback() override = default;
 
     void out_init() override;
     void out_done() override;
@@ -45,13 +44,13 @@ private:
 class Vec64OutputCallback : public itk::itkpix::endec::intf::OutputCallback {
 public:
     Vec64OutputCallback() = default;
-    ~Vec64OutputCallback() = default;
+    ~Vec64OutputCallback() override = default;
 
     void out_init() override;
     void out_done() override;
     void out_data(uint64_t data) override;
     uint8_t on_error(itk::itkpix::endec::OutputError error) override;
-public:
+private:
     std::vector<uint64_t> frames_;
 };
     
@@ -60,7 +59,7 @@ public:
 class PrintStreamCallback : public itk::itkpix::endec::intf::StreamCallback {
 public:
     PrintStreamCallback() = default;
-    ~PrintStreamCallback() = default;
+    ~PrintStreamCallback() override = default;
 
     void stream_init() override;
     void stream_done() override;

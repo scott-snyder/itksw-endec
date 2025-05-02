@@ -4,12 +4,10 @@
 #include "itkpix-endec/Encoder.hpp"
 #include "itkpix-endec/HitMapGenerator.hpp"
 #include "itkpix-endec/EventCallbacks.hpp"
-#include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/EncoderOptions.hpp"
-#include "itkpix-endec/data_utils.hpp"
 #include "itkpix-endec/interface/endec.hpp"
-#include <tuple>
-#include <bit>
+
+#include <iostream>
 
 using namespace itksw::itkpix::endec;
 using namespace itk::itkpix::endec; // interface
@@ -61,7 +59,7 @@ void decode() {
   double n_bits = 0;
   for (int i = 0; i < N; ++i) {
     //std::cout << streams[i].size() << "\n";
-    n_bits += streams[i].size() * 64;
+    n_bits += static_cast<double>(streams[i].size()) * 64;
   }
   std::cout << "Number of bits: " << n_bits << std::endl;
   std::cout << "Decode throughput: " << n_bits/(duration.count()) / 1'000'000 << " Gbps\n";

@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cassert>
-#include <sstream>
 #include <fstream>
 #include <iostream>
 
@@ -21,7 +20,7 @@ char* get_cmd_option(char ** begin, char ** end, const std::string& option) {
     {
         return *itr;
     }
-    return 0;
+    return nullptr;
 }
 bool cmd_option_exists(char** begin, char** end, const std::string& option) {
     return std::find(begin, end, option) != end;
@@ -34,13 +33,13 @@ std::optional<bool> get_bool_option
         std::string opt_str(opt_cstr);
         assert(opt_str == "true" || opt_str == "false");
         if (opt_str == "true") {
-            return std::optional<bool>(true);
+            return {true};
         }
         else {
-            return std::optional<bool>(false);
+            return {false};
         }
     }
-    return std::optional<bool>();
+    return {};
 }
 
 std::string bool_to_string(bool b) {
@@ -106,7 +105,7 @@ void print_parse_enc_options_help(std::ostream& out) {
     out << "\t--rd53b_not_rd53c <true/false> (default "
         << bool_to_string(default_opts.rd53b_not_rd53c) << ")" << std::endl;
     out << "\t--chip_id <int> (default "
-        << (int) default_opts.chip_id << ")" << std::endl;
+        << static_cast<int>(default_opts.chip_id) << ")" << std::endl;
 }
 
 std::string options_to_string(Options& opt) {
@@ -160,7 +159,7 @@ std::string evt_error_to_string(EventError& evt) {
     return result;
 }
 
-void save_hitmap_calls(HitMap& map, std::string file_path, int tag) {
+void save_hitmap_calls(HitMap& map, const std::string& file_path, int tag) {
     std::ofstream file;
     file.open(file_path);
     file << "initialize()" << std::endl;

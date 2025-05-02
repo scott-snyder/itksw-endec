@@ -1,7 +1,6 @@
 #include "itkpix-endec/Hit.hpp"
 #include "itkpix-endec/utils.hpp"
 #include "itkpix-endec/interface/endec.hpp"
-#include <concepts>
 
 namespace itksw::itkpix::endec {
 
@@ -17,15 +16,15 @@ void Hit::clear() {
     tot = ZERO_TOT;
 }
 
-uint16_t Hit::get_col() {
+uint16_t Hit::get_col() const {
     return col;
 }
 
-uint16_t Hit::get_row() {
+uint16_t Hit::get_row() const {
     return row;
 }
 
-uint16_t Hit::get_tot() {
+uint16_t Hit::get_tot() const {
     return tot;
 }
 

@@ -1,6 +1,5 @@
 #include <fstream>
 #include <iostream>
-#include <optional>
 
 #include "itkpix-endec/DecCore.hpp"
 #include "itkpix-endec/EventCallbacks.hpp"
