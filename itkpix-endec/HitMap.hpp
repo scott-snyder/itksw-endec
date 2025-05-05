@@ -14,6 +14,8 @@ namespace itksw::itkpix::endec {
 struct HitVec; 
 
 struct HitMap final {
+  ChipArray<uint16_t> tots;
+
   // Constructors
   HitMap();
   HitMap(const HitMap &other);
@@ -46,8 +48,6 @@ struct HitMap final {
 
   // Iterating
   void iterate_hits(std::function<void(Hit hit)> fn) const;
-  
-  ChipArray<uint16_t> tots;
 };
 
 // Helper functions
