@@ -5,8 +5,6 @@ test:
     - yum update -y
     - yum install -y cmake make gcc-toolset-13 git
   script:
-    - scl enable gcc-toolset-13 bash
-    - cmake -B build -S .
-    - cmake --build build/
+    - scl enable gcc-toolset-13 'cmake -B build -S . && cmake --build build/'
     - ./build/test_all
     - ./build/roundtrip_example
