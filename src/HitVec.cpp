@@ -32,6 +32,9 @@ HitVec::HitVec(const std::vector<QCoreHit>& qcore_vec) {
     }
 }
 
+HitVec::HitVec(std::initializer_list<hit_t> hits)
+    : hits(std::move(hits)) {}
+
 // Operators
 
 bool HitVec::contains(const HitVec& other) const {

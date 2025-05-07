@@ -26,6 +26,7 @@ struct HitVec {
     explicit HitVec(HitVec&& hitvec);
     explicit HitVec(const HitMap& hmap);
     explicit HitVec(const std::vector<QCoreHit>& qcore_vec);
+    explicit HitVec(std::initializer_list<hit_t> hits);
 
     bool contains(const HitVec& other) const;
     bool operator==(const HitVec& other) const;
