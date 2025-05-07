@@ -9,7 +9,6 @@
 
 #include <string>
 #include <vector>
-#include <expected>
 #include <iostream>
 
 namespace itksw::itkpix::endec {
