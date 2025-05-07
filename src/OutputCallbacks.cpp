@@ -1,5 +1,5 @@
 #include "itkpix-endec/OutputCallbacks.hpp"
-#include "itkpix-endec/data_utils.hpp"
+#include "itkpix-endec/print_utils.hpp"
 
 namespace itksw::itkpix::endec {
 

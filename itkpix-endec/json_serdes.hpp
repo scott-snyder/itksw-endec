@@ -14,13 +14,10 @@
 
 namespace itksw::itkpix::endec {
 
-enum class ChipType {
-    RD53B, RD53C
-};
-
 struct DataFormat {
     ChipType chiptype = ChipType::RD53C;
     itk::itkpix::endec::Options options;
+    bool includes_tag = true;
 };
 
 // struct EventInfo {
@@ -75,28 +72,28 @@ JSONResult read_format(std::istream& in, DataFormat& format_out);
 JSONResult write_hitvecs(std::ostream& out, const std::vector<HitVec>& hitvecs);
 JSONResult read_hitvecs(std::istream& in, std::vector<HitVec>& hitvecs_out);
 
-// JSONResult write_hitmaps(std::ostream& out, const std::vector<HitMap>& hitmaps);
-// JSONResult read_hitmaps(std::istream& in, std::vector<HitMap>& hitmaps_out);
+JSONResult write_hitmaps(std::ostream& out, const std::vector<HitMap>& hitmaps);
+JSONResult read_hitmaps(std::istream& in, std::vector<HitMap>& hitmaps_out);
 
-// JSONResult write_data_frames
-//     (std::ostream& out
-//     , const DataFormat& format
-//     , const std::vector<uint64_t>& data_frames);
-// JSONResult read_data_frames
-//     (std::istream& in
-//     , DataFormat& format_out
-//     , std::vector<uint64_t>& data_frames_out
-//     );
+JSONResult write_data_frames
+    (std::ostream& out
+    , const DataFormat& format
+    , const std::vector<uint64_t>& data_frames);
+JSONResult read_data_frames
+    (std::istream& in
+    , DataFormat& format_out
+    , std::vector<uint64_t>& data_frames_out
+    );
 
-// JSONResult write_chip_frames
-//     (std::ostream& out
-//     , const DataFormat& format
-//     , const std::vector<ChipFrame>& chip_frames
-//     );
-// JSONResult read_chip_frames
-//     (std::istream& in
-//     , DataFormat& format_out
-//     , std::vector<ChipFrame>& chip_frames_out
-//     );
+JSONResult write_chip_frames
+    (std::ostream& out
+    , const DataFormat& format
+    , const std::vector<ChipFrame>& chip_frames
+    );
+JSONResult read_chip_frames
+    (std::istream& in
+    , DataFormat& format_out
+    , std::vector<ChipFrame>& chip_frames_out
+    );
 
 }

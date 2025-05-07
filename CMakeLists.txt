@@ -31,9 +31,9 @@ else()
 
         # find_package(Catch2 3 REQUIRED)
 
-        add_compile_options(-std=c++20 -O3 -mavx2)
+        # add_compile_options(-std=c++20 -O3 -mavx2)
         set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/json_serdes.cpp PROPERTIES COMPILE_FLAGS "-std=c++23")
-        # add_compile_options(-std=c++20 -g)
+        add_compile_options(-std=c++20 -g)
 
         # Define the library part
         add_library(itkpix_endec ${CODEC_SOURCES})

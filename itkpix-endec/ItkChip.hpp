@@ -1,6 +1,7 @@
 #pragma once
 
 namespace itksw::itkpix::endec {
+
 struct ItkChip {
   static constexpr int nCol = 400;
   static constexpr int nRow = 384;
@@ -33,4 +34,9 @@ struct ItkChip {
     }
   }
 };
+
+enum class ChipType {
+    RD53B, RD53C
+};
+
 }

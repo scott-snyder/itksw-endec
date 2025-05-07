@@ -1,5 +1,7 @@
 #pragma once
 
+#include "itkpix-endec/interface/endec.hpp"
+
 #include <iostream>
 #include <string>
 #include <cstdint>
@@ -79,4 +81,9 @@ namespace itksw::itkpix::endec {
     static inline const std::string RESET = "\033[0m";
     const std::string ORANGE = "\033[38;5;214m";
   };  
+
+std::string options_to_string(itk::itkpix::endec::Options& opt);
+std::string out_error_to_string(itk::itkpix::endec::OutputError& err);
+std::string evt_error_to_string(itk::itkpix::endec::EventError& evt);
+
 }

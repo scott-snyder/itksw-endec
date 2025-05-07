@@ -144,7 +144,7 @@ void EncCore<TOutputCallback>::flush_buffer() {
     uint64_t header = 0;
     if (opt_.en_eos) {
         header_size += 1;
-        if (enc_opt_.rd53b_not_rd53c) { // Use NS, not ES
+        if (enc_opt_.chip_type == ChipType::RD53B) { // Use NS, not ES
             header |= (ns_ ? 1UL : 0UL) << 63;
         }
         else {
