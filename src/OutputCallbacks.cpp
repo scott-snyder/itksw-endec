@@ -42,30 +42,18 @@ uint8_t MultiOutputCallback::on_error(itk::itkpix::endec::OutputError error) {
 
 // PrintOutputCallback
 
-PrintOutputCallback::PrintOutputCallback(bool data_only, bool roundtrip)
-    : data_only_(data_only), roundtrip_(roundtrip) {}
+PrintOutputCallback::PrintOutputCallback(bool data_only)
+    : data_only_(data_only) {}
 
 void PrintOutputCallback::out_init() {
     if (!data_only_) {
-        if (roundtrip_) {
-            // to make it compatible with deccore call names
-            printf("initialize()\n");
-        }
-        else {
-            printf("out_init()\n");
-        }
+        printf("out_init()\n");
     }
 }
 
 void PrintOutputCallback::out_done() {
     if (!data_only_) {
-        if (roundtrip_) {
-            // to make it compatible with deccore call names
-            printf("finalize()\n");
-        }
-        else {
-            printf("out_done()\n");
-        }
+        printf("out_done()\n");
     }
 }
 
@@ -74,12 +62,7 @@ void PrintOutputCallback::out_data(uint64_t data) {
         printf("%lx\n", data);
     }
     else {
-        if (roundtrip_) {
-            printf("decode(%016lx)\n", data);
-        }
-        else {
-            printf("out_data(%016lx)\n", data);
-        }
+        printf("out_data(%016lx)\n", data);
     }
 }
 
@@ -99,6 +82,36 @@ void Vec64OutputCallback::out_data(uint64_t data) {
 
 uint8_t Vec64OutputCallback::on_error(itk::itkpix::endec::OutputError error) {
     // printf("on_error: %s\n", out_error_to_string(error));
+    return 0;
+}
+
+// JSONOutputCallback
+
+JSONOutputCallback::JSONOutputCallback(std::ostream& out_stream, std::ostream& err_stream, const DataFormat& format)
+    : out_stream_(out_stream), err_stream_(err_stream) {
+    JSONResult result = write_data_frames(out_stream, format, {});
+    if (!result) {
+        err_stream << "JSONOutputCallback: " << result.error_msg << std::endl;
+    }
+}
+
+void JSONOutputCallback::out_init() {
+    
+}
+
+void JSONOutputCallback::out_done() {
+    
+}
+
+void JSONOutputCallback::out_data(uint64_t data) {
+    JSONResult result = append_data_frames(out_stream_, {data});
+    if (!result) {
+        err_stream_ << "JSONOutputCallback: " << result.error_msg << std::endl;
+    }
+}
+
+uint8_t JSONOutputCallback::on_error(itk::itkpix::endec::OutputError error) {
+    err_stream_ << "JSONOutputCallback: " << out_error_to_string(error) << std::endl;
     return 0;
 }
 

@@ -15,7 +15,7 @@
 namespace itksw::itkpix::endec {
 
 struct DataFormat {
-    ChipType chiptype = ChipType::RD53C;
+    ChipType chip_type = ChipType::RD53C;
     itk::itkpix::endec::Options options;
     bool includes_tag = true;
 };
@@ -37,6 +37,8 @@ struct ChipFrame {
     static ChipFrame data(uint64_t frame) {
         return ChipFrame{false, frame};
     }
+
+    bool operator==(const ChipFrame& other) const = default;
 };
 
 enum class DataType {
@@ -79,6 +81,9 @@ JSONResult write_data_frames
     (std::ostream& out
     , const DataFormat& format
     , const std::vector<uint64_t>& data_frames);
+JSONResult append_data_frames
+    (std::ostream& out
+    , const std::vector<uint64_t>& data_frames);
 JSONResult read_data_frames
     (std::istream& in
     , DataFormat& format_out
@@ -90,6 +95,9 @@ JSONResult write_chip_frames
     , const DataFormat& format
     , const std::vector<ChipFrame>& chip_frames
     );
+JSONResult append_chip_frames
+    (std::ostream& out
+    , const std::vector<ChipFrame>& chip_frames);
 JSONResult read_chip_frames
     (std::istream& in
     , DataFormat& format_out

@@ -358,6 +358,19 @@ JSONResult write_data_frames
     return write_frames<uint64_t>(out, format, data_frames, DataType::DataFrames);
 }
 
+JSONResult append_data_frames
+    ( std::ostream& out
+    , const std::vector<uint64_t>& data_frames) {
+    JSONResult result;
+    for (auto& frame : data_frames) {
+        result = write_object<uint64_t>(out, frame);
+        if (!result) {
+            return result;
+        }
+    }
+    return result;
+}
+
 JSONResult read_data_frames
     (std::istream& in
     , DataFormat& format_out
@@ -372,6 +385,19 @@ JSONResult write_chip_frames
     , const std::vector<ChipFrame>& chip_frames
     ) {
     return write_frames<ChipFrame>(out, format, chip_frames, DataType::ChipFrames);
+}
+
+JSONResult append_data_frames
+    ( std::ostream& out
+    , const std::vector<ChipFrame>& chip_frames) {
+    JSONResult result;
+    for (auto frame : chip_frames) {
+        result = write_object<ChipFrame>(out, frame);
+        if (!result) {
+            return result;
+        }
+    }
+    return result;
 }
 
 JSONResult read_chip_frames

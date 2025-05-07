@@ -44,6 +44,7 @@ else()
         add_executable(print_example tests/print_example.cpp)
         add_executable(test_all
                 tests/test_DataFmt.cpp
+                tests/test_json.cpp
                 tests/test_encodeLUT.cpp
                 tests/test_MemStreamProvider.cpp
                 tests/test_codec.cpp)

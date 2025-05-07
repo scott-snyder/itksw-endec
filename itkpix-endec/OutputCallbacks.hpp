@@ -5,6 +5,7 @@
 #include <cassert>
 
 #include "itkpix-endec/interface/endec.hpp"
+#include "itkpix-endec/json_serdes.hpp"
 
 namespace itksw::itkpix::endec {
 
@@ -29,7 +30,7 @@ private:
 
 class PrintOutputCallback : public itk::itkpix::endec::intf::OutputCallback {
 public:
-    explicit PrintOutputCallback(bool data_only=false, bool roundtrip=false);
+    explicit PrintOutputCallback(bool data_only=false);
     ~PrintOutputCallback() override = default;
 
     void out_init() override;
@@ -38,7 +39,6 @@ public:
     uint8_t on_error(itk::itkpix::endec::OutputError error) override;
 private:
     bool data_only_;
-    bool roundtrip_;
 };
 
 class Vec64OutputCallback : public itk::itkpix::endec::intf::OutputCallback {
@@ -52,6 +52,20 @@ public:
     uint8_t on_error(itk::itkpix::endec::OutputError error) override;
 private:
     std::vector<uint64_t> frames_;
+};
+
+class JSONOutputCallback : public itk::itkpix::endec::intf::OutputCallback {
+public:
+    JSONOutputCallback(std::ostream& out_stream, std::ostream& err_stream, const DataFormat& format);
+    ~JSONOutputCallback() override = default;
+
+    void out_init() override;
+    void out_done() override;
+    void out_data(uint64_t data) override;
+    uint8_t on_error(itk::itkpix::endec::OutputError error) override;
+private:
+    std::ostream& out_stream_;
+    std::ostream& err_stream_;
 };
     
 // StreamCallbacks

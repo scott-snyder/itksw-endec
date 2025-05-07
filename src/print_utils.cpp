@@ -61,4 +61,14 @@ std::string evt_error_to_string(EventError& evt) {
     return result;
 }
 
+std::string datatype_to_string(DataType& dt) {
+    switch (dt) {
+        case DataType::Format: return "Format";
+        case DataType::Hitmaps: return "Hitmaps";
+        case DataType::DataFrames: return "DataFrames";
+        case DataType::ChipFrames: return "ChipFrames";
+    };
+    return "<Unknown>";
+}
+
 }
