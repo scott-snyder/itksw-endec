@@ -3,7 +3,7 @@ image: gitlab-registry.cern.ch/linuxsupport/alma9-base
 test:
   before_script:
     - yum update -y
-    - yum install -y cmake make gcc-c++ git diffutils
+    - yum install -y cmake make gcc-toolset-13 git diffutils
   script:
     - cmake -B build -S .
     - cmake --build build/
