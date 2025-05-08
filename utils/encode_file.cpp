@@ -82,9 +82,8 @@ int main(int argc, char** argv) {
     in.print_errors(std::cerr, "reading hitmaps");
     return 8;
   }
-  
-  JSONWriter writer(std::cout);
-  JSONOutputCallback cb(writer, std::cerr, format);
+
+  JSONOutputCallback cb(std::cout, std::cerr, format);
   EncCore core(opt, cb, enc_opt);
 
   for (auto& vec : vecs) {

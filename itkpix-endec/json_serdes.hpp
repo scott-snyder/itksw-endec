@@ -87,12 +87,12 @@ public:
     void write_chip_frame(const ChipFrame& frame);
     void write_chip_frames(const std::span<const ChipFrame>& frames);
 
-    bool has_error() const;
+    bool has_errors() const;
     const std::vector<JSONResult>& errors();
     void clear_errors();
     void print_errors(std::ostream& out, std::string context="");
     explicit operator bool() const {
-        return !has_error();
+        return !has_errors();
     }
 
     template <typename T>
@@ -157,12 +157,12 @@ public:
     bool read_chip_frame(ChipFrame& frame_out);
     int read_chip_frames(std::vector<ChipFrame>& frames_out);
 
-    bool has_error() const;
+    bool has_errors() const;
     const std::vector<JSONResult>& errors();
     void clear_errors();
     void print_errors(std::ostream& out, std::string context="");
     explicit operator bool() const {
-        return !has_error();
+        return !has_errors();
     }
 
     template <typename T>

@@ -29,7 +29,7 @@ TEST_CASE("HitVec", "[JSON]") {
   JSONWriter writer(ss);
   writer << vecs;
   REQUIRE(writer); // check errors
-  std::cout << ss.str() << std::endl;
+  // std::cout << ss.str() << std::endl;
 
   std::vector<HitVec> vecs2 = {};
   JSONReader reader(ss);

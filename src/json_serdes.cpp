@@ -225,7 +225,7 @@ void JSONWriter::write_chip_frames(const std::span<const ChipFrame>& frames) {
     for (auto& frame : frames) write_chip_frame(frame);
 }
 
-bool JSONWriter::has_error() const {
+bool JSONWriter::has_errors() const {
     return errors_.size() > 0;
 }
 
@@ -330,7 +330,7 @@ int JSONReader::read_chip_frames(std::vector<ChipFrame>& frames_out) {
     return cnt;
 }
 
-bool JSONReader::has_error() const {
+bool JSONReader::has_errors() const {
     return errors_.size() > 0;
 }
 

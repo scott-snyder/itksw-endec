@@ -5,6 +5,7 @@
 
 #include "itkpix-endec/interface/endec.hpp"
 #include "itkpix-endec/HitMap.hpp"
+#include "itkpix-endec/json_serdes.hpp"
 
 namespace itksw::itkpix::endec {
 
@@ -44,6 +45,24 @@ public:
     uint8_t on_error(itk::itkpix::endec::EventError error);
 private:
     HitMap& map_;
+};
+
+class JSONEventCallback {
+public:
+    JSONEventCallback(JSONWriter& out, std::ostream& err_stream);
+    ~JSONEventCallback() = default;
+
+    void evt_init(uint8_t tag);
+    void evt_next(uint8_t tag);
+    void evt_done();
+    void add_hit(uint16_t col, uint16_t row, uint16_t tot);
+    void add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots);
+    void add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot);
+    uint8_t on_error(itk::itkpix::endec::EventError error);
+private:
+    HitMap cur_hitmap_;
+    JSONWriter& out_;
+    std::ostream& err_stream_;
 };
 
 class PrintEventCallback : public itk::itkpix::endec::intf::EventCallback {

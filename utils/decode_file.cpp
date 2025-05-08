@@ -30,10 +30,25 @@ int main(int argc, char** argv) {
     return 3;
   }
 
-  // Options opt;
-  // PrintEventCallback cb;
-  // DecCore core(opt, cb);
+  if (type != FILETYPE_DATAFRAMES) {
+    std::cerr << "decode_file only supports dataframes" << std::endl;
+    return 4;
+  }
 
+  Options opt = format.options;
+  JSONWriter writer(std::cout);
+  JSONEventCallback cb(writer, std::cerr);
+  DecCore core(opt, cb);
+
+  core.initialize();
+  uint64_t data;
+  while (reader.read_data_frame(data)) {
+    core.decode(data);
+  }
+  core.finalize();
+  if (reader.has_errors()) {
+    reader.print_errors(std::cerr, "reading data");
+  }
 
   return 0;
 }
