@@ -17,13 +17,13 @@ namespace itksw::itkpix::endec {
 // a different value is saved in the internal list of hits.
 struct HitVec {
     using hit_t = Hit; // Define hit type
-    std::vector<hit_t> hits; // Must be accessible as a member
+    std::vector<Hit> hits; // Must be accessible as a member
 
     HitVec() = default;
     explicit HitVec(std::vector<hit_t>&& hits);
     explicit HitVec(const std::vector<hit_t>& hits);
-    explicit HitVec(const HitVec& hitvec);
-    explicit HitVec(HitVec&& hitvec);
+    HitVec(const HitVec& hitvec); // no explicit so that glaze works
+    HitVec(HitVec&& hitvec); // no explicit so that glaze works
     explicit HitVec(const HitMap& hmap);
     explicit HitVec(const std::vector<QCoreHit>& qcore_vec);
     explicit HitVec(std::initializer_list<hit_t> hits);

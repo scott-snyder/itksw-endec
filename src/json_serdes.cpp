@@ -4,15 +4,6 @@
 #include <fstream>
 #include <sstream>
 
-// Declare temporary data types for reading some objects
-// (Reading f.e. HitVec directly does not seem to be possible,
-// probably because of the constructors)
-namespace itksw::itkpix::endec {
-    struct HitVecData {
-        std::vector<Hit> hits;
-    };
-}
-
 // Declare glaze meta to specify how objects are serialized
 
 // ChipType
@@ -42,13 +33,7 @@ struct glz::meta<itksw::itkpix::endec::Hit> {
 // HitVec
 template <>
 struct glz::meta<itksw::itkpix::endec::HitVec> {
-    static constexpr auto value = &itksw::itkpix::endec::HitVec::hits;
-};
-
-// HitVecData (our storage type internal to this class)
-template <>
-struct glz::meta<itksw::itkpix::endec::HitVecData> {
-    static constexpr auto value = &itksw::itkpix::endec::HitVecData::hits;
+    static constexpr auto value = array(&itksw::itkpix::endec::HitVec::hits);
 };
 
 // uint64_t
@@ -148,7 +133,7 @@ JSONResult write_json_str(const T& obj, std::string& str_out) {
 
 template <typename T>
 JSONResult read_json_str(const std::string& in, T& obj_out) {
-    auto maybe_val = glz::read_json<T>(in);
+    glz::expected<T, glz::error_ctx> maybe_val = glz::read_json<T>(in);
     if (maybe_val) {
         obj_out = maybe_val.value();
         return JSONResult();
@@ -245,8 +230,8 @@ JSONResult read_hitvecs(std::istream& in, std::vector<HitVec>& hitvecs_out) {
     }
 
     while (true) {
-        HitVecData obj;
-        std::optional<JSONResult> line_result = read_object<HitVecData>(in, obj);
+        HitVec obj;
+        std::optional<JSONResult> line_result = read_object<HitVec>(in, obj);
         if (line_result.has_value()) { // line was read (with or without error)
             if (!line_result.value()) {
                 return line_result.value();
@@ -281,15 +266,15 @@ JSONResult read_hitmaps(std::istream& in, std::vector<HitMap>& hitmaps_out) {
     }
 
     while (true) {
-        HitVecData obj;
-        std::optional<JSONResult> line_result = read_object<HitVecData>(in, obj);
+        HitVec obj;
+        std::optional<JSONResult> line_result = read_object<HitVec>(in, obj);
         if (line_result.has_value()) { // line was read (with or without error)
             if (!line_result.value()) {
                 return line_result.value();
             }
             else {
                 // Convert to HitMap and put to output
-                HitMap map(HitVec(std::move(obj.hits)));
+                HitMap map(obj);
                 hitmaps_out.emplace_back(map);
             }
         }
