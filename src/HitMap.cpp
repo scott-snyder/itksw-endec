@@ -82,7 +82,8 @@ void HitMap::set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
 }
 
 uint32_t HitMap::get_status() {
-    return 0; // ?
+    assert(false); // will be removed
+    return 0;
 }
 
 // Others

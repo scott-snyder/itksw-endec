@@ -59,7 +59,8 @@ void HitVec::clear() {
 }
 
 uint32_t HitVec::get_status() {
-    return 0; // What does this mean?
+    assert(false); // will be removed in the future
+    return 0;
 }
 
 void HitVec::add_hit(const hit_t& hit) {
@@ -138,6 +139,7 @@ double occupancy(const HitVec& hitvec) {
 }
 
 static_assert(itk::itkpix::endec::concepts::HitVec<HitVec, HitMap>);
+// HitVec also can be used as a HitMap
 static_assert(itk::itkpix::endec::concepts::HitMap<HitVec, HitVec, std::vector<QCoreHit>>);
 
 }

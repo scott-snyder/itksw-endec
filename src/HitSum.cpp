@@ -50,7 +50,8 @@ void HitSum::clear() {
 }
 
 uint32_t HitSum::get_status() {
-    return 0; // ?
+    assert(false); // will be removed
+    return 0;
 }
 
 // Check if we properly implement the interface

@@ -39,7 +39,7 @@ struct HitMap final {
   void set_hit(uint16_t col, uint16_t row, uint16_t tot);
   uint64_t get_qcore(uint16_t qcol, uint16_t qrow) const;
   void set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot);
-  static uint32_t get_status(); // to be deleted...
+  static uint32_t get_status(); // don't use, to be deleted...
 
   // Others
   void set_hit(Hit& hit);
