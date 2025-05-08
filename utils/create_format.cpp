@@ -11,7 +11,9 @@ using namespace itk::itkpix::endec; // interface
 
 int main(int argc, char** argv) {
   DataFormat fmt{};
-  write_format(std::cout, fmt);
+  JSONWriter writer(std::cout);
+  writer.write_filetype(FILETYPE_FORMAT);
+  writer.write_format(fmt);
 
   return 0;
 }

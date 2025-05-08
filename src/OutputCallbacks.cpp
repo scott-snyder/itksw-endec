@@ -87,12 +87,10 @@ uint8_t Vec64OutputCallback::on_error(itk::itkpix::endec::OutputError error) {
 
 // JSONOutputCallback
 
-JSONOutputCallback::JSONOutputCallback(std::ostream& out_stream, std::ostream& err_stream, const DataFormat& format)
-    : out_stream_(out_stream), err_stream_(err_stream) {
-    JSONResult result = write_data_frames(out_stream, format, {});
-    if (!result) {
-        err_stream << "JSONOutputCallback: " << result.error_msg << std::endl;
-    }
+JSONOutputCallback::JSONOutputCallback
+    (JSONWriter& out, std::ostream& err_stream, const DataFormat& format)
+    : out_(out), err_stream_(err_stream) {
+    out << FILETYPE_DATAFRAMES << format;
 }
 
 void JSONOutputCallback::out_init() {
@@ -104,9 +102,9 @@ void JSONOutputCallback::out_done() {
 }
 
 void JSONOutputCallback::out_data(uint64_t data) {
-    JSONResult result = append_data_frames(out_stream_, {data});
-    if (!result) {
-        err_stream_ << "JSONOutputCallback: " << result.error_msg << std::endl;
+    out_ << data;
+    if (out_.has_error()) {
+        out_.print_errors(err_stream_, "JSONOutputCallback");
     }
 }
 

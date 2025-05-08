@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 #include <iostream>
+#include <span>
 
 namespace itksw::itkpix::endec {
 
@@ -17,6 +18,8 @@ struct DataFormat {
     ChipType chip_type = ChipType::RD53C;
     itk::itkpix::endec::Options options;
     bool includes_tag = true;
+
+    bool operator==(const DataFormat& other) const = default;
 };
 
 // struct EventInfo {
@@ -44,11 +47,6 @@ enum class DataType {
     Format, Hitmaps, DataFrames, ChipFrames
 };
 
-struct DataHeader {
-    int version;
-    DataType type;
-};
-
 // I'd like to keep this header C++20 compatible,
 // so we can't use std::expected
 struct JSONResult {
@@ -65,42 +63,145 @@ struct JSONResult {
     }
 };
 
-JSONResult read_header(std::istream& in, DataHeader& header_out);
+constexpr std::string FILETYPE_FORMAT = "Format";
+constexpr std::string FILETYPE_HITMAPS = "Hitmaps";
+constexpr std::string FILETYPE_DATAFRAMES = "DataFrames";
+constexpr std::string FILETYPE_CHIPFRAMES = "ChipFrames";
+using JSONFileType = std::string; // File type described by string, not e.g. enum
 
-JSONResult write_format(std::ostream& out, const DataFormat& format);
-JSONResult read_format(std::istream& in, DataFormat& format_out);
+// Manages writing to a JSON lines stream
+// Originally these were static functions,
+// but it's easier to do error handling like this
+class JSONWriter final {
+public:
+    JSONWriter(std::ostream& out);
 
-JSONResult write_hitvecs(std::ostream& out, const std::vector<HitVec>& hitvecs);
-JSONResult read_hitvecs(std::istream& in, std::vector<HitVec>& hitvecs_out);
+    void write_filetype(const JSONFileType& type);
+    void write_format(const DataFormat& format);
+    void write_hitvec(const HitVec& hitvec);
+    void write_hitvecs(const std::span<const HitVec>& hitvecs);
+    void write_hitmap(const HitMap& hitmap);
+    void write_hitmaps(const std::span<const HitMap>& hitmaps);
+    void write_data_frame(const uint64_t frame);
+    void write_data_frames(const std::span<const uint64_t>& frames);
+    void write_chip_frame(const ChipFrame& frame);
+    void write_chip_frames(const std::span<const ChipFrame>& frames);
 
-JSONResult write_hitmaps(std::ostream& out, const std::vector<HitMap>& hitmaps);
-JSONResult read_hitmaps(std::istream& in, std::vector<HitMap>& hitmaps_out);
+    bool has_error() const;
+    const std::vector<JSONResult>& errors();
+    void clear_errors();
+    void print_errors(std::ostream& out, std::string context="");
+    explicit operator bool() const {
+        return !has_error();
+    }
 
-JSONResult write_data_frames
-    (std::ostream& out
-    , const DataFormat& format
-    , const std::vector<uint64_t>& data_frames);
-JSONResult append_data_frames
-    (std::ostream& out
-    , const std::vector<uint64_t>& data_frames);
-JSONResult read_data_frames
-    (std::istream& in
-    , DataFormat& format_out
-    , std::vector<uint64_t>& data_frames_out
-    );
+    template <typename T>
+    JSONWriter& operator<<(const T& value) {
+        if constexpr (std::is_same_v<T, JSONFileType>) {
+            write_filetype(value);
+        } else if constexpr (std::is_same_v<T, DataFormat>) {
+            write_format(value);
+        } else if constexpr (std::is_same_v<T, HitVec>) {
+            write_hitvec(value);
+        } else if constexpr (std::is_same_v<T, std::span<HitVec>>) {
+            write_hitvecs(value);
+        } else if constexpr (std::is_same_v<T, std::vector<HitVec>>) {
+            auto span = std::span{value.data(), value.size()};
+            write_hitvecs(span);
+        } else if constexpr (std::is_same_v<T, HitMap>) {
+            write_hitmap(value);
+        } else if constexpr (std::is_same_v<T, std::span<HitMap>>) {
+            write_hitmaps(value);
+        } else if constexpr (std::is_same_v<T, std::vector<HitMap>>) {
+            auto span = std::span{value.data(), value.size()};
+            write_hitmaps(span);
+        } else if constexpr (std::is_same_v<T, uint64_t>) {
+            write_data_frame(value);
+        } else if constexpr (std::is_same_v<T, std::span<uint64_t>>) {
+            write_data_frames(value);
+        } else if constexpr (std::is_same_v<T, std::vector<uint64_t>>) {
+            auto span = std::span{value.data(), value.size()};
+            write_data_frames(span);
+        } else if constexpr (std::is_same_v<T, ChipFrame>) {
+            write_chip_frame(value);
+        } else if constexpr (std::is_same_v<T, std::span<ChipFrame>>) {
+            write_chip_frames(value);
+        } else if constexpr (std::is_same_v<T, std::vector<ChipFrame>>) {
+            auto span = std::span{value.data(), value.size()};
+            write_chip_frames(span);
+        } else {
+            static_assert(false, "Unsupported type for JSONWriter << operator");
+        }
+        return *this;
+    }
 
-JSONResult write_chip_frames
-    (std::ostream& out
-    , const DataFormat& format
-    , const std::vector<ChipFrame>& chip_frames
-    );
-JSONResult append_chip_frames
-    (std::ostream& out
-    , const std::vector<ChipFrame>& chip_frames);
-JSONResult read_chip_frames
-    (std::istream& in
-    , DataFormat& format_out
-    , std::vector<ChipFrame>& chip_frames_out
-    );
+private:
+    void process_result(JSONResult&& result);
+    std::ostream& out_;
+    std::vector<JSONResult> errors_;
+};
+
+class JSONReader final {
+public:
+    JSONReader(std::istream& in);
+
+    // int functions return count
+    bool read_filetype(JSONFileType& filetype_out);
+    bool read_format(DataFormat& format_out);
+    bool read_hitvec(HitVec& hitvec_out);
+    int read_hitvecs(std::vector<HitVec>& hitvecs_out);
+    bool read_hitmap(HitMap& hitmap_out);
+    int read_hitmaps(std::vector<HitMap>& hitmaps_out);
+    bool read_data_frame(uint64_t& frame_out);
+    int read_data_frames(std::vector<uint64_t>& frames_out);
+    bool read_chip_frame(ChipFrame& frame_out);
+    int read_chip_frames(std::vector<ChipFrame>& frames_out);
+
+    bool has_error() const;
+    const std::vector<JSONResult>& errors();
+    void clear_errors();
+    void print_errors(std::ostream& out, std::string context="");
+    explicit operator bool() const {
+        return !has_error();
+    }
+
+    template <typename T>
+    JSONReader& operator>>(T& value) {
+        bool bool_result = true;
+        int int_result = 1;
+        if constexpr (std::is_same_v<T, JSONFileType>) {
+            bool_result = read_filetype(value);
+        } else if constexpr (std::is_same_v<T, DataFormat>) {
+            bool_result = read_format(value);
+        } else if constexpr (std::is_same_v<T, HitVec>) {
+            bool_result = read_hitvec(value);
+        } else if constexpr (std::is_same_v<T, std::vector<HitVec>>) {
+            int_result = read_hitvecs(value);
+        } else if constexpr (std::is_same_v<T, HitMap>) {
+            bool_result = read_hitmap(value);
+        } else if constexpr (std::is_same_v<T, std::vector<HitMap>>) {
+            int_result = read_hitmaps(value);
+        } else if constexpr (std::is_same_v<T, uint64_t>) {
+            bool_result = read_data_frame(value);
+        } else if constexpr (std::is_same_v<T, std::vector<uint64_t>>) {
+            int_result = read_data_frames(value);
+        } else if constexpr (std::is_same_v<T, ChipFrame>) {
+            bool_result = read_chip_frame(value);
+        } else if constexpr (std::is_same_v<T, std::vector<ChipFrame>>) {
+            int_result = read_chip_frames(value);
+        } else {
+            static_assert(false, "Unsupported type for JSONReader >> operator");
+        }
+        if (!bool_result || int_result == 0) {
+            errors_.push_back(JSONResult("stream (>>) read error"));
+        }
+        return *this;
+    }
+private:
+    bool process_result(std::optional<JSONResult>&& result);
+
+    std::istream& in_;
+    std::vector<JSONResult> errors_;
+};
 
 }

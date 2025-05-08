@@ -56,7 +56,7 @@ private:
 
 class JSONOutputCallback : public itk::itkpix::endec::intf::OutputCallback {
 public:
-    JSONOutputCallback(std::ostream& out_stream, std::ostream& err_stream, const DataFormat& format);
+    JSONOutputCallback(JSONWriter& out, std::ostream& err_stream, const DataFormat& format);
     ~JSONOutputCallback() override = default;
 
     void out_init() override;
@@ -64,7 +64,7 @@ public:
     void out_data(uint64_t data) override;
     uint8_t on_error(itk::itkpix::endec::OutputError error) override;
 private:
-    std::ostream& out_stream_;
+    JSONWriter& out_;
     std::ostream& err_stream_;
 };
     

@@ -19,15 +19,17 @@ int main(int argc, char** argv) {
   }
 
   // Read format
-  DataFormat format;
   std::ifstream format_file(argv[1]);
   if (!format_file) {
     std::cerr << "Error: could not open format file " << argv[1] << std::endl;
     return 2;
   }
-  JSONResult result;
-  if (!(result = read_format(format_file, format))) {
-    std::cerr << "Error while reading format: " << result.error_msg << std::endl;
+  JSONFileType format_type;
+  DataFormat format;
+  JSONReader format_reader(format_file);
+  format_reader >> format_type >> format;
+  if (!format_reader) {
+    format_reader.print_errors(std::cerr, "encode file");
     return 3;
   }
 
@@ -58,32 +60,31 @@ int main(int argc, char** argv) {
     std::cerr << "Error: could not open file " << argv[2] << std::endl;
     return 5;
   }
+  JSONReader in(input_file);
 
-  DataHeader header;
-  if (!read_header(input_file, header)) {
+  JSONFileType type;
+  if (!in.read_filetype(type)) {
     std::cerr << "Error: could not read header" << std::endl;
     return 6;
   }
-  if (header.type != DataType::Hitmaps) {
-    std::cerr << "Error: invalid input type '"
-      << datatype_to_string(header.type) << "'" << std::endl;
+  if (type != FILETYPE_HITMAPS) {
+    std::cerr << "Error: invalid input type '" << type << "'" << std::endl;
     return 7;
   }
 
-  if (header.type == DataType::Hitmaps) {
+  if (type == FILETYPE_HITMAPS) {
     enc_opt.enable_tag = false;
     format.includes_tag = false;
   }
 
-  input_file.clear(); // Reset input, since we've read the header
-  input_file.seekg(0);
   std::vector<HitVec> vecs;
-  if (!(result = read_hitvecs(input_file, vecs))) {
-    std::cerr << "Error: could not read HitVec's: " << result.error_msg << std::endl;
+  if (!in.read_hitvecs(vecs)) {
+    in.print_errors(std::cerr, "reading hitmaps");
     return 8;
   }
-
-  JSONOutputCallback cb(std::cout, std::cerr, format);
+  
+  JSONWriter writer(std::cout);
+  JSONOutputCallback cb(writer, std::cerr, format);
   EncCore core(opt, cb, enc_opt);
 
   for (auto& vec : vecs) {
