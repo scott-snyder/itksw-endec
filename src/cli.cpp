@@ -1,5 +1,7 @@
 #include "itkpix-endec/cli.hpp"
 
+#include <cassert>
+
 namespace itksw::itkpix::endec {
 
 char* get_cmd_option(char ** begin, char ** end, const std::string& option) {

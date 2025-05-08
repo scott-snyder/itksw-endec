@@ -4,7 +4,6 @@
 #include "itkpix-endec/interface/endec.hpp"
 #include "itkpix-endec/json_serdes.hpp"
 #include "itkpix-endec/cli.hpp"
-#include "itkpix-endec/print_utils.hpp"
 
 #include <iostream>
 #include <fstream>

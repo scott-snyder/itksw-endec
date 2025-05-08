@@ -23,10 +23,10 @@ struct HitVec {
     explicit HitVec(std::vector<hit_t>&& hits);
     explicit HitVec(const std::vector<hit_t>& hits);
     HitVec(const HitVec& hitvec); // no explicit so that glaze works
-    HitVec(HitVec&& hitvec); // no explicit so that glaze works
+    HitVec(HitVec&& hitvec) noexcept; // no explicit so that glaze works
     explicit HitVec(const HitMap& hmap);
     explicit HitVec(const std::vector<QCoreHit>& qcore_vec);
-    explicit HitVec(std::initializer_list<hit_t> hits);
+    HitVec(std::initializer_list<hit_t> hits);
 
     bool contains(const HitVec& other) const;
     bool operator==(const HitVec& other) const;
@@ -37,7 +37,7 @@ struct HitVec {
     // HitMap functions
 
     void clear();
-    uint32_t get_status();
+    static uint32_t get_status();
     void add_hit(const hit_t& hit);
     void add_hit(uint16_t col, uint16_t row, uint16_t tot);
     void add_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot);

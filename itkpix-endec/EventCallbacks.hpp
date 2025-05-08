@@ -16,7 +16,7 @@ public:
     );
     ~MultiEventCallback() override = default;
 
-    void add_callback(std::shared_ptr<itk::itkpix::endec::intf::EventCallback> callback);
+    void add_callback(const std::shared_ptr<itk::itkpix::endec::intf::EventCallback>& callback);
     
     void evt_init(uint8_t tag) override;
     void evt_next(uint8_t tag) override;

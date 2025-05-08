@@ -1,16 +1,14 @@
 #pragma once
 
 #include "itkpix-endec/interface/options.hpp"
-#include "itkpix-endec/interface/DataFmt.hpp"
 #include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/HitVec.hpp"
-#include "itkpix-endec/QCoreHit.hpp"
-#include "itkpix-endec/Event.hpp"
 
 #include <string>
 #include <vector>
 #include <iostream>
 #include <span>
+#include <optional>
 
 namespace itksw::itkpix::endec {
 
@@ -53,9 +51,9 @@ struct JSONResult {
     bool success;
     std::string error_msg; // only if indicated by success
 
-    JSONResult() : success(true), error_msg("") {}
-    JSONResult(std::string& error) : success(false), error_msg(error) {}
-    JSONResult(std::string&& error) : success(false), error_msg(std::move(error)) {}
+    JSONResult() : success(true) {}
+    explicit JSONResult(std::string& error) : success(false), error_msg(error) {}
+    explicit JSONResult(std::string&& error) : success(false), error_msg(std::move(error)) {}
 
     // To be able to use it like so: if (json_result) {ok} else {error}
     explicit operator bool() const {
@@ -74,7 +72,7 @@ using JSONFileType = std::string; // File type described by string, not e.g. enu
 // but it's easier to do error handling like this
 class JSONWriter final {
 public:
-    JSONWriter(std::ostream& out);
+    explicit JSONWriter(std::ostream& out);
 
     void write_filetype(const JSONFileType& type);
     void write_format(const DataFormat& format);
@@ -82,7 +80,7 @@ public:
     void write_hitvecs(const std::span<const HitVec>& hitvecs);
     void write_hitmap(const HitMap& hitmap);
     void write_hitmaps(const std::span<const HitMap>& hitmaps);
-    void write_data_frame(const uint64_t frame);
+    void write_data_frame(uint64_t frame);
     void write_data_frames(const std::span<const uint64_t>& frames);
     void write_chip_frame(const ChipFrame& frame);
     void write_chip_frames(const std::span<const ChipFrame>& frames);
@@ -143,7 +141,7 @@ private:
 
 class JSONReader final {
 public:
-    JSONReader(std::istream& in);
+    explicit JSONReader(std::istream& in);
 
     // int functions return count
     bool read_filetype(JSONFileType& filetype_out);
@@ -193,7 +191,7 @@ public:
             static_assert(false, "Unsupported type for JSONReader >> operator");
         }
         if (!bool_result || int_result == 0) {
-            errors_.push_back(JSONResult("stream (>>) read error"));
+            errors_.emplace_back("stream (>>) read error");
         }
         return *this;
     }

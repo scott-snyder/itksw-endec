@@ -5,6 +5,8 @@
 #include <cstring>
 #include <functional>
 
+#include "itkpix-endec/ItkChip.hpp"
+
 namespace itksw::itkpix::endec {
 
 // Defines a general, heap-allocated 2D array storing a value

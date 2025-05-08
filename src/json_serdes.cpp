@@ -1,7 +1,6 @@
 #include "glaze/glaze.hpp"
 #include "itkpix-endec/json_serdes.hpp"
 
-#include <fstream>
 #include <sstream>
 
 // Declare glaze meta to specify how objects are serialized

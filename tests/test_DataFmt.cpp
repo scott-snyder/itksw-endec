@@ -1,7 +1,6 @@
 #define CATCH_CONFIG_MAIN
 
 #include "catch2/catch_test_macros.hpp"
-#include "itkpix-endec/Event.hpp"
 #include "itkpix-endec/HitMap.hpp"
 #include "itkpix-endec/utils.hpp"
 
@@ -50,6 +49,7 @@ TEST_CASE("HitMap basic operations", "[DataFmt]") {
 
   hitmap.clear();
   hitmap.iterate_hits([] (Hit hit) {
+      (void)hit;
       REQUIRE(false);
   });
 

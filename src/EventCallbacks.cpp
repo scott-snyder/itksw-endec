@@ -10,7 +10,7 @@ MultiEventCallback::MultiEventCallback(
 ) : callbacks_(std::move(callbacks)) {}
 
 void MultiEventCallback::add_callback
-    (std::shared_ptr<itk::itkpix::endec::intf::EventCallback> callback) {
+    (const std::shared_ptr<itk::itkpix::endec::intf::EventCallback>& callback) {
     callbacks_.emplace_back(callback);
 }
 
@@ -86,10 +86,12 @@ JSONEventCallback::JSONEventCallback
 }
 
 void JSONEventCallback::evt_init(uint8_t tag) {
+    (void)tag;
     cur_hitmap_ = HitMap();
 }
 
 void JSONEventCallback::evt_next(uint8_t tag) {
+    (void)tag;
     cur_hitmap_ = HitMap();
 }
 
@@ -106,6 +108,10 @@ void JSONEventCallback::add_hit(uint16_t col, uint16_t row, uint16_t tot) {
 }
 
 void JSONEventCallback::add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
+    (void)qcol;
+    (void)qrow;
+    (void)hmap;
+    (void)tots;
     assert(false);
 }
 

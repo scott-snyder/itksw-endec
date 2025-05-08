@@ -1,16 +1,9 @@
 #pragma once
 
-#include "itkpix-endec/HitMap.hpp"
-#include "itkpix-endec/EncCore.hpp"
-#include "itkpix-endec/DecCore.hpp"
-#include "itkpix-endec/EncoderOptions.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 
-#include <cstdint>
 #include <optional>
 #include <string>
-#include <iostream>
-#include <sstream>
 
 namespace itksw::itkpix::endec {
 

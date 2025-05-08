@@ -23,27 +23,24 @@ HitVec::HitVec(const HitVec& hitvec) {
     });
 }
 
-HitVec::HitVec(HitVec&& hitvec)
+HitVec::HitVec(HitVec&& hitvec) noexcept
     : hits(std::move(hitvec.hits)) {}
 
 HitVec::HitVec(const std::vector<QCoreHit>& qcore_vec) {
-    for (auto& qcore : qcore_vec) {
+    for (const auto& qcore : qcore_vec) {
         add_qcore(qcore.get_qcol(), qcore.get_qrow(), qcore.get_qtot());
     }
 }
 
 HitVec::HitVec(std::initializer_list<hit_t> hits)
-    : hits(std::move(hits)) {}
+    : hits(hits) {}
 
 // Operators
 
 bool HitVec::contains(const HitVec& other) const {
-    for (auto& other_hit : other.hits) {
-        if (get_hit(other_hit.col, other_hit.row) != other_hit.tot) {
-            return false;
-        }
-    }
-    return true;
+    return std::ranges::all_of(other.hits, [&](const auto& other_hit) {
+        return get_hit(other_hit.col, other_hit.row) == other_hit.tot;
+    });
 }
 
 bool HitVec::operator==(const HitVec& other) const {

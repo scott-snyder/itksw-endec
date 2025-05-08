@@ -2,7 +2,6 @@
 #include "itkpix-endec/interface/endec.hpp"
 #include "itkpix-endec/utils.hpp"
 
-#include <concepts>
 #include <cstring>
 
 namespace itksw::itkpix::endec {
@@ -35,7 +34,8 @@ void HitSum::add_hit(uint16_t col, uint16_t row) {
 
 void HitSum::add_qcore(uint16_t qcol, uint16_t qrow, uint16_t hitmap) {
     iterate_hitmap(hitmap, [&] (int col_off, int row_off) {
-        uint16_t col, row;
+        uint16_t col;
+        uint16_t row;
         std::tie(col, row) = qcore_to_global(qcol, qrow, col_off, row_off);
         add_hit(col, row);
     });

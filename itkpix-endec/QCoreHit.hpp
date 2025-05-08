@@ -11,7 +11,7 @@ struct QCoreHit {
     QCoreHit();
     ~QCoreHit() noexcept = default;
     QCoreHit(uint16_t qcol, uint16_t qrow, uint64_t qtot);
-    QCoreHit(Hit& hit); // create from single hit
+    explicit QCoreHit(Hit& hit); // create from single hit
 
     bool contains(uint16_t col, uint16_t row) const;
     bool contains(Hit& hit) const;
