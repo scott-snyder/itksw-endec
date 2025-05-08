@@ -3,7 +3,9 @@
 
 #include "itkpix-endec/DecCore.hpp"
 #include "itkpix-endec/EventCallbacks.hpp"
+#include "itkpix-endec/PrintTokenOutput.hpp"
 #include "itkpix-endec/json_serdes.hpp"
+#include "itkpix-endec/cli.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 
 using namespace itksw::itkpix::endec;
@@ -11,7 +13,7 @@ using namespace itk::itkpix::endec;  // interface
 
 int main(int argc, char** argv) {
   if (argc < 2) {
-    std::cerr << "Usage: decode_file <input_file>" << std::endl;
+    std::cerr << "Usage: decode_file <input_file> [--pretty-print]" << std::endl;
     return 1;
   }
 
@@ -35,10 +37,21 @@ int main(int argc, char** argv) {
     return 4;
   }
 
+  // Attach callbacks
+  MultiEventCallback cb({});
+  PrintTokenOutput token_printer;
+  TokenOutput* token_out = nullptr;
+  bool pretty_print = cmd_option_exists(argv, argv+argc, "--pretty-print");
+  if (pretty_print) {
+    token_out = &token_printer;
+  }
+  else {
+    auto json_cb_ptr = std::make_shared<JSONEventCallback>(std::cout, std::cerr);
+    cb.add_callback(json_cb_ptr);
+  }
+
   Options opt = format.options;
-  JSONWriter writer(std::cout);
-  JSONEventCallback cb(writer, std::cerr);
-  DecCore core(opt, cb);
+  DecCore core(opt, cb, token_out);
 
   core.initialize();
   uint64_t data;
@@ -48,6 +61,10 @@ int main(int argc, char** argv) {
   core.finalize();
   if (reader.has_errors()) {
     reader.print_errors(std::cerr, "reading data");
+  }
+
+  if (pretty_print) {
+    std::cout << std::endl;
   }
 
   return 0;

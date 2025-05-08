@@ -80,11 +80,10 @@ uint8_t HitMapCallback::on_error(itk::itkpix::endec::EventError error) {
 // JSONEventCallback
 
 JSONEventCallback::JSONEventCallback
-    (JSONWriter& out, std::ostream& err_stream)
-    : out_(out), err_stream_(err_stream) {
-    out << FILETYPE_HITMAPS;
+    (std::ostream& out, std::ostream& err_stream)
+    : out_(JSONWriter(out)), err_stream_(err_stream) {
+    out_ << FILETYPE_HITMAPS;
 }
-
 
 void JSONEventCallback::evt_init(uint8_t tag) {
     cur_hitmap_ = HitMap();

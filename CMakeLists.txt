@@ -41,7 +41,6 @@ else()
         target_link_libraries(itkpix_endec PRIVATE glaze::glaze)
 
         add_executable(roundtrip_example tests/roundtrip_example.cpp)
-        add_executable(print_example tests/print_example.cpp)
         add_executable(test_all
                 tests/test_DataFmt.cpp
                 tests/test_json.cpp
@@ -52,10 +51,8 @@ else()
         # Link the library to the executables along with Catch2
         target_link_libraries(test_all PRIVATE Catch2::Catch2WithMain itkpix_endec)
         target_link_libraries(roundtrip_example PRIVATE itkpix_endec)
-        target_link_libraries(print_example PRIVATE itkpix_endec)
         target_include_directories(test_all PRIVATE ${CODEC_INCLUDE_DIR})
         target_include_directories(roundtrip_example PRIVATE ${CODEC_INCLUDE_DIR})
-        target_include_directories(print_example PRIVATE ${CODEC_INCLUDE_DIR})
 
         # Utilities
         set(UTILS
