@@ -6,6 +6,7 @@
 #include <iostream>
 #include <string>
 #include <cstdint>
+#include <iomanip>
 
 namespace itksw::itkpix::endec {
   template <bool enable>
@@ -83,6 +84,33 @@ namespace itksw::itkpix::endec {
     const std::string ORANGE = "\033[38;5;214m";
   };  
 
+// To make it easier to write hex numbers C++ style (using <<)
+template <typename T>
+class HexFmt {
+public:
+  // Constructor allows optional width and prefix toggle
+  explicit HexFmt(T value, int width = sizeof(T)*2, bool showPrefix = false)
+      : value_(value), width_(width), show_prefix_(showPrefix) {}
+
+  friend std::ostream& operator<<(std::ostream& os, const HexFmt& hf) {
+    std::ios old_state(nullptr);
+    old_state.copyfmt(os); // save current formatting
+
+    // write value
+    os << std::hex << std::setfill('0') << std::setw(hf.width_);
+    if (hf.show_prefix_)
+        os << std::showbase << std::internal;
+    os << hf.value_;
+
+    os.copyfmt(old_state); // restore formatting
+    return os;
+  }
+private:
+  T value_;
+  int width_;
+  bool show_prefix_;
+};
+  
 std::string options_to_string(itk::itkpix::endec::Options& opt);
 std::string out_error_to_string(itk::itkpix::endec::OutputError& err);
 std::string evt_error_to_string(itk::itkpix::endec::EventError& evt);

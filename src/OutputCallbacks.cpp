@@ -47,27 +47,27 @@ PrintOutputCallback::PrintOutputCallback(bool data_only)
 
 void PrintOutputCallback::out_init() {
     if (!data_only_) {
-        printf("out_init()\n");
+        std::cout << "out_init()" << std::endl;
     }
 }
 
 void PrintOutputCallback::out_done() {
     if (!data_only_) {
-        printf("out_done()\n");
+        std::cout << "out_done()" << std::endl;
     }
 }
 
 void PrintOutputCallback::out_data(uint64_t data) {
     if (data_only_) {
-        printf("%lx\n", data);
+        std::cout << HexFmt(data) << std::endl;
     }
     else {
-        printf("out_data(%016lx)\n", data);
+        std::cout << "out_data(" << HexFmt(data) << ")" << std::endl;
     }
 }
 
 uint8_t PrintOutputCallback::on_error(itk::itkpix::endec::OutputError error) {
-    fprintf(stderr, "on_error(%s)\n", out_error_to_string(error).c_str());
+    std::cerr << "on_error(" << out_error_to_string(error) << ")" << std::endl;
     return 0;
 }
 
@@ -81,7 +81,7 @@ void Vec64OutputCallback::out_data(uint64_t data) {
 }
 
 uint8_t Vec64OutputCallback::on_error(itk::itkpix::endec::OutputError error) {
-    // printf("on_error: %s\n", out_error_to_string(error));
+    (void)error;
     return 0;
 }
 
@@ -116,19 +116,19 @@ uint8_t JSONOutputCallback::on_error(itk::itkpix::endec::OutputError error) {
 // PrintStreamCallback
 
 void PrintStreamCallback::stream_init() {
-    printf("stream_init()\n");
+    std::cout << "stream_init()" << std::endl;
 }
 
 void PrintStreamCallback::stream_done() {
-    printf("stream_done()\n");
+    std::cout << "stream_done()" << std::endl;
 }
 
 void PrintStreamCallback::stream_bits(uint64_t data, uint8_t num) {
-    printf("out_data(%016lx, %d)\n", data, num);
+    std::cout << "out_data(" << HexFmt(data) << ", " << num << ")" << std::endl;
 }
 
 uint8_t PrintStreamCallback::on_error(itk::itkpix::endec::OutputError error) {
-    printf("on_error(%s)\n", out_error_to_string(error).c_str());
+    std::cout << "on_error(" << out_error_to_string(error) << ")" << std::endl;
     return 0;
 }
 

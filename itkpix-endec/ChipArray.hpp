@@ -4,6 +4,7 @@
 #include <memory>
 #include <cstring>
 #include <functional>
+#include <algorithm>
 
 #include "itkpix-endec/ItkChip.hpp"
 
