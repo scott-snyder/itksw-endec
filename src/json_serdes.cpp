@@ -244,7 +244,7 @@ void JSONWriter::print_errors(std::ostream& out, std::string context) {
         else {
             out << "JSON writer error in '" << context << "': ";
         }
-        out << err.error_msg << std::endl;
+        out << err.error_msg() << std::endl;
     }
 }
 
@@ -365,7 +365,7 @@ void JSONReader::print_errors(std::ostream& out, std::string context) {
         else {
             out << "JSON reader error in '" << context << "': ";
         }
-        out << err.error_msg << std::endl;
+        out << err.error_msg() << std::endl;
     }
 }
 

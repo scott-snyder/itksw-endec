@@ -47,18 +47,22 @@ enum class DataType {
 
 // I'd like to keep this header C++20 compatible,
 // so we can't use std::expected
-struct JSONResult {
-    bool success;
-    std::string error_msg; // only if indicated by success
+class JSONResult final {
+public:
+    JSONResult() : success_(true) {}
+    explicit JSONResult(std::string& error) : success_(false), error_msg_(error) {}
+    explicit JSONResult(std::string&& error) : success_(false), error_msg_(std::move(error)) {}
 
-    JSONResult() : success(true) {}
-    explicit JSONResult(std::string& error) : success(false), error_msg(error) {}
-    explicit JSONResult(std::string&& error) : success(false), error_msg(std::move(error)) {}
+    std::string error_msg() const { return error_msg_; }
+    bool success() const { return success_; }
 
     // To be able to use it like so: if (json_result) {ok} else {error}
     explicit operator bool() const {
-        return success;
+        return success_;
     }
+private:
+    bool success_;
+    std::string error_msg_; // only if indicated by success
 };
 
 constexpr std::string FILETYPE_FORMAT = "Format";
