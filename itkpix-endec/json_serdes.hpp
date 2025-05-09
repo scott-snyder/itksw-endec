@@ -41,10 +41,6 @@ struct ChipFrame {
     bool operator==(const ChipFrame& other) const = default;
 };
 
-enum class DataType {
-    Format, Hitmaps, DataFrames, ChipFrames
-};
-
 // I'd like to keep this header C++20 compatible,
 // so we can't use std::expected
 class JSONResult final {

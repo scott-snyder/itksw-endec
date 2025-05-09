@@ -114,6 +114,5 @@ private:
 std::string options_to_string(itk::itkpix::endec::Options& opt);
 std::string out_error_to_string(itk::itkpix::endec::OutputError& err);
 std::string evt_error_to_string(itk::itkpix::endec::EventError& evt);
-std::string datatype_to_string(DataType& dt);
 
 }
