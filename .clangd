@@ -1,0 +1,6 @@
+Diagnostics:
+  ClangTidy:
+    Remove: [readability-identifier-naming, bugprone-easily-swappable-parameters, readability-else-after-return]
+
+CompileFlags:
+  CompilationDatabase: build

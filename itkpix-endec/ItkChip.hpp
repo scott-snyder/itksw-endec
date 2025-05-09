@@ -1,6 +1,7 @@
 #pragma once
 
 namespace itksw::itkpix::endec {
+
 struct ItkChip {
   static constexpr int nCol = 400;
   static constexpr int nRow = 384;
@@ -8,6 +9,7 @@ struct ItkChip {
   static constexpr int nRowInQRow = 2;
   static constexpr int nCCol = nCol / nColInCCol;
   static constexpr int nQRow = nRow / nRowInQRow;
+  static constexpr int nPixels = nCol * nRow;
 
   template <typename Func>
   static inline void iterate_q_core(int c_col, int q_row, Func func) {
@@ -32,4 +34,9 @@ struct ItkChip {
     }
   }
 };
+
+enum class ChipType {
+    RD53B, RD53C
+};
+
 }

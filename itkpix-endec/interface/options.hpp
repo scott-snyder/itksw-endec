@@ -18,6 +18,8 @@ namespace itk::itkpix::endec {
     bool en_eos     = true;  /// EoS marker
     bool drop_tot   = false; /// Drop ToT
     bool raw_hitmap = false; /// Raw Map
+
+    bool operator==(const Options& other) const = default;
   };
 
 } // itk::itkpix::endec

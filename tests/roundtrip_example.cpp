@@ -27,7 +27,6 @@ void generate() {
   auto start = std::chrono::high_resolution_clock::now();
   for (int i = 0; i < N; ++i) {
     gen.generate(hit_maps[i]);
-    auto occ = hit_maps[i].occupancy();
     EncodedStream stream;
     Encoder encoder(opt, EncoderOptions{});
     encoder.set_stream(&stream);

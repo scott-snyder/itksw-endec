@@ -17,14 +17,12 @@ class HitMapGenerator {
     generator_.seed(seed_);
   }
 
-  template <typename... DataOutputs>
-    requires(DecoderOutput<DataOutputs, Hit> && ...)
-  void generate(DataOutputs&... outputs) {
-    Frontend::iterate_by_q_core([this, &outputs...](uint16_t col, uint16_t row) {
+  void generate(HitMap& outputs) {
+    Frontend::iterate_by_q_core([this, &outputs](uint16_t col, uint16_t row) {
       auto hit_prob = hitProb_(generator_);
       if (hit_prob < occupancy_) {
         auto tot = totProb_(generator_);
-        (outputs.add_hit({col, row, tot}), ...);
+        outputs.set_hit(col, row, tot);
       }
     });
   }

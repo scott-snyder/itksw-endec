@@ -1,5 +1,5 @@
 #include "itkpix-endec/OutputCallbacks.hpp"
-#include "itkpix-endec/data_utils.hpp"
+#include "itkpix-endec/print_utils.hpp"
 
 namespace itksw::itkpix::endec {
 
@@ -42,49 +42,32 @@ uint8_t MultiOutputCallback::on_error(itk::itkpix::endec::OutputError error) {
 
 // PrintOutputCallback
 
-PrintOutputCallback::PrintOutputCallback(bool data_only, bool roundtrip)
-    : data_only_(data_only), roundtrip_(roundtrip) {}
+PrintOutputCallback::PrintOutputCallback(bool data_only)
+    : data_only_(data_only) {}
 
 void PrintOutputCallback::out_init() {
     if (!data_only_) {
-        if (roundtrip_) {
-            // to make it compatible with deccore call names
-            printf("initialize()\n");
-        }
-        else {
-            printf("out_init()\n");
-        }
+        std::cout << "out_init()" << std::endl;
     }
 }
 
 void PrintOutputCallback::out_done() {
     if (!data_only_) {
-        if (roundtrip_) {
-            // to make it compatible with deccore call names
-            printf("finalize()\n");
-        }
-        else {
-            printf("out_done()\n");
-        }
+        std::cout << "out_done()" << std::endl;
     }
 }
 
 void PrintOutputCallback::out_data(uint64_t data) {
     if (data_only_) {
-        printf("%lx\n", data);
+        std::cout << HexFmt(data) << std::endl;
     }
     else {
-        if (roundtrip_) {
-            printf("decode(%016lx)\n", data);
-        }
-        else {
-            printf("out_data(%016lx)\n", data);
-        }
+        std::cout << "out_data(" << HexFmt(data) << ")" << std::endl;
     }
 }
 
 uint8_t PrintOutputCallback::on_error(itk::itkpix::endec::OutputError error) {
-    fprintf(stderr, "on_error(%s)\n", out_error_to_string(error).c_str());
+    std::cerr << "on_error(" << out_error_to_string(error) << ")" << std::endl;
     return 0;
 }
 
@@ -98,26 +81,54 @@ void Vec64OutputCallback::out_data(uint64_t data) {
 }
 
 uint8_t Vec64OutputCallback::on_error(itk::itkpix::endec::OutputError error) {
-    // printf("on_error: %s\n", out_error_to_string(error));
+    (void)error;
+    return 0;
+}
+
+// JSONOutputCallback
+
+JSONOutputCallback::JSONOutputCallback
+    (std::ostream& out, std::ostream& err_stream, const DataFormat& format)
+    : out_(JSONWriter(out)), err_stream_(err_stream) {
+    out_ << FILETYPE_DATAFRAMES << format;
+}
+
+void JSONOutputCallback::out_init() {
+    
+}
+
+void JSONOutputCallback::out_done() {
+    
+}
+
+void JSONOutputCallback::out_data(uint64_t data) {
+    out_ << data;
+    if (out_.has_errors()) {
+        out_.print_errors(err_stream_, "JSONOutputCallback");
+    }
+}
+
+uint8_t JSONOutputCallback::on_error(itk::itkpix::endec::OutputError error) {
+    err_stream_ << "JSONOutputCallback: " << out_error_to_string(error) << std::endl;
     return 0;
 }
 
 // PrintStreamCallback
 
 void PrintStreamCallback::stream_init() {
-    printf("stream_init()\n");
+    std::cout << "stream_init()" << std::endl;
 }
 
 void PrintStreamCallback::stream_done() {
-    printf("stream_done()\n");
+    std::cout << "stream_done()" << std::endl;
 }
 
 void PrintStreamCallback::stream_bits(uint64_t data, uint8_t num) {
-    printf("out_data(%016lx, %d)\n", data, num);
+    std::cout << "out_data(" << HexFmt(data) << ", " << num << ")" << std::endl;
 }
 
 uint8_t PrintStreamCallback::on_error(itk::itkpix::endec::OutputError error) {
-    printf("on_error(%s)\n", out_error_to_string(error).c_str());
+    std::cout << "on_error(" << out_error_to_string(error) << ")" << std::endl;
     return 0;
 }
 
