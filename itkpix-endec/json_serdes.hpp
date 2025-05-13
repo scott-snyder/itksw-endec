@@ -202,4 +202,7 @@ private:
     std::vector<JSONResult> errors_;
 };
 
+// For easy use, writes errors to stderr
+std::optional<DataFormat> read_format_file(const std::string& filepath);
+
 }

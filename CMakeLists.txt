@@ -55,12 +55,12 @@ else()
         target_include_directories(roundtrip_example PRIVATE ${CODEC_INCLUDE_DIR})
 
         # Utilities
-        set(UTILS
+        set(ENDEC_UTILS
             encode_file
             decode_file
             create_format
         )
-        foreach(util ${UTILS})
+        foreach(util ${ENDEC_UTILS})
             add_executable(${util} utils/${util}.cpp)
             set_source_files_properties(${util} utils/${util}.cpp PROPERTIES COMPILE_FLAGS "-std=c++23")
             target_link_libraries(${util} PRIVATE itkpix_endec)

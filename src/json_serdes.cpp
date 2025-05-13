@@ -261,4 +261,28 @@ void JSONReader::print_errors(std::ostream& out, std::string context) {
     }
 }
 
+// Stand-alone functions
+std::optional<DataFormat> read_format_file(const std::string& filepath) {
+    std::ifstream file(filepath);
+    if (!file) {
+        std::cerr << "could not open format file " << filepath << std::endl;
+        return {};
+    }
+    JSONReader reader(file);
+    JSONFileType type;
+    DataFormat format;
+    if (!reader.read_filetype(type)) {
+        reader.print_errors(std::cerr, "format file reading (header)");
+        return {};
+    }
+    if (type != FILETYPE_FORMAT) {
+        std::cerr << "invalid file type " << type << ", expected format" << std::endl;
+    }
+    if (!reader.read_format(format)) {
+        reader.print_errors(std::cerr, "format file reading");
+        return {};
+    }
+    return format;
+}
+
 }
