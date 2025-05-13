@@ -39,6 +39,33 @@ inline uint64_t mask(int N) {
   return mask(static_cast<size_t>(N));
 }
 
+template <typename T>
+T align_msb(T lsb, int lsb_bits) {
+  return lsb << (sizeof(T) * 8 - lsb_bits);
+}
+
+// Extract N_extract bits out of lsb-aligned other bits
+// Ex. 4 out of 0x000abc -> 0xa
+template <typename T>
+T lsb_head(T bits, int N_bits, int N_extract) {
+  assert(N_extract <= N_bits);
+  int shift = N_bits - N_extract;
+  return (bits >> shift) & mask(N_extract);
+}
+
+// Insert lsb-aligned bits into msb-aligned word (towards lsb)
+//   0xAAAAA00000000000
+// , 0x000000000000cbbb
+// = 0xAAAAAcbbb0000000
+// A = dest, b = insert
+template <typename T>
+T insert_lsb_in_msb(T dest, int dest_bits, T insert_lsb, int insert_bits) {
+  int trailing_zeros = sizeof(T)*8 - insert_bits - dest_bits;
+  return dest | (insert_lsb << trailing_zeros);
+}
+
+// Chip coordinate transformations
+
 // Global coordinates to qcol, qrow, qcol_off, qrow_off
 inline std::tuple<int, int, int, int> global_to_qcore(int col, int row) {
   int qcol = col / ItkChip::nColInCCol;
