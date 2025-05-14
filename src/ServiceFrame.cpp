@@ -1,0 +1,177 @@
+#include "itkpix-endec/ServiceFrame.hpp"
+
+#include <cassert>
+#include "itkpix-endec/utils.hpp"
+
+namespace itksw::itkpix::endec {
+
+static constexpr uint8_t KWORD_IDLE = 0x78;
+static constexpr uint8_t KWORD_REGBOTHAUTOREAD = 0xb4;
+static constexpr uint8_t KWORD_REGFIRSTAUTOREAD = 0x55;
+static constexpr uint8_t KWORD_REGSECONDAUTOREAD = 0x99;
+static constexpr uint8_t KWORD_REGNOAUTOREAD = 0xd2;
+static constexpr uint8_t KWORD_REGERROR = 0xcc;
+
+// Decode
+
+AuroraKWord decode_kword(uint8_t kword) {
+  if (kword == KWORD_IDLE) {
+    return AuroraKWord::Idle;
+  }
+  else if (kword == KWORD_REGBOTHAUTOREAD) {
+    return AuroraKWord::RegBothAutoRead;
+  }
+  else if (kword == KWORD_REGFIRSTAUTOREAD) {
+    return AuroraKWord::RegFirstAutoRead;
+  }
+  else if (kword == KWORD_REGSECONDAUTOREAD) {
+    return AuroraKWord::RegSecondAutoRead;
+  }
+  else if (kword == KWORD_REGNOAUTOREAD) {
+    return AuroraKWord::RegNoAutoRead;
+  }
+  else if (kword == KWORD_REGERROR) {
+    return AuroraKWord::Error;
+  }
+  else {
+    return AuroraKWord::Unknown;
+  }
+}
+
+IdleFrame decode_idle_frame(uint64_t frame) {
+  bool cc = bit_extract<uint64_t>(frame, 55, 55) == 1;
+  bool cb = bit_extract<uint64_t>(frame, 54, 54) == 1;
+  bool nr = bit_extract<uint64_t>(frame, 53, 53) == 1;
+  bool sa = bit_extract<uint64_t>(frame, 52, 52) == 1;
+  return IdleFrame {
+    .clock_compensation=cc,
+    .channel_bonding=cb,
+    .not_ready=nr,
+    .strict_alignment=sa
+  };
+}
+
+RegisterFrame decode_register_frame(uint64_t frame) {
+  AuroraKWord kword = decode_kword(bit_extract(frame, 63, 56));
+  uint64_t id   = bit_extract(frame, 55, 54);
+  assert(id >= 0 && id <= 3);
+  bool warn = bit_extract(frame, 53, 53) == 1;
+  bool err  = bit_extract(frame, 52, 52) == 1;
+  uint64_t adr1 = bit_extract(frame, 51, 42);
+  uint64_t val1 = bit_extract(frame, 41, 26);
+  uint64_t adr2 = bit_extract(frame, 25, 16);
+  uint64_t val2 = bit_extract(frame, 15, 0);
+  return RegisterFrame {
+    .id=static_cast<uint8_t>(id),
+    .warning=warn,
+    .error=err,
+    .read1=RegisterRead {
+      .address=static_cast<uint16_t>(adr1),
+      .value=static_cast<uint16_t>(val1)
+    },
+    .read2=RegisterRead {
+      .address=static_cast<uint16_t>(adr2),
+      .value=static_cast<uint16_t>(val2)
+    }
+  };
+}
+
+ServiceFrame decode_service_frame(uint64_t frame) {
+  uint64_t kword = bit_extract(frame, 63, 56);
+  AuroraKWord kword_dec = decode_kword(kword);
+  switch (kword_dec) {
+    case AuroraKWord::Idle:
+      return ServiceFrame {
+        .type=ServiceFrameType::IdleFrame,
+        .idle_frame=decode_idle_frame(frame)
+      };
+    case AuroraKWord::RegBothAutoRead:
+    case AuroraKWord::RegFirstAutoRead:
+    case AuroraKWord::RegSecondAutoRead:
+    case AuroraKWord::RegNoAutoRead:
+      return ServiceFrame {
+        .type=ServiceFrameType::RegisterFrame,
+        .reg_frame=decode_register_frame(frame)
+      };
+    case AuroraKWord::Error:
+      return ServiceFrame {
+        .type=ServiceFrameType::RegisterFrameError
+      };
+    case AuroraKWord::Unknown:
+      return ServiceFrame {
+        .type=ServiceFrameType::Unknown
+      };
+    default:
+      assert(false); // should have been handled by caller
+      return ServiceFrame{.type=ServiceFrameType::Unknown};
+  }
+}
+
+// Encode
+
+uint64_t encode_idle_frame(const IdleFrame& idle) {
+  auto val = bit_set<uint64_t>(0UL, 63, 56, KWORD_IDLE);
+  if (idle.clock_compensation) {
+    val = bit_set<uint64_t>(val, 55, 55, 1);
+  }
+  if (idle.channel_bonding) {
+    val = bit_set<uint64_t>(val, 54, 54, 1);
+  }
+  if (idle.not_ready) {
+    val = bit_set<uint64_t>(val, 53, 53, 1);
+  }
+  if (idle.strict_alignment) {
+    val = bit_set<uint64_t>(val, 52, 52, 1);
+  }
+  return val;
+}
+
+uint64_t encode_register_frame(const RegisterFrame& reg) {
+  uint64_t val = 0;
+
+  // set k-word
+  uint8_t kword = 0;
+  if (reg.read1.auto_read && reg.read2.auto_read) {
+    kword = KWORD_REGBOTHAUTOREAD;
+  }
+  else if (reg.read1.auto_read && ! reg.read2.auto_read) {
+    kword = KWORD_REGFIRSTAUTOREAD;
+  }
+  else if (! reg.read1.auto_read && reg.read2.auto_read) {
+    kword = KWORD_REGSECONDAUTOREAD;
+  }
+  else {
+    kword = KWORD_REGNOAUTOREAD;
+  }
+  val = bit_set(val, 63, 56, static_cast<uint64_t>(kword));
+
+  // set fields
+  assert(reg.id >= 0 && reg.id <= 3);
+  val = bit_set(val, 55, 54, static_cast<uint64_t>(reg.id));
+  val = bit_set(val, 53, 53, reg.warning? 1UL : 0UL);
+  val = bit_set(val, 52, 52, reg.error ? 1UL : 0UL);
+  val = bit_set(val, 51, 42, static_cast<uint64_t>(reg.read1.address));
+  val = bit_set(val, 41, 26, static_cast<uint64_t>(reg.read1.value));
+  val = bit_set(val, 25, 16, static_cast<uint64_t>(reg.read2.address));
+  val = bit_set(val, 15, 0, static_cast<uint64_t>(reg.read2.value));
+
+  return val;
+}
+
+uint64_t encode_service_frame(const ServiceFrame& frame) {
+  switch (frame.type) {
+    case ServiceFrameType::Unknown:
+      return 0UL;
+    case ServiceFrameType::RegisterFrameError:
+      return bit_set<uint64_t>(0UL, 63, 56, KWORD_REGERROR);
+    case ServiceFrameType::RegisterFrame:
+      return encode_register_frame(frame.reg_frame);
+    case ServiceFrameType::IdleFrame:
+      return encode_idle_frame(frame.idle_frame);
+    default:
+      assert(false);
+      return 0UL;
+  }
+}
+  
+}
