@@ -1,10 +1,9 @@
 #pragma once
 
-#include "itkpix-endec/interface/options.hpp"
-#include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/HitVec.hpp"
 #include "itkpix-endec/Event.hpp"
 #include "itkpix-endec/ServiceFrame.hpp"
+#include "itkpix-endec/DataFormat.hpp"
 
 #include <string>
 #include <vector>
@@ -14,13 +13,6 @@
 
 namespace itksw::itkpix::endec {
 
-struct DataFormat {
-    ChipType chip_type = ChipType::RD53C;
-    itk::itkpix::endec::Options options;
-    bool includes_tag = true;
-
-    bool operator==(const DataFormat& other) const = default;
-};
 
 struct ChipFrame {
     bool is_service;

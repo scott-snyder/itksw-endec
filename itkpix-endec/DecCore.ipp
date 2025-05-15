@@ -1,14 +1,35 @@
+#include "itkpix-endec/DecCore.hpp"
+
 #include "itkpix-endec/interface/endec.hpp"
-#include "itkpix-endec/utils.hpp"
+#include "itkpix-endec/DataFormat.hpp"
 
 #include <algorithm>
 
 namespace itksw::itkpix::endec {
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
-DecCore<TCallback>::DecCore(Options opt, TCallback& cb, TokenOutput* token_out)
-    : opt_(opt), cb_(cb), dec_stream_(opt, cb, nullptr, DecCBType::HIT, token_out) {
+DecCore<TCallback>::DecCore(DataFormat fmt, TCallback& cb, TokenOutput* token_out)
+    : fmt_(fmt), cb_(cb), dec_stream_(fmt.options, cb, nullptr, DecCBType::HIT, token_out) {
     // Check for unimplemented options
+    assert(fmt.includes_tag == true);
+    assert(fmt.options.en_l1id == false);
+    assert(fmt.options.en_bcid == false);
+    assert(fmt.options.en_crc == false);
+    assert(fmt.options.drop_tot == false);
+    assert(fmt.options.raw_hitmap == false);
+}
+
+// "Legacy" constructor needed to fulfill interface implementation
+template <itk::itkpix::endec::concepts::EventCallback TCallback>
+DecCore<TCallback>::DecCore
+    (Options opt
+    , TCallback& cb
+    , TokenOutput* token_out
+    , ChipType chip_type
+    )
+    : fmt_(DataFormat{.chip_type=chip_type, .options=opt, .includes_tag=true})
+    , cb_(cb)
+    , dec_stream_(opt, cb, nullptr, DecCBType::HIT, token_out) {
     assert(opt.en_l1id == false);
     assert(opt.en_bcid == false);
     assert(opt.en_crc == false);
@@ -73,8 +94,13 @@ void DecCore<TCallback>::decode(const std::span<const uint8_t> buff) {
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
 void DecCore<TCallback>::decode(const std::span<const uint64_t> buff64) {
-    MemStreamProvider prov(leftover_, leftover_bits_
-        , reserved_bits(opt_), buff64.data(), buff64.size());
+    MemStreamProvider prov
+        (leftover_
+        , leftover_bits_
+        , buff64.data()
+        , buff64.size()
+        , fmt_
+        );
     dec_stream_.set_source(&prov);
     // dec_stream_.decode_full_stream();
     dec_stream_.decode_all();

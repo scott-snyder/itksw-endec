@@ -59,16 +59,15 @@ int main(int argc, char** argv) {
   PrintTokenOutput token_printer;
   TokenOutput* token_out = nullptr;
   std::shared_ptr<JSONEventCallback> json_cb;
+  JSONEventCallbackMode cb_mode =
+      type == FILETYPE_DATA_FRAMES ? JSONEventCallbackMode::Hitmaps
+      : JSONEventCallbackMode::ChipEvents;
+  json_cb = std::make_shared<JSONEventCallback>(cb_mode, std::cout, std::cerr);
+  cb.add_callback(json_cb);
   if (pretty_print) {
     token_out = &token_printer;
   }
-  else {
-    JSONEventCallbackMode cb_mode =
-        type == FILETYPE_DATA_FRAMES ? JSONEventCallbackMode::Hitmaps
-        : JSONEventCallbackMode::ChipEvents;
-    json_cb = std::make_shared<JSONEventCallback>(cb_mode, std::cout, std::cerr);
-    cb.add_callback(json_cb);
-  }
+  // cb.add_callback(std::make_shared<PrintEventCallback>());
 
   Options opt = format.options;
   DecCore core(opt, cb, token_out);

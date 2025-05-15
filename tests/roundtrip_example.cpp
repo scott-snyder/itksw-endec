@@ -5,6 +5,7 @@
 #include "itkpix-endec/HitMapGenerator.hpp"
 #include "itkpix-endec/EventCallbacks.hpp"
 #include "itkpix-endec/EncoderOptions.hpp"
+#include "itkpix-endec/DataFormat.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 
 #include <iostream>

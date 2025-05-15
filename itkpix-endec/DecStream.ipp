@@ -1,7 +1,10 @@
 #include "itkpix-endec/DecStream.hpp"
 #include "itkpix-endec/BinaryTree.hpp"
 
+#include "itkpix-endec/print_utils.hpp"
+
 #include <cassert>
+#include <iostream>
 
 namespace itksw::itkpix::endec {
 
@@ -159,10 +162,14 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
         break;
 
     case DecState::EOS:
+        source_->reached_eos();
         cb_.evt_done();
+        reset_state(); // be ready for a new event
         did_work = false;
         break;
     }
+
+    // std::cout << "New state: " << dec_state_to_string(state_) << std::endl;
     
     return did_work;
 }

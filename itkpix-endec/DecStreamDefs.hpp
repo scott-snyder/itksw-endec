@@ -1,8 +1,11 @@
 #pragma once
 
+#include "itkpix-endec/interface/endec.hpp"
+
 #include <cstdint>
 #include <cstddef>
 #include <concepts>
+#include <optional>
 
 namespace itksw::itkpix::endec {
 
@@ -14,8 +17,15 @@ enum class FetchResult {
 
 template<typename T>
 concept DecStreamProvider = requires(T t, size_t n_bits, uint64_t* out, bool pad) {
+    // Read the next n_bits bits from the stream, without
+    // advancing the read pointer.
+    // If pad is true, fill missing bits with 0's
     { t.peek(n_bits, out, pad) } -> std::same_as<bool>;
+    // Read the next n_bits bits from the stream,
+    // advancing the read pointer.
     { t.fetch(n_bits, out) } -> std::same_as<FetchResult>;
+    // signal EOS to bit source, to e.g. skip the remaining 0's of the frame
+    { t.reached_eos() } -> std::same_as<std::optional<itk::itkpix::endec::EventError>>;
 };
 
 enum class DecState {

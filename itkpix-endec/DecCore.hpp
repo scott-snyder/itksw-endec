@@ -3,13 +3,12 @@
 #include <cstdint>
 #include <cassert>
 #include <span>
-#include <tuple>
 
+#include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/MemStreamProvider.hpp"
 #include "itkpix-endec/DecStream.hpp"
-#include "itkpix-endec/Bitstream.hpp"
+#include "itkpix-endec/DataFormat.hpp"
 #include "itkpix-endec/interface/endec.hpp"
-#include "itkpix-endec/utils.hpp"
 
 namespace itksw::itkpix::endec {
 
@@ -21,7 +20,9 @@ public:
     using EventCallback = TCallback;
 
     ~DecCore() = default;
-    DecCore(Options opt, TCallback& cb, TokenOutput* token_out=nullptr);
+    DecCore(DataFormat fmt, TCallback& cb, TokenOutput* token_out=nullptr);
+    // Constructor conforming to interface
+    DecCore(Options opt, TCallback& cb, TokenOutput* token_out=nullptr, ChipType chip_type=ChipType::RD53C);
 
     void initialize();
     void finalize();
@@ -34,7 +35,7 @@ public:
     inline void decode(const uint64_t *buff64, size_t size64) { decode({ buff64, size64 }); }
 
 private:
-    Options opt_;
+    DataFormat fmt_;
     TCallback& cb_;
     DecStream<MemStreamProvider, TCallback> dec_stream_;
 

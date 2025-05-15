@@ -5,14 +5,19 @@
 #include <cassert>
 #include "itkpix-endec/utils.hpp"
 #include "itkpix-endec/DecStreamDefs.hpp"
+#include "itkpix-endec/DataFormat.hpp"
 
 namespace itksw::itkpix::endec {
 
 class MemStreamProvider {
 public:
     MemStreamProvider
-        (uint64_t leftover, size_t leftover_bits
-         , size_t reserved_bits, const uint64_t* data, size_t data_size);
+        (uint64_t leftover
+         , size_t leftover_bits
+         , const uint64_t* data
+         , size_t data_size
+         , DataFormat format
+         );
 
     inline FetchResult fetch(size_t N_bits, uint64_t* out) {
         if (N_bits >= cur_bits_) {
@@ -22,13 +27,28 @@ public:
 
             // Fetch new word
             cur_index_ += 1;
-            if (cur_index_ >= data_size_) {
-                cur_index_ -= 1; // revert cur_index_ increment above
-                return FetchResult::EndOfData;
-            }
-            cur_word_ = data_[cur_index_] & mask(64-reserved_bits_);
             assert(64-(int)reserved_bits_ >= 0); // check underflow
             cur_bits_ = 64-reserved_bits_;
+            if (cur_index_ >= data_size_) {
+                // Move read pointers to end position
+                cur_index_ -= 1;
+                cur_bits_ = 0;
+                return FetchResult::EndOfData;
+            }
+            else {
+                // Check for ES/NS
+                if (format_.chip_type == ChipType::RD53B) { // NS
+                    if (bit_extract(data_[cur_index_], 63, 63) == 1) {
+                        return FetchResult::EndOfStream;
+                    }
+                }
+                else { // ES
+                    if (bit_extract(data_[cur_index_ - 1], 63, 63) == 1) {
+                        return FetchResult::EndOfStream;
+                    }
+                }
+            }
+            cur_word_ = data_[cur_index_] & mask(64-reserved_bits_);
 
             // Second part (shift1 bits) of the output from new word
             assert(64-(int)reserved_bits_-(int)shift1 >= 0);
@@ -74,7 +94,9 @@ public:
         }    
     }
 
-    bool get_leftover(uint64_t* bits_out, size_t* N_bits_out);
+    std::optional<itk::itkpix::endec::EventError> reached_eos();
+
+    bool get_leftover(uint64_t* bits_out, size_t* N_bits_out) const;
 private:
     uint64_t cur_word_; // Without header
     size_t cur_bits_; // Number of valid bits within cur_word_, from LSB
@@ -82,6 +104,7 @@ private:
     size_t reserved_bits_; // Number of bits of the header, from MSB
     const uint64_t* data_;
     size_t data_size_;
+    DataFormat format_;
 };
 
 }
