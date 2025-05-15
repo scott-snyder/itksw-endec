@@ -66,6 +66,7 @@ else()
             encode_file
             decode_file
             create_format
+            hitmaps_to_events
         )
         foreach(util ${ENDEC_UTILS})
             add_executable(${util} utils/${util}.cpp)

@@ -49,25 +49,60 @@ std::optional<itk::itkpix::endec::EventError> MemStreamProvider::reached_eos() {
         .qcol=0,
         .qrow=0
     };
+    constexpr itk::itkpix::endec::EventError NO_ZERO_COL_ERR = {
+        .code=itk::itkpix::endec::EventError::NO_ZERO_CCOL,
+        .qcol=0,
+        .qrow=0
+    };
+    constexpr itk::itkpix::endec::EventError WRONG_STATE_ERR = {
+        .code=itk::itkpix::endec::EventError::WRONG_STATE_ERROR,
+        .qcol=0,
+        .qrow=0
+    };
 
     size_t N = cur_bits_;
+    bool expect_filler = is_filler_frame_en(format_.options) && N < 6;
     uint64_t out = 0;
     FetchResult res = fetch(N, &out);
-    if (out != 0) {
-        return DATA_AFTER_EOS_ERR;
+
+    // Check first frame
+    if (expect_filler) {
+        // If we expect a filler frame later this frame should fetch okay
+        // without EOS/EOD signal
+        // If this is not the case, we are missing the ZERO_COL marker
+        if (res != FetchResult::Okay) {
+            return NO_ZERO_COL_ERR;
+        }
     }
     else {
-        if (is_filler_frame_en(format_.options) && N < 6) {
-            // consume another frame which should be all 0's,
-            // which was padded because less than 6 bits were 0
-            // in the last frame with data
-            FetchResult res2 = fetch(cur_bits_, &out);
-            if (out != 0) {
-                return DATA_AFTER_EOS_ERR;return DATA_AFTER_EOS_ERR;
-            }
+        // If we do not expect a filler frame we require
+        // either the data or at least the stream to end now.
+        if (res == FetchResult::Okay) {
+            return DATA_AFTER_EOS_ERR;
         }
-        return {};
     }
+
+    // Check that the remainder is actually empty
+    if (out != 0) {
+        // If we are in EOS state but still receive 0's that
+        // should mean that us being in EOS state was wrong
+        return WRONG_STATE_ERR;
+    }
+
+    // Check optional second frame
+    if (expect_filler) {
+        // consume another frame which should be all 0's,
+        // which was padded because less than 6 bits were 0
+        // in the last frame with data
+        FetchResult res2 = fetch(cur_bits_, &out);
+        if (res2 == FetchResult::Okay) { // same as above
+            return DATA_AFTER_EOS_ERR;
+        }
+        if (out != 0) { // same as above
+            return WRONG_STATE_ERR;
+        }
+    }
+    return {};
 }
 
 

@@ -176,6 +176,7 @@ public:
     int read_data_frames(std::vector<uint64_t>& frames_out);
     bool read_chip_frame(ChipFrame& frame_out);
     int read_chip_frames(std::vector<ChipFrame>& frames_out);
+    bool read_event(Event& evt_out);
 
     bool has_errors() const;
     const std::vector<JSONResult>& errors();
@@ -209,6 +210,8 @@ public:
             bool_result = read_chip_frame(value);
         } else if constexpr (std::is_same_v<T, std::vector<ChipFrame>>) {
             int_result = read_chip_frames(value);
+        } else if constexpr (std::is_same_v<T, Event>) {
+            bool_result = read_event(value);
         } else {
             static_assert(false, "Unsupported type for JSONReader >> operator");
         }

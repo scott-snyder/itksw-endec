@@ -73,7 +73,7 @@ int main(int argc, char** argv) {
     std::cerr << "Error: could not read header" << std::endl;
     return 6;
   }
-  if (type != FILETYPE_HITMAPS) {
+  if (type != FILETYPE_HITMAPS && type != FILETYPE_EVENTS) {
     std::cerr << "Error: invalid input type '" << type << "'" << std::endl;
     return 7;
   }
@@ -83,24 +83,39 @@ int main(int argc, char** argv) {
     format.includes_tag = false;
   }
 
-  std::vector<HitVec> vecs;
-  if (!in.read_hitvecs(vecs)) {
-    in.print_errors(std::cerr, "reading hitmaps");
-    return 8;
-  }
-
   JSONOutputCallback cb(std::cout, std::cerr, format);
   EncCore core(opt, cb, enc_opt);
 
-  for (auto& vec : vecs) {
-    core.initialize();
-    core.evt_init(0);
-    vec.reorder_by_qcore(); // add_hit can't reverse in QROW
-    for (auto& hit : vec.hits) {
-      core.add_hit(hit.col, hit.row, hit.tot);
+  if (type == FILETYPE_HITMAPS) {
+    HitVec vec;
+    while (in.read_hitvec(vec)) {
+      core.initialize();
+      core.evt_init(0);
+      vec.reorder_by_qcore(); // add_hit can't reverse in QROW
+      for (auto& hit : vec.hits) {
+        core.add_hit(hit.col, hit.row, hit.tot);
+      }
+      core.evt_done();
+      core.finalize();
     }
-    core.evt_done();
-    core.finalize();
+  }
+  else if (type == FILETYPE_EVENTS) {
+    Event evt;
+    while (in.read_event(evt)) {
+      core.initialize();
+      core.evt_init(evt.info.tag);
+      evt.hits.reorder_by_qcore(); // add_hit can't reverse in QROW
+      for (const auto& hit : evt.hits.hits) {
+        core.add_hit(hit.col, hit.row, hit.tot);
+      }
+      core.evt_done();
+      core.finalize();
+    }
+  }
+
+  if (in.has_errors()) {
+    in.print_errors(std::cerr, "reading input");
+    return 8;
   }
 
   return 0;

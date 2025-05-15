@@ -46,3 +46,47 @@ TEST_CASE("MemStreamProvider_2", "[MemStreamProvider]") {
   REQUIRE(prov.fetch(4, &out) == FetchResult::EndOfData);
   REQUIRE(out == 4);
 }
+
+TEST_CASE("RealExample", "[MemStreamProvider]") {
+  // {"chip_type":"RD53C","options":{"en_chip_id":false,"en_l1id":false,"en_bcid":false,"en_crc":false,"en_eos":true,"drop_tot":false,"raw_hitmap":false},"includes_tag":true}
+  DataFormat fmt;
+  fmt.includes_tag = true;
+  fmt.options.en_chip_id = false;
+
+  std::vector<uint64_t> data = {
+    //     8        6      10         7       4    6      10         7       4    6
+    // 0b0 00001111 010001 1000011110 1001010 1110 010101 1001100000 1010010 1101 0
+    0x07a30f4ae5660a5a,
+    //           8        8
+    // 0b0 10111 10100101 10010101 001110111101010010100000011001000001001001
+    0x5e9654ef52819049
+  };
+
+  auto prov = MemStreamProvider(0, 0, data.data(), data.size(), fmt);
+  uint64_t out;
+
+  REQUIRE(prov.fetch(8, &out) == FetchResult::Okay);
+  REQUIRE(out == 0xf);
+  REQUIRE(prov.fetch(6, &out) == FetchResult::Okay);
+  REQUIRE(out == 0b010001);
+  REQUIRE(prov.fetch(10, &out) == FetchResult::Okay);
+  REQUIRE(out == 0b1000011110);
+  REQUIRE(prov.fetch(7, &out) == FetchResult::Okay);
+  REQUIRE(out == 0b1001010);
+  REQUIRE(prov.fetch(4, &out) == FetchResult::Okay);
+  REQUIRE(out == 0b1110);
+  REQUIRE(prov.fetch(6, &out) == FetchResult::Okay);
+  REQUIRE(out == 0b010101);
+  REQUIRE(prov.fetch(10, &out) == FetchResult::Okay);
+  REQUIRE(out == 0b1001100000);
+  REQUIRE(prov.fetch(7, &out) == FetchResult::Okay);
+  REQUIRE(out == 0b1010010);
+  REQUIRE(prov.fetch(4, &out) == FetchResult::Okay);
+  REQUIRE(out == 0b1101);
+  REQUIRE(prov.fetch(6, &out) == FetchResult::Okay);
+  REQUIRE(out == 0b010111);
+  REQUIRE(prov.fetch(8, &out) == FetchResult::Okay);
+  REQUIRE(out == 0b10100101);
+  REQUIRE(prov.fetch(8, &out) == FetchResult::Okay);
+  REQUIRE(out == 0b10010101);
+}

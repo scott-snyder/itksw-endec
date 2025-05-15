@@ -200,29 +200,37 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_tots() {
     if (!fetch_internal(cur_hits_*4, &out)) return false;
 
     token_out(out, 4*cur_hits_, TokenType::ToT);
-    if (cb_behav_ == DecCBType::HIT) {
-        int hit_count = cur_hits_;
-        auto h = BinaryTreeLUT::hit_lut[cur_hitmap_];
-        uint16_t col_base = cur_qcol_ * ItkChip::nColInCCol;
-        uint16_t row_base = cur_qrow_ * ItkChip::nRowInQRow;
-        for (int i = 0; i < cur_hits_; ++i) {
-            uint16_t col = col_base + uint16_t(h[i].first);
-            uint16_t row = row_base + uint16_t(h[i].second);
-            hit_count--;
-            uint16_t tot = ((out >> (hit_count * 4)) & 0xf);
-            cb_.add_hit(col, row, tot);
+
+    // If the qcol/qrow is out of range we should not
+    // set the hits (can cause segvaults if you access hitmaps
+    // in invalid positions).
+    // The error has already been reported above (when reading qcol/qrow).
+    if (cur_qcol_ <= MAX_QCOL && cur_qrow_ <= MAX_QROW) {
+
+        if (cb_behav_ == DecCBType::HIT) {
+            int hit_count = cur_hits_;
+            auto h = BinaryTreeLUT::hit_lut[cur_hitmap_];
+            uint16_t col_base = cur_qcol_ * ItkChip::nColInCCol;
+            uint16_t row_base = cur_qrow_ * ItkChip::nRowInQRow;
+            for (int i = 0; i < cur_hits_; ++i) {
+                uint16_t col = col_base + uint16_t(h[i].first);
+                uint16_t row = row_base + uint16_t(h[i].second);
+                hit_count--;
+                uint16_t tot = ((out >> (hit_count * 4)) & 0xf);
+                cb_.add_hit(col, row, tot);
+            }
         }
-    }
-    else if (cb_behav_ == DecCBType::HITMAP_TOT) {
-        // Unimplemented
-        assert(false);
-    }
-    else if (cb_behav_ == DecCBType::QCORE_TOT) {
-        // Unimplemented
-        assert(false);
-    }
-    else {
-        // Unknown option
+        else if (cb_behav_ == DecCBType::HITMAP_TOT) {
+            // Unimplemented
+            assert(false);
+        }
+        else if (cb_behav_ == DecCBType::QCORE_TOT) {
+            // Unimplemented
+            assert(false);
+        }
+        else {
+            // Unknown option
+        }
     }
 
     return true;
@@ -339,6 +347,7 @@ template <DecStreamProvider TStreamProvider,
 inline bool DecStream<TStreamProvider, TCallback>::fetch_internal(size_t N_bits, uint64_t* out) {
     assert(source_ != nullptr);
     FetchResult result = source_->fetch(N_bits, out);
+    std::cout << std::endl << "Fetching " << N_bits << " bits, result " << *out << ", code " << (int)result << std::endl;
     
     return result != FetchResult::EndOfData;
 }

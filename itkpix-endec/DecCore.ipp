@@ -11,7 +11,7 @@ template <itk::itkpix::endec::concepts::EventCallback TCallback>
 DecCore<TCallback>::DecCore(DataFormat fmt, TCallback& cb, TokenOutput* token_out)
     : fmt_(fmt), cb_(cb), dec_stream_(fmt.options, cb, nullptr, DecCBType::HIT, token_out) {
     // Check for unimplemented options
-    assert(fmt.includes_tag == true);
+    // assert(fmt.includes_tag == true);
     assert(fmt.options.en_l1id == false);
     assert(fmt.options.en_bcid == false);
     assert(fmt.options.en_crc == false);

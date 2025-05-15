@@ -69,8 +69,7 @@ int main(int argc, char** argv) {
   }
   // cb.add_callback(std::make_shared<PrintEventCallback>());
 
-  Options opt = format.options;
-  DecCore core(opt, cb, token_out);
+  DecCore core(format, cb, token_out);
 
   // DECODE
   

@@ -233,6 +233,10 @@ int JSONReader::read_chip_frames(std::vector<ChipFrame>& frames_out) {
     return cnt;
 }
 
+bool JSONReader::read_event(Event& evt_out) {
+    return process_result(read_object<Event>(in_, evt_out));
+}
+
 bool JSONReader::has_errors() const {
     return errors_.size() > 0;
 }

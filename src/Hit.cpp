@@ -29,14 +29,17 @@ uint16_t Hit::get_tot() const {
 }
 
 void Hit::set_col(uint16_t col) {
+    assert(col <= ItkChip::nCol-1);
     this->col = col;
 }
 
 void Hit::set_row(uint16_t row) {
+    assert(col <= ItkChip::nRow-1);
     this->row = row;
 }
 
 void Hit::set_tot(uint16_t tot) {
+    assert(tot <= 15);
     this->tot = tot;
 }
 

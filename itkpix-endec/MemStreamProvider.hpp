@@ -20,7 +20,25 @@ public:
          );
 
     inline FetchResult fetch(size_t N_bits, uint64_t* out) {
-        if (N_bits >= cur_bits_) {
+        if (N_bits >= cur_bits_) { // need to wrap to next frame
+            // Before we do anything, we should check if we even
+            // have enough data left in next frame
+            if (cur_index_+1 >= data_size_) {
+                return FetchResult::EndOfData;
+            }
+            // Then, we should check whether we cross an EOS marker
+            if (format_.chip_type == ChipType::RD53B) { // NS
+                if (cur_index_ + 1 < data_size_
+                    && bit_extract(data_[cur_index_ + 1], 63, 63) == 1) {
+                    return FetchResult::EndOfStream;
+                }
+            }
+            else { // ES
+                if (bit_extract(data_[cur_index_], 63, 63) == 1) {
+                    return FetchResult::EndOfStream;
+                }
+            }
+            
             // Prepare first part of current word
             size_t shift1 = N_bits - cur_bits_;
             *out = (cur_word_ & mask(cur_bits_)) << shift1;
@@ -29,25 +47,6 @@ public:
             cur_index_ += 1;
             assert(64-(int)reserved_bits_ >= 0); // check underflow
             cur_bits_ = 64-reserved_bits_;
-            if (cur_index_ >= data_size_) {
-                // Move read pointers to end position
-                cur_index_ -= 1;
-                cur_bits_ = 0;
-                return FetchResult::EndOfData;
-            }
-            else {
-                // Check for ES/NS
-                if (format_.chip_type == ChipType::RD53B) { // NS
-                    if (bit_extract(data_[cur_index_], 63, 63) == 1) {
-                        return FetchResult::EndOfStream;
-                    }
-                }
-                else { // ES
-                    if (bit_extract(data_[cur_index_ - 1], 63, 63) == 1) {
-                        return FetchResult::EndOfStream;
-                    }
-                }
-            }
             cur_word_ = data_[cur_index_] & mask(64-reserved_bits_);
 
             // Second part (shift1 bits) of the output from new word
