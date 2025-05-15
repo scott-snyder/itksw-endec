@@ -24,7 +24,7 @@ inline int reserved_bits(itk::itkpix::endec::Options& options) {
 }
 
 template <typename T>
-size_t N_bits() {
+inline size_t N_bits() {
   return sizeof(T)*8;
 }
 

@@ -28,6 +28,13 @@ else()
                 GIT_SHALLOW TRUE
         )
         FetchContent_MakeAvailable(glaze)
+        FetchContent_Declare(
+            cli11_proj
+            QUIET
+            GIT_REPOSITORY https://github.com/CLIUtils/CLI11.git
+            GIT_TAG v2.3.2
+        )
+        FetchContent_MakeAvailable(cli11_proj)
 
         # find_package(Catch2 3 REQUIRED)
 
@@ -63,7 +70,7 @@ else()
         foreach(util ${ENDEC_UTILS})
             add_executable(${util} utils/${util}.cpp)
             set_source_files_properties(${util} utils/${util}.cpp PROPERTIES COMPILE_FLAGS "-std=c++23")
-            target_link_libraries(${util} PRIVATE itkpix_endec)
+            target_link_libraries(${util} PRIVATE itkpix_endec CLI11::CLI11)
             target_include_directories(${util} PRIVATE ${CODEC_INCLUDE_DIR})
         endforeach()
 

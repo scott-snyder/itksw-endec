@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <variant>
 
 namespace itksw::itkpix::endec {
 
@@ -45,10 +46,7 @@ enum class ServiceFrameType {
 
 struct ServiceFrame {
   ServiceFrameType type;
-  union {
-    RegisterFrame reg_frame; // valid if type == register frame
-    IdleFrame idle_frame; // valid if type == idle frame
-  };
+  std::variant<std::monostate, RegisterFrame, IdleFrame> frame;
 };
 
 ServiceFrame decode_service_frame(uint64_t frame);

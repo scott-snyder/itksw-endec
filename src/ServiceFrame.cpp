@@ -67,11 +67,13 @@ RegisterFrame decode_register_frame(uint64_t frame) {
     .error=err,
     .read1=RegisterRead {
       .address=static_cast<uint16_t>(adr1),
-      .value=static_cast<uint16_t>(val1)
+      .value=static_cast<uint16_t>(val1),
+      .auto_read=(kword == AuroraKWord::RegBothAutoRead || kword == AuroraKWord::RegFirstAutoRead)
     },
     .read2=RegisterRead {
       .address=static_cast<uint16_t>(adr2),
-      .value=static_cast<uint16_t>(val2)
+      .value=static_cast<uint16_t>(val2),
+      .auto_read=(kword == AuroraKWord::RegBothAutoRead || kword == AuroraKWord::RegSecondAutoRead)
     }
   };
 }
@@ -83,7 +85,7 @@ ServiceFrame decode_service_frame(uint64_t frame) {
     case AuroraKWord::Idle:
       return ServiceFrame {
         .type=ServiceFrameType::IdleFrame,
-        .idle_frame=decode_idle_frame(frame)
+        .frame=decode_idle_frame(frame)
       };
     case AuroraKWord::RegBothAutoRead:
     case AuroraKWord::RegFirstAutoRead:
@@ -91,7 +93,7 @@ ServiceFrame decode_service_frame(uint64_t frame) {
     case AuroraKWord::RegNoAutoRead:
       return ServiceFrame {
         .type=ServiceFrameType::RegisterFrame,
-        .reg_frame=decode_register_frame(frame)
+        .frame=decode_register_frame(frame)
       };
     case AuroraKWord::Error:
       return ServiceFrame {
@@ -165,9 +167,9 @@ uint64_t encode_service_frame(const ServiceFrame& frame) {
     case ServiceFrameType::RegisterFrameError:
       return bit_set<uint64_t>(0UL, 63, 56, KWORD_REGERROR);
     case ServiceFrameType::RegisterFrame:
-      return encode_register_frame(frame.reg_frame);
+      return encode_register_frame(std::get<RegisterFrame>(frame.frame));
     case ServiceFrameType::IdleFrame:
-      return encode_idle_frame(frame.idle_frame);
+      return encode_idle_frame(std::get<IdleFrame>(frame.frame));
     default:
       assert(false);
       return 0UL;

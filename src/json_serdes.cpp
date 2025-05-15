@@ -116,6 +116,18 @@ void JSONWriter::write_chip_frames(const std::span<const ChipFrame>& frames) {
     for (auto& frame : frames) write_chip_frame(frame);
 }
 
+void JSONWriter::write_service_frame(const ServiceFrame& service) {
+    process_result(write_object<ServiceFrame>(out_, service));
+}
+
+void JSONWriter::write_chip_event(const ChipEvent& evt) {
+    process_result(write_object<ChipEvent>(out_, evt));
+}
+
+void JSONWriter::write_event(const Event& evt) {
+    process_result(write_object<Event>(out_, evt));
+}
+
 bool JSONWriter::has_errors() const {
     return errors_.size() > 0;
 }

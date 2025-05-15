@@ -1,6 +1,7 @@
 #pragma once
 
 #include "itkpix-endec/HitVec.hpp"
+#include "itkpix-endec/ServiceFrame.hpp"
 #include "itkpix-endec/json_serdes.hpp"
 #include "glaze/glaze.hpp"
 
@@ -98,3 +99,33 @@ namespace glz
       }
    };
 }
+
+// AuroraKWord
+template <>
+struct glz::meta<itksw::itkpix::endec::AuroraKWord> {
+    using enum itksw::itkpix::endec::AuroraKWord;
+    static constexpr auto value
+        = enumerate(Idle,
+           RegBothAutoRead,
+           RegFirstAutoRead,
+           RegSecondAutoRead,
+           RegNoAutoRead,
+           Error,
+           Unknown);
+};
+
+// ServiceFrameType
+template <>
+struct glz::meta<itksw::itkpix::endec::ServiceFrameType> {
+    using enum itksw::itkpix::endec::ServiceFrameType;
+    static constexpr auto value
+        = enumerate(RegisterFrame, RegisterFrameError, IdleFrame, Unknown);
+};
+
+// ChipEventType
+template <>
+struct glz::meta<itksw::itkpix::endec::ChipEventType> {
+    using enum itksw::itkpix::endec::ChipEventType;
+    static constexpr auto value
+        = enumerate(Service, Event);
+};
