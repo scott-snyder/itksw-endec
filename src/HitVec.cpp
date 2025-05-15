@@ -52,6 +52,12 @@ bool HitVec::operator!=(const HitVec& other) const {
     return !(this->operator==(other));
 }
 
+void HitVec::reorder_by_qcore() {
+    std::sort(hits.begin(), hits.end(), [](const Hit& a, const Hit& b) {
+        return a.get_qcore_index() < b.get_qcore_index();
+    });
+}
+
 // HitMap functions
 
 void HitVec::clear() {

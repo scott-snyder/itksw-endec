@@ -7,7 +7,6 @@
 #include "itkpix-endec/EventCallbacks.hpp"
 #include "itkpix-endec/PrintTokenOutput.hpp"
 #include "itkpix-endec/json_serdes.hpp"
-#include "itkpix-endec/cli.hpp"
 #include "itkpix-endec/ServiceFrame.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 

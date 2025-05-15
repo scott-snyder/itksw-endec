@@ -1,9 +1,10 @@
+#include <CLI/CLI.hpp>
+
 #include "itkpix-endec/EncoderOptions.hpp"
 #include "itkpix-endec/OutputCallbacks.hpp"
 #include "itkpix-endec/EncCore.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 #include "itkpix-endec/json_serdes.hpp"
-#include "itkpix-endec/cli.hpp"
 
 #include <iostream>
 #include <fstream>
@@ -12,13 +13,23 @@ using namespace itksw::itkpix::endec;
 using namespace itk::itkpix::endec; // interface
 
 int main(int argc, char** argv) {
-  if (argc < 3) {
-    std::cerr << "Usage: encode_file <format file> <events/hitmaps file> [--id <chip id>]" << std::endl;
-    return 1;
-  }
+  // Read arguments
 
+  CLI::App app{"ITkPix file encoder"};
+  std::string format_file_path;
+  std::string input_file_path;
+  int chip_id = -1;
+  app.add_option("format_file", format_file_path, "Path to format file")
+    ->required()
+    ->check(CLI::ExistingFile);
+  app.add_option("input_file", input_file_path, "Path to input file (events/hitmaps)")
+    ->required()
+    ->check(CLI::ExistingFile);
+  app.add_option("--id", chip_id, "Sets the chip ID for operations requiring it");
+  CLI11_PARSE(app, argc, argv);
+  
   // Read format
-  std::ifstream format_file(argv[1]);
+  std::ifstream format_file(format_file_path);
   if (!format_file) {
     std::cerr << "Error: could not open format file " << argv[1] << std::endl;
     return 2;
@@ -33,16 +44,12 @@ int main(int argc, char** argv) {
   }
 
   // Read chip id if required
-  int chip_id = 0;
-  char* id_cstr = get_cmd_option(argv, argv+argc, "--id");
-  if (format.options.en_chip_id && !id_cstr) {
+  if (format.options.en_chip_id && chip_id < 0) {
     std::cerr << "Error: enable chip id is set to true, require chip id" << std::endl;
     return 4;
   }
-  if (id_cstr) {
-    std::string id_str(id_cstr);
-    chip_id = std::stoi(id_str);
-    assert(chip_id <= 15);
+  else {
+    chip_id = 0; // should not be used
   }
 
   // Prepare options
@@ -54,7 +61,7 @@ int main(int argc, char** argv) {
   };
 
   // Read input file
-  std::ifstream input_file(argv[2]);
+  std::ifstream input_file(input_file_path);
   if (!input_file) {
     std::cerr << "Error: could not open file " << argv[2] << std::endl;
     return 5;
@@ -88,6 +95,7 @@ int main(int argc, char** argv) {
   for (auto& vec : vecs) {
     core.initialize();
     core.evt_init(0);
+    vec.reorder_by_qcore(); // add_hit can't reverse in QROW
     for (auto& hit : vec.hits) {
       core.add_hit(hit.col, hit.row, hit.tot);
     }
