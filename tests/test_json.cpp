@@ -11,12 +11,12 @@ TEST_CASE("DataFormat", "[JSON]") {
   std::stringstream ss;
   JSONWriter writer(ss);
   writer << fmt;
-  REQUIRE(writer); // check errors
+  REQUIRE(!writer.has_errors()); // check errors
 
   DataFormat fmt2;
   JSONReader reader(ss);
   reader >> fmt2;
-  REQUIRE(reader); // check errors
+  REQUIRE(!reader.has_errors()); // check errors
   REQUIRE(fmt == fmt2);
 }
 
@@ -28,13 +28,13 @@ TEST_CASE("HitVec", "[JSON]") {
   std::stringstream ss;
   JSONWriter writer(ss);
   writer << vecs;
-  REQUIRE(writer); // check errors
+  REQUIRE(!writer.has_errors()); // check errors
   // std::cout << ss.str() << std::endl;
 
   std::vector<HitVec> vecs2 = {};
   JSONReader reader(ss);
   reader >> vecs2;
-  REQUIRE(reader); // check errors
+  REQUIRE(!reader.has_errors()); // check errors
   REQUIRE(vecs2 == vecs);
 }
 
@@ -46,12 +46,12 @@ TEST_CASE("HitMap", "[JSON]") {
   std::stringstream ss;
   JSONWriter writer(ss);
   writer << hmaps;
-  REQUIRE(writer);
+  REQUIRE(!writer.has_errors());
 
   std::vector<HitMap> hmaps2;
   JSONReader reader(ss);
   reader >> hmaps2;
-  REQUIRE(reader);
+  REQUIRE(!reader.has_errors());
   REQUIRE(hmaps == hmaps2);
 }
 
@@ -66,7 +66,7 @@ TEST_CASE("DataFrames", "[JSON]") {
   std::vector<uint64_t> data2;
   JSONReader reader(ss);
   reader >> data2;
-  REQUIRE(reader);
+  REQUIRE(!reader.has_errors());
   REQUIRE(data2 == data);
   // write_data_frames(std::cout, format3, data3);
 }
@@ -82,6 +82,6 @@ TEST_CASE("ChipFrames", "[JSON]") {
   std::vector<ChipFrame> data2;
   JSONReader reader(ss);
   reader >> data2;
-  REQUIRE(reader);
+  REQUIRE(!reader.has_errors());
   REQUIRE(data2 == data);
 }

@@ -38,7 +38,7 @@ int main(int argc, char** argv) {
   DataFormat format;
   JSONReader format_reader(format_file);
   format_reader >> format_type >> format;
-  if (!format_reader) {
+  if (format_reader.has_errors()) {
     format_reader.print_errors(std::cerr, "encode file");
     return 3;
   }

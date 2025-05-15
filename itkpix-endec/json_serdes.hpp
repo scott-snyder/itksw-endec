@@ -113,9 +113,6 @@ public:
     const std::vector<JSONResult>& errors();
     void clear_errors();
     void print_errors(std::ostream& out, std::string context="");
-    explicit operator bool() const {
-        return !has_errors();
-    }
 
     template <typename T>
     JSONWriter& operator<<(const T& value) {
@@ -189,9 +186,6 @@ public:
     const std::vector<JSONResult>& errors();
     void clear_errors();
     void print_errors(std::ostream& out, std::string context="");
-    explicit operator bool() const {
-        return !has_errors();
-    }
 
     template <typename T>
     JSONReader& operator>>(T& value) {
