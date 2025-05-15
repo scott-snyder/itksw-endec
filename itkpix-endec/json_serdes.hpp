@@ -3,6 +3,8 @@
 #include "itkpix-endec/interface/options.hpp"
 #include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/HitVec.hpp"
+#include "itkpix-endec/Event.hpp"
+#include "itkpix-endec/ServiceFrame.hpp"
 
 #include <string>
 #include <vector>
@@ -20,12 +22,6 @@ struct DataFormat {
     bool operator==(const DataFormat& other) const = default;
 };
 
-// struct EventInfo {
-//     uint16_t tag;
-//     std::optional<uint16_t> bcid;
-//     std::optional<uint16_t> l1id;
-// };
-
 struct ChipFrame {
     bool is_service;
     uint64_t frame;
@@ -41,8 +37,27 @@ struct ChipFrame {
     bool operator==(const ChipFrame& other) const = default;
 };
 
-enum class DataType {
-    Format, Hitmaps, DataFrames, ChipFrames
+enum class ChipEventType {
+    Service, Event
+};
+
+struct ChipEvent { // Event or Service frame
+    ChipEventType type;
+    std::variant<ServiceFrame, Event> data;
+
+    static ChipEvent service(const ServiceFrame& service) {
+        return ChipEvent {
+            .type=ChipEventType::Service,
+            .data=service
+        };
+    } 
+
+    static ChipEvent event(const Event& evt) {
+        return ChipEvent {
+            .type=ChipEventType::Event,
+            .data=evt
+        };
+    } 
 };
 
 // I'd like to keep this header C++20 compatible,
@@ -65,10 +80,12 @@ private:
     std::string error_msg_; // only if indicated by success
 };
 
-constexpr std::string FILETYPE_FORMAT = "Format";
-constexpr std::string FILETYPE_HITMAPS = "Hitmaps";
-constexpr std::string FILETYPE_DATAFRAMES = "DataFrames";
-constexpr std::string FILETYPE_CHIPFRAMES = "ChipFrames";
+static const std::string FILETYPE_FORMAT = "Format";
+static const std::string FILETYPE_HITMAPS = "Hitmaps";
+static const std::string FILETYPE_EVENTS = "Events";
+static const std::string FILETYPE_DATA_FRAMES = "DataFrames";
+static const std::string FILETYPE_CHIP_FRAMES = "ChipFrames";
+static const std::string FILETYPE_CHIP_EVENTS = "ChipEvents";
 using JSONFileType = std::string; // File type described by string, not e.g. enum
 
 // Manages writing to a JSON lines stream
@@ -88,14 +105,14 @@ public:
     void write_data_frames(const std::span<const uint64_t>& frames);
     void write_chip_frame(const ChipFrame& frame);
     void write_chip_frames(const std::span<const ChipFrame>& frames);
+    void write_service_frame(const ServiceFrame& service);
+    void write_chip_event(const ChipEvent& evt);
+    void write_event(const Event& evt);
 
     bool has_errors() const;
     const std::vector<JSONResult>& errors();
     void clear_errors();
     void print_errors(std::ostream& out, std::string context="");
-    explicit operator bool() const {
-        return !has_errors();
-    }
 
     template <typename T>
     JSONWriter& operator<<(const T& value) {
@@ -131,6 +148,12 @@ public:
         } else if constexpr (std::is_same_v<T, std::vector<ChipFrame>>) {
             auto span = std::span{value.data(), value.size()};
             write_chip_frames(span);
+        } else if constexpr (std::is_same_v<T, ServiceFrame>) {
+            write_service_frame(value);
+        } else if constexpr (std::is_same_v<T, ChipEvent>) {
+            write_chip_event(value);
+        } else if constexpr (std::is_same_v<T, Event>) {
+            write_event(value);
         } else {
             static_assert(false, "Unsupported type for JSONWriter << operator");
         }
@@ -163,9 +186,6 @@ public:
     const std::vector<JSONResult>& errors();
     void clear_errors();
     void print_errors(std::ostream& out, std::string context="");
-    explicit operator bool() const {
-        return !has_errors();
-    }
 
     template <typename T>
     JSONReader& operator>>(T& value) {
@@ -205,5 +225,8 @@ private:
     std::istream& in_;
     std::vector<JSONResult> errors_;
 };
+
+// For easy use, writes errors to stderr
+std::optional<DataFormat> read_format_file(const std::string& filepath);
 
 }

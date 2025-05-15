@@ -40,6 +40,17 @@ void Hit::set_tot(uint16_t tot) {
     this->tot = tot;
 }
 
+size_t Hit::get_qcore_index() const {
+    int qcol;
+    int qrow;
+    int qcoff;
+    int qroff;
+    std::tie(qcol, qrow, qcoff, qroff) = global_to_qcore(col, row);
+    assert(qcol >= 0);
+    assert(qrow >= 0);
+    return qcol * ItkChip::nQRow + qrow;
+}
+
 static_assert(itk::itkpix::endec::concepts::Hit<Hit>);
 
 }  // namespace itk::data

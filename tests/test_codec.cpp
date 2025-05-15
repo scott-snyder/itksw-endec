@@ -12,14 +12,6 @@
 using namespace itksw::itkpix::endec;
 using namespace itk::itkpix::endec; // interface
 
-struct EventOutput {
-  void start_event(uint16_t tag) { event.tag = tag; };
-  void end_event();
-  void add_hit(Hit hit) { event.add_hit({hit.col, hit.row, hit.tot}); }
-  void add_hits(Hit *data, size_t n) { event.add_hits(data ,n); }
-  Event event;
-};
-
 void print_hmap(HitMap& hmap) {
   std::cout << "HitMap[";
   for (int col = 0; col < ItkChip::nCol; col ++) {
@@ -33,8 +25,7 @@ void print_hmap(HitMap& hmap) {
 }
 
 bool test_encode_decode(const std::vector<Hit> &event) {
-  Event evt(5, event);
-  HitMap hitmap = from_event(evt);
+  HitMap hitmap(HitVec{event});
   // print_hmap(hitmap);
   // std::cout << "Prev hits " << hitmap.hits() << std::endl;
   std::vector<uint64_t> stream;
@@ -59,7 +50,6 @@ bool test_encode_decode(const std::vector<Hit> &event) {
 TEST_CASE("Encoding / Decoding Roundtrip", "[Codec]") {
   std::vector<Hit> hits = {{346, 104, 1}, {347, 104, 2}, {395, 92, 3},
                            {395, 91, 4},  {396, 91, 5},  {396, 92, 6}};
-  Event event(5, hits);
   auto result = test_encode_decode(hits);
   REQUIRE(result == true);
 
@@ -67,7 +57,6 @@ TEST_CASE("Encoding / Decoding Roundtrip", "[Codec]") {
     if ((col + row)%2 == 0) return; // save some time
     // std::cout << "col=" << col << " row=" << row << std::endl;
     std::vector<Hit> hits{{col, row, 7}};
-    Event event(0, hits);
     REQUIRE(test_encode_decode(hits) == true);
   });
 }

@@ -80,23 +80,40 @@ uint8_t HitMapCallback::on_error(itk::itkpix::endec::EventError error) {
 // JSONEventCallback
 
 JSONEventCallback::JSONEventCallback
-    (std::ostream& out, std::ostream& err_stream)
-    : out_(JSONWriter(out)), err_stream_(err_stream) {
-    out_ << FILETYPE_HITMAPS;
+    (JSONEventCallbackMode mode, std::ostream& out, std::ostream& err_stream)
+    : mode_(mode), out_(JSONWriter(out)), err_stream_(err_stream) {
+    if (mode == JSONEventCallbackMode::Hitmaps) {
+        out_ << FILETYPE_HITMAPS;
+    }
+    else if (mode == JSONEventCallbackMode::Events) {
+        out_ << FILETYPE_EVENTS;
+    }
+    else if (mode == JSONEventCallbackMode::ChipEvents) {
+        out_ << FILETYPE_CHIP_EVENTS;
+    }
 }
 
 void JSONEventCallback::evt_init(uint8_t tag) {
-    (void)tag;
+    cur_info_.tag = tag;
     cur_hitmap_ = HitMap();
 }
 
 void JSONEventCallback::evt_next(uint8_t tag) {
-    (void)tag;
+    cur_info_.tag = tag;
     cur_hitmap_ = HitMap();
 }
 
 void JSONEventCallback::evt_done() {
-    out_ << cur_hitmap_;
+    if (mode_ == JSONEventCallbackMode::Hitmaps) {
+        out_ << cur_hitmap_;
+    }
+    else if (mode_ == JSONEventCallbackMode::Events) {
+        out_ << Event{cur_info_, HitVec(cur_hitmap_)};
+    }
+    else if (mode_ == JSONEventCallbackMode::ChipEvents) {
+        out_ << ChipEvent::event(Event{cur_info_, HitVec(cur_hitmap_)});
+    }
+
     if (out_.has_errors()) {
         out_.print_errors(err_stream_, "JSONEventCallback");
         out_.clear_errors();
@@ -124,6 +141,11 @@ uint8_t JSONEventCallback::on_error(itk::itkpix::endec::EventError error) {
     return 0;
 }
 
+void JSONEventCallback::write_service_frame(const ServiceFrame& service) {
+    // Doesn't fit the other modes
+    assert(mode_ == JSONEventCallbackMode::ChipEvents);
+    out_ << ChipEvent::service(service);
+}
 
 // PrintCallback
 

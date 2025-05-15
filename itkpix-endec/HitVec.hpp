@@ -34,6 +34,10 @@ struct HitVec {
     HitVec& operator=(const HitVec &other) = default;
     HitVec& operator=(HitVec &&other) noexcept = default;
 
+    // Needed if the hits shall be input to the encoder,
+    // to avoid QROW_OUT_OF_ORDER errors.
+    void reorder_by_qcore();
+    
     // HitMap functions
 
     void clear();
