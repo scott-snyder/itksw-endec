@@ -25,25 +25,28 @@ int main(int argc, char** argv) {
   app.add_flag("--pretty-print", pretty_print, "Enable pretty-printing of output");
   CLI11_PARSE(app, argc, argv);
 
-  std::unique_ptr<JSONReader> reader;
-  std::unique_ptr<std::ifstream> stream;
+
+  // pointer to the Reader input. Needed because of polymorphism (can be ifstream or stdin/istream)
+  std::istream* stream;
+  std::ifstream file_stream; // declare outside if so that it doesn't go out of scope
   if (input_file.empty()) {
-    reader = std::make_unique<JSONReader>(std::cin);
+    stream = &std::cin;
   }
   else {
-    stream = std::make_unique<std::ifstream>(input_file);
-    if (!stream) {
-      std::cerr << "Error: Could not open file " << argv[1] << std::endl;
+    file_stream.open(input_file);
+    if (!file_stream) {
+      std::cerr << "Error: Could not open file " << input_file << std::endl;
       return 2;
     }
-    reader = std::make_unique<JSONReader>(*stream);
+    stream = &file_stream;
   }
+  JSONReader reader(*stream);
 
   DataFormat format;
   JSONFileType type;
-  *reader >> type >> format;
-  if (!*reader) {
-    reader->print_errors(std::cerr, "decode file, reading header");
+  reader >> type >> format;
+  if (reader.has_errors()) {
+    reader.print_errors(std::cerr, "decode file, reading header");
     return 3;
   }
 
@@ -77,13 +80,13 @@ int main(int argc, char** argv) {
 
   if (type == FILETYPE_DATA_FRAMES) {
     uint64_t data;
-    while (reader->read_data_frame(data)) {
+    while (reader.read_data_frame(data)) {
       core.decode(data);
     }
   }
   else if (type == FILETYPE_CHIP_FRAMES) {
     ChipFrame cframe;
-    while(reader->read_chip_frame(cframe)) {
+    while(reader.read_chip_frame(cframe)) {
       if (cframe.is_service) {
         ServiceFrame service = decode_service_frame(cframe.frame);
         json_cb->write_service_frame(service);
@@ -95,8 +98,8 @@ int main(int argc, char** argv) {
   }
 
   core.finalize();
-  if (reader->has_errors()) {
-    reader->print_errors(std::cerr, "reading data");
+  if (reader.has_errors()) {
+    reader.print_errors(std::cerr, "reading data");
   }
 
   if (pretty_print) {
