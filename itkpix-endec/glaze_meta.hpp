@@ -1,5 +1,6 @@
 #pragma once
 
+#include <sstream>
 #include "itkpix-endec/HitVec.hpp"
 #include "itkpix-endec/ServiceFrame.hpp"
 #include "itkpix-endec/json_serdes.hpp"

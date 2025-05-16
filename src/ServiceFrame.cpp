@@ -150,8 +150,8 @@ uint64_t encode_register_frame(const RegisterFrame& reg) {
   // set fields
   assert(reg.id >= 0 && reg.id <= 3);
   val = bit_set(val, 55, 54, static_cast<uint64_t>(reg.id));
-  val = bit_set(val, 53, 53, reg.warning? 1UL : 0UL);
-  val = bit_set(val, 52, 52, reg.error ? 1UL : 0UL);
+  val = bit_set(val, 53, 53, static_cast<uint64_t>(reg.warning? 1UL : 0UL));
+  val = bit_set(val, 52, 52, static_cast<uint64_t>(reg.error ? 1UL : 0UL));
   val = bit_set(val, 51, 42, static_cast<uint64_t>(reg.read1.address));
   val = bit_set(val, 41, 26, static_cast<uint64_t>(reg.read1.value));
   val = bit_set(val, 25, 16, static_cast<uint64_t>(reg.read2.address));
