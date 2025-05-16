@@ -60,7 +60,8 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
 
     switch (state_) {
     case DecState::TAG:
-        if (did_work = fetch_internal(8, &out)) {
+        did_work = fetch_internal(8, &out);
+        if (did_work) {
             if (internal_tag_) {
                 cb_.evt_next(out & 0xff);
                 token_out(0b111 << 8 | out, 11, TokenType::IntTag);
@@ -80,7 +81,8 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
             state_ = DecState::CTRL_BITS;
         }
         else {
-            if (did_work = fetch_internal(3, &out)) {
+            did_work = fetch_internal(3, &out);
+            if (did_work) {
                 if (out == 0b111) {
                     reset_state(); // reset hit information
                     internal_tag_ = true;
@@ -96,7 +98,8 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
         break;
 
     case DecState::COL2:
-        if (did_work = fetch_internal(3, &out)) {
+        did_work = fetch_internal(3, &out);
+        if (did_work) {
             cur_qcol_ |= out;
             if (cur_qcol_ == 0) {
                 state_ = DecState::EOS;
@@ -113,7 +116,8 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
         break;
 
     case DecState::CTRL_BITS:
-        if (did_work = fetch_internal(2, &out)) {
+        did_work = fetch_internal(2, &out);
+        if (did_work) {
             token_out(out, 2, TokenType::Ctrl);
             cur_is_last_ = (out & 0b10) != 0;
             cur_is_neighbour_ = (out & 0b01) != 0;
@@ -134,7 +138,8 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
             did_work = true;
         }
         else {
-            if (did_work = fetch_internal(8, &out)) {
+          did_work = fetch_internal(8, &out);
+            if (did_work) {
                 if (out > MAX_QROW) {
                     throw_error(EventError::QROW_RANGE_ERROR);
                 }
@@ -147,13 +152,15 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
         break;
 
     case DecState::HMAP:
-        if (did_work = decode_hitmap()) {
+        did_work = decode_hitmap();
+        if (did_work) {
             state_ = DecState::TOTS;
         }
         break;
 
     case DecState::TOTS:
-        if (did_work = decode_tots()) {
+        did_work = decode_tots();
+        if (did_work){
             state_ = DecState::COL1;
         }
         break;
