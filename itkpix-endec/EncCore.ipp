@@ -38,7 +38,7 @@ template<itk::itkpix::endec::concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::finalize() {
     enc_stream_.finalize();
     // std::cout << "Remaining buffer: " << std::hex << buf_ << std::dec << std::endl;
-    bool needs_filler = bits_left() < 6 && !opt_.en_eos;
+    bool needs_filler = bits_left() < 6 && is_filler_frame_en(opt_);
     flush_buffer();
     // Add filler frame
     if (needs_filler) {
