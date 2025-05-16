@@ -33,7 +33,12 @@ MemStreamProvider::MemStreamProvider
 }
 
 bool MemStreamProvider::get_leftover(uint64_t* bits_out, size_t* N_bits_out) const {
-    if (cur_index_ == data_size_ - 1) {
+    if (cur_index_ >= data_size_) {
+        *N_bits_out = 0;
+        *bits_out = 0;
+        return true;
+    }
+    else if (cur_index_ == data_size_ - 1) {
         *N_bits_out = cur_bits_;
         *bits_out = cur_word_ & mask(cur_bits_);
         return true;

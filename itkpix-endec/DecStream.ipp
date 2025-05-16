@@ -184,7 +184,7 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_hitmap() {
     auto len = BinaryTreeLUT::decode(out, cur_hitmap_);
     if (!fetch_internal(len, &out)) {
         // can happen, because of peek_internal pad=true
-        throw_error(EventError::TRUNCATED_STREAM);
+        return false;
     }
     token_out(out, len, TokenType::Hitmap);
     cur_hits_ = BinaryTreeLUT::hit_lut_length[cur_hitmap_];
@@ -347,9 +347,9 @@ template <DecStreamProvider TStreamProvider,
 inline bool DecStream<TStreamProvider, TCallback>::fetch_internal(size_t N_bits, uint64_t* out) {
     assert(source_ != nullptr);
     FetchResult result = source_->fetch(N_bits, out);
-    std::cout << std::endl << "Fetching " << N_bits << " bits, result " << *out << ", code " << (int)result << std::endl;
+    // std::cout << std::endl << "Fetching " << N_bits << " bits, result " << *out << ", code " << (int)result << std::endl;
     
-    return result != FetchResult::EndOfData;
+    return result == FetchResult::Okay;
 }
 
 // pad -> if less than N_bits are available, fill with 0 (for hitmap)

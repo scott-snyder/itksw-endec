@@ -26,8 +26,10 @@ TEST_CASE("MemStreamProvider_1", "[MemStreamProvider]") {
     REQUIRE(prov.fetch(4, &out) == FetchResult::Okay);
     REQUIRE(out == 5);
   }
-  REQUIRE(prov.fetch(4, &out) == FetchResult::EndOfData);
-  REQUIRE(out == 4);
+  REQUIRE(prov.fetch(4, &out) == FetchResult::EndOfData); // should not advance ptr
+  REQUIRE(prov.fetch(3, &out) == FetchResult::Okay);
+  REQUIRE(out == 0b010);
+  REQUIRE(prov.fetch(1, &out) == FetchResult::EndOfData);
 }
 
 TEST_CASE("MemStreamProvider_2", "[MemStreamProvider]") {
@@ -43,8 +45,10 @@ TEST_CASE("MemStreamProvider_2", "[MemStreamProvider]") {
     REQUIRE(prov.fetch(4, &out) == FetchResult::Okay);
     REQUIRE(out == 5);
   }
-  REQUIRE(prov.fetch(4, &out) == FetchResult::EndOfData);
-  REQUIRE(out == 4);
+  REQUIRE(prov.fetch(4, &out) == FetchResult::EndOfData); // should not advance ptr
+  REQUIRE(prov.fetch(2, &out) == FetchResult::Okay);
+  REQUIRE(out == 0b01);
+  REQUIRE(prov.fetch(1, &out) == FetchResult::EndOfData);
 }
 
 TEST_CASE("RealExample", "[MemStreamProvider]") {
