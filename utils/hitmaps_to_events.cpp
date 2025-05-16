@@ -29,7 +29,7 @@ int main(int argc, char** argv) {
 
   JSONFileType type;
   in >> type;
-  if (!in) {
+  if (in.has_errors()) {
     std::cerr << "Error: could not read header" << std::endl;
     return 2;
   }
@@ -49,7 +49,7 @@ int main(int argc, char** argv) {
   out << FILETYPE_EVENTS;
   for (auto& vec : vecs) {
     Event evt {
-      .info=EventInfo{0}, // tag 0
+      .tag=0,
       .hits=vec
     };
     out << evt;

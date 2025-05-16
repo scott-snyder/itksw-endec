@@ -103,7 +103,7 @@ int main(int argc, char** argv) {
     Event evt;
     while (in.read_event(evt)) {
       core.initialize();
-      core.evt_init(evt.info.tag);
+      core.evt_init(evt.tag);
       evt.hits.reorder_by_qcore(); // add_hit can't reverse in QROW
       for (const auto& hit : evt.hits.hits) {
         core.add_hit(hit.col, hit.row, hit.tot);

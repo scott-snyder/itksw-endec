@@ -94,12 +94,12 @@ JSONEventCallback::JSONEventCallback
 }
 
 void JSONEventCallback::evt_init(uint8_t tag) {
-    cur_info_.tag = tag;
+    cur_tag_ = tag;
     cur_hitmap_ = HitMap();
 }
 
 void JSONEventCallback::evt_next(uint8_t tag) {
-    cur_info_.tag = tag;
+    cur_tag_ = tag;
     cur_hitmap_ = HitMap();
 }
 
@@ -108,10 +108,10 @@ void JSONEventCallback::evt_done() {
         out_ << cur_hitmap_;
     }
     else if (mode_ == JSONEventCallbackMode::Events) {
-        out_ << Event{cur_info_, HitVec(cur_hitmap_)};
+        out_ << Event{cur_tag_, HitVec(cur_hitmap_)};
     }
     else if (mode_ == JSONEventCallbackMode::ChipEvents) {
-        out_ << ChipEvent::event(Event{cur_info_, HitVec(cur_hitmap_)});
+        out_ << ChipEvent::event(Event{cur_tag_, HitVec(cur_hitmap_)});
     }
 
     if (out_.has_errors()) {

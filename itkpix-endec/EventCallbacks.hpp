@@ -71,7 +71,7 @@ public:
     void write_service_frame(const ServiceFrame& service);
 private:
     JSONEventCallbackMode mode_;
-    EventInfo cur_info_;
+    uint8_t cur_tag_;
     HitMap cur_hitmap_;
     JSONWriter out_;
     std::ostream& err_stream_;
