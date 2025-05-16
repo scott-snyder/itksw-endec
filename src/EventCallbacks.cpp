@@ -74,7 +74,8 @@ void HitMapCallback::add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
 }
 uint8_t HitMapCallback::on_error(itk::itkpix::endec::EventError error) {
   std::cout << "on_error(" << evt_error_to_string(error) << ")" << std::endl;
-  assert(false);
+  assert(false); // Unimplemented
+  return 0;
 }
 
 // JSONEventCallback
