@@ -14,7 +14,6 @@ using namespace itk::itkpix::endec; // interface
 
 int main(int argc, char** argv) {
   // Read arguments
-
   CLI::App app{"ITkPix file encoder"};
   std::string format_file_path;
   std::string input_file_path;
@@ -23,30 +22,21 @@ int main(int argc, char** argv) {
     ->required()
     ->check(CLI::ExistingFile);
   app.add_option("input_file", input_file_path, "Path to input file (events/hitmaps)")
-    ->required()
     ->check(CLI::ExistingFile);
   app.add_option("--id", chip_id, "Sets the chip ID for operations requiring it");
   CLI11_PARSE(app, argc, argv);
   
   // Read format
-  std::ifstream format_file(format_file_path);
-  if (!format_file) {
-    std::cerr << "Error: could not open format file " << argv[1] << std::endl;
-    return 2;
+  std::optional<DataFormat> maybe_fmt = read_format_file(format_file_path);
+  if (!maybe_fmt.has_value()) {
+    return 1;
   }
-  JSONFileType format_type;
-  DataFormat format;
-  JSONReader format_reader(format_file);
-  format_reader >> format_type >> format;
-  if (format_reader.has_errors()) {
-    format_reader.print_errors(std::cerr, "encode file");
-    return 3;
-  }
+  DataFormat format = maybe_fmt.value();
 
   // Read chip id if required
   if (format.options.en_chip_id && chip_id < 0) {
     std::cerr << "Error: enable chip id is set to true, require chip id" << std::endl;
-    return 4;
+    return 2;
   }
   else {
     chip_id = 0; // should not be used
@@ -61,24 +51,17 @@ int main(int argc, char** argv) {
   };
 
   // Read input file
-  std::ifstream input_file(input_file_path);
-  if (!input_file) {
-    std::cerr << "Error: could not open file " << argv[2] << std::endl;
-    return 5;
+  std::optional<JSONFileHandle> maybe_handle = open_file_or_stdin
+    ( input_file_path
+    , {FILETYPE_HITMAPS, FILETYPE_EVENTS}
+    );
+  if (!maybe_handle.has_value()) {
+    return 3;
   }
-  JSONReader in(input_file);
+  JSONFileHandle handle = std::move(maybe_handle.value());
+  std::unique_ptr<JSONReader> reader = std::move(handle.reader);
 
-  JSONFileType type;
-  if (!in.read_filetype(type)) {
-    std::cerr << "Error: could not read header" << std::endl;
-    return 6;
-  }
-  if (type != FILETYPE_HITMAPS && type != FILETYPE_EVENTS) {
-    std::cerr << "Error: invalid input type '" << type << "'" << std::endl;
-    return 7;
-  }
-
-  if (type == FILETYPE_HITMAPS) {
+  if (handle.type == FILETYPE_HITMAPS) {
     enc_opt.enable_tag = false;
     format.includes_tag = false;
   }
@@ -86,9 +69,9 @@ int main(int argc, char** argv) {
   JSONOutputCallback cb(std::cout, std::cerr, format);
   EncCore core(opt, cb, enc_opt);
 
-  if (type == FILETYPE_HITMAPS) {
+  if (handle.type == FILETYPE_HITMAPS) {
     HitVec vec;
-    while (in.read_hitvec(vec)) {
+    while (reader->read_hitvec(vec)) {
       core.initialize();
       core.evt_init(0);
       vec.reorder_by_qcore(); // add_hit can't reverse in QROW
@@ -99,9 +82,9 @@ int main(int argc, char** argv) {
       core.finalize();
     }
   }
-  else if (type == FILETYPE_EVENTS) {
+  else if (handle.type == FILETYPE_EVENTS) {
     Event evt;
-    while (in.read_event(evt)) {
+    while (reader->read_event(evt)) {
       core.initialize();
       core.evt_init(evt.tag);
       evt.hits.reorder_by_qcore(); // add_hit can't reverse in QROW
@@ -113,9 +96,9 @@ int main(int argc, char** argv) {
     }
   }
 
-  if (in.has_errors()) {
-    in.print_errors(std::cerr, "reading input");
-    return 8;
+  if (reader->has_errors()) {
+    reader->print_errors(std::cerr, "reading input");
+    return 4;
   }
 
   return 0;

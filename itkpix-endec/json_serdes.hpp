@@ -224,4 +224,19 @@ private:
 // For easy use, writes errors to stderr
 std::optional<DataFormat> read_format_file(const std::string& filepath);
 
+struct JSONFileHandle {
+    JSONFileType type;
+    std::unique_ptr<std::istream> stream;
+    std::unique_ptr<JSONReader> reader;
+};
+
+// Utility function for the utilities:
+// Opens the filepath, or if it is empty std::cin,
+// and constructs a reader from it.
+// The filetype of that JSONL file is also checked.
+std::optional<JSONFileHandle> open_file_or_stdin
+    ( const std::string& maybe_filepath
+    , const std::vector<JSONFileType>&& allowed_filetypes
+    );
+
 }

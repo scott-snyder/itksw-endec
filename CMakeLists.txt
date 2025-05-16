@@ -67,6 +67,8 @@ else()
             decode_file
             create_format
             hitmaps_to_events
+            bit_crusher
+            gen_hits
         )
         foreach(util ${ENDEC_UTILS})
             add_executable(${util} utils/${util}.cpp)

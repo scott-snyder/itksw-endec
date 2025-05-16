@@ -1,5 +1,5 @@
 {"version":1,"type":"DataFrames"}
-{"chip_type":"RD53C","options":{"en_chip_id":false,"en_l1id":false,"en_bcid":false,"en_crc":false,"en_eos":true,"drop_tot":false,"raw_hitmap":false},"includes_tag":false}
+{"chip_type":"RD53C","options":{"en_chip_id":false,"en_l1id":false,"en_bcid":false,"en_crc":false,"en_eos":true,"drop_tot":false,"raw_hitmap":false},"includes_tag":true}
 "00074340d083c52c"
 "4082ba38a54e8001"
 "2ad100fc8847828a"
