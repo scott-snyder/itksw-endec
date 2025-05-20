@@ -31,7 +31,7 @@ concept DecStreamProvider = requires(T t, size_t n_bits, uint64_t* out, bool pad
     // If FetchResult is EoS/EoD, the result should not be used.
     { t.fetch(n_bits, out) } -> std::same_as<FetchResult>;
     // signal EOS to bit source, to e.g. skip the remaining 0's of the frame
-    { t.reached_eos() } -> std::same_as<std::optional<itk::itkpix::endec::EventError>>;
+    { t.reached_eos() } -> std::same_as<std::optional<itk::itkpix::endec::EventError::error_t>>;
 };
 
 enum class DecState {

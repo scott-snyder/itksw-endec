@@ -5,122 +5,115 @@
 #include <cassert>
 #include "itkpix-endec/utils.hpp"
 #include "itkpix-endec/DecStreamDefs.hpp"
-#include "itkpix-endec/DataFormat.hpp"
 
 namespace itksw::itkpix::endec {
 
+struct MemStreamState {
+    size_t index;
+    size_t bit; // counting from lsb, so 0 => we are out of bits
+};
+
 class MemStreamProvider {
 public:
-    MemStreamProvider
-        (uint64_t leftover
-         , size_t leftover_bits
-         , const uint64_t* data
+    MemStreamProvider 
+        ( const uint64_t* data
          , size_t data_size
-         , DataFormat format
-         );
+         , size_t frame_size // number of bits in frame excluding status bits
+         )
+        : state_(MemStreamState{.index=0, .bit=frame_size})
+        , data_(data)
+        , data_size_(data_size)
+        , frame_size_(frame_size)
+        {
+        assert(frame_size > 1 && frame_size <= 64);
+    }
 
     inline FetchResult fetch(size_t N_bits, uint64_t* out) {
-        auto fetch_next_word = [&] () {
-            // Fetch new word
-            cur_index_ += 1;
-            assert(64-(int)reserved_bits_ >= 0); // check underflow
-            cur_bits_ = 64-reserved_bits_;
-            cur_word_ = data_[cur_index_] & mask(64-reserved_bits_);
-        };
-        
-        if (cur_index_ >= data_size_) {
-            return FetchResult::EndOfData;
+        assert(N_bits <= 64);
+        int N_bits_int = static_cast<int>(N_bits);
+        MemStreamState copy_state = state_;
+        FetchResult res = read(&copy_state, &N_bits_int, out);
+        if (res == FetchResult::Okay) {
+            state_ = copy_state;
         }
-
-        if (N_bits > cur_bits_) { // need to wrap to next frame
-            // Before we do anything, we should check if we even
-            // have enough data left in next frame
-            // Edge case: we exactly ask for the remaining number of bits
-            // in which case we can return the data.
-            if (cur_index_+1 >= data_size_) {
-                return FetchResult::EndOfData;
-            }
-            // Then, we should check whether we cross an EOS marker
-            if (format_.chip_type == ChipType::RD53B) { // NS
-                if (cur_index_ + 1 < data_size_
-                    && bit_extract(data_[cur_index_ + 1], 63, 63) == 1) {
-                    return FetchResult::EndOfStream;
-                }
-            }
-            else { // ES
-                if (bit_extract(data_[cur_index_], 63, 63) == 1) {
-                    return FetchResult::EndOfStream;
-                }
-            }
-            
-            // Prepare first part of current word
-            size_t shift1 = N_bits - cur_bits_;
-            *out = (cur_word_ & mask(cur_bits_)) << shift1;
-
-            // Fetch new word
-            fetch_next_word();
-
-            // Second part (shift1 bits) of the output from new word
-            assert(64-(int)reserved_bits_-(int)shift1 >= 0);
-            size_t diff2 = 64-reserved_bits_-shift1;
-            uint64_t part2 = (cur_word_ >> diff2) & mask(shift1);
-            assert(cur_bits_ >= shift1); // check underflow
-            cur_bits_ -= shift1;
-            *out = *out | part2;
-            return FetchResult::Okay;
-        }
-        else { // N_bits <= cur_bits_;
-            size_t diff = cur_bits_ - N_bits;
-            *out = (cur_word_ >> diff) & mask(N_bits);
-            cur_bits_ -= N_bits;
-            if (cur_bits_ == 0) {
-                fetch_next_word();
-            }
-            return FetchResult::Okay;
-        }
+        return res;
     }
 
     inline bool peek(size_t N_bits, uint64_t* out, bool pad=false) {
-        if (N_bits > cur_bits_) {
-            // Prepare first part of current word
-            size_t shift1 = N_bits - cur_bits_;
-            *out = cur_word_ << shift1;
+        assert(N_bits <= 64);
+        int N_bits_int = static_cast<int>(N_bits);
+        MemStreamState copy_state = state_;
 
-            // Peek new word
-            size_t temp_index = cur_index_ + 1;
-            if (temp_index >= data_size_) {
-                return pad;
+        FetchResult res = read(&copy_state, &N_bits_int, out);
+        if (res != FetchResult::Okay) {
+            if (pad) {
+                // We have some unread bits, need to shift by that amount
+                *out = *out << N_bits_int;
+                return true;
             }
-            uint64_t temp_word = data_[temp_index] & mask(64-reserved_bits_);
-
-            // Second part (shift1 bits) of the output from new word
-            assert(64-(int)reserved_bits_-(int)shift1 >= 0);
-            size_t diff2 = 64-reserved_bits_-shift1;
-            uint64_t part2 = (temp_word >> diff2) & mask(shift1);
-            *out = *out | part2;
+            else {
+                return false;
+            }
+        }
+        else {
             return true;
         }
-        else { // N_bits <= cur_bits_;
-            size_t diff = cur_bits_ - N_bits;
-            *out = (cur_word_ >> diff) & mask(N_bits);
-            return true;
-        }    
     }
 
-    std::optional<itk::itkpix::endec::EventError> reached_eos();
-
-    bool get_leftover(uint64_t* bits_out, size_t* N_bits_out) const;
+    inline std::optional<itk::itkpix::endec::EventError::error_t> reached_eos() {
+        if (bit_extract(data_[state_.index], state_.bit, 0) != 0) {
+            return itk::itkpix::endec::EventError::DATA_AFTER_EOS;
+        }
+        for (size_t idx = state_.index + 1; idx < data_size_; idx ++) {
+            if (bit_extract(data_[idx], frame_size_-1, 0) != 0) {
+                return itk::itkpix::endec::EventError::DATA_AFTER_EOS;
+            }
+        }
+        return {};
+    }
 private:
-    uint64_t cur_word_; // Without header
-    size_t cur_bits_; // Number of valid bits within cur_word_, from LSB
+    // Reads N_bits_ref bits from the stream into out.
+    // The FetchResult after reading is returned.
+    // The referenced state is modified.
+    // In case of an early return N_bits_ref contains the number
+    // of bits which were not read.
+    // In case of a successful read, it is 0.
+    inline FetchResult read
+        (MemStreamState* state_ref, int* N_bits_ref, uint64_t* out) {
 
-    // cur_index_ can be -1, signalling we are still reading leftover
-    // from a previous decoding run.
-    int cur_index_;
-    size_t reserved_bits_; // Number of bits of the header, from MSB
+        assert(*N_bits_ref <= 64); // Can't output more on uint64_t out
+
+        // Now build the output without further checks
+        *out = 0;
+        while (*N_bits_ref > 0) {
+            // check if we need to get a new frame
+            if (state_ref->bit == 0) {
+                if (state_ref->index + 1 >= data_size_) {
+                    return FetchResult::EndOfData;
+                }
+                
+                // Fetch new word
+                state_ref->index += 1;
+                state_ref->bit = frame_size_;
+            }
+
+            int bits_to_read = std::min(*N_bits_ref, static_cast<int>(state_ref->bit));
+            int top_bit = static_cast<int>(state_ref->bit) - 1; // e.g cur_bits_ = 4, N=4 -> 3 downto 0
+            int bot_bit = static_cast<int>(state_ref->bit) - bits_to_read;
+            uint64_t data_from_cur_frame = bit_extract(data_[state_ref->index], top_bit, bot_bit);
+            *out = (*out << bits_to_read) | data_from_cur_frame;
+            *N_bits_ref -= bits_to_read;
+            state_ref->bit -= bits_to_read;
+        }
+
+        return FetchResult::Okay;
+    }    
+
+    MemStreamState state_;
+    
+    const size_t frame_size_; // Number of bits in frame excluding status bits
     const uint64_t* data_;
-    int data_size_; // also int, otherwise comparing to cur_index_ is messy
-    DataFormat format_;
+    const size_t data_size_;
 };
 
 }

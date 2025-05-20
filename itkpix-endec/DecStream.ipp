@@ -162,7 +162,10 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
         break;
 
     case DecState::EOS:
-        source_->reached_eos();
+        auto maybe_error = source_->reached_eos();
+        if (maybe_error.has_value()) {
+            throw_error(maybe_error.value());
+        }
         cb_.evt_done();
         reset_state(); // be ready for a new event
         did_work = false;

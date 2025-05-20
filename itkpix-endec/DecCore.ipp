@@ -95,17 +95,15 @@ void DecCore<TCallback>::decode(const std::span<const uint8_t> buff) {
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
 void DecCore<TCallback>::decode(const std::span<const uint64_t> buff64) {
     MemStreamProvider prov
-        (leftover_
-        , leftover_bits_
-        , buff64.data()
+        ( buff64.data()
         , buff64.size()
-        , fmt_
+        , static_cast<size_t>(64 - reserved_bits(fmt_.options))
         );
     dec_stream_.set_source(&prov);
     // dec_stream_.decode_full_stream();
     dec_stream_.decode_all();
 
-    assert(prov.get_leftover(&leftover_, &leftover_bits_));
+    // assert(prov.get_leftover(&leftover_, &leftover_bits_));
     // I think for lifetime reasons I should remove ref. to prov/mapper
     dec_stream_.set_source(nullptr);
 }
