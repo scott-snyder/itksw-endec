@@ -35,13 +35,19 @@ public:
     inline void decode(const uint64_t *buff64, size_t size64) { decode({ buff64, size64 }); }
 
 private:
+    std::optional<size_t> find_eos
+        (const uint64_t* buffer, size_t buffer_size, size_t start_index) const;
+    void decode_buffer();
+    // Decode the given buffer, which contains exactly one stream
+    void decode_stream(const uint64_t* buff, size_t size);
+    
     DataFormat fmt_;
     TCallback& cb_;
     DecStream<MemStreamProvider, TCallback> dec_stream_;
 
     // Buffer unprocessed data between calls
-    uint64_t leftover_;
-    size_t leftover_bits_;
+    // It should at most contain one incomplete event.
+    std::vector<uint64_t> buffer_;
 };
 
 }

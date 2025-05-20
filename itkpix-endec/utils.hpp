@@ -6,25 +6,14 @@
 #include <tuple>
 #include <cstdint>
 #include <cassert>
+#include <optional>
 
 namespace itksw::itkpix::endec {
 
 constexpr uint8_t ZERO_TOT = 0xf;
 constexpr uint64_t QCORE_ZERO_TOT = ~0; // 0xffff....
 
-inline int reserved_bits(itk::itkpix::endec::Options& options) {
-  int reserved = 1; // ES/NS
-  if (options.en_chip_id) {
-      reserved += 2;
-  }
-  return reserved;
-}
-
-// Checks if the options are such that the ITkPix inserts a full
-// empty frame if less than 6 bits are left after EOS.
-inline bool is_filler_frame_en(itk::itkpix::endec::Options& options) {
-  return options.en_eos;
-}
+// Bit-banging functions
 
 template <typename T>
 inline size_t N_bits() {
@@ -95,6 +84,65 @@ inline T bit_set(T val, size_t from, size_t downto, T new_val_lsb) {
   // insert
   val = val | ((new_val_lsb & mask(N)) << downto);
   return val;
+}
+
+// Chip format related functions
+
+inline int reserved_bits(itk::itkpix::endec::Options& options) {
+  int reserved = 1; // ES/NS
+  if (options.en_chip_id) {
+      reserved += 2;
+  }
+  return reserved;
+}
+
+// Checks if the options are such that the ITkPix inserts a full
+// empty frame if less than 6 bits are left after EOS.
+inline bool is_filler_frame_en(itk::itkpix::endec::Options& options) {
+  return options.en_eos;
+}
+
+// returns the index of the next stream end after start_index.
+// Or empty, if no end is found
+inline std::optional<size_t> find_eos_rd53b
+  (const uint64_t* buffer, size_t buffer_size, size_t start_index) {
+    assert(buffer);
+    assert(start_index < buffer_size);
+
+    size_t cur_index = start_index;
+    while (cur_index + 1 < buffer_size) {
+      uint64_t next_word = buffer[cur_index + 1];
+      if (bit_extract(next_word, 63, 63) == 1) {
+        // Next word has new stream -> current stream ends
+        return cur_index;
+      }
+      cur_index += 1;
+    }
+
+    return {};
+}
+
+// returns the index of the next stream end after start_index.
+// Or empty, if no end is found
+inline std::optional<size_t> find_eos_rd53c
+  (const uint64_t* buffer, size_t buffer_size, size_t start_index) {
+    assert(buffer);
+    assert(start_index < buffer_size);
+
+    size_t cur_index = start_index;
+    while (cur_index < buffer_size) {
+      uint64_t cur_word = buffer[cur_index];
+      if (bit_extract(cur_word, 63, 63) == 1) {
+        // potential filler frame
+        if (cur_index + 1 < buffer_size && buffer[cur_index + 1] == 0) {
+          return cur_index + 1;
+        }
+        // Current frame has end of stream
+        return cur_index;
+      }
+      cur_index += 1;
+    }
+    return {};
 }
 
 // Chip coordinate transformations

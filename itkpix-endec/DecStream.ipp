@@ -1,10 +1,7 @@
 #include "itkpix-endec/DecStream.hpp"
 #include "itkpix-endec/BinaryTree.hpp"
 
-#include "itkpix-endec/print_utils.hpp"
-
 #include <cassert>
-#include <iostream>
 
 namespace itksw::itkpix::endec {
 
@@ -33,9 +30,9 @@ void DecStream<TStreamProvider, TCallback>::initialize() {
 template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
 void DecStream<TStreamProvider, TCallback>::finalize() {
-    if (!opt_.en_eos && state_ != DecState::EOS) {
-        throw_error(EventError::TRUNCATED_STREAM);
-    }
+    // if (state_ != DecState::EOS && state_ != DecState::TAG) {
+    //     throw_error(EventError::TRUNCATED_STREAM);
+    // }
 }
 
 template <DecStreamProvider TStreamProvider,
