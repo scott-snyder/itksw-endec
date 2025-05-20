@@ -22,7 +22,7 @@ inline int reserved_bits(itk::itkpix::endec::Options& options) {
 
 // Checks if the options are such that the ITkPix inserts a full
 // empty frame if less than 6 bits are left after EOS.
-inline bool is_filler_frame_en(const itk::itkpix::endec::Options& options) {
+inline bool is_filler_frame_en(itk::itkpix::endec::Options& options) {
   return options.en_eos;
 }
 
