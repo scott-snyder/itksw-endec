@@ -3,6 +3,7 @@
 
 namespace itksw::itkpix::endec {
 
+
 MemStreamProvider::MemStreamProvider 
     (uint64_t leftover
      , size_t leftover_bits
@@ -11,40 +12,50 @@ MemStreamProvider::MemStreamProvider
      , DataFormat format
      )
     : data_(data)
-    , data_size_(data_size)
+    // std::intptr_t should hold any valid data_size value by definition
+    , data_size_(static_cast<std::intptr_t>(data_size))
     , reserved_bits_(reserved_bits(format.options))
     , format_(format)
     {
+     // can't guarantee correct functioning for more,
+     // since we read at most 2 additional frames
+    assert(reserved_bits_ <= 32);
+
+    // Initialize state
     if (leftover_bits == 0) {
+        int cur_bits;
+        uint64_t cur_word;
         if (data_size_ > 0) {
-            cur_word_ = data_[0] & mask(64-reserved_bits_);
-            cur_bits_ = 64-reserved_bits_;
+            cur_word = data_[0] & mask(64-reserved_bits_);
+            cur_bits = 64-reserved_bits_;
         }
         else {
-            cur_bits_ = 0;
+            cur_bits = 0;
         }
-        cur_index_ = 0;
+        state_ = MemStreamState {
+            .cur_frame = cur_word,
+            .cur_bits_ = cur_bits,
+            .cur_index_ = 0
+        };
     }
     else {
-        cur_word_ = leftover;
-        cur_bits_ = leftover_bits;
-        cur_index_ = -1;
+        assert(leftover_bits <= 64);
+        state_ = MemStreamState {
+            .cur_frame = leftover,
+            .cur_bits_ = static_cast<int>(leftover_bits),
+            .cur_index_ = -1
+        };
     }
 }
 
-bool MemStreamProvider::get_leftover(uint64_t* bits_out, size_t* N_bits_out) const {
-    if (cur_index_ >= data_size_) {
-        *N_bits_out = 0;
-        *bits_out = 0;
-        return true;
-    }
-    else if (cur_index_ == data_size_ - 1) {
-        *N_bits_out = cur_bits_;
-        *bits_out = cur_word_ & mask(cur_bits_);
-        return true;
+bool MemStreamProvider::get_leftover(uint64_t* bits_out, size_t* N_bits_out) {
+    *N_bits_out = bits_left(state_);
+    if (*N_bits_out > 64) {
+        return false;
     }
     else {
-        return false;
+        FetchResult res = fetch(*N_bits_out, bits_out);
+        return true;
     }
 }
 
@@ -65,7 +76,7 @@ std::optional<itk::itkpix::endec::EventError> MemStreamProvider::reached_eos() {
         .qrow=0
     };
 
-    size_t N = cur_bits_;
+    size_t N = state_.cur_bits_;
     bool expect_filler = is_filler_frame_en(format_.options) && N < 6;
     uint64_t out = 0;
     FetchResult res = fetch(N, &out);
@@ -99,7 +110,7 @@ std::optional<itk::itkpix::endec::EventError> MemStreamProvider::reached_eos() {
         // consume another frame which should be all 0's,
         // which was padded because less than 6 bits were 0
         // in the last frame with data
-        FetchResult res2 = fetch(cur_bits_, &out);
+        FetchResult res2 = fetch(state_.cur_bits_, &out);
         if (res2 == FetchResult::Okay) { // same as above
             return DATA_AFTER_EOS_ERR;
         }
