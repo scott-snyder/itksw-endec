@@ -18,7 +18,7 @@ int main(int argc, char** argv) {
   std::string format_file_path;
   std::string input_file_path;
   int chip_id = -1;
-  app.add_option("format_file", format_file_path, "Path to format file")
+  app.add_option("-f", format_file_path, "Path to format file")
     ->required()
     ->check(CLI::ExistingFile);
   app.add_option("input_file", input_file_path, "Path to input file (events/hitmaps)")
