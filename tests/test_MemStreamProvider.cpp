@@ -1,18 +1,11 @@
 #define CATCH_CONFIG_MAIN
 
 #include "itkpix-endec/MemStreamProvider.hpp"
-#include "itkpix-endec/DataFormat.hpp"
 
 #include "catch2/catch_test_macros.hpp"
 
 using namespace itksw::itkpix::endec;
 using namespace itk::itkpix::endec; // interface
-
-DataFormat get_test_format() {
-  DataFormat fmt{};
-  fmt.options.en_chip_id = false;
-  return fmt;
-}
 
 TEST_CASE("MemStreamProvider_1", "[MemStreamProvider]") {
   std::vector<uint64_t> data = {
@@ -21,7 +14,7 @@ TEST_CASE("MemStreamProvider_1", "[MemStreamProvider]") {
 
   uint64_t out;
   // Header of 1 bit -> 63 bits of data
-  auto prov = MemStreamProvider(0, 0, data.data(), data.size(), get_test_format());
+  auto prov = MemStreamProvider(data.data(), data.size(), 63);
   for (int i = 0; i < 60/4; i++) {
     REQUIRE(prov.fetch(4, &out) == FetchResult::Okay);
     REQUIRE(out == 5);
@@ -40,7 +33,7 @@ TEST_CASE("MemStreamProvider_2", "[MemStreamProvider]") {
 
   uint64_t out;
   // Header of 1 bit -> 63*2=126 bits of data
-  auto prov = MemStreamProvider(0, 0, data.data(), data.size(), get_test_format());
+  auto prov = MemStreamProvider(data.data(), data.size(), 63);
   for (int i = 0; i < 124/4; i++) {
     REQUIRE(prov.fetch(4, &out) == FetchResult::Okay);
     REQUIRE(out == 5);
@@ -52,11 +45,6 @@ TEST_CASE("MemStreamProvider_2", "[MemStreamProvider]") {
 }
 
 TEST_CASE("RealExample", "[MemStreamProvider]") {
-  // {"chip_type":"RD53C","options":{"en_chip_id":false,"en_l1id":false,"en_bcid":false,"en_crc":false,"en_eos":true,"drop_tot":false,"raw_hitmap":false},"includes_tag":true}
-  DataFormat fmt;
-  fmt.includes_tag = true;
-  fmt.options.en_chip_id = false;
-
   std::vector<uint64_t> data = {
     //     8        6      10         7       4    6      10         7       4    6
     // 0b0 00001111 010001 1000011110 1001010 1110 010101 1001100000 1010010 1101 0
@@ -66,7 +54,7 @@ TEST_CASE("RealExample", "[MemStreamProvider]") {
     0x5e9654ef52819049
   };
 
-  auto prov = MemStreamProvider(0, 0, data.data(), data.size(), fmt);
+  auto prov = MemStreamProvider(data.data(), data.size(), 63);
   uint64_t out;
 
   REQUIRE(prov.fetch(8, &out) == FetchResult::Okay);
