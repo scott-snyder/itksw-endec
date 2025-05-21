@@ -5,6 +5,7 @@
 #include "itkpix-endec/DataFormat.hpp"
 
 #include <optional>
+#include <iostream>
 
 namespace itksw::itkpix::endec {
 
@@ -113,15 +114,27 @@ void DecCore<TCallback>::decode(const std::span<const uint64_t> buff64) {
         cur_idx = end_idx + 1;
     }
 
+    // Decode streams that are fully within buff
     while (cur_idx < data_size) {
-        std::optional<size_t> maybe_stream_end = find_eos(data, data_size, cur_idx);
-        if (!maybe_stream_end.has_value()) {
-            break;
+        if (data[cur_idx] == 0
+            && fmt_.chip_type == ChipType::RD53C
+            && is_filler_frame_en(fmt_.options)
+            ) {
+            // When streaming data from file for RD53C,
+            // the ES bit before a filler frame might have already
+            // ended the event, so we skip the filler frame in this case.
+            cur_idx += 1;
         }
+        else {
+            std::optional<size_t> maybe_stream_end = find_eos(data, data_size, cur_idx);
+            if (!maybe_stream_end.has_value()) {
+                break;
+            }
 
-        size_t stream_end = maybe_stream_end.value();
-        decode_stream(data + cur_idx, stream_end - cur_idx + 1);
-        cur_idx = stream_end + 1;
+            size_t stream_end = maybe_stream_end.value();
+            decode_stream(data + cur_idx, stream_end - cur_idx + 1);
+            cur_idx = stream_end + 1;
+        }
     }
 
     // place remaining frames in buffer for later decoding

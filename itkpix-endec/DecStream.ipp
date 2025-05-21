@@ -24,12 +24,17 @@ DecStream<TStreamProvider, TCallback>::DecStream
 template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
 void DecStream<TStreamProvider, TCallback>::initialize() {
+    started_evt_ = false;
     reset_state();
 }
 
 template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
 void DecStream<TStreamProvider, TCallback>::finalize() {
+    if ((state_ == DecState::COL1 || state_ == DecState::COL2) && started_evt_) {
+        cb_.evt_done();
+        started_evt_ = false;
+    }
     // if (state_ != DecState::EOS && state_ != DecState::TAG) {
     //     throw_error(EventError::TRUNCATED_STREAM);
     // }
@@ -63,10 +68,12 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
         if (did_work = fetch_internal(8, &out)) {
             if (internal_tag_) {
                 cb_.evt_next(out & 0xff);
+                started_evt_ = true;
                 token_out(0b111 << 8 | out, 11, TokenType::IntTag);
             }
             else {
                 cb_.evt_init(out & 0xff);
+                started_evt_ = true;
                 token_out(out, 8, TokenType::Tag);
             }
             state_ = DecState::COL1;
@@ -85,6 +92,7 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
                     reset_state(); // reset hit information
                     internal_tag_ = true;
                     cb_.evt_done(); // finish old event
+                    started_evt_ = false;
                     state_ = DecState::TAG;
                 }
                 else {
