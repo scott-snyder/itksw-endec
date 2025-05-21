@@ -24,15 +24,20 @@ DecStream<TStreamProvider, TCallback>::DecStream
 template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
 void DecStream<TStreamProvider, TCallback>::initialize() {
+    started_evt_ = false;
     reset_state();
 }
 
 template <DecStreamProvider TStreamProvider,
     itk::itkpix::endec::concepts::EventCallback TCallback>
 void DecStream<TStreamProvider, TCallback>::finalize() {
-    if (!opt_.en_eos && state_ != DecState::EOS) {
-        throw_error(EventError::TRUNCATED_STREAM);
+    if ((state_ == DecState::COL1 || state_ == DecState::COL2) && started_evt_) {
+        cb_.evt_done();
+        started_evt_ = false;
     }
+    // if (state_ != DecState::EOS && state_ != DecState::TAG) {
+    //     throw_error(EventError::TRUNCATED_STREAM);
+    // }
 }
 
 template <DecStreamProvider TStreamProvider,
@@ -64,10 +69,12 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
         if (did_work) {
             if (internal_tag_) {
                 cb_.evt_next(out & 0xff);
+                started_evt_ = true;
                 token_out(0b111 << 8 | out, 11, TokenType::IntTag);
             }
             else {
                 cb_.evt_init(out & 0xff);
+                started_evt_ = true;
                 token_out(out, 8, TokenType::Tag);
             }
             state_ = DecState::COL1;
@@ -87,6 +94,7 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
                     reset_state(); // reset hit information
                     internal_tag_ = true;
                     cb_.evt_done(); // finish old event
+                    started_evt_ = false;
                     state_ = DecState::TAG;
                 }
                 else {
@@ -166,10 +174,17 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
         break;
 
     case DecState::EOS:
+        auto maybe_error = source_->reached_eos();
+        if (maybe_error.has_value()) {
+            throw_error(maybe_error.value());
+        }
         cb_.evt_done();
+        reset_state(); // be ready for a new event
         did_work = false;
         break;
     }
+
+    // std::cout << "New state: " << dec_state_to_string(state_) << std::endl;
     
     return did_work;
 }
@@ -184,7 +199,7 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_hitmap() {
     auto len = BinaryTreeLUT::decode(out, cur_hitmap_);
     if (!fetch_internal(len, &out)) {
         // can happen, because of peek_internal pad=true
-        throw_error(EventError::TRUNCATED_STREAM);
+        return false;
     }
     token_out(out, len, TokenType::Hitmap);
     cur_hits_ = BinaryTreeLUT::hit_lut_length[cur_hitmap_];
@@ -200,29 +215,37 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_tots() {
     if (!fetch_internal(cur_hits_*4, &out)) return false;
 
     token_out(out, 4*cur_hits_, TokenType::ToT);
-    if (cb_behav_ == DecCBType::HIT) {
-        int hit_count = cur_hits_;
-        auto h = BinaryTreeLUT::hit_lut[cur_hitmap_];
-        uint16_t col_base = cur_qcol_ * ItkChip::nColInCCol;
-        uint16_t row_base = cur_qrow_ * ItkChip::nRowInQRow;
-        for (int i = 0; i < cur_hits_; ++i) {
-            uint16_t col = col_base + uint16_t(h[i].first);
-            uint16_t row = row_base + uint16_t(h[i].second);
-            hit_count--;
-            uint16_t tot = ((out >> (hit_count * 4)) & 0xf);
-            cb_.add_hit(col, row, tot);
+
+    // If the qcol/qrow is out of range we should not
+    // set the hits (can cause segvaults if you access hitmaps
+    // in invalid positions).
+    // The error has already been reported above (when reading qcol/qrow).
+    if (cur_qcol_ <= MAX_QCOL && cur_qrow_ <= MAX_QROW) {
+
+        if (cb_behav_ == DecCBType::HIT) {
+            int hit_count = cur_hits_;
+            auto h = BinaryTreeLUT::hit_lut[cur_hitmap_];
+            uint16_t col_base = cur_qcol_ * ItkChip::nColInCCol;
+            uint16_t row_base = cur_qrow_ * ItkChip::nRowInQRow;
+            for (int i = 0; i < cur_hits_; ++i) {
+                uint16_t col = col_base + uint16_t(h[i].first);
+                uint16_t row = row_base + uint16_t(h[i].second);
+                hit_count--;
+                uint16_t tot = ((out >> (hit_count * 4)) & 0xf);
+                cb_.add_hit(col, row, tot);
+            }
         }
-    }
-    else if (cb_behav_ == DecCBType::HITMAP_TOT) {
-        // Unimplemented
-        assert(false);
-    }
-    else if (cb_behav_ == DecCBType::QCORE_TOT) {
-        // Unimplemented
-        assert(false);
-    }
-    else {
-        // Unknown option
+        else if (cb_behav_ == DecCBType::HITMAP_TOT) {
+            // Unimplemented
+            assert(false);
+        }
+        else if (cb_behav_ == DecCBType::QCORE_TOT) {
+            // Unimplemented
+            assert(false);
+        }
+        else {
+            // Unknown option
+        }
     }
 
     return true;
@@ -339,8 +362,9 @@ template <DecStreamProvider TStreamProvider,
 inline bool DecStream<TStreamProvider, TCallback>::fetch_internal(size_t N_bits, uint64_t* out) {
     assert(source_ != nullptr);
     FetchResult result = source_->fetch(N_bits, out);
+    // std::cout << std::endl << "Fetching " << N_bits << " bits, result " << *out << ", code " << (int)result << std::endl;
     
-    return result != FetchResult::EndOfData;
+    return result == FetchResult::Okay;
 }
 
 // pad -> if less than N_bits are available, fill with 0 (for hitmap)

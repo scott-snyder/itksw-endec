@@ -13,7 +13,7 @@ using namespace itksw::itkpix::endec;
 using namespace itk::itkpix::endec; // interface
 
 constexpr size_t N = 1000;
-HitMapGenerator gen(0.2, 42);
+FixedProbGenerator gen(42, 0.2);
 std::vector<HitMap> hit_maps(N);
 std::vector<HitMap> output(N);
 using EncodedStream = std::vector<uint64_t>;
@@ -26,7 +26,7 @@ void generate() {
   std::cout << "Generate N = " << N << " events\n";
   auto start = std::chrono::high_resolution_clock::now();
   for (int i = 0; i < N; ++i) {
-    gen.generate(hit_maps[i]);
+    apply_generator(gen, hit_maps[i]);
     EncodedStream stream;
     Encoder encoder(opt, EncoderOptions{});
     encoder.set_stream(&stream);

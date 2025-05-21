@@ -63,6 +63,8 @@ private:
     DecCBType cb_behav_;
     TokenOutput* token_out_;
 
+    bool started_evt_; // has evt_next/evt_init been called
+
     DecState state_;
     bool internal_tag_;
     int cur_qcol_;

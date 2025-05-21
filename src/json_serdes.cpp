@@ -233,6 +233,10 @@ int JSONReader::read_chip_frames(std::vector<ChipFrame>& frames_out) {
     return cnt;
 }
 
+bool JSONReader::read_event(Event& evt_out) {
+    return process_result(read_object<Event>(in_, evt_out));
+}
+
 bool JSONReader::has_errors() const {
     return errors_.size() > 0;
 }
@@ -295,6 +299,53 @@ std::optional<DataFormat> read_format_file(const std::string& filepath) {
         return {};
     }
     return format;
+}
+
+std::optional<JSONFileHandle> open_file_or_stdin
+    ( const std::string& maybe_filepath
+    , const std::vector<JSONFileType>&& allowed_filetypes
+    ) {
+    JSONFileHandle handle;
+
+    if (maybe_filepath.empty()) {
+        handle.stream = std::make_unique<std::istream>(std::cin.rdbuf());
+    }
+    else {
+        auto file_stream = std::make_unique<std::ifstream>(maybe_filepath);
+        if (!(*file_stream)) {
+            std::cerr << "Error: Could not open file " << maybe_filepath << std::endl;
+            return {};
+        }
+        handle.stream = std::move(file_stream);
+    }
+    handle.reader = std::make_unique<JSONReader>(*handle.stream);
+
+    // Check header
+    JSONFileType type;
+    (*handle.reader) >> type;
+    if (handle.reader->has_errors()) {
+        handle.reader->print_errors(std::cerr, "reading header");
+        return {};
+    }
+
+    bool is_allowed = false;
+    for (const auto& allowed_type : allowed_filetypes) {
+        if (type == allowed_type) {
+            is_allowed = true;
+            break;
+        }
+    }
+    if (!is_allowed) {
+        std::cerr << "Input has unsupported filetype '" << type << "', allowed are ";
+        for (const auto& allowed_type : allowed_filetypes) {
+            std::cerr << "'" << allowed_type << "' ";
+        }
+        std::cerr << std::endl;
+        return {};
+    }
+    handle.type = std::move(type);
+
+    return handle;
 }
 
 }

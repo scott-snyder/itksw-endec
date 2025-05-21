@@ -1,14 +1,37 @@
-#include "itkpix-endec/interface/endec.hpp"
-#include "itkpix-endec/utils.hpp"
+#include "itkpix-endec/DecCore.hpp"
 
-#include <algorithm>
+#include "itkpix-endec/ItkChip.hpp"
+#include "itkpix-endec/interface/endec.hpp"
+#include "itkpix-endec/DataFormat.hpp"
+
+#include <optional>
+#include <iostream>
 
 namespace itksw::itkpix::endec {
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
-DecCore<TCallback>::DecCore(Options opt, TCallback& cb, TokenOutput* token_out)
-    : opt_(opt), cb_(cb), dec_stream_(opt, cb, nullptr, DecCBType::HIT, token_out) {
+DecCore<TCallback>::DecCore(DataFormat fmt, TCallback& cb, TokenOutput* token_out)
+    : fmt_(fmt), cb_(cb), dec_stream_(fmt.options, cb, nullptr, DecCBType::HIT, token_out) {
     // Check for unimplemented options
+    // assert(fmt.includes_tag == true);
+    assert(fmt.options.en_l1id == false);
+    assert(fmt.options.en_bcid == false);
+    assert(fmt.options.en_crc == false);
+    assert(fmt.options.drop_tot == false);
+    assert(fmt.options.raw_hitmap == false);
+}
+
+// "Legacy" constructor needed to fulfill interface implementation
+template <itk::itkpix::endec::concepts::EventCallback TCallback>
+DecCore<TCallback>::DecCore
+    (Options opt
+    , TCallback& cb
+    , TokenOutput* token_out
+    , ChipType chip_type
+    )
+    : fmt_(DataFormat{.chip_type=chip_type, .options=opt, .includes_tag=true})
+    , cb_(cb)
+    , dec_stream_(opt, cb, nullptr, DecCBType::HIT, token_out) {
     assert(opt.en_l1id == false);
     assert(opt.en_bcid == false);
     assert(opt.en_crc == false);
@@ -18,14 +41,14 @@ DecCore<TCallback>::DecCore(Options opt, TCallback& cb, TokenOutput* token_out)
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
 void DecCore<TCallback>::initialize() {
-    leftover_ = 0;
-    leftover_bits_ = 0;
-    dec_stream_.initialize();
+    buffer_.clear();
 }
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
 void DecCore<TCallback>::finalize() {
-    dec_stream_.finalize();
+    if (!buffer_.empty()) {
+        decode_buffer();
+    }
 }
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
@@ -73,15 +96,80 @@ void DecCore<TCallback>::decode(const std::span<const uint8_t> buff) {
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
 void DecCore<TCallback>::decode(const std::span<const uint64_t> buff64) {
-    MemStreamProvider prov(leftover_, leftover_bits_
-        , reserved_bits(opt_), buff64.data(), buff64.size());
-    dec_stream_.set_source(&prov);
-    // dec_stream_.decode_full_stream();
-    dec_stream_.decode_all();
+    size_t cur_idx = 0;
+    const uint64_t* data = buff64.data();
+    size_t data_size = buff64.size();
 
-    assert(prov.get_leftover(&leftover_, &leftover_bits_));
-    // I think for lifetime reasons I should remove ref. to prov/mapper
+    // First part of the data is dedicated to a potentially unfinished stream
+    // left in the buffer
+    if (!buffer_.empty()) {
+        std::optional<size_t> buffered_end = find_eos(data, data_size, cur_idx);
+        bool had_value = buffered_end.has_value();
+        size_t end_idx = buffered_end.value_or(data_size - 1);
+        buffer_.insert(buffer_.end(), data + cur_idx, data + (end_idx - cur_idx + 1));
+        if (had_value) { // can't decode if we still don't have the full stream
+            decode_buffer();
+            buffer_.clear();
+        }
+        cur_idx = end_idx + 1;
+    }
+
+    // Decode streams that are fully within buff
+    while (cur_idx < data_size) {
+        if (data[cur_idx] == 0
+            && fmt_.chip_type == ChipType::RD53C
+            && is_filler_frame_en(fmt_.options)
+            ) {
+            // When streaming data from file for RD53C,
+            // the ES bit before a filler frame might have already
+            // ended the event, so we skip the filler frame in this case.
+            cur_idx += 1;
+        }
+        else {
+            std::optional<size_t> maybe_stream_end = find_eos(data, data_size, cur_idx);
+            if (!maybe_stream_end.has_value()) {
+                break;
+            }
+
+            size_t stream_end = maybe_stream_end.value();
+            decode_stream(data + cur_idx, stream_end - cur_idx + 1);
+            cur_idx = stream_end + 1;
+        }
+    }
+
+    // place remaining frames in buffer for later decoding
+    if (cur_idx < data_size) {
+        buffer_.insert(buffer_.end(), data + cur_idx, data + data_size);
+    }
+}
+
+template <itk::itkpix::endec::concepts::EventCallback TCallback>
+std::optional<size_t> DecCore<TCallback>::find_eos
+    (const uint64_t* buffer, size_t buffer_size, size_t start_index) const {
+    switch (fmt_.chip_type) {
+        case ChipType::RD53B:
+            return find_eos_rd53b(buffer, buffer_size, start_index);
+        case ChipType::RD53C:
+            return find_eos_rd53c(buffer, buffer_size, start_index);
+        default:
+            assert(false); // unimplemented chip type
+    }
+}
+
+template <itk::itkpix::endec::concepts::EventCallback TCallback>
+void DecCore<TCallback>::decode_buffer() {
+    decode_stream(buffer_.data(), buffer_.size());
+}
+
+template <itk::itkpix::endec::concepts::EventCallback TCallback>
+void DecCore<TCallback>::decode_stream(const uint64_t* buff, size_t size) {
+    MemStreamProvider prov
+        ( buff, size, static_cast<size_t>(64 - reserved_bits(fmt_.options)));
+    dec_stream_.initialize();
+    dec_stream_.set_source(&prov);
+    dec_stream_.decode_all();
     dec_stream_.set_source(nullptr);
+    dec_stream_.finalize();
 }
 
 static_assert(itk::itkpix::endec::concepts::DecCore

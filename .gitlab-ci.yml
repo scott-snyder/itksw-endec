@@ -8,3 +8,4 @@ test:
     - scl enable gcc-toolset-13 'cmake -B build -S . && cmake --build build/'
     - ./build/test_all
     - ./build/roundtrip_example
+    - ./build/gen_hits 100 fixed_occ 10 | ./build/encode_file -f RD53C,eos,id --id 0 | ./build/decode_file | ./build/gen_hits --check fixed_occ 10

@@ -1,10 +1,9 @@
 #pragma once
 
-#include "itkpix-endec/interface/options.hpp"
-#include "itkpix-endec/ItkChip.hpp"
 #include "itkpix-endec/HitVec.hpp"
 #include "itkpix-endec/Event.hpp"
 #include "itkpix-endec/ServiceFrame.hpp"
+#include "itkpix-endec/DataFormat.hpp"
 
 #include <string>
 #include <vector>
@@ -14,13 +13,6 @@
 
 namespace itksw::itkpix::endec {
 
-struct DataFormat {
-    ChipType chip_type = ChipType::RD53C;
-    itk::itkpix::endec::Options options;
-    bool includes_tag = true;
-
-    bool operator==(const DataFormat& other) const = default;
-};
 
 struct ChipFrame {
     bool is_service;
@@ -181,6 +173,7 @@ public:
     int read_data_frames(std::vector<uint64_t>& frames_out);
     bool read_chip_frame(ChipFrame& frame_out);
     int read_chip_frames(std::vector<ChipFrame>& frames_out);
+    bool read_event(Event& evt_out);
 
     bool has_errors() const;
     const std::vector<JSONResult>& errors();
@@ -211,6 +204,8 @@ public:
             bool_result = read_chip_frame(value);
         } else if constexpr (std::is_same_v<T, std::vector<ChipFrame>>) {
             int_result = read_chip_frames(value);
+        } else if constexpr (std::is_same_v<T, Event>) {
+            bool_result = read_event(value);
         } else {
             static_assert(false, "Unsupported type for JSONReader >> operator");
         }
@@ -228,5 +223,20 @@ private:
 
 // For easy use, writes errors to stderr
 std::optional<DataFormat> read_format_file(const std::string& filepath);
+
+struct JSONFileHandle {
+    JSONFileType type;
+    std::unique_ptr<std::istream> stream;
+    std::unique_ptr<JSONReader> reader;
+};
+
+// Utility function for the utilities:
+// Opens the filepath, or if it is empty std::cin,
+// and constructs a reader from it.
+// The filetype of that JSONL file is also checked.
+std::optional<JSONFileHandle> open_file_or_stdin
+    ( const std::string& maybe_filepath
+    , const std::vector<JSONFileType>&& allowed_filetypes
+    );
 
 }

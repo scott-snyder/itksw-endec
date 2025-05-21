@@ -10,7 +10,7 @@ std::string bool_to_string(bool b) {
     return b ? "true" : "false";
 }
 
-std::string options_to_string(Options& opt) {
+std::string options_to_string(const Options& opt) {
     std::string result = "Options{";
     result += "en_chip_id=" + bool_to_string(opt.en_chip_id) + ",";
     result += "en_l1id=" + bool_to_string(opt.en_l1id) + ",";
@@ -22,7 +22,7 @@ std::string options_to_string(Options& opt) {
     return result;
 }
 
-std::string out_error_to_string(OutputError& err) {
+std::string out_error_to_string(const OutputError& err) {
     std::string result = "OutputError{code=";
     switch (err.code) {
         case OutputError::UNDEFINED: result += "UNDEFINED"; break;
@@ -39,7 +39,7 @@ std::string out_error_to_string(OutputError& err) {
     return result;
 }
 
-std::string evt_error_to_string(EventError& evt) {
+std::string evt_error_to_string(const EventError& evt) {
     std::string result = "EventError{code=";
     switch (evt.code) {
         case EventError::UNDEFINED: result += "UNDEFINED"; break;
@@ -60,4 +60,19 @@ std::string evt_error_to_string(EventError& evt) {
     result += "}";
     return result;
 }
+
+std::string dec_state_to_string(const DecState& state) {
+    switch (state) {
+        case DecState::TAG: return "TAG";
+        case DecState::COL1: return "COL1";
+        case DecState::COL2: return "COL2";
+        case DecState::CTRL_BITS: return "CTRL_BITS";
+        case DecState::ROW: return "ROW";
+        case DecState::HMAP: return "HMAP";
+        case DecState::TOTS: return "TOTS";
+        case DecState::EOS: return "EOS";
+        default: return "<unknown state>";
+    }
+}
+
 }
