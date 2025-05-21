@@ -5,6 +5,7 @@
 #include "itkpix-endec/EncCore.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 #include "itkpix-endec/json_serdes.hpp"
+#include "CLI_utils.hpp"
 
 #include <iostream>
 #include <fstream>
@@ -15,24 +16,19 @@ using namespace itk::itkpix::endec; // interface
 int main(int argc, char** argv) {
   // Read arguments
   CLI::App app{"ITkPix file encoder"};
-  std::string format_file_path;
+  std::string format_str;
   std::string input_file_path;
   int chip_id = -1;
-  app.add_option("-f", format_file_path, "Path to format file")
-    ->required()
-    ->check(CLI::ExistingFile);
+  app.add_option("-f", format_str, "Format string")
+    ->check(DataFormatValidator)
+    ->required();
   app.add_option("input_file", input_file_path, "Path to input file (events/hitmaps)")
     ->check(CLI::ExistingFile);
   app.add_option("--id", chip_id, "Sets the chip ID for operations requiring it");
   CLI11_PARSE(app, argc, argv);
-  
-  // Read format
-  std::optional<DataFormat> maybe_fmt = read_format_file(format_file_path);
-  if (!maybe_fmt.has_value()) {
-    return 1;
-  }
-  DataFormat format = maybe_fmt.value();
 
+  DataFormat format = parse_data_format(format_str);
+  
   // Read chip id if required
   if (format.options.en_chip_id && chip_id < 0) {
     std::cerr << "Error: enable chip id is set to true, require chip id" << std::endl;

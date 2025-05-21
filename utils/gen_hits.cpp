@@ -8,9 +8,10 @@
 using namespace itksw::itkpix::endec;
 
 int main(int argc, char** argv) {
-    CLI::App app{"gen_hits command line tool"};
+    CLI::App app{"Hit generation command line tool"};
 
     // General options
+    bool check = false;
     int N_events = -1; // -1 is an intended value, meaning infinite
     uint32_t seed = 0;
     bool seed_provided = false;
@@ -22,6 +23,7 @@ int main(int argc, char** argv) {
             seed_provided = true;
         return input;
     });
+    app.add_flag("--check", check, "Check against generator, rather than generating");
     app.require_subcommand(1);
 
     // Fixed occ Options
@@ -44,8 +46,7 @@ int main(int argc, char** argv) {
 
     CLI11_PARSE(app, argc, argv);
 
-    JSONWriter writer(std::cout);
-    writer.write_filetype(FILETYPE_HITMAPS);
+    // Make generator
 
     std::unique_ptr<HitGen> gen;
     if (fixed_occ->parsed()) {
@@ -58,12 +59,38 @@ int main(int argc, char** argv) {
         assert(false); // Unimplemented
     }
 
-    // N_events can be -1 -> loop forever
-    for (int evt = 0; evt < N_events || N_events == -1 ; evt++) {
-        HitVec vec;
-        apply_generator(*gen, vec);
-        vec.reorder_by_qcore();
-        writer.write_hitvec(vec);
+    // Check
+    if (check) {
+        JSONReader reader(std::cin);
+        JSONFileType type;
+        if (!reader.read_filetype(type)) {
+            std::cerr << "Cannot read filetype " << type << std::endl;
+            return 1;
+        }
+
+        HitVec read_vec;
+        HitVec gen_vec;
+        int iteration = 0;
+        while (reader.read_hitvec(read_vec)) {
+            apply_generator(*gen, gen_vec);
+            if (gen_vec != read_vec) {
+                std::cerr << "Mismatch in iteration " << iteration << std::endl;
+                return 2;
+            }
+            iteration += 1;
+        }
+    }
+    // Generate
+    else {
+        JSONWriter writer(std::cout);
+        writer.write_filetype(FILETYPE_HITMAPS);
+        // N_events can be -1 -> loop forever
+        for (int evt = 0; evt < N_events || N_events == -1 ; evt++) {
+            HitVec vec;
+            apply_generator(*gen, vec);
+            vec.reorder_by_qcore();
+            writer.write_hitvec(vec);
+        }
     }
 
     return 0;
