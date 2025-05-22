@@ -13,20 +13,19 @@ using namespace itksw::itkpix::endec;
 using namespace itk::itkpix::endec; // interface
 
 size_t N = 1000;
-uint32_t seed = 42;
-double occ = 0.2;
 std::vector<HitMap> hit_maps;
 std::vector<HitMap> output;
 using EncodedStream = std::vector<uint64_t>;
 std::vector<EncodedStream> streams;
-
+uint32_t seed = 42;
+double occ = 0.2;
 Options opt;
 
 void generate() {
   // generate and encode events
-  FixedProbGenerator gen(occ, seed);
   std::cout << "Generate N = " << N << " events\n";
   auto start = std::chrono::high_resolution_clock::now();
+  FixedProbGenerator gen(seed, occ);
   for (int i = 0; i < N; ++i) {
     apply_generator(gen, hit_maps[i]);
     EncodedStream stream;
@@ -35,6 +34,8 @@ void generate() {
     encoder.initialize();
     encoder.encode(0xff, hit_maps[i]);
     encoder.finalize();
+    // add additional word to stream
+    // stream.push_back(0);
     streams.emplace_back(stream);
   }
   auto end = std::chrono::high_resolution_clock::now();
@@ -57,6 +58,7 @@ void decode() {
   std::cout << "Decode time: " << duration.count() << " ms\n";
   double n_bits = 0;
   for (int i = 0; i < N; ++i) {
+    //std::cout << streams[i].size() << "\n";
     n_bits += static_cast<double>(streams[i].size()) * 64;
   }
   std::cout << "Number of bits: " << n_bits << std::endl;
@@ -68,6 +70,14 @@ bool validate() {
   auto start = std::chrono::high_resolution_clock::now();
   bool success = true;
   for (int i = 0; i < N; ++i) {
+    // for (int col = 0; col < ItkChip::nCol; col ++) {
+    //   for (int row = 0; row < ItkChip::nRow; row ++) {
+    //     if (output[i](col, row) != hit_maps[i](col, row)) {
+    //       std::cout << "Failing pixel (" << col << "," << row << "), exp="
+    //         << hit_maps[i](col, row) << " got=" << output[i](col, row) << std::endl;
+    //     }
+    //   }
+    // }
     if (output[i] != hit_maps[i]) {
       // save_hitmap_calls(hit_maps[i], "failed.txt");
       std::cout << "Validation failed for hit map #" << i << "\n";
@@ -94,7 +104,7 @@ int main(int argc, char *argv[]) {
   std::cout << "N : " << N <<"\n";
   std::cout << "occupancy : " << occ <<"\n";
   std::cout << "seed : " << seed << "\n";
-  hit_maps= std::vector<HitMap>(N);
+  hit_maps = std::vector<HitMap>(N);
   output = std::vector<HitMap>(N);
   generate();
   decode();
