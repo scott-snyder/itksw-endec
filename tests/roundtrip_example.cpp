@@ -12,10 +12,11 @@
 using namespace itksw::itkpix::endec;
 using namespace itk::itkpix::endec; // interface
 
-constexpr size_t N = 1000;
-FixedProbGenerator gen(42, 0.2);
-std::vector<HitMap> hit_maps(N);
-std::vector<HitMap> output(N);
+size_t N = 1000;
+uint32_t seed = 42;
+double occ = 0.2;
+std::vector<HitMap> hit_maps;
+std::vector<HitMap> output;
 using EncodedStream = std::vector<uint64_t>;
 std::vector<EncodedStream> streams;
 
@@ -23,6 +24,7 @@ Options opt;
 
 void generate() {
   // generate and encode events
+  FixedProbGenerator gen(occ, seed);
   std::cout << "Generate N = " << N << " events\n";
   auto start = std::chrono::high_resolution_clock::now();
   for (int i = 0; i < N; ++i) {
@@ -33,8 +35,6 @@ void generate() {
     encoder.initialize();
     encoder.encode(0xff, hit_maps[i]);
     encoder.finalize();
-    // add additional word to stream
-    // stream.push_back(0);
     streams.emplace_back(stream);
   }
   auto end = std::chrono::high_resolution_clock::now();
@@ -57,7 +57,6 @@ void decode() {
   std::cout << "Decode time: " << duration.count() << " ms\n";
   double n_bits = 0;
   for (int i = 0; i < N; ++i) {
-    //std::cout << streams[i].size() << "\n";
     n_bits += static_cast<double>(streams[i].size()) * 64;
   }
   std::cout << "Number of bits: " << n_bits << std::endl;
@@ -65,18 +64,10 @@ void decode() {
 }
 
 bool validate() {
-   std::cout << "Validate N = " << N << " events\n";
+  std::cout << "Validate N = " << N << " events\n";
   auto start = std::chrono::high_resolution_clock::now();
   bool success = true;
   for (int i = 0; i < N; ++i) {
-    // for (int col = 0; col < ItkChip::nCol; col ++) {
-    //   for (int row = 0; row < ItkChip::nRow; row ++) {
-    //     if (output[i](col, row) != hit_maps[i](col, row)) {
-    //       std::cout << "Failing pixel (" << col << "," << row << "), exp="
-    //         << hit_maps[i](col, row) << " got=" << output[i](col, row) << std::endl;
-    //     }
-    //   }
-    // }
     if (output[i] != hit_maps[i]) {
       // save_hitmap_calls(hit_maps[i], "failed.txt");
       std::cout << "Validation failed for hit map #" << i << "\n";
@@ -85,14 +76,28 @@ bool validate() {
     }
   }
   auto end = std::chrono::high_resolution_clock::now();
-  auto duration = end - start;
+  std::chrono::duration<double, std::milli> duration = end - start;
   std::cout << "Validation time: " << duration.count() << " ms\n";
   return success;
 }
 
-int main() {
- generate();
- decode();
- bool success = validate();
- return success ? 0 : 255;
+int main(int argc, char *argv[]) {
+  if (argc !=1 and argc < 4) {
+        std::cerr << "Usage: " << argv[0] << " <Events> <Occupancy> <Seed>\n";
+        return 1;
+  }
+  if(argc == 4) {
+    N = std::atoi(argv[1]);
+    occ = std::atof(argv[2]);
+    seed = std::atoi(argv[3]);
+  }
+  std::cout << "N : " << N <<"\n";
+  std::cout << "occupancy : " << occ <<"\n";
+  std::cout << "seed : " << seed << "\n";
+  hit_maps= std::vector<HitMap>(N);
+  output = std::vector<HitMap>(N);
+  generate();
+  decode();
+  bool success = validate();
+  return success ? 0 : 255;
 }
