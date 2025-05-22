@@ -26,10 +26,7 @@ struct ChipArray final {
         values = std::make_unique<ArrayType>(); // allocate the memory
     }
 
-    ChipArray(const ChipArray &other) {
-        values = std::make_unique<ArrayType>();
-        std::memcpy(values.get(), other.values.get(), sizeof(ArrayType));
-    }
+    ChipArray(const ChipArray &other) : values(std::make_unique<ArrayType>(*other.values)) {}
 
     // unique_ptr should handle move constructor well
     ChipArray(ChipArray &&other) noexcept = default;
@@ -41,26 +38,27 @@ struct ChipArray final {
 
     ChipArray& operator=(const ChipArray& other) {
         if (this != &other) {
-            *values = *(other.values);
+            auto newValues = std::make_unique<ArrayType>(*other.values);
+            values.swap(newValues);
         }
         return *this;
     }
 
     ChipArray& operator=(ChipArray&& other) noexcept = default;
 
-    const T& operator()(uint16_t col, uint16_t row) const {
+    inline const T& operator()(uint16_t col, uint16_t row) const {
         return (*values)[col][row];
     }
 
-    T& operator()(uint16_t col, uint16_t row) {
+    inline T& operator()(uint16_t col, uint16_t row) {
         return (*values)[col][row];
     }
 
-    bool operator==(const ChipArray& other) const {
+    inline bool operator==(const ChipArray& other) const {
         return *values == *(other.values);
     }
 
-    bool operator!=(const ChipArray& other) const {
+    inline bool operator!=(const ChipArray& other) const {
         return !(*this == other);
     }
 
