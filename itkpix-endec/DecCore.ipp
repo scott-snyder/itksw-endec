@@ -10,7 +10,7 @@
 namespace itksw::itkpix::endec {
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
-DecCore<TCallback>::DecCore(DataFormat fmt, TCallback& cb, TokenOutput* token_out)
+[[gnu::always_inline]] inline DecCore<TCallback>::DecCore(DataFormat fmt, TCallback& cb, TokenOutput* token_out)
     : fmt_(fmt), cb_(cb), dec_stream_(fmt.options, cb, nullptr, DecCBType::HIT, token_out) {
     // Check for unimplemented options
     // assert(fmt.includes_tag == true);
@@ -23,7 +23,7 @@ DecCore<TCallback>::DecCore(DataFormat fmt, TCallback& cb, TokenOutput* token_ou
 
 // "Legacy" constructor needed to fulfill interface implementation
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
-DecCore<TCallback>::DecCore
+[[gnu::always_inline]] inline DecCore<TCallback>::DecCore
     (Options opt
     , TCallback& cb
     , TokenOutput* token_out
@@ -40,26 +40,26 @@ DecCore<TCallback>::DecCore
 }
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
-void DecCore<TCallback>::initialize() {
+[[gnu::always_inline]] inline void DecCore<TCallback>::initialize() {
     buffer_.clear();
 }
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
-void DecCore<TCallback>::finalize() {
+[[gnu::always_inline]] inline void DecCore<TCallback>::finalize() {
     if (!buffer_.empty()) {
         decode_buffer();
     }
 }
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
-void DecCore<TCallback>::decode(uint64_t data) {
+[[gnu::always_inline]] inline void DecCore<TCallback>::decode(uint64_t data) {
     std::vector<uint64_t> vec{data};
     std::span<uint64_t> vec_span(vec.data(), vec.size());
     decode(vec_span);
 }
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
-void DecCore<TCallback>::decode(const std::span<const uint8_t> buff) {
+[[gnu::always_inline]] inline void DecCore<TCallback>::decode(const std::span<const uint8_t> buff) {
     // Just reshuffle for now, but it would be more efficient to
     // have a custom mapper for this case
     std::vector<uint64_t> frames;
@@ -95,7 +95,7 @@ void DecCore<TCallback>::decode(const std::span<const uint8_t> buff) {
 }
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
-void DecCore<TCallback>::decode(const std::span<const uint64_t> buff64) {
+[[gnu::always_inline]] inline void DecCore<TCallback>::decode(const std::span<const uint64_t> buff64) {
     size_t cur_idx = 0;
     const uint64_t* data = buff64.data();
     size_t data_size = buff64.size();
@@ -144,7 +144,7 @@ void DecCore<TCallback>::decode(const std::span<const uint64_t> buff64) {
 }
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
-std::optional<size_t> DecCore<TCallback>::find_eos
+[[gnu::always_inline]] inline std::optional<size_t> DecCore<TCallback>::find_eos
     (const uint64_t* buffer, size_t buffer_size, size_t start_index) const {
     switch (fmt_.chip_type) {
         case ChipType::RD53B:
@@ -157,12 +157,12 @@ std::optional<size_t> DecCore<TCallback>::find_eos
 }
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
-void DecCore<TCallback>::decode_buffer() {
+[[gnu::always_inline]] inline void DecCore<TCallback>::decode_buffer() {
     decode_stream(buffer_.data(), buffer_.size());
 }
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
-void DecCore<TCallback>::decode_stream(const uint64_t* buff, size_t size) {
+[[gnu::always_inline]] inline void DecCore<TCallback>::decode_stream(const uint64_t* buff, size_t size) {
     MemStreamProvider prov
         ( buff, size, static_cast<size_t>(64 - reserved_bits(fmt_.options)));
     dec_stream_.initialize();

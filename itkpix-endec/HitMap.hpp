@@ -6,6 +6,7 @@
 #include "itkpix-endec/ChipArray.hpp"
 #include "itkpix-endec/Hit.hpp"
 #include "itkpix-endec/QCoreHit.hpp"
+#include "itkpix-endec/utils.hpp"
 
 namespace itksw::itkpix::endec {
 
@@ -30,23 +31,53 @@ struct HitMap final {
   bool operator==(const HitMap &other) const = default;
   bool operator!=(const HitMap &other) const = default;
 
-  const uint16_t& operator()(uint16_t col, uint16_t row) const;
-  uint16_t& operator()(uint16_t col, uint16_t row);
+  inline const uint16_t& operator()(uint16_t col, uint16_t row) const { return tots(col, row); }
+  inline uint16_t& operator()(uint16_t col, uint16_t row) { return tots(col, row); }
 
   // Interface concept functions
-  void clear();
-  uint16_t get_hit(uint16_t col, uint16_t row) const;
-  void set_hit(uint16_t col, uint16_t row, uint16_t tot);
-  uint64_t get_qcore(uint16_t qcol, uint16_t qrow) const;
-  void set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot);
-  static uint32_t get_status(); // don't use, to be deleted...
+  inline void clear() { tots.fill_all(ZERO_TOT); }
+  inline uint16_t get_hit(uint16_t col, uint16_t row) const { return tots(col, row); }
+  inline void set_hit(uint16_t col, uint16_t row, uint16_t tot) { tots(col, row) = tot; }
+  inline uint64_t get_qcore(uint16_t qcol, uint16_t qrow) const {
+    auto qtot = 0;
+    for (int col_off = 0; col_off < 8; col_off++) {
+      for (int row_off = 0; row_off < 2; row_off++) {
+        int col;
+        int row;
+        std::tie(col, row) = qcore_to_global(qcol, qrow, col_off, row_off);
+        auto tot = get_hit(col, row);
+        qtot = qtot_set_hit(qtot, col_off, row_off, tot);
+      }
+    }
+    return qtot;
+  }
+  inline void set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
+    for (int col_off = 0; col_off < 8; col_off++) {
+      for (int row_off = 0; row_off < 2; row_off++) {
+        int col;
+        int row;
+        std::tie(col, row) = qcore_to_global(qcol, qrow, col_off, row_off);
+        auto tot = qtot_get_hit(qtot, col_off, row_off);
+        set_hit(col, row, tot);
+      }
+    }
+  }
+  static inline uint32_t get_status() { return 0; }  // don't use, to be deleted...
 
   // Others
-  void set_hit(Hit& hit);
-  void set_hit(Hit&& hit);
-
+  inline void set_hit(Hit& hit) { tots(hit.col, hit.row) = hit.tot; }
+  inline void set_hit(Hit&& hit) { tots(hit.col, hit.row) = hit.tot; }
   // Iterating
-  void iterate_hits(const std::function<void(Hit hit)>& fn) const;
+  inline void iterate_hits(const std::function<void(Hit hit)>& fn) const {
+    for (size_t col = 0; col < ItkChip::nCol; col++) {
+      for (size_t row = 0; row < ItkChip::nRow; row++) {
+        uint16_t tot = get_hit(col, row);
+        if (tot != ZERO_TOT) {
+          fn(Hit(col, row, tot));
+        }
+      }
+    }
+  }
 };
 
 // Helper functions

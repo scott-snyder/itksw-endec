@@ -12,19 +12,20 @@
 using namespace itksw::itkpix::endec;
 using namespace itk::itkpix::endec; // interface
 
-constexpr size_t N = 1000;
-FixedProbGenerator gen(42, 0.2);
-std::vector<HitMap> hit_maps(N);
-std::vector<HitMap> output(N);
+size_t N = 1000;
+std::vector<HitMap> hit_maps;
+std::vector<HitMap> output;
 using EncodedStream = std::vector<uint64_t>;
 std::vector<EncodedStream> streams;
-
+uint32_t seed = 42;
+double occ = 0.2;
 Options opt;
 
 void generate() {
   // generate and encode events
   std::cout << "Generate N = " << N << " events\n";
   auto start = std::chrono::high_resolution_clock::now();
+  FixedProbGenerator gen(seed, occ);
   for (int i = 0; i < N; ++i) {
     apply_generator(gen, hit_maps[i]);
     EncodedStream stream;
@@ -65,7 +66,7 @@ void decode() {
 }
 
 bool validate() {
-   std::cout << "Validate N = " << N << " events\n";
+  std::cout << "Validate N = " << N << " events\n";
   auto start = std::chrono::high_resolution_clock::now();
   bool success = true;
   for (int i = 0; i < N; ++i) {
@@ -85,14 +86,28 @@ bool validate() {
     }
   }
   auto end = std::chrono::high_resolution_clock::now();
-  auto duration = end - start;
+  std::chrono::duration<double, std::milli> duration = end - start;
   std::cout << "Validation time: " << duration.count() << " ms\n";
   return success;
 }
 
-int main() {
- generate();
- decode();
- bool success = validate();
- return success ? 0 : 255;
+int main(int argc, char *argv[]) {
+  if (argc !=1 and argc < 4) {
+        std::cerr << "Usage: " << argv[0] << " <Events> <Occupancy> <Seed>\n";
+        return 1;
+  }
+  if(argc == 4) {
+    N = std::atoi(argv[1]);
+    occ = std::atof(argv[2]);
+    seed = std::atoi(argv[3]);
+  }
+  std::cout << "N : " << N <<"\n";
+  std::cout << "occupancy : " << occ <<"\n";
+  std::cout << "seed : " << seed << "\n";
+  hit_maps = std::vector<HitMap>(N);
+  output = std::vector<HitMap>(N);
+  generate();
+  decode();
+  bool success = validate();
+  return success ? 0 : 255;
 }
