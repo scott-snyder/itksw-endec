@@ -54,12 +54,15 @@ else()
                 tests/test_encodeLUT.cpp
                 tests/test_MemStreamProvider.cpp
                 tests/test_codec.cpp)
+        add_executable(test_header_only tests/test_header_only.cpp)
 
         # Link the library to the executables along with Catch2
         target_link_libraries(test_all PRIVATE Catch2::Catch2WithMain itkpix_endec)
         target_link_libraries(roundtrip_example PRIVATE itkpix_endec)
+        # No link to header only
         target_include_directories(test_all PRIVATE ${CODEC_INCLUDE_DIR})
         target_include_directories(roundtrip_example PRIVATE ${CODEC_INCLUDE_DIR})
+        target_include_directories(test_header_only PRIVATE ${CODEC_INCLUDE_DIR})
 
         # Utilities
         set(ENDEC_UTILS

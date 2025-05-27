@@ -2,13 +2,12 @@
 
 #include <array>
 #include <cstdint>
-#include <memory>
+#include <tuple>
 
 namespace itksw::itkpix::endec {
+namespace detail {
+template <bool USE_LUT = true>
 class BinaryTreeLUT {
-private:
-  static constexpr bool USE_LUT = true;
-
  public:
   BinaryTreeLUT() = default;
 
@@ -44,13 +43,13 @@ private:
   using HitLutEntry = std::pair<uint8_t,uint8_t>;
   using HitLutRow = std::array<HitLutEntry, 16>;
   using HitLutType = std::array<HitLutRow, 1<<16>;
-  static inline constexpr std::array<uint8_t, 1<<16> create_hit_lut_length_() {
+  static inline constexpr auto create_hit_lut_length_() {
     std::array<uint8_t, 1<<16> result{};
     for(uint32_t i = 0; i < (1<<16); i++)
       result[i] = std::popcount(i);
     return result;
   }
-  static inline constexpr HitLutType create_hit_lut_() {
+  static inline constexpr auto create_hit_lut_() {
     HitLutType result{};
     for (uint32_t hitmap = 0; hitmap < (1 << 16); ++hitmap) {
       int index{};
@@ -62,8 +61,8 @@ private:
     return result;
   }
  public:
-  static const HitLutType hit_lut;
-  static const std::array<uint8_t, (1<<16)> hit_lut_length;
+  static inline HitLutType hit_lut {create_hit_lut_()};
+  static inline std::array<uint8_t, (1<<16)> hit_lut_length{create_hit_lut_length_()};
  private:
   using LUT1_entry = std::tuple<uint16_t, uint8_t, uint8_t>;
   using LUT2_entry = std::tuple<uint8_t, uint8_t>;
@@ -71,7 +70,7 @@ private:
   using LUT2_type = std::conditional_t<USE_LUT, std::array<LUT2_entry, 1 << (30 - LUT_LEN)>, void *>;
   using LUT_ENCODE_type = std::conditional_t<USE_LUT, std::array<uint64_t, (1 << 16)>, void *>;
 
-  static inline constexpr LUT1_type create_lut_top_() {
+  static inline constexpr auto create_lut_top_() {
     LUT1_type lut;
     for (uint32_t i = 0; i < (1 << LUT_LEN); i++) {
       uint32_t decoded{};
@@ -89,9 +88,9 @@ private:
   };
 
  public:
-  static const LUT1_type lut_top;
+  static inline LUT1_type lut_top{create_lut_top_()};
  private:
-  static inline constexpr LUT2_type create_lut_bottom_() {
+  static inline constexpr auto create_lut_bottom_() {
     LUT2_type lut;
     for (uint32_t i = 0; i < 1 << (30 - LUT_LEN); i++) {
       uint32_t decoded{};
@@ -101,9 +100,9 @@ private:
     return lut;
   }
  public:
-  static const LUT2_type lut_bottom;
+  static inline LUT2_type lut_bottom{create_lut_bottom_()};
  private:
-  static inline constexpr LUT_ENCODE_type create_lut_encode_() {
+  static inline constexpr auto create_lut_encode_() {
     LUT_ENCODE_type lut;
     lut[0] = 0;
     for (uint32_t i = 1; i < 1 << 16; i++) {
@@ -114,7 +113,7 @@ private:
     return lut;
   }
 
-  static const LUT_ENCODE_type lut_encode;
+  static inline LUT_ENCODE_type lut_encode{create_lut_encode_()};
 
   static inline constexpr uint32_t encode_(uint32_t decoded, uint32_t &encoded) {
     uint32_t b[8];
@@ -275,4 +274,7 @@ private:
     return decode_impl_<false>(encoded, decoded);
   }
 };
+}  // namespace detail
+using BinaryTreeLUT = detail::BinaryTreeLUT<true>;
+using BinaryTreeNoLUT = detail::BinaryTreeLUT<false>;
 }  // namespace itkpix::codec
