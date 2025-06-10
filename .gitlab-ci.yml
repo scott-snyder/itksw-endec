@@ -1,11 +1,19 @@
 image: gitlab-registry.cern.ch/linuxsupport/alma9-base
 
+before_script:
+  - dnf update -y
+  - dnf install -y cmake make gcc-toolset-13 git
+
 test:
-  before_script:
-    - yum update -y
-    - yum install -y cmake make gcc-toolset-13 git
   script:
     - scl enable gcc-toolset-13 'cmake -B build -S . && cmake --build build/'
+    - ./build/test_all
+    - ./build/roundtrip_example
+    - ./build/gen_hits 100 fixed_occ 10 | ./build/encode_file -f RD53C,eos,id --id 0 | ./build/decode_file | ./build/gen_hits --check fixed_occ 10
+
+test-release:
+  script:
+    - scl enable gcc-toolset-13 'cmake -DCMAKE_BUILD_TYPE=Release -B build -S . && cmake --build build/'
     - ./build/test_all
     - ./build/roundtrip_example
     - ./build/gen_hits 100 fixed_occ 10 | ./build/encode_file -f RD53C,eos,id --id 0 | ./build/decode_file | ./build/gen_hits --check fixed_occ 10

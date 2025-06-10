@@ -151,9 +151,8 @@ template <itk::itkpix::endec::concepts::EventCallback TCallback>
             return find_eos_rd53b(buffer, buffer_size, start_index);
         case ChipType::RD53C:
             return find_eos_rd53c(buffer, buffer_size, start_index);
-        default:
-            assert(false); // unimplemented chip type
     }
+    return {}; // should never be reached
 }
 
 template <itk::itkpix::endec::concepts::EventCallback TCallback>
