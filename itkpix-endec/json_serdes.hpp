@@ -81,6 +81,10 @@ static const std::string FILETYPE_CHIP_FRAMES = "ChipFrames";
 static const std::string FILETYPE_CHIP_EVENTS = "ChipEvents";
 using JSONFileType = std::string; // File type described by string, not e.g. enum
 
+// For the JSONReader/JSONWriter
+template <typename T>
+struct always_false : std::false_type {};
+
 // Manages writing to a JSON lines stream
 // Originally these were static functions,
 // but it's easier to do error handling like this
@@ -148,7 +152,7 @@ public:
         } else if constexpr (std::is_same_v<T, Event>) {
             write_event(value);
         } else {
-            static_assert(false, "Unsupported type for JSONWriter << operator");
+            static_assert(always_false<T>::value, "Unsupported type for JSONWriter << operator");
         }
         return *this;
     }
@@ -208,7 +212,7 @@ public:
         } else if constexpr (std::is_same_v<T, Event>) {
             bool_result = read_event(value);
         } else {
-            static_assert(false, "Unsupported type for JSONReader >> operator");
+            static_assert(always_false<T>::value, "Unsupported type for JSONReader >> operator");
         }
         if (!bool_result || int_result == 0) {
             errors_.emplace_back("stream (>>) read error");

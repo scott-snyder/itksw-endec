@@ -163,6 +163,13 @@ if (BUILD_UTILS AND BUILD_SERDES)
         set_source_files_properties(${util} utils/${util}.cpp PROPERTIES COMPILE_FLAGS "-std=c++23")
         target_link_libraries(${util} PRIVATE itkpix_serdes itkpix_endec CLI11::CLI11)
     endforeach ()
+    
+    install(TARGETS
+        encode_file
+        decode_file
+        create_format
+        hitmaps_to_events
+        gen_hits)
 endif ()
 
 include(CTest)
@@ -170,3 +177,5 @@ if(BUILD_TESTS)
     include(Catch)
     catch_discover_tests(test_all)
 endif()
+include(Catch)
+catch_discover_tests(test_all)
