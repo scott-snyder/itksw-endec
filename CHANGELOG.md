@@ -8,17 +8,17 @@ and this project adheres to
 
 ## [unreleased]
 
-## Added
+### Added
 
-- CHANGELOG and LICENSE file
+- Standard information files and license added.
 
-##  [1.0.1]  (2025-65-10)
+##  [v1.0.1] (2025-06-10)
 
 ### Fixed
 
-- Fix compilation for Release
+- Fix compilation for Release configuration
 
-## [1.0.0 (2025-06-10)]
+## [v1.0.0] (2025-06-10)
 
 ### Added 
 
@@ -27,6 +27,5 @@ and this project adheres to
 ---
 
 [unreleased]: https://gitlab.cern.ch/itksw/endec
-[1.0.1]: https://gitlab.cern.ch/itksw/endec/-/tags/1.0.1
-[1.0.0]: https://gitlab.cern.ch/itksw/endec/-/tags/1.0.0
-
+[v1.0.1]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.0.1
+[v1.0.0]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.0.0
