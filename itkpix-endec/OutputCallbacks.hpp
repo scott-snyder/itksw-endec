@@ -82,3 +82,4 @@ public:
 };
 
 }
+#include "OutputCallbacks.ipp"

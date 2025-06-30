@@ -1,5 +1,3 @@
-#include "itkpix-endec/ServiceFrame.hpp"
-
 #include <cassert>
 #include "itkpix-endec/utils.hpp"
 
@@ -14,7 +12,7 @@ static constexpr uint8_t KWORD_REGERROR = 0xcc;
 
 // Decode
 
-AuroraKWord decode_kword(uint8_t kword) {
+inline AuroraKWord decode_kword(uint8_t kword) {
   if (kword == KWORD_IDLE) {
     return AuroraKWord::Idle;
   }
@@ -38,7 +36,7 @@ AuroraKWord decode_kword(uint8_t kword) {
   }
 }
 
-IdleFrame decode_idle_frame(uint64_t frame) {
+inline IdleFrame decode_idle_frame(uint64_t frame) {
   bool cc = bit_extract<uint64_t>(frame, 55, 55) == 1;
   bool cb = bit_extract<uint64_t>(frame, 54, 54) == 1;
   bool nr = bit_extract<uint64_t>(frame, 53, 53) == 1;
@@ -51,7 +49,7 @@ IdleFrame decode_idle_frame(uint64_t frame) {
   };
 }
 
-RegisterFrame decode_register_frame(uint64_t frame) {
+inline RegisterFrame decode_register_frame(uint64_t frame) {
   AuroraKWord kword = decode_kword(bit_extract(frame, 63, 56));
   uint64_t id   = bit_extract(frame, 55, 54);
   assert(id >= 0 && id <= 3);
@@ -78,7 +76,7 @@ RegisterFrame decode_register_frame(uint64_t frame) {
   };
 }
 
-ServiceFrame decode_service_frame(uint64_t frame) {
+inline ServiceFrame decode_service_frame(uint64_t frame) {
   uint64_t kword = bit_extract(frame, 63, 56);
   AuroraKWord kword_dec = decode_kword(kword);
   switch (kword_dec) {
@@ -111,7 +109,7 @@ ServiceFrame decode_service_frame(uint64_t frame) {
 
 // Encode
 
-uint64_t encode_idle_frame(const IdleFrame& idle) {
+inline uint64_t encode_idle_frame(const IdleFrame& idle) {
   auto val = bit_set<uint64_t>(0UL, 63, 56, KWORD_IDLE);
   if (idle.clock_compensation) {
     val = bit_set<uint64_t>(val, 55, 55, 1);
@@ -128,7 +126,7 @@ uint64_t encode_idle_frame(const IdleFrame& idle) {
   return val;
 }
 
-uint64_t encode_register_frame(const RegisterFrame& reg) {
+inline uint64_t encode_register_frame(const RegisterFrame& reg) {
   uint64_t val = 0;
 
   // set k-word
@@ -160,7 +158,7 @@ uint64_t encode_register_frame(const RegisterFrame& reg) {
   return val;
 }
 
-uint64_t encode_service_frame(const ServiceFrame& frame) {
+inline uint64_t encode_service_frame(const ServiceFrame& frame) {
   switch (frame.type) {
     case ServiceFrameType::Unknown:
       return 0UL;

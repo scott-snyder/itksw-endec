@@ -49,7 +49,9 @@ struct ServiceFrame {
   std::variant<std::monostate, RegisterFrame, IdleFrame> frame;
 };
 
-ServiceFrame decode_service_frame(uint64_t frame);
-uint64_t encode_service_frame(const ServiceFrame& frame);
+inline ServiceFrame decode_service_frame(uint64_t frame);
+inline uint64_t encode_service_frame(const ServiceFrame& frame);
 
 }
+
+#include "ServiceFrame.ipp"

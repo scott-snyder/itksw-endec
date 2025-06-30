@@ -1,4 +1,3 @@
-#include "itkpix-endec/HitSum.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 #include "itkpix-endec/utils.hpp"
 
