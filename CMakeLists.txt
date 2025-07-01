@@ -2,8 +2,6 @@ cmake_minimum_required(VERSION 3.20)
 set(CMAKE_EXPORT_COMPILE_COMMANDS On)
 set(CMAKE_CXX_STANDARD 20)
 
-file(GLOB CODEC_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
-set(CODEC_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
 project(codec)
 include(FetchContent)
