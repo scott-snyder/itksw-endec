@@ -1,4 +1,3 @@
-#include "itkpix-endec/EventCallbacks.hpp"
 #include "itkpix-endec/print_utils.hpp"
 
 namespace itksw::itkpix::endec {
