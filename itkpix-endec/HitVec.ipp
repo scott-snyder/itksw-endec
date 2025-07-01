@@ -1,15 +1,10 @@
+#pragma once
 #include "itkpix-endec/HitVec.hpp"
-#include "itkpix-endec/interface/endec.hpp"
 
 #include <algorithm>
 
 namespace itksw::itkpix::endec {
 
-HitVec::HitVec(const HitMap& hmap) {
-    hmap.iterate_hits([&] (Hit hit) {
-        add_hit(hit);
-    });
-}
 
 HitVec::HitVec(std::vector<HitVec::hit_t>&& hits)
     : hits(std::move(hits)) {}
@@ -136,16 +131,12 @@ void HitVec::set_hit(Hit&& hit) {
 
 // Helper functions
 
-int count_hits(const HitVec& hitvec) {
+inline int count_hits(const HitVec& hitvec) {
     return hitvec.hits.size();
 }
 
-double occupancy(const HitVec& hitvec) {
+inline double occupancy(const HitVec& hitvec) {
     return hitvec.hits.size()/ItkChip::nPixels;
 }
-
-static_assert(itk::itkpix::endec::concepts::HitVec<HitVec, HitMap>);
-// HitVec also can be used as a HitMap
-static_assert(itk::itkpix::endec::concepts::HitMap<HitVec, HitVec, std::vector<QCoreHit>>);
 
 }

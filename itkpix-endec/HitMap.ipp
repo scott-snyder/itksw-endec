@@ -1,6 +1,5 @@
-#include "itkpix-endec/HitMap.hpp"
+#pragma once
 #include "itkpix-endec/interface/endec.hpp"
-#include "itkpix-endec/HitVec.hpp"
 #include "itkpix-endec/utils.hpp"
 
 
@@ -14,13 +13,6 @@ HitMap::HitMap() {
 
 HitMap::HitMap(const HitMap &other) {
     tots = ChipArray(other.tots);
-}
-
-HitMap::HitMap(const HitVec& hit_vec) {
-    clear();
-    for (auto hit : hit_vec.hits) {
-        set_hit(hit);
-    }
 }
 
 HitMap::HitMap(const std::vector<QCoreHit>& qcore_vec) {
@@ -46,7 +38,5 @@ double occupancy(const HitMap& hitmap) {
   return static_cast<double>(count_hits(hitmap)) / ItkChip::nPixels;
 }
 
-// Check if we properly implement the interface
-static_assert(itk::itkpix::endec::concepts::HitMap<HitMap, HitVec, std::vector<QCoreHit>>);
 
 }
