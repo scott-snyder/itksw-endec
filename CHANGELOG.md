@@ -6,11 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [unreleased]
+## [v1.0.2] (2025-06-30)
+
+### Fixed
+
+- Make encoding header-only
 
 ### Added
 
-- Standard information files and license added.
+- Standard information files and license
+- cmake exports
+- Optional builds for utils and serialization support
 
 ##  [v1.0.1] (2025-06-10)
 
@@ -26,6 +32,6 @@ and this project adheres to
 
 ---
 
-[unreleased]: https://gitlab.cern.ch/itksw/endec
+[v1.0.2]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.0.2
 [v1.0.1]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.0.1
 [v1.0.0]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.0.0
