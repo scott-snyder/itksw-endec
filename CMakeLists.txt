@@ -7,73 +7,168 @@ set(CODEC_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
 project(codec)
 include(FetchContent)
+include(CMakePackageConfigHelpers)
 
-FetchContent_Declare(
-        Catch2
-        GIT_REPOSITORY https://github.com/catchorg/Catch2.git
-        GIT_TAG v3.4.0
-)
+option(BUILD_TESTS "Build tests" ON)
+option(BUILD_UTILS "Build utils" ON)
+option(BUILD_SERDES "Build serdes" ON)
 
-FetchContent_MakeAvailable(Catch2)
-FetchContent_Declare(
-        glaze
-        GIT_REPOSITORY https://github.com/stephenberry/glaze.git
-        GIT_TAG main
-        GIT_SHALLOW TRUE
-)
-FetchContent_MakeAvailable(glaze)
-FetchContent_Declare(
-        cli11_proj
-        QUIET
-        GIT_REPOSITORY https://github.com/CLIUtils/CLI11.git
-        GIT_TAG v2.3.2
-)
-FetchContent_MakeAvailable(cli11_proj)
+if (BUILD_TESTS)
+    FetchContent_Declare(
+            Catch2
+            GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+            GIT_TAG v3.4.0
+    )
+    FetchContent_MakeAvailable(Catch2)
+endif ()
 
-# find_package(Catch2 3 REQUIRED)
+if (BUILD_SERDES)
+    FetchContent_Declare(
+            glaze
+            GIT_REPOSITORY https://github.com/stephenberry/glaze.git
+            GIT_TAG main
+            GIT_SHALLOW TRUE
+    )
+    FetchContent_MakeAvailable(glaze)
+endif()
 
-# add_compile_options(-std=c++20 -O3 -mavx2)
+if(BUILD_UTILS)
+    FetchContent_Declare(
+            cli11_proj
+            QUIET
+            GIT_REPOSITORY https://github.com/CLIUtils/CLI11.git
+            GIT_TAG v2.3.2
+    )
+    FetchContent_MakeAvailable(cli11_proj)
+endif ()
+
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/json_serdes.cpp PROPERTIES COMPILE_FLAGS "-std=c++23")
 add_compile_options(-std=c++20 -g -O3 -Werror)
 
 # Define the library part
-add_library(itkpix_endec ${CODEC_SOURCES})
-target_include_directories(itkpix_endec PRIVATE ${CODEC_INCLUDE_DIR})
-target_link_libraries(itkpix_endec PRIVATE glaze::glaze)
+add_library(itkpix_endec INTERFACE
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+        $<INSTALL_INTERFACE:include>
+)
+install(FILES
+        itkpix-endec/BinaryTree.hpp
+        itkpix-endec/Bitstream.hpp
+        itkpix-endec/ChipArray.hpp
+        itkpix-endec/DataFormat.hpp
+        itkpix-endec/DecCore.hpp
+        itkpix-endec/DecCore.ipp
+        itkpix-endec/DecStream.hpp
+        itkpix-endec/DecStream.ipp
+        itkpix-endec/DecStreamDefs.hpp
+        itkpix-endec/EncCore.hpp
+        itkpix-endec/EncCore.ipp
+        itkpix-endec/Encoder.hpp
+        itkpix-endec/Encoder.ipp
+        itkpix-endec/EncoderOptions.hpp
+        itkpix-endec/EncStream.hpp
+        itkpix-endec/EncStream.ipp
+        itkpix-endec/Event.hpp
+        itkpix-endec/EventCallbacks.hpp
+        itkpix-endec/EventCallbacks.ipp
+        itkpix-endec/Hit.hpp
+        itkpix-endec/HitMap.hpp
+        itkpix-endec/HitMap.ipp
+        itkpix-endec/HitMapGenerator.hpp
+        itkpix-endec/HitMapGenerator.ipp
+        itkpix-endec/HitMapView.hpp
+        itkpix-endec/HitSum.hpp
+        itkpix-endec/HitSum.ipp
+        itkpix-endec/HitVec.hpp
+        itkpix-endec/HitVec.ipp
+        itkpix-endec/ItkChip.hpp
+        itkpix-endec/MemStreamProvider.hpp
+        itkpix-endec/OutputCallbacks.hpp
+        itkpix-endec/OutputCallbacks.ipp
+        itkpix-endec/print_utils.hpp
+        itkpix-endec/print_utils.ipp
+        itkpix-endec/PrintTokenOutput.hpp
+        itkpix-endec/PrintTokenOutput.ipp
+        itkpix-endec/QCoreHit.hpp
+        itkpix-endec/QCoreHitInclusive.hpp
+        itkpix-endec/ServiceFrame.hpp
+        itkpix-endec/ServiceFrame.ipp
+        itkpix-endec/utils.hpp
+        DESTINATION include/itkpix-endec
+)
+include_directories(itkpix_endec .)
+install(
+        TARGETS itkpix_endec
+        EXPORT itkpix_endecTargets
+        INCLUDES DESTINATION include
+)
+write_basic_package_version_file(
+        "${CMAKE_CURRENT_BINARY_DIR}/itkpix_endecConfigVersion.cmake"
+        VERSION 1.0.0
+        COMPATIBILITY AnyNewerVersion
+)
 
-add_executable(roundtrip_example tests/roundtrip_example.cpp)
-add_executable(test_all
-        tests/test_DataFmt.cpp
-        tests/test_json.cpp
-        tests/test_encodeLUT.cpp
-        tests/test_MemStreamProvider.cpp
-        tests/test_codec.cpp)
-add_executable(test_header_only tests/test_header_only.cpp)
+install(
+        EXPORT itkpix_endecTargets
+        FILE itkpix_endecTargets.cmake
+        NAMESPACE itkpix::
+        DESTINATION lib/cmake/itkpix_endec
+)
 
-# Link the library to the executables along with Catch2
-target_link_libraries(test_all PRIVATE Catch2::Catch2WithMain itkpix_endec)
-target_link_libraries(roundtrip_example PRIVATE itkpix_endec)
-# No link to header only
-target_include_directories(test_all PRIVATE ${CODEC_INCLUDE_DIR})
-target_include_directories(roundtrip_example PRIVATE ${CODEC_INCLUDE_DIR})
-target_include_directories(test_header_only PRIVATE ${CODEC_INCLUDE_DIR})
+install(
+        FILES
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/itkpix_endecConfig.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/itkpix_endecConfigVersion.cmake"
+        DESTINATION lib/cmake/itkpix_endec
+)
+
+if (BUILD_SERDES)
+    add_library(itkpix_serdes SHARED
+            src/json_serdes.cpp
+            itkpix-endec/JSONEventCallback.hpp
+            itkpix-endec/json_serdes.hpp)
+    target_link_libraries(itkpix_serdes PRIVATE glaze::glaze PUBLIC itkpix_endec)
+endif ()
+
+if (BUILD_TESTS)
+    add_executable(roundtrip_example tests/roundtrip_example.cpp)
+    set(TEST_SOURCES
+            tests/test_DataFmt.cpp
+            tests/test_encodeLUT.cpp
+            tests/test_MemStreamProvider.cpp
+            tests/test_codec.cpp
+    )
+    if(BUILD_SERDES)
+        list(APPEND TEST_SOURCES tests/test_json.cpp)
+    endif()
+    add_executable(test_all ${TEST_SOURCES})
+    add_executable(test_header_only tests/test_header_only.cpp)
+    # Link the library to the executables along with Catch2
+    target_link_libraries(test_all PRIVATE Catch2::Catch2WithMain)
+    if(BUILD_SERDES)
+        target_link_libraries(test_all PRIVATE itkpix_endec itkpix_serdes)
+    endif()
+    target_link_libraries(roundtrip_example PRIVATE itkpix_endec)
+    target_link_libraries(test_header_only itkpix_endec)
+endif ()
 
 # Utilities
-set(ENDEC_UTILS
-        encode_file
-        decode_file
-        create_format
-        hitmaps_to_events
-        gen_hits
-)
-foreach (util ${ENDEC_UTILS})
-    add_executable(${util} utils/${util}.cpp)
-    set_source_files_properties(${util} utils/${util}.cpp PROPERTIES COMPILE_FLAGS "-std=c++23")
-    target_link_libraries(${util} PRIVATE itkpix_endec CLI11::CLI11)
-    target_include_directories(${util} PRIVATE ${CODEC_INCLUDE_DIR})
-endforeach ()
+if (BUILD_UTILS AND BUILD_SERDES)
+    set(ENDEC_UTILS
+            encode_file
+            decode_file
+            create_format
+            hitmaps_to_events
+            gen_hits
+    )
+    foreach (util ${ENDEC_UTILS})
+        add_executable(${util} utils/${util}.cpp)
+        set_source_files_properties(${util} utils/${util}.cpp PROPERTIES COMPILE_FLAGS "-std=c++23")
+        target_link_libraries(${util} PRIVATE itkpix_serdes itkpix_endec CLI11::CLI11)
+    endforeach ()
+endif ()
 
-include_directories(.)
 include(CTest)
-include(Catch)
-catch_discover_tests(test_all)
+if(BUILD_TESTS)
+    include(Catch)
+    catch_discover_tests(test_all)
+endif()
