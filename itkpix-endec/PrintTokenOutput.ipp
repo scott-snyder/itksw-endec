@@ -1,12 +1,12 @@
-#include "itkpix-endec/PrintTokenOutput.hpp"
+#pragma once
 #include "itkpix-endec/print_utils.hpp"
 #include "itkpix-endec/BinaryTree.hpp"
 
 namespace itksw::itkpix::endec {
 
-static print<true> printer;
+static inline print<true> printer;
 
-void PrintTokenOutput::token_out(uint64_t val, size_t N, TokenType tt) {
+inline void PrintTokenOutput::token_out(uint64_t val, size_t N, TokenType tt) {
     uint32_t hitmap_decoded;
     uint32_t hitmap_encoded; // declare for later
     switch (tt) {
@@ -36,3 +36,4 @@ void PrintTokenOutput::token_out(uint64_t val, size_t N, TokenType tt) {
     }
 }
 }
+#include "PrintTokenOutput.ipp"

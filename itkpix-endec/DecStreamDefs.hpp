@@ -64,8 +64,8 @@ enum class TokenType {
 
 class TokenOutput {
   public:
-    virtual ~TokenOutput() = default;
-    virtual void token_out(uint64_t val, size_t N, TokenType tt) = 0;
+    inline virtual ~TokenOutput() = default;
+    inline virtual void token_out(uint64_t val, size_t N, TokenType tt) = 0;
 };
 
 }

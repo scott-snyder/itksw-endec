@@ -111,9 +111,11 @@ private:
   bool show_prefix_;
 };
   
-std::string options_to_string(const itk::itkpix::endec::Options& opt);
-std::string out_error_to_string(const itk::itkpix::endec::OutputError& err);
-std::string evt_error_to_string(const itk::itkpix::endec::EventError& evt);
-std::string dec_state_to_string(const DecState& state);
+inline std::string options_to_string(const itk::itkpix::endec::Options& opt);
+inline std::string out_error_to_string(const itk::itkpix::endec::OutputError& err);
+inline std::string evt_error_to_string(const itk::itkpix::endec::EventError& evt);
+inline std::string dec_state_to_string(const DecState& state);
 
 }
+
+#include "print_utils.ipp"

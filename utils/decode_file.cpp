@@ -4,7 +4,7 @@
 #include <iostream>
 
 #include "itkpix-endec/DecCore.hpp"
-#include "itkpix-endec/EventCallbacks.hpp"
+#include "itkpix-endec/JSONEventCallback.hpp"
 #include "itkpix-endec/PrintTokenOutput.hpp"
 #include "itkpix-endec/json_serdes.hpp"
 #include "itkpix-endec/ServiceFrame.hpp"

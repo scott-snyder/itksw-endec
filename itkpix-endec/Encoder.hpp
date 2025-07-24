@@ -36,3 +36,4 @@ private:
 }; // Encoder
 
 }
+#include "Encoder.ipp"

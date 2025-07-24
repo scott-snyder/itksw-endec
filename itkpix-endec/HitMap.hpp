@@ -10,26 +10,29 @@
 
 namespace itksw::itkpix::endec {
 
-// need to declare because of circular dependency HitMap <=> HitVec
-struct HitVec; 
 
 struct HitMap final {
   ChipArray<uint16_t> tots;
 
   // Constructors
-  HitMap();
-  HitMap(const HitMap &other);
-  HitMap(HitMap &&other) noexcept = default;
-  explicit HitMap(const HitVec& hit_vec);
-  explicit HitMap(const std::vector<QCoreHit>& qcore_vec);
+  inline HitMap();
+  inline HitMap(const HitMap &other);
+  inline HitMap(HitMap &&other) noexcept = default;
+  template<typename Vec> explicit inline HitMap(const Vec& hit_vec) {
+    clear();
+    for (auto hit : hit_vec.hits) {
+        set_hit(hit);
+    }
+  }
+  explicit inline HitMap(const std::vector<QCoreHit>& qcore_vec);
   // Destructor
-  ~HitMap() = default;
+  inline ~HitMap() = default;
 
   // Standard operators
-  HitMap& operator=(const HitMap &other) = default;
-  HitMap& operator=(HitMap &&other) noexcept = default;
-  bool operator==(const HitMap &other) const = default;
-  bool operator!=(const HitMap &other) const = default;
+  inline HitMap& operator=(const HitMap &other) = default;
+  inline HitMap& operator=(HitMap &&other) noexcept = default;
+  inline bool operator==(const HitMap &other) const = default;
+  inline bool operator!=(const HitMap &other) const = default;
 
   inline const uint16_t& operator()(uint16_t col, uint16_t row) const { return tots(col, row); }
   inline uint16_t& operator()(uint16_t col, uint16_t row) { return tots(col, row); }
@@ -83,7 +86,9 @@ struct HitMap final {
 // Helper functions
 
 // Overloaded in HitVec
-int count_hits(const HitMap& hitmap);
-double occupancy(const HitMap& hitmap);
+inline int count_hits(const HitMap& hitmap);
+inline double occupancy(const HitMap& hitmap);
 
 }
+
+#include "HitMap.ipp"

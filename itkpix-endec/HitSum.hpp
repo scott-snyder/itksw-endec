@@ -5,7 +5,7 @@
 
 namespace itksw::itkpix::endec {
 
-struct HitSum final {
+inline struct HitSum final {
   using sum_t = int;
   
   // Constructors
@@ -35,3 +35,5 @@ struct HitSum final {
 };
 
 }
+
+#include "HitSum.ipp"

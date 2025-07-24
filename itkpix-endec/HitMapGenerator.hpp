@@ -1,5 +1,6 @@
 #pragma once
 
+#include "itkpix-endec/HitMap.hpp"
 #include "itkpix-endec/HitMapView.hpp"
 #include "itkpix-endec/utils.hpp"
 
@@ -49,3 +50,4 @@ private:
 };
 
 }
+#include "HitMapGenerator.ipp"

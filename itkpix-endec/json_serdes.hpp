@@ -1,6 +1,7 @@
 #pragma once
 
 #include "itkpix-endec/HitVec.hpp"
+#include "itkpix-endec/HitMap.hpp"
 #include "itkpix-endec/Event.hpp"
 #include "itkpix-endec/ServiceFrame.hpp"
 #include "itkpix-endec/DataFormat.hpp"

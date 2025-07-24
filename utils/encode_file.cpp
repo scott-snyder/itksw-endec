@@ -2,6 +2,7 @@
 
 #include "itkpix-endec/EncoderOptions.hpp"
 #include "itkpix-endec/OutputCallbacks.hpp"
+#include "itkpix-endec/JSONEventCallback.hpp"
 #include "itkpix-endec/EncCore.hpp"
 #include "itkpix-endec/interface/endec.hpp"
 #include "itkpix-endec/json_serdes.hpp"
