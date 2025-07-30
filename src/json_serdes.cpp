@@ -7,8 +7,17 @@ namespace itksw::itkpix::endec {
 
 const int DATAFORMAT_VERSION = 1;
 
+/**
+ * @brief The values stored on top of an endec JSON lines file
+ */
 struct DataHeader {
+    /**
+     * @brief Serializer/format version
+     */
     int version;
+    /**
+     * @brief The type of the data that is being stored
+     */
     JSONFileType type;
 };
 
