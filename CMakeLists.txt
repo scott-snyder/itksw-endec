@@ -101,7 +101,7 @@ install(
 )
 write_basic_package_version_file(
         "${CMAKE_CURRENT_BINARY_DIR}/itkpix_endecConfigVersion.cmake"
-        VERSION 1.0.0
+        VERSION 1.1.0
         COMPATIBILITY AnyNewerVersion
 )
 
@@ -125,6 +125,7 @@ if (BUILD_SERDES)
             itkpix-endec/JSONEventCallback.hpp
             itkpix-endec/json_serdes.hpp)
     target_link_libraries(itkpix_serdes PRIVATE glaze::glaze PUBLIC itkpix_endec)
+    install(TARGETS itkpix_serdes)
 endif ()
 
 if (BUILD_TESTS)
@@ -177,5 +178,3 @@ if(BUILD_TESTS)
     include(Catch)
     catch_discover_tests(test_all)
 endif()
-include(Catch)
-catch_discover_tests(test_all)
