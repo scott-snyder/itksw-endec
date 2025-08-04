@@ -7,6 +7,10 @@
 
 namespace itksw::itkpix::endec {
     // Like QCoreHit, but can also hold 0xf ToT as hit
+
+    /**
+     * @brief Stores the 16 ToT values of a quarter core of the ITkPix, allowing for 0xf ToT as hit.
+     */
     struct QCoreHitInclusive {
         inline QCoreHitInclusive()
             : qcol(-1), qrow(-1), qtot(QCORE_ZERO_TOT), hitmap(0) {}

@@ -14,6 +14,11 @@
 
 namespace itksw::itkpix::endec {
 
+/**
+ * @brief Interface for HitMap implementations
+ *
+ * This interface allows for run-time polymorphism on types implementing the HitMap concept.
+ */
 class HitMapInterface {
 public:
   virtual ~HitMapInterface() = default;
@@ -22,7 +27,13 @@ public:
   virtual uint16_t get_hit(uint16_t col, uint16_t row) = 0;
 };
 
-// Adapter needed within the HitMapView, the actual wrapper
+/**
+ * @brief Adapter for HitMap implementations
+ *
+ * Adapter needed within the HitMapView, the actual wrapper
+ *
+ * @tparam T The type of the HitMap implementation
+ */
 template <typename T>
 requires itk::itkpix::endec::concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
 class HitMapAdapter : public HitMapInterface {
@@ -39,6 +50,11 @@ private:
   T& ref_;
 };
 
+/**
+ * @brief A view of a HitMap, allowing for run-time polymorphism on HitMap implementations
+ *
+ * This class allows for using either a HitVec or a HitMap (2D) as the underlying representation of a HitMap.
+ */
 class HitMapView {
 public:
   template <typename T>

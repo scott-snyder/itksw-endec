@@ -8,13 +8,35 @@
 
 namespace itksw::itkpix::endec {
 
+/**
+ * @brief The read position inside a bitstream split into multiple words.
+ */
 struct MemStreamState {
+    /**
+     * @brief The index of the current word in the stream.
+     */
     size_t index;
-    size_t bit; // counting from lsb, so 0 => we are out of bits
+    /**
+     * @brief The current bit position in the word.
+     * 
+     * It is counted from the least significant bit (LSB),
+    * so 0 marks the end of the word, 1 is the last bit, 2 the second last bit, etc.
+     */
+    size_t bit;
 };
 
+/**
+ * @brief An input to DecStream that reads the variable-length bit tokens from a memory buffer.
+ */
 class MemStreamProvider {
 public:
+    /**
+     * @brief Construct a new MemStreamProvider object
+     * 
+     * @param data The pointer to the data to read from
+     * @param data_size The size of the data buffer in bytes
+     * @param frame_size The number of bits in a frame excluding ID/NS/ES bits
+     */
     MemStreamProvider 
         ( const uint64_t* data
          , size_t data_size
@@ -28,6 +50,13 @@ public:
         assert(frame_size > 1 && frame_size <= 64);
     }
 
+    /**
+     * @brief Read N bits from the stream into out. Advances the read position.
+     * 
+     * @param N_bits The number of bits to read from the stream
+     * @param out The output buffer to read the bits into
+     * @return FetchResult The result of the fetch operation
+     */
     inline FetchResult fetch(size_t N_bits, uint64_t* out) {
         assert(N_bits <= 64);
         int N_bits_int = static_cast<int>(N_bits);
@@ -39,6 +68,14 @@ public:
         return res;
     }
 
+    /**
+     * @brief Read N bits from the stream into out without advancing the read position.
+     * 
+     * @param N_bits The number of bits to read from the stream
+     * @param out The output buffer to read the bits into
+     * @param pad Whether to pad the output with zeros if there are not enough bits
+     * @return true if the read was successful, false otherwise
+     */
     inline bool peek(size_t N_bits, uint64_t* out, bool pad=false) {
         assert(N_bits <= 64);
         int N_bits_int = static_cast<int>(N_bits);
@@ -60,6 +97,10 @@ public:
         }
     }
 
+    /**
+     * @brief Callback from the decoder to notify that the end of stream has been reached based on the internal state machine.
+     * @return std::optional<itk::itkpix::endec::EventError::error_t> The errors this callback has detected.
+     */
     inline std::optional<itk::itkpix::endec::EventError::error_t> reached_eos() {
         if (bit_extract(data_[state_.index], state_.bit, 0) != 0) {
             return itk::itkpix::endec::EventError::DATA_AFTER_EOS;
