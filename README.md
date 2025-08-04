@@ -3,6 +3,8 @@
 This is a library for encoding and decoding the ITkPixV1 and ITkPixV2 output data format.
 It also provides some command-line tools to deal with such data.
 
+[View Documentation](https://itksw-endec.docs.cern.ch/)
+
 ## Overview
 
 ### Core features
