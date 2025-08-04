@@ -57,7 +57,12 @@ Execute tests with
     ./build/test_all
     ./build/roundtrip_example
 
-The building of the tests, utilities and serialization is controlled via the CMake flags `BUILD_TESTS`, `BUILD_UTILS` and `BUILD_SERDES`.
+The inclusion of the tests, utilities and serialization is controlled via the CMake flags `BUILD_TESTS`, `BUILD_UTILS` and `BUILD_SERDES`.
+So one could do a minimal build with
+
+    cmake -B build -S . -DBUILD_TESTS=Off -DBUILD_UTILS=Off -DBUILD_SERDES=Off
+
+which may be desired because serdes, utils and tests depend on external libraries (Catch2, glaze and CLI11).
 
 ## clang-tidy
 
