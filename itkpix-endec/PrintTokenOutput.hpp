@@ -4,6 +4,9 @@
 
 namespace itksw::itkpix::endec {
 
+/**
+ * @brief Callback that prints the tokens of an ITkPix stream for debugging.
+ */
 class PrintTokenOutput : public TokenOutput {
 public:
     inline ~PrintTokenOutput() override = default;

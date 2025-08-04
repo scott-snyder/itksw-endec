@@ -6,6 +6,12 @@
 
 namespace itksw::itkpix::endec {
 namespace detail {
+
+/**
+ * @brief Class for encoding and decoding according to the binary tree hitmap compression implemented in RD53B/RD53C
+ * 
+ * @tparam USE_LUT Generate a lookup table at compile time
+ */
 template <bool USE_LUT = true>
 class BinaryTreeLUT {
  public:

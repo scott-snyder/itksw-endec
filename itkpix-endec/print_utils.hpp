@@ -9,6 +9,11 @@
 #include <iomanip>
 
 namespace itksw::itkpix::endec {
+  /**
+   * @brief A utility class for printing the different tokens of an ITkPix stream for debugging.
+   * 
+   * @tparam enable Whether debugging output is enabled.
+   */
   template <bool enable>
   struct print {
     void tag(uint64_t value) {
@@ -84,14 +89,28 @@ namespace itksw::itkpix::endec {
     const std::string ORANGE = "\033[38;5;214m";
   };  
 
-// To make it easier to write hex numbers C++ style (using <<)
+/**
+ * @brief Helper class to write hex numbers C++ style (using <<)
+ * 
+ * @tparam T The type of the value to be written
+ */
 template <typename T>
 class HexFmt {
 public:
   // Constructor allows optional width and prefix toggle
+  /**
+   * @brief Construct a new HexFmt object which will write the hex rep. of the given value
+   * 
+   * @param value The value to be written
+   * @param width The width to be padded to
+   * @param showPrefix Show the '0x' prefix
+   */
   explicit HexFmt(T value, int width = sizeof(T)*2, bool showPrefix = false)
       : value_(value), width_(width), show_prefix_(showPrefix) {}
 
+  /**
+   * @brief Writes the formatted value to a stream
+   */
   friend std::ostream& operator<<(std::ostream& os, const HexFmt& hf) {
     std::ios old_state(nullptr);
     old_state.copyfmt(os); // save current formatting

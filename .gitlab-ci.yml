@@ -17,3 +17,17 @@ test-release:
     - ./build/test_all
     - ./build/roundtrip_example
     - ./build/gen_hits 100 fixed_occ 10 | ./build/encode_file -f RD53C,eos,id --id 0 | ./build/decode_file | ./build/gen_hits --check fixed_occ 10
+
+pages:
+  image: alpine
+  before_script: echo "overriding before_script..."
+  script:
+  - apk update && apk add doxygen graphviz ttf-freefont
+  - doxygen
+  - mv docs/html/ public/
+  artifacts:
+    paths:
+    - public
+  only:
+  - issue/20_docs
+  - main
