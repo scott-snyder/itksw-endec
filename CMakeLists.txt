@@ -101,7 +101,7 @@ install(
 )
 write_basic_package_version_file(
         "${CMAKE_CURRENT_BINARY_DIR}/itkpix_endecConfigVersion.cmake"
-        VERSION 1.1.0
+        VERSION 1.1.1
         COMPATIBILITY AnyNewerVersion
 )
 
