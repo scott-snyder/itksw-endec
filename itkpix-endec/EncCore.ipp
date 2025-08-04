@@ -49,7 +49,7 @@ void EncCore<TOutputCallback>::finalize() {
 
 template<itk::itkpix::endec::concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::evt_init(uint8_t tag) {
-    enc_stream_.evt_init(tag);    
+    enc_stream_.evt_init(tag);
 }
 
 template<itk::itkpix::endec::concepts::OutputCallback TOutputCallback>

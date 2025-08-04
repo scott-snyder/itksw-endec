@@ -64,6 +64,11 @@ So one could do a minimal build with
 
 which may be desired because serdes, utils and tests depend on external libraries (Catch2, glaze and CLI11).
 
+## Building the documentation
+
+The code is documented in doxygen format.
+To build the documentation install doxygen and just run the `doxygen` command.
+
 ## clang-tidy
 
 You can run clang-tidy manually like so:
