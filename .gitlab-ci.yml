@@ -20,6 +20,7 @@ test-release:
 
 pages:
   image: alpine
+  before_script: echo "overriding before_script..."
   script:
   - apk update && apk add doxygen graphviz ttf-freefont
   - doxygen
