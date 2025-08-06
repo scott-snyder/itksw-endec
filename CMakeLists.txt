@@ -3,7 +3,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS On)
 set(CMAKE_CXX_STANDARD 20)
 
 
-project(codec)
+project(itksw-endec)
 include(FetchContent)
 include(CMakePackageConfigHelpers)
 
