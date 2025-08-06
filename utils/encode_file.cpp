@@ -35,8 +35,9 @@ int main(int argc, char** argv) {
     std::cerr << "Error: enable chip id is set to true, require chip id" << std::endl;
     return 2;
   }
-  else {
-    chip_id = 0; // should not be used
+  else if (chip_id < 0) {
+    // put it to a valid value, even though it is not expected to be used
+    chip_id = 0;
   }
 
   // Prepare options
