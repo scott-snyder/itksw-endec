@@ -113,8 +113,8 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
                 state_ = DecState::EOS;
             }
             else {
-                token_out(out, 6, TokenType::CCol);
                 cur_qcol_ --; // move to 0-based
+                token_out(cur_qcol_, 6, TokenType::CCol);
                 if (cur_qcol_ > MAX_QCOL) {
                     throw_error(EventError::QCOL_RANGE_ERROR);
                 }
