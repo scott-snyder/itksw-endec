@@ -9,6 +9,7 @@ and this project adheres to
 ## [unreleased]
 
 - Fix column debugging output in DecStream
+- Fix (non-zero) chip ID not being put into encoder output
 
 ## [v1.1.1] (2025-08-04)
 
