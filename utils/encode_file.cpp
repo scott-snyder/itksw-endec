@@ -58,10 +58,6 @@ int main(int argc, char** argv) {
   JSONFileHandle handle = std::move(maybe_handle.value());
   std::unique_ptr<JSONReader> reader = std::move(handle.reader);
 
-  if (handle.type == FILETYPE_HITMAPS) {
-    enc_opt.enable_tag = false;
-  }
-
   JSONOutputCallback cb(std::cout, std::cerr, format);
   EncCore core(opt, cb, enc_opt);
 
