@@ -43,7 +43,7 @@ public:
      * @param cb The output callback
      * @param enable_tag True for adding tag in the output (which is the case for ITkPix)
      */
-    EncStream(Options opt, OutputCallback& cb, bool enable_tag=true);
+    EncStream(Options opt, OutputCallback& cb);
 
     /**
      * @brief Initialize the encoder
@@ -107,7 +107,6 @@ private:
 
     Options opt_;
     OutputCallback& cb_;
-    bool enable_tag_; // custom setting to drop tag
 
     /**
      * @brief Memory for keeping track of the last processed QRow for each QCol,
