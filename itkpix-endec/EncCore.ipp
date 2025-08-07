@@ -140,21 +140,17 @@ void EncCore<TOutputCallback>::push_partial(uint64_t token, size_t bits) {
 template<itk::itkpix::endec::concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::flush_buffer() {
     // Build header
-    int header_size = 0;
     uint64_t header = 0;
-    if (opt_.en_eos) {
-        header_size += 1;
-        if (enc_opt_.chip_type == ChipType::RD53B) { // Use NS, not ES
-            header |= (ns_ ? 1UL : 0UL) << 63;
-        }
-        else {
-            header |= (es_ ? 1UL : 0UL) << 63;
-        }
+    if (enc_opt_.chip_type == ChipType::RD53B) { // Use NS, not ES
+        header |= (ns_ ? 1UL : 0UL) << 63;
+    }
+    else {
+        header |= (es_ ? 1UL : 0UL) << 63;
     }
     es_ = false;
     ns_ = false;
     if (opt_.en_chip_id) {
-        header |= enc_opt_.chip_id << (64 - 2 - header_size);
+        header |= (static_cast<uint64_t>(enc_opt_.chip_id) << 61);
     }
 
     cb_.out_data(header | buf_);
