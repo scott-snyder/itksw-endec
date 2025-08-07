@@ -48,12 +48,7 @@ int main(int argc, char** argv) {
   std::shared_ptr<JSONEventCallback> json_cb;
   JSONEventCallbackMode cb_mode;
   if (handle.type == FILETYPE_DATA_FRAMES) {
-    if (format.includes_tag) {
-      cb_mode = JSONEventCallbackMode::Events;
-    }
-    else {
-      cb_mode = JSONEventCallbackMode::Hitmaps;
-    }
+    cb_mode = JSONEventCallbackMode::Events;
   }
   else { // ChipEvents
     cb_mode = JSONEventCallbackMode::ChipEvents;

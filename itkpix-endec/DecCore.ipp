@@ -29,7 +29,7 @@ template <itk::itkpix::endec::concepts::EventCallback TCallback>
     , TokenOutput* token_out
     , ChipType chip_type
     )
-    : fmt_(DataFormat{.chip_type=chip_type, .options=opt, .includes_tag=true})
+    : fmt_(DataFormat{.chip_type=chip_type, .options=opt})
     , cb_(cb)
     , dec_stream_(opt, cb, nullptr, DecCBType::HIT, token_out) {
     assert(opt.en_l1id == false);

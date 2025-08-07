@@ -38,7 +38,6 @@ inline std::tuple<std::string, DataFormat> check_and_parse_data_format(std::stri
             else err = "Unknown option: " + token;
         }
     }
-    df.includes_tag = true;
     return {err, df};
 }
 

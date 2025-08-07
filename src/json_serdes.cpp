@@ -5,7 +5,7 @@
 
 namespace itksw::itkpix::endec {
 
-const int DATAFORMAT_VERSION = 1;
+const int DATAFORMAT_VERSION = 2;
 
 /**
  * @brief The values stored on top of an endec JSON lines file
