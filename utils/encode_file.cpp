@@ -43,7 +43,6 @@ int main(int argc, char** argv) {
   // Prepare options
   Options opt = format.options;
   EncoderOptions enc_opt {
-    .enable_tag = format.includes_tag,
     .chip_type = format.chip_type,
     .chip_id = static_cast<uint8_t>(chip_id)
   };
@@ -59,11 +58,6 @@ int main(int argc, char** argv) {
   JSONFileHandle handle = std::move(maybe_handle.value());
   std::unique_ptr<JSONReader> reader = std::move(handle.reader);
 
-  if (handle.type == FILETYPE_HITMAPS) {
-    enc_opt.enable_tag = false;
-    format.includes_tag = false;
-  }
-
   JSONOutputCallback cb(std::cout, std::cerr, format);
   EncCore core(opt, cb, enc_opt);
 
@@ -71,7 +65,7 @@ int main(int argc, char** argv) {
     HitVec vec;
     while (reader->read_hitvec(vec)) {
       core.initialize();
-      core.evt_init(0);
+      core.evt_init(0); // tag 0 in case we are reading hitmaps, which don't specify a tag
       vec.reorder_by_qcore(); // add_hit can't reverse in QROW
       for (auto& hit : vec.hits) {
         core.add_hit(hit.col, hit.row, hit.tot);

@@ -17,10 +17,6 @@ struct DataFormat {
      * @brief The hit data format options
      */
     itk::itkpix::endec::Options options;
-    /**
-     * @brief Is the tag (/the event header) included in the file? If false, only the hit data itself is included.
-     */
-    bool includes_tag = true;
 
     /**
      * @brief Check for equality

@@ -6,8 +6,8 @@ namespace itksw::itkpix::endec {
 
 template <itk::itkpix::endec::concepts::StreamCallback TStreamCallback>
 EncStream<TStreamCallback>::EncStream
-    (Options opt, TStreamCallback& cb, bool enable_tag)
-    : opt_(opt), cb_(cb), enable_tag_{enable_tag} {}
+    (Options opt, TStreamCallback& cb)
+    : opt_(opt), cb_(cb) {}
 
 // Interface methods
 

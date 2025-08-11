@@ -156,7 +156,7 @@ if (BUILD_UTILS AND BUILD_SERDES)
             encode_file
             decode_file
             create_format
-            hitmaps_to_events
+            events_to_hitmaps
             gen_hits
     )
     foreach (util ${ENDEC_UTILS})
@@ -165,12 +165,7 @@ if (BUILD_UTILS AND BUILD_SERDES)
         target_link_libraries(${util} PRIVATE itkpix_serdes itkpix_endec CLI11::CLI11)
     endforeach ()
     
-    install(TARGETS
-        encode_file
-        decode_file
-        create_format
-        hitmaps_to_events
-        gen_hits)
+    install(TARGETS ${ENDEC_UTILS})
 endif ()
 
 include(CTest)

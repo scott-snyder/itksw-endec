@@ -13,7 +13,7 @@ EncCore<TOutputCallback>::EncCore
     , EncoderOptions enc_opt )
     : opt_(opt), cb_(cb), enc_opt_{enc_opt}
     , reserved_bits_(reserved_bits(opt))
-    , enc_stream_(opt, *this, enc_opt.enable_tag)
+    , enc_stream_(opt, *this)
     {
     // Check for unimplemented options
     assert(opt.en_l1id == false);

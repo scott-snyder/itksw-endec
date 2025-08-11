@@ -11,10 +11,6 @@ namespace itksw::itkpix::endec {
    */
   struct EncoderOptions {
     /**
-     * @brief Enable writing the tag to the bit stream of an event
-     */
-    bool enable_tag = true;
-    /**
      * @brief Select the chip output format (RD53B vs. RD53C)
      */
     ChipType chip_type = ChipType::RD53C;

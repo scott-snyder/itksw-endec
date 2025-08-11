@@ -10,6 +10,7 @@ and this project adheres to
 
 - Fix column debugging output in DecStream
 - Fix (non-zero) chip ID not being put into encoder output
+- Remove enable_tag option from DataFormat and EncoderOptions, JSON file format version bumped to 2
 
 ## [v1.1.1] (2025-08-04)
 

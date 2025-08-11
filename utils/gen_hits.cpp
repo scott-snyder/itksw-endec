@@ -65,7 +65,11 @@ int main(int argc, char** argv) {
         JSONFileType type;
         if (!reader.read_filetype(type)) {
             std::cerr << "Cannot read filetype " << type << std::endl;
-            return 1;
+            return -1;
+        }
+        if (type != FILETYPE_HITMAPS) {
+            std::cerr << "Can only check against hitmaps, but got type " << type << std::endl;
+            return -1;
         }
 
         HitVec read_vec;
@@ -78,6 +82,10 @@ int main(int argc, char** argv) {
                 return 2;
             }
             iteration += 1;
+        }
+        if (reader.has_errors()) {
+            reader.print_errors(std::cerr, "reading hitmaps");
+            return -1;
         }
     }
     // Generate
