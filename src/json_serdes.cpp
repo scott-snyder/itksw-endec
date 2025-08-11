@@ -1,9 +1,9 @@
-#include "itkpix-endec/json_serdes.hpp"
-#include "itkpix-endec/glaze_meta.hpp"
+#include "pix/endec/json_serdes.hpp"
+#include "pix/endec/glaze_meta.hpp"
 
 #include <sstream>
 
-namespace itksw::itkpix::endec {
+namespace itksw::pix::endec {
 
 const int DATAFORMAT_VERSION = 2;
 

@@ -1,16 +1,16 @@
 #include <vector>
-#include "itkpix-endec/DecCore.hpp"
-#include "itkpix-endec/EventCallbacks.hpp"
-#include "itkpix-endec/Encoder.hpp"
-#include "itkpix-endec/Event.hpp"
-#include "itkpix-endec/HitMap.hpp"
-#include "itkpix-endec/utils.hpp"
+#include "pix/endec/DecCore.hpp"
+#include "pix/endec/EventCallbacks.hpp"
+#include "pix/endec/Encoder.hpp"
+#include "pix/endec/Event.hpp"
+#include "pix/endec/HitMap.hpp"
+#include "pix/endec/utils.hpp"
 #include "catch2/catch_test_macros.hpp"
 
 #include <iostream>
 
-using namespace itksw::itkpix::endec;
-using namespace itk::itkpix::endec; // interface
+using namespace itksw::pix::endec;
+using namespace itksw::pix::endec; // interface
 
 void print_hmap(HitMap& hmap) {
   std::cout << "HitMap[";

@@ -2,10 +2,10 @@
 #include <iostream>
 #include <cstdint>
 
-#include "itkpix-endec/HitMapGenerator.hpp"
-#include "itkpix-endec/json_serdes.hpp"
+#include "pix/endec/HitMapGenerator.hpp"
+#include "pix/endec/json_serdes.hpp"
 
-using namespace itksw::itkpix::endec;
+using namespace itksw::pix::endec;
 
 int main(int argc, char** argv) {
     CLI::App app{"Hit generation command line tool"};

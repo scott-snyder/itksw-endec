@@ -3,15 +3,15 @@
 #include <fstream>
 #include <iostream>
 
-#include "itkpix-endec/DecCore.hpp"
-#include "itkpix-endec/JSONEventCallback.hpp"
-#include "itkpix-endec/PrintTokenOutput.hpp"
-#include "itkpix-endec/json_serdes.hpp"
-#include "itkpix-endec/ServiceFrame.hpp"
-#include "itkpix-endec/interface/endec.hpp"
+#include "pix/endec/DecCore.hpp"
+#include "pix/endec/JSONEventCallback.hpp"
+#include "pix/endec/PrintTokenOutput.hpp"
+#include "pix/endec/json_serdes.hpp"
+#include "pix/endec/ServiceFrame.hpp"
+#include "pix/endec/intf/endec.hpp"
 
-using namespace itksw::itkpix::endec;
-using namespace itk::itkpix::endec;  // interface
+using namespace itksw::pix::endec;
+using namespace itksw::pix::endec;  // interface
 
 int main(int argc, char** argv) {
   // Read arguments

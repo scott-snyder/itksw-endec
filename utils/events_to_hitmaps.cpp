@@ -1,13 +1,13 @@
 #include <CLI/CLI.hpp>
 
-#include "itkpix-endec/json_serdes.hpp"
-#include "itkpix-endec/Event.hpp"
+#include "pix/endec/json_serdes.hpp"
+#include "pix/endec/Event.hpp"
 
 #include <iostream>
 #include <fstream>
 
-using namespace itksw::itkpix::endec;
-using namespace itk::itkpix::endec; // interface
+using namespace itksw::pix::endec;
+using namespace itksw::pix::endec; // interface
 
 int main(int argc, char** argv) {
   // Read arguments

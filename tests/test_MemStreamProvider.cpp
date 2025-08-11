@@ -1,11 +1,11 @@
 #define CATCH_CONFIG_MAIN
 
-#include "itkpix-endec/MemStreamProvider.hpp"
+#include "pix/endec/MemStreamProvider.hpp"
 
 #include "catch2/catch_test_macros.hpp"
 
-using namespace itksw::itkpix::endec;
-using namespace itk::itkpix::endec; // interface
+using namespace itksw::pix::endec;
+using namespace itksw::pix::endec; // interface
 
 TEST_CASE("MemStreamProvider_1", "[MemStreamProvider]") {
   std::vector<uint64_t> data = {

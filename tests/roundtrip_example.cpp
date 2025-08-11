@@ -1,16 +1,16 @@
 #include <chrono>
 
-#include "itkpix-endec/DecCore.hpp"
-#include "itkpix-endec/Encoder.hpp"
-#include "itkpix-endec/HitMapGenerator.hpp"
-#include "itkpix-endec/EventCallbacks.hpp"
-#include "itkpix-endec/EncoderOptions.hpp"
-#include "itkpix-endec/interface/endec.hpp"
+#include "pix/endec/DecCore.hpp"
+#include "pix/endec/Encoder.hpp"
+#include "pix/endec/HitMapGenerator.hpp"
+#include "pix/endec/EventCallbacks.hpp"
+#include "pix/endec/EncoderOptions.hpp"
+#include "pix/endec/intf/endec.hpp"
 
 #include <iostream>
 
-using namespace itksw::itkpix::endec;
-using namespace itk::itkpix::endec; // interface
+using namespace itksw::pix::endec;
+using namespace itksw::pix::endec; // interface
 
 size_t N = 1000;
 std::vector<HitMap> hit_maps;

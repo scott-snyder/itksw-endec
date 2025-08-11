@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CLI/CLI.hpp>
-#include "itkpix-endec/DataFormat.hpp"
+#include "pix/endec/DataFormat.hpp"
 
-namespace itksw::itkpix::endec {
+namespace itksw::pix::endec {
 
 inline std::tuple<std::string, DataFormat> check_and_parse_data_format(std::string& input) {
     DataFormat df;

@@ -1,18 +1,18 @@
 #include <CLI/CLI.hpp>
 
-#include "itkpix-endec/EncoderOptions.hpp"
-#include "itkpix-endec/OutputCallbacks.hpp"
-#include "itkpix-endec/JSONEventCallback.hpp"
-#include "itkpix-endec/EncCore.hpp"
-#include "itkpix-endec/interface/endec.hpp"
-#include "itkpix-endec/json_serdes.hpp"
+#include "pix/endec/EncoderOptions.hpp"
+#include "pix/endec/OutputCallbacks.hpp"
+#include "pix/endec/JSONEventCallback.hpp"
+#include "pix/endec/EncCore.hpp"
+#include "pix/endec/intf/endec.hpp"
+#include "pix/endec/json_serdes.hpp"
 #include "CLI_utils.hpp"
 
 #include <iostream>
 #include <fstream>
 
-using namespace itksw::itkpix::endec;
-using namespace itk::itkpix::endec; // interface
+using namespace itksw::pix::endec;
+using namespace itksw::pix::endec; // interface
 
 int main(int argc, char** argv) {
   // Read arguments
