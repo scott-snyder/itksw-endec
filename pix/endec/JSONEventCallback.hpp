@@ -30,7 +30,7 @@ enum class JSONEventCallbackMode {
  *
  * This callback can be used to write events in a JSON format, either as hitmaps or as full events.
  */
-class JSONEventCallback : public itksw::pix::endec::intf::EventCallback {
+class JSONEventCallback : public intf::EventCallback {
  public:
   /**
    * @brief Construct a new JSONEventCallback object
@@ -50,7 +50,7 @@ class JSONEventCallback : public itksw::pix::endec::intf::EventCallback {
   void add_hit(uint16_t col, uint16_t row, uint16_t tot) override;
   void add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) override;
   void add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) override;
-  uint8_t on_error(itksw::pix::endec::EventError error) override;
+  uint8_t on_error(intf::EventError error) override;
 
   /**
    * @brief Write a service frame to the JSON output.

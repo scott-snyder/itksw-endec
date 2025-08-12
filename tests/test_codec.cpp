@@ -10,7 +10,6 @@
 #include <iostream>
 
 using namespace itksw::pix::endec;
-using namespace itksw::pix::endec; // interface
 
 void print_hmap(HitMap& hmap) {
   std::cout << "HitMap[";
@@ -29,7 +28,7 @@ bool test_encode_decode(const std::vector<Hit> &event) {
   // print_hmap(hitmap);
   // std::cout << "Prev hits " << hitmap.hits() << std::endl;
   std::vector<uint64_t> stream;
-  Encoder encoder(Options{}, EncoderOptions{});
+  Encoder encoder(intf::Options{}, EncoderOptions{});
   encoder.set_stream(&stream);
   encoder.initialize();
   encoder.encode(0, event);
@@ -37,7 +36,7 @@ bool test_encode_decode(const std::vector<Hit> &event) {
   // stream.push_back(0); // TODO: Shouldn't be necessary
   HitMap result_hitmap;
   HitMapCallback cb(result_hitmap);
-  DecCore dec_core(Options{}, cb);
+  DecCore dec_core(intf::Options{}, cb);
   dec_core.initialize();
   dec_core.decode(stream);
   dec_core.finalize();

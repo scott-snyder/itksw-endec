@@ -1,12 +1,13 @@
 #pragma once
 
 #include "pix/endec/ItkChip.hpp"
-#include "pix/endec/intf/endec.hpp"
+#include "pix/endec/intf/options.hpp"
 
 #include <tuple>
 #include <cstdint>
 #include <cassert>
 #include <optional>
+#include <functional>
 
 namespace itksw::pix::endec {
 
@@ -88,7 +89,7 @@ inline T bit_set(T val, size_t from, size_t downto, T new_val_lsb) {
 
 // Chip format related functions
 
-inline int reserved_bits(itksw::pix::endec::Options& options) {
+inline int reserved_bits(intf::Options& options) {
   int reserved = 1; // ES/NS
   if (options.en_chip_id) {
       reserved += 2;
@@ -98,7 +99,7 @@ inline int reserved_bits(itksw::pix::endec::Options& options) {
 
 // Checks if the options are such that the ITkPix inserts a full
 // empty frame if less than 6 bits are left after EOS.
-inline bool is_filler_frame_en(itksw::pix::endec::Options& options) {
+inline bool is_filler_frame_en(intf::Options& options) {
   return options.en_eos;
 }
 

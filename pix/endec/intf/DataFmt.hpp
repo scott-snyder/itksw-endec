@@ -82,4 +82,4 @@ concept HitSum =
 
 }  // namespace intf
 
-}  // namespace itk::pix::endec
+}  // namespace itksw::pix::endec

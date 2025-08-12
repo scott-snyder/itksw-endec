@@ -1,15 +1,16 @@
 #include "pix/endec/DecCore.hpp"
 
 #include "pix/endec/ItkChip.hpp"
-#include "pix/endec/intf/endec.hpp"
+#include "pix/endec/intf/options.hpp"
+#include "pix/endec/intf/deccore.hpp"
+#include "pix/endec/intf/evtcallback.hpp"
 #include "pix/endec/DataFormat.hpp"
 
 #include <optional>
-#include <iostream>
 
 namespace itksw::pix::endec {
 
-template <itksw::pix::endec::concepts::EventCallback TCallback>
+template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline DecCore<TCallback>::DecCore(DataFormat fmt, TCallback& cb, TokenOutput* token_out)
     : fmt_(fmt), cb_(cb), dec_stream_(fmt.options, cb, nullptr, DecCBType::HIT, token_out) {
     // Check for unimplemented options
@@ -22,9 +23,9 @@ template <itksw::pix::endec::concepts::EventCallback TCallback>
 }
 
 // "Legacy" constructor needed to fulfill interface implementation
-template <itksw::pix::endec::concepts::EventCallback TCallback>
+template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline DecCore<TCallback>::DecCore
-    (Options opt
+    (intf::Options opt
     , TCallback& cb
     , TokenOutput* token_out
     , ChipType chip_type
@@ -39,26 +40,26 @@ template <itksw::pix::endec::concepts::EventCallback TCallback>
     assert(opt.raw_hitmap == false);
 }
 
-template <itksw::pix::endec::concepts::EventCallback TCallback>
+template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline void DecCore<TCallback>::initialize() {
     buffer_.clear();
 }
 
-template <itksw::pix::endec::concepts::EventCallback TCallback>
+template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline void DecCore<TCallback>::finalize() {
     if (!buffer_.empty()) {
         decode_buffer();
     }
 }
 
-template <itksw::pix::endec::concepts::EventCallback TCallback>
+template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline void DecCore<TCallback>::decode(uint64_t data) {
     std::vector<uint64_t> vec{data};
     std::span<uint64_t> vec_span(vec.data(), vec.size());
     decode(vec_span);
 }
 
-template <itksw::pix::endec::concepts::EventCallback TCallback>
+template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline void DecCore<TCallback>::decode(const std::span<const uint8_t> buff) {
     // Just reshuffle for now, but it would be more efficient to
     // have a custom mapper for this case
@@ -66,8 +67,8 @@ template <itksw::pix::endec::concepts::EventCallback TCallback>
     uint64_t current;
     // assert(buff.size()%8 == 0);
     if (buff.size()%8 != 0) {
-        cb_.on_error(itksw::pix::endec::EventError{
-            .code = itksw::pix::endec::EventError::TRUNCATED_STREAM,
+        cb_.on_error(intf::EventError{
+            .code = intf::EventError::TRUNCATED_STREAM,
             .qcol = 0,
             .qrow = 0
         });
@@ -94,7 +95,7 @@ template <itksw::pix::endec::concepts::EventCallback TCallback>
     decode(frames);
 }
 
-template <itksw::pix::endec::concepts::EventCallback TCallback>
+template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline void DecCore<TCallback>::decode(const std::span<const uint64_t> buff64) {
     size_t cur_idx = 0;
     const uint64_t* data = buff64.data();
@@ -143,7 +144,7 @@ template <itksw::pix::endec::concepts::EventCallback TCallback>
     }
 }
 
-template <itksw::pix::endec::concepts::EventCallback TCallback>
+template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline std::optional<size_t> DecCore<TCallback>::find_eos
     (const uint64_t* buffer, size_t buffer_size, size_t start_index) const {
     switch (fmt_.chip_type) {
@@ -155,12 +156,12 @@ template <itksw::pix::endec::concepts::EventCallback TCallback>
     return {}; // should never be reached
 }
 
-template <itksw::pix::endec::concepts::EventCallback TCallback>
+template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline void DecCore<TCallback>::decode_buffer() {
     decode_stream(buffer_.data(), buffer_.size());
 }
 
-template <itksw::pix::endec::concepts::EventCallback TCallback>
+template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline void DecCore<TCallback>::decode_stream(const uint64_t* buff, size_t size) {
     MemStreamProvider prov
         ( buff, size, static_cast<size_t>(64 - reserved_bits(fmt_.options)));
@@ -171,7 +172,6 @@ template <itksw::pix::endec::concepts::EventCallback TCallback>
     dec_stream_.finalize();
 }
 
-static_assert(itksw::pix::endec::concepts::DecCore
-    <DecCore<itksw::pix::endec::intf::EventCallback>>);
+static_assert(concepts::DecCore<DecCore<intf::EventCallback>>);
 
 }

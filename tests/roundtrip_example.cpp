@@ -5,12 +5,10 @@
 #include "pix/endec/HitMapGenerator.hpp"
 #include "pix/endec/EventCallbacks.hpp"
 #include "pix/endec/EncoderOptions.hpp"
-#include "pix/endec/intf/endec.hpp"
 
 #include <iostream>
 
 using namespace itksw::pix::endec;
-using namespace itksw::pix::endec; // interface
 
 size_t N = 1000;
 std::vector<HitMap> hit_maps;
@@ -19,7 +17,7 @@ using EncodedStream = std::vector<uint64_t>;
 std::vector<EncodedStream> streams;
 uint32_t seed = 42;
 double occ = 0.2;
-Options opt;
+intf::Options opt;
 
 void generate() {
   // generate and encode events

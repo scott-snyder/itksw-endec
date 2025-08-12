@@ -66,7 +66,7 @@ namespace concepts {
 
 template<typename T>
 concept EncCore =
-  std::constructible_from<T, Options, typename T::OutputCallback&> and // (opt, cb_out)
+  std::constructible_from<T, intf::Options, typename T::OutputCallback&> and // (opt, cb_out)
   std::destructible<T> and
   requires(T self) {
     { self.initialize() } -> std::same_as<void>;
@@ -101,18 +101,18 @@ namespace factory {
     /// @param opt - options for encoder
     /// @param cb_out - reference to output callback
     /// @result - pointer to EncCore
-    inline auto operator()(Options opt, intf::OutputCallback& cb_out) { return func(opt, cb_out); }
+    inline auto operator()(intf::Options opt, intf::OutputCallback& cb_out) { return func(opt, cb_out); }
   
     /// @brief Create EncCore maker.
     /// @tparam Implementation of EncCore ubterface.
     template<typename T>
     static inline EncCore make() {
       EncCore maker;
-      maker.func = [](Options opt, intf::OutputCallback& cb_out) -> auto { return new T(opt, cb_out); };
+      maker.func = [](intf::Options opt, intf::OutputCallback& cb_out) -> auto { return new T(opt, cb_out); };
       return maker;
     }
   
-    std::function<intf::EncCore* (Options opt, intf::OutputCallback& cb_out)> func;
+    std::function<intf::EncCore* (intf::Options opt, intf::OutputCallback& cb_out)> func;
   };
   
 } // factory
@@ -125,7 +125,7 @@ class EncCore : public intf::EncCore {
 public:
   using OutputCallback = T::OutputCallback;
 
-  EncCore(Options opt, OutputCallback& cb_out) : impl(opt, cb_out) {}
+  EncCore(intf::Options opt, OutputCallback& cb_out) : impl(opt, cb_out) {}
 
   void initialize() override { impl.initialize(); }
   void finalize() override { impl.finalize(); }
@@ -148,4 +148,4 @@ public:
 } // wrap
 
 
-} // itk::pix::encoder
+} // itksw::pix::encoder

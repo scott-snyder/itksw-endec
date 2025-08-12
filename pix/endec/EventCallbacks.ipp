@@ -5,11 +5,11 @@ namespace itksw::pix::endec {
 // MultiEventCallback
 
 MultiEventCallback::MultiEventCallback(
-    std::vector<std::shared_ptr<itksw::pix::endec::intf::EventCallback>> callbacks
+    std::vector<std::shared_ptr<intf::EventCallback>> callbacks
 ) : callbacks_(std::move(callbacks)) {}
 
 void MultiEventCallback::add_callback
-    (const std::shared_ptr<itksw::pix::endec::intf::EventCallback>& callback) {
+    (const std::shared_ptr<intf::EventCallback>& callback) {
     callbacks_.emplace_back(callback);
 }
 
@@ -49,7 +49,7 @@ void MultiEventCallback::add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
     }
 }
 
-uint8_t MultiEventCallback::on_error(itksw::pix::endec::EventError error) {
+uint8_t MultiEventCallback::on_error(intf::EventError error) {
     uint8_t result = 0;
     for (auto& callback : callbacks_) {
         result |= callback->on_error(error);
@@ -71,7 +71,7 @@ void HitMapCallback::add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_
 void HitMapCallback::add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
   assert(false);  // Unimplemented
 }
-uint8_t HitMapCallback::on_error(itksw::pix::endec::EventError error) {
+uint8_t HitMapCallback::on_error(intf::EventError error) {
   std::cout << "on_error(" << evt_error_to_string(error) << ")" << std::endl;
   assert(false); // Unimplemented
   return 0;
@@ -110,7 +110,7 @@ void PrintEventCallback::add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
         << ",qtot=" << HexFmt(qtot) << ")" << std::endl;
 }
 
-uint8_t PrintEventCallback::on_error(itksw::pix::endec::EventError error) {
+uint8_t PrintEventCallback::on_error(intf::EventError error) {
     std::cout << "on_error(" << evt_error_to_string(error) << ")" << std::endl;
     return 0;
 }

@@ -12,6 +12,8 @@
 
 namespace itksw::pix::endec {
 
+namespace intf {
+ 
 /**
  * @struct OutputError
  * @brief Callback on event decoding error.
@@ -34,6 +36,8 @@ struct OutputError {
 
 };
 
+}
+
 namespace concepts {
 
 template<typename T>
@@ -46,7 +50,7 @@ concept OutputCallback =
   requires(T self, uint64_t data) {
     { self.out_data(data) } -> std::same_as<void>;
   } and
-  requires(T self, OutputError error) {
+  requires(T self, intf::OutputError error) {
     { self.on_error(error) } -> std::same_as<uint8_t>;
   };
 
@@ -60,7 +64,7 @@ concept StreamCallback =
   requires(T self, uint64_t data, uint8_t num) {
     { self.stream_bits(data, num) } -> std::same_as<void>;
   } and
-  requires(T self, OutputError error) {
+  requires(T self, intf::OutputError error) {
     { self.on_error(error) } -> std::same_as<uint8_t>;
   };
 
@@ -107,4 +111,4 @@ public:
 static_assert(concepts::OutputCallback<intf::OutputCallback>);
 static_assert(concepts::StreamCallback<intf::StreamCallback>);
 
-} // itk::itkpix::encoder
+} // itksw::itkpix::endec

@@ -52,7 +52,7 @@ void JSONEventCallback::add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
   cur_hitmap_.set_qcore(qcol, qrow, qtot);
 }
 
-uint8_t JSONEventCallback::on_error(itksw::pix::endec::EventError error) {
+uint8_t JSONEventCallback::on_error(intf::EventError error) {
   err_stream_ << "JSONEventCallback: " << evt_error_to_string(error) << std::endl;
   return 0;
 }

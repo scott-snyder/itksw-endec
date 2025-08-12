@@ -9,9 +9,9 @@ static constexpr int MAX_QCOL = ItkChip::nCCol - 1; // (0-based), TODO review, t
 static constexpr int MAX_QROW = ItkChip::nQRow - 1; // (0-based)
 
 template <DecStreamProvider TStreamProvider,
-    itksw::pix::endec::concepts::EventCallback TCallback>
+    concepts::EventCallback TCallback>
 DecStream<TStreamProvider, TCallback>::DecStream
-    (Options opt, EventCallback& cb
+    (intf::Options opt, EventCallback& cb
     , TStreamProvider* source, DecCBType cb_behav
     , TokenOutput* token_out
     )
@@ -22,28 +22,28 @@ DecStream<TStreamProvider, TCallback>::DecStream
 }
 
 template <DecStreamProvider TStreamProvider,
-    itksw::pix::endec::concepts::EventCallback TCallback>
+    concepts::EventCallback TCallback>
 void DecStream<TStreamProvider, TCallback>::initialize() {
     started_evt_ = false;
     reset_state();
 }
 
 template <DecStreamProvider TStreamProvider,
-    itksw::pix::endec::concepts::EventCallback TCallback>
+    concepts::EventCallback TCallback>
 void DecStream<TStreamProvider, TCallback>::finalize() {
     if ((state_ == DecState::COL1 || state_ == DecState::COL2) && started_evt_) {
         cb_.evt_done();
         started_evt_ = false;
     }
     // if (state_ != DecState::EOS && state_ != DecState::TAG) {
-    //     throw_error(EventError::TRUNCATED_STREAM);
+    //     throw_error(intf::EventError::TRUNCATED_STREAM);
     // }
 }
 
 template <DecStreamProvider TStreamProvider,
-    itksw::pix::endec::concepts::EventCallback TCallback>
-inline void DecStream<TStreamProvider, TCallback>::throw_error(EventError::error_t code) {
-    EventError error{
+    concepts::EventCallback TCallback>
+inline void DecStream<TStreamProvider, TCallback>::throw_error(intf::EventError::error_t code) {
+    intf::EventError error{
         .code = code,
         .qcol = (uint8_t) cur_qcol_,
         .qrow = (uint8_t) cur_qrow_
@@ -58,7 +58,7 @@ inline void DecStream<TStreamProvider, TCallback>::throw_error(EventError::error
 }
 
 template <DecStreamProvider TStreamProvider,
-    itksw::pix::endec::concepts::EventCallback TCallback>
+    concepts::EventCallback TCallback>
 inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
     bool did_work = true;
     uint64_t out; // output variable
@@ -116,7 +116,7 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
                 cur_qcol_ --; // move to 0-based
                 token_out(cur_qcol_, 6, TokenType::CCol);
                 if (cur_qcol_ > MAX_QCOL) {
-                    throw_error(EventError::QCOL_RANGE_ERROR);
+                    throw_error(intf::EventError::QCOL_RANGE_ERROR);
                 }
                 state_ = DecState::CTRL_BITS;
             }
@@ -137,7 +137,7 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
         if (cur_is_neighbour_) {
             int last = last_q_row_[cur_qcol_];
             if (last < 0) {
-                throw_error(EventError::QROW_ORDER_ERROR);
+                throw_error(intf::EventError::QROW_ORDER_ERROR);
                 last = 0; // try with 0
             }
             cur_qrow_ = last + 1;
@@ -149,7 +149,7 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
           did_work = fetch_internal(8, &out);
             if (did_work) {
                 if (out > MAX_QROW) {
-                    throw_error(EventError::QROW_RANGE_ERROR);
+                    throw_error(intf::EventError::QROW_RANGE_ERROR);
                 }
                 token_out(out, 8, TokenType::QRow);
                 cur_qrow_ = out;
@@ -190,7 +190,7 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
 }
 
 template <DecStreamProvider TStreamProvider,
-    itksw::pix::endec::concepts::EventCallback TCallback>
+    concepts::EventCallback TCallback>
 inline bool DecStream<TStreamProvider, TCallback>::decode_hitmap() {
 
     uint64_t out;
@@ -208,7 +208,7 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_hitmap() {
 }
 
 template <DecStreamProvider TStreamProvider,
-    itksw::pix::endec::concepts::EventCallback TCallback>
+    concepts::EventCallback TCallback>
 inline bool DecStream<TStreamProvider, TCallback>::decode_tots() {
 
     uint64_t out;
@@ -252,7 +252,7 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_tots() {
 }
 
 template <DecStreamProvider TStreamProvider,
-    itksw::pix::endec::concepts::EventCallback TCallback>
+    concepts::EventCallback TCallback>
 void DecStream<TStreamProvider, TCallback>::decode_all() {
     while(decode_next()) {}
 }
@@ -262,7 +262,7 @@ void DecStream<TStreamProvider, TCallback>::decode_all() {
 // the state. Loosing the ability to perform decoding of
 // unfinished data, but should be faster
 // template <DecStreamProvider TStreamProvider,
-//     itksw::pix::endec::intf::EventCallback TCallback>
+//     intf::EventCallback TCallback>
 // bool DecStream<TStreamProvider, TCallback>::decode_full_stream() {
 //     uint64_t out;
 
@@ -308,7 +308,7 @@ void DecStream<TStreamProvider, TCallback>::decode_all() {
 //             if (cur_is_neighbour_) { // Skip reading row
 //                 int last = last_q_row_[cur_qcol_];
 //                 if (last < 0) {
-//                     throw_error(EventError::QROW_ORDER_ERROR);
+//                     throw_error(intf::EventError::QROW_ORDER_ERROR);
 //                     last = 0; // try with 0
 //                 }
 //                 cur_qrow_ = last + 1;
@@ -317,7 +317,7 @@ void DecStream<TStreamProvider, TCallback>::decode_all() {
 //             else { // Read row
 //                 if (!fetch_internal(8, &out)) return false;
 //                 if (out > MAX_QROW) {
-//                     throw_error(EventError::QROW_RANGE_ERROR);
+//                     throw_error(intf::EventError::QROW_RANGE_ERROR);
 //                 }
 //                 token_out(out, 8, TokenType::QRow);
 //                 cur_qrow_ = out;
@@ -338,13 +338,13 @@ void DecStream<TStreamProvider, TCallback>::decode_all() {
 // }
 
 template <DecStreamProvider TStreamProvider,
-    itksw::pix::endec::concepts::EventCallback TCallback>
+    concepts::EventCallback TCallback>
 void DecStream<TStreamProvider, TCallback>::set_source(TStreamProvider* source) {
     source_ = source;
 }
 
 template <DecStreamProvider TStreamProvider,
-    itksw::pix::endec::concepts::EventCallback TCallback>
+    concepts::EventCallback TCallback>
 inline void DecStream<TStreamProvider, TCallback>::reset_state() {
     state_ = DecState::TAG;
     internal_tag_ = false;
@@ -358,7 +358,7 @@ inline void DecStream<TStreamProvider, TCallback>::reset_state() {
 }
 
 template <DecStreamProvider TStreamProvider,
-    itksw::pix::endec::concepts::EventCallback TCallback>
+    concepts::EventCallback TCallback>
 inline bool DecStream<TStreamProvider, TCallback>::fetch_internal(size_t N_bits, uint64_t* out) {
     assert(source_ != nullptr);
     FetchResult result = source_->fetch(N_bits, out);
@@ -369,14 +369,14 @@ inline bool DecStream<TStreamProvider, TCallback>::fetch_internal(size_t N_bits,
 
 // pad -> if less than N_bits are available, fill with 0 (for hitmap)
 template <DecStreamProvider TStreamProvider,
-    itksw::pix::endec::concepts::EventCallback TCallback>
+    concepts::EventCallback TCallback>
 inline bool DecStream<TStreamProvider, TCallback>::peek_internal(size_t N_bits, uint64_t* out, bool pad) {
     assert(source_ != nullptr);
     return source_->peek(N_bits, out, pad);
 }
 
 template <DecStreamProvider TStreamProvider,
-    itksw::pix::endec::concepts::EventCallback TCallback>
+    concepts::EventCallback TCallback>
 inline void DecStream<TStreamProvider, TCallback>::token_out
     (uint64_t val, size_t N, TokenType tt) {
     if (token_out_) {

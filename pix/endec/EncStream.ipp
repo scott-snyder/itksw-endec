@@ -1,51 +1,51 @@
 #include "pix/endec/utils.hpp"
 #include "pix/endec/BinaryTree.hpp"
-#include "pix/endec/intf/endec.hpp"
+#include "pix/endec/intf/enccore.hpp"
 
 namespace itksw::pix::endec {
 
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback>
+template <concepts::StreamCallback TStreamCallback>
 EncStream<TStreamCallback>::EncStream
-    (Options opt, TStreamCallback& cb)
+    (intf::Options opt, TStreamCallback& cb)
     : opt_(opt), cb_(cb) {}
 
 // Interface methods
 
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback>
+template <concepts::StreamCallback TStreamCallback>
 void EncStream<TStreamCallback>::initialize() {
     cb_.stream_init();
     reset_state();
 }
 
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback>
+template <concepts::StreamCallback TStreamCallback>
 void EncStream<TStreamCallback>::finalize() {
     cb_.stream_done();
 }
 
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback>
+template <concepts::StreamCallback TStreamCallback>
 void EncStream<TStreamCallback>::evt_init(uint8_t tag) {
     cb_.stream_bits(tag, 8);
 }
 
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback>
+template <concepts::StreamCallback TStreamCallback>
 void EncStream<TStreamCallback>::evt_next(uint8_t tag) {
     cb_.stream_bits(0x700 | tag, 11);
 }
 
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback>
+template <concepts::StreamCallback TStreamCallback>
 void EncStream<TStreamCallback>::evt_done() {
     flush_current_qcore();
     flush_buffered_qcore(-1);
     reset_state();
 }
 
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback>
+template <concepts::StreamCallback TStreamCallback>
 void EncStream<TStreamCallback>::add_hit
     (uint16_t col, uint16_t row, uint16_t tot) {
     add_hit_internal(col, row, tot);
 }
 
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback>
+template <concepts::StreamCallback TStreamCallback>
 void EncStream<TStreamCallback>::add_hmap
     (uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
     int tot_ptr = hitmap_count_hits(hmap); // index into 4-bit chunks in ToT
@@ -63,7 +63,7 @@ void EncStream<TStreamCallback>::add_hmap
     }
 }
 
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback>
+template <concepts::StreamCallback TStreamCallback>
 void EncStream<TStreamCallback>::add_qcore
     (uint8_t qcol, uint8_t qrow, uint64_t qtot) {
     for (int index = 15; index >= 0; index --) {
@@ -79,7 +79,7 @@ void EncStream<TStreamCallback>::add_qcore
 
 // Private
 
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback>
+template <concepts::StreamCallback TStreamCallback>
 void EncStream<TStreamCallback>::reset_state() {
     last_q_row_.fill(-1);
     last_sent_qcol_ = -1;
@@ -89,10 +89,10 @@ void EncStream<TStreamCallback>::reset_state() {
     current_qcore_valid_ = false;
 }
 
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback>
+template <concepts::StreamCallback TStreamCallback>
 bool EncStream<TStreamCallback>::throw_error
-    (uint8_t qcol, uint8_t qrow, OutputError::error_t code) {
-    OutputError err{.code = code, .qcol = qcol, .qrow = qrow};
+    (uint8_t qcol, uint8_t qrow, intf::OutputError::error_t code) {
+    intf::OutputError err{.code = code, .qcol = qcol, .qrow = qrow};
     int ret = cb_.on_error(err);
     if (ret == 1) { // Drop rest
         return true; // -> Abort
@@ -107,7 +107,7 @@ bool EncStream<TStreamCallback>::throw_error
 // already guarantees the qcore to be complete.
 // This is more or less a consequence of add_hit
 // being part of the interfaces
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback>
+template <concepts::StreamCallback TStreamCallback>
 void EncStream<TStreamCallback>::add_hit_internal
     (uint16_t col, uint16_t row, uint16_t tot) {
     Hit hit(col, row, tot);
@@ -120,17 +120,17 @@ void EncStream<TStreamCallback>::add_hit_internal
 
     // Bound checking
     if (qcol < 0 || qcol >= ItkChip::nCCol) {
-        if (throw_error(qcol, qrow, OutputError::QCOL_RANGE_ERROR)) {
+        if (throw_error(qcol, qrow, intf::OutputError::QCOL_RANGE_ERROR)) {
             return;
         }
     }
     if (qrow < 0 || qrow >= ItkChip::nQRow) {
-        if (throw_error(qcol, qrow, OutputError::QROW_RANGE_ERROR)) {
+        if (throw_error(qcol, qrow, intf::OutputError::QROW_RANGE_ERROR)) {
             return;
         }
     }
     if (tot == ZERO_TOT) {
-        if (throw_error(qcol, qrow, OutputError::TOT_NOHIT_ERROR)) {
+        if (throw_error(qcol, qrow, intf::OutputError::TOT_NOHIT_ERROR)) {
             return;
         }
     }
@@ -154,7 +154,7 @@ void EncStream<TStreamCallback>::add_hit_internal
     // printf("- buffer : %016lx\n", buffered_qcore_.get_qtot());
 }
 
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback>
+template <concepts::StreamCallback TStreamCallback>
 void EncStream<TStreamCallback>::flush_current_qcore() {
     if (!current_qcore_valid_) return;
 
@@ -168,7 +168,7 @@ void EncStream<TStreamCallback>::flush_current_qcore() {
     current_qcore_valid_ = false;
 }
 
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback>
+template <concepts::StreamCallback TStreamCallback>
 bool EncStream<TStreamCallback>::flush_buffered_qcore(int new_qcol) {
     if (!buffered_valid_) return true;
 
@@ -182,7 +182,7 @@ bool EncStream<TStreamCallback>::flush_buffered_qcore(int new_qcol) {
         is_neighbour = true;
     }
     else if (last_qrow > buffered_qrow) {
-        if (throw_error(buffered_qcol, buffered_qrow, OutputError::QROW_ORDER_ERROR)) {
+        if (throw_error(buffered_qcol, buffered_qrow, intf::OutputError::QROW_ORDER_ERROR)) {
             return false;
         }
     }
@@ -232,7 +232,6 @@ bool EncStream<TStreamCallback>::flush_buffered_qcore(int new_qcol) {
     return true;
 }
 
-static_assert(itksw::pix::endec::concepts::EncCore
-    <EncStream<itksw::pix::endec::intf::StreamCallback>>);
+static_assert(concepts::EncCore<EncStream<intf::StreamCallback>>);
 
 }

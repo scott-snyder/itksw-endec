@@ -1,6 +1,7 @@
 #pragma once
 
-#include "pix/endec/intf/endec.hpp"
+#include "pix/endec/intf/options.hpp"
+#include "pix/endec/intf/outcallback.hpp"
 #include "pix/endec/DecStreamDefs.hpp"
 
 #include <iostream>
@@ -130,9 +131,9 @@ private:
   bool show_prefix_;
 };
   
-inline std::string options_to_string(const itksw::pix::endec::Options& opt);
-inline std::string out_error_to_string(const itksw::pix::endec::OutputError& err);
-inline std::string evt_error_to_string(const itksw::pix::endec::EventError& evt);
+inline std::string options_to_string(const intf::Options& opt);
+inline std::string out_error_to_string(const intf::OutputError& err);
+inline std::string evt_error_to_string(const intf::EventError& evt);
 inline std::string dec_state_to_string(const DecState& state);
 
 }

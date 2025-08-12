@@ -1,6 +1,6 @@
 namespace itksw::pix::endec {
 
-Encoder::Encoder(Options opt, EncoderOptions enc_opt)
+Encoder::Encoder(intf::Options opt, EncoderOptions enc_opt)
     : core_(opt, *this, enc_opt)
     , stream_(nullptr) {}
 
@@ -61,7 +61,7 @@ void Encoder::out_data(uint64_t data) {
     }
 }
 
-uint8_t Encoder::on_error(OutputError error) {
+uint8_t Encoder::on_error(intf::OutputError error) {
     return 0;
 }
 

@@ -7,7 +7,6 @@
 #include <fstream>
 
 using namespace itksw::pix::endec;
-using namespace itksw::pix::endec; // interface
 
 int main(int argc, char** argv) {
   // Read arguments

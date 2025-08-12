@@ -1,6 +1,6 @@
 #pragma once
 
-#include "pix/endec/intf/endec.hpp"
+#include "pix/endec/intf/evtcallback.hpp"
 
 #include <cstdint>
 #include <cstddef>
@@ -50,7 +50,7 @@ concept DecStreamProvider = requires(T t, size_t n_bits, uint64_t* out, bool pad
     /**
      * @brief Signal EOS to bit source, to e.g. skip the remaining 0's of the frame
      */
-    { t.reached_eos() } -> std::same_as<std::optional<itksw::pix::endec::EventError::error_t>>;
+    { t.reached_eos() } -> std::same_as<std::optional<intf::EventError::error_t>>;
 };
 
 /**
