@@ -1,4 +1,4 @@
-#include "pix/endec/BinaryTree.hpp"
+#include "itksw/pix/endec/BinaryTree.hpp"
 #include "ItkpixQCoreEncodingLUT.h"
 #include "catch2/catch_test_macros.hpp"
 

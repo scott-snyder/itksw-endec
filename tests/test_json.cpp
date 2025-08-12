@@ -1,7 +1,7 @@
 #define CATCH_CONFIG_MAIN
 
 #include "catch2/catch_test_macros.hpp"
-#include "pix/endec/json_serdes.hpp"
+#include "itksw/pix/endec/json_serdes.hpp"
 
 using namespace itksw::pix::endec;
 using namespace itksw::pix::endec; // interface

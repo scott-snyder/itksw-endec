@@ -1,10 +1,10 @@
 #include <chrono>
 
-#include "pix/endec/DecCore.hpp"
-#include "pix/endec/Encoder.hpp"
-#include "pix/endec/HitMapGenerator.hpp"
-#include "pix/endec/EventCallbacks.hpp"
-#include "pix/endec/EncoderOptions.hpp"
+#include "itksw/pix/endec/DecCore.hpp"
+#include "itksw/pix/endec/Encoder.hpp"
+#include "itksw/pix/endec/HitMapGenerator.hpp"
+#include "itksw/pix/endec/EventCallbacks.hpp"
+#include "itksw/pix/endec/EncoderOptions.hpp"
 
 #include <iostream>
 

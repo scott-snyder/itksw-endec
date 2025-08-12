@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CLI/CLI.hpp>
-#include "pix/endec/DataFormat.hpp"
+#include "itksw/pix/endec/DataFormat.hpp"
 
 namespace itksw::pix::endec {
 

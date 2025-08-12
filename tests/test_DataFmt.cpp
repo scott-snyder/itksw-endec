@@ -1,8 +1,8 @@
 #define CATCH_CONFIG_MAIN
 
 #include "catch2/catch_test_macros.hpp"
-#include "pix/endec/HitMap.hpp"
-#include "pix/endec/utils.hpp"
+#include "itksw/pix/endec/HitMap.hpp"
+#include "itksw/pix/endec/utils.hpp"
 
 using namespace itksw::pix::endec;
 using namespace itksw::pix::endec; // interface

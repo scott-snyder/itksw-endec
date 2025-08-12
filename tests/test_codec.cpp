@@ -1,10 +1,10 @@
 #include <vector>
-#include "pix/endec/DecCore.hpp"
-#include "pix/endec/EventCallbacks.hpp"
-#include "pix/endec/Encoder.hpp"
-#include "pix/endec/Event.hpp"
-#include "pix/endec/HitMap.hpp"
-#include "pix/endec/utils.hpp"
+#include "itksw/pix/endec/DecCore.hpp"
+#include "itksw/pix/endec/EventCallbacks.hpp"
+#include "itksw/pix/endec/Encoder.hpp"
+#include "itksw/pix/endec/Event.hpp"
+#include "itksw/pix/endec/HitMap.hpp"
+#include "itksw/pix/endec/utils.hpp"
 #include "catch2/catch_test_macros.hpp"
 
 #include <iostream>

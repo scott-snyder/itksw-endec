@@ -1,7 +1,7 @@
 #include <CLI/CLI.hpp>
 
-#include "pix/endec/json_serdes.hpp"
-#include "pix/endec/Event.hpp"
+#include "itksw/pix/endec/json_serdes.hpp"
+#include "itksw/pix/endec/Event.hpp"
 
 #include <iostream>
 #include <fstream>

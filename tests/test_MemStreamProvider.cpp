@@ -1,6 +1,6 @@
 #define CATCH_CONFIG_MAIN
 
-#include "pix/endec/MemStreamProvider.hpp"
+#include "itksw/pix/endec/MemStreamProvider.hpp"
 
 #include "catch2/catch_test_macros.hpp"
 

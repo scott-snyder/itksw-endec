@@ -23,7 +23,7 @@ The library follows this structure. The main classes are:
 - **Encoder**/**Decoder** for using EncCore/DecCore at a higher level (_to be defined_)
 
 The library is based around **callbacks** to pass the data to and from these objects.
-The callback interfaces to be defined by the user are given in `pix/endec/intf`, together with the abstract definition of above classes.
+The callback interfaces to be defined by the user are given in `itksw/pix/endec/intf`, together with the abstract definition of above classes.
 
 For example, the most likely use case for this library is the hit data decoding. To do this, define the `EventCallback` interface
 

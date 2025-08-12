@@ -48,8 +48,8 @@ add_library(endec INTERFACE
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
         $<INSTALL_INTERFACE:include>
 )
-install(DIRECTORY pix/
-        DESTINATION include/pix
+install(DIRECTORY iwktsw/
+        DESTINATION include/itksw
         FILES_MATCHING
             PATTERN "*.ipp"
             PATTERN "*.hpp"
@@ -84,8 +84,8 @@ install(
 if (BUILD_SERDES)
     add_library(itkpix_serdes SHARED
             src/json_serdes.cpp
-            pix/endec/JSONEventCallback.hpp
-            pix/endec/json_serdes.hpp)
+            itksw/pix/endec/JSONEventCallback.hpp
+            itksw/pix/endec/json_serdes.hpp)
     target_link_libraries(itkpix_serdes PRIVATE glaze::glaze PUBLIC endec)
 
     install(TARGETS itkpix_serdes)

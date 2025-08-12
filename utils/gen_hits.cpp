@@ -2,8 +2,8 @@
 #include <iostream>
 #include <cstdint>
 
-#include "pix/endec/HitMapGenerator.hpp"
-#include "pix/endec/json_serdes.hpp"
+#include "itksw/pix/endec/HitMapGenerator.hpp"
+#include "itksw/pix/endec/json_serdes.hpp"
 
 using namespace itksw::pix::endec;
 

@@ -1,4 +1,4 @@
-#include "pix/endec/json_serdes.hpp"
+#include "itksw/pix/endec/json_serdes.hpp"
 
 #include <iostream>
 

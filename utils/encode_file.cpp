@@ -1,10 +1,10 @@
 #include <CLI/CLI.hpp>
 
-#include "pix/endec/EncoderOptions.hpp"
-#include "pix/endec/OutputCallbacks.hpp"
-#include "pix/endec/JSONEventCallback.hpp"
-#include "pix/endec/EncCore.hpp"
-#include "pix/endec/json_serdes.hpp"
+#include "itksw/pix/endec/EncoderOptions.hpp"
+#include "itksw/pix/endec/OutputCallbacks.hpp"
+#include "itksw/pix/endec/JSONEventCallback.hpp"
+#include "itksw/pix/endec/EncCore.hpp"
+#include "itksw/pix/endec/json_serdes.hpp"
 #include "CLI_utils.hpp"
 
 #include <iostream>

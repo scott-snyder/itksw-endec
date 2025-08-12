@@ -1,5 +1,5 @@
-#include "pix/endec/json_serdes.hpp"
-#include "pix/endec/glaze_meta.hpp"
+#include "itksw/pix/endec/json_serdes.hpp"
+#include "itksw/pix/endec/glaze_meta.hpp"
 
 #include <sstream>
 

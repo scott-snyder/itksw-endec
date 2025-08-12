@@ -1,4 +1,4 @@
-#include "pix/endec/DecCore.hpp"
+#include "itksw/pix/endec/DecCore.hpp"
 
 #include <iostream>
 

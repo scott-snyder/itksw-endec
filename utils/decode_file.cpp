@@ -3,12 +3,12 @@
 #include <fstream>
 #include <iostream>
 
-#include "pix/endec/DecCore.hpp"
-#include "pix/endec/JSONEventCallback.hpp"
-#include "pix/endec/PrintTokenOutput.hpp"
-#include "pix/endec/json_serdes.hpp"
-#include "pix/endec/ServiceFrame.hpp"
-// #include "pix/endec/intf/endec.hpp"
+#include "itksw/pix/endec/DecCore.hpp"
+#include "itksw/pix/endec/JSONEventCallback.hpp"
+#include "itksw/pix/endec/PrintTokenOutput.hpp"
+#include "itksw/pix/endec/json_serdes.hpp"
+#include "itksw/pix/endec/ServiceFrame.hpp"
+// #include "itksw/pix/endec/intf/endec.hpp"
 
 using namespace itksw::pix::endec;
 
