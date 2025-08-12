@@ -8,7 +8,7 @@
 #include "pix/endec/MemStreamProvider.hpp"
 #include "pix/endec/DecStream.hpp"
 #include "pix/endec/DataFormat.hpp"
-#include "pix/endec/intf/endec.hpp"
+#include "pix/endec/intf/options.hpp"
 
 namespace itksw::pix::endec {
 
@@ -25,13 +25,12 @@ namespace itksw::pix::endec {
  *
  * @tparam TCallback The type of the callback object, to be known at compile time.
  */
-template <itksw::pix::endec::concepts::EventCallback TCallback
-    = itksw::pix::endec::intf::EventCallback> // make generic virtual interface default
+template <concepts::EventCallback TCallback
+    = intf::EventCallback> // make generic virtual interface default
 class DecCore {
 public:
-    using Options = itksw::pix::endec::Options;
     using EventCallback = TCallback;
-
+ 
     /**
      * @brief Destroy the DecCore object
      */
@@ -54,7 +53,7 @@ public:
      * @param token_out A separate callback for retrieving the tokens within the stream (for debugging/information). Safe to set to nullptr
      * @param chip_type The chip type that created the data (RD53B vs. RD53C)
      */
-    DecCore(Options opt, TCallback& cb, TokenOutput* token_out=nullptr, ChipType chip_type=ChipType::RD53C);
+    DecCore(intf::Options opt, TCallback& cb, TokenOutput* token_out=nullptr, ChipType chip_type=ChipType::RD53C);
 
     /**
      * @brief Initialize the decoder. Call this before decoding any data!

@@ -66,7 +66,7 @@ namespace concepts {
 
 template<typename T>
 concept DecCore =
-  std::constructible_from<T, Options, typename T::EventCallback&> and // (opt, cb_evt)
+  std::constructible_from<T, intf::Options, typename T::EventCallback&> and // (opt, cb_evt)
   std::destructible<T> and
   requires(T self) {
     { self.initialize() } -> std::same_as<void>;
@@ -102,7 +102,7 @@ struct DecCore {
   /// @param cb_evt - reference to event callback
   /// @param cb_type - callback type: 0 - hit, 1 - hmap
   /// @result - pointer to DecCore
-  inline auto operator()(Options opt, intf::EventCallback& cb_evt, int cb_type = 0) {
+  inline auto operator()(intf::Options opt, intf::EventCallback& cb_evt, int cb_type = 0) {
     return func(opt, cb_evt, cb_type);
   }
 
@@ -111,7 +111,7 @@ struct DecCore {
   template<template <int> class T>
   static inline DecCore make() {
     DecCore maker;
-    maker.func = [](Options opt, intf::EventCallback& cb_evt, int cb_type) -> auto {
+    maker.func = [](intf::Options opt, intf::EventCallback& cb_evt, int cb_type) -> auto {
       if (cb_type == 0) return static_cast<intf::DecCore*>(new T<0>(opt, cb_evt));
       if (cb_type == 1) return static_cast<intf::DecCore*>(new T<1>(opt, cb_evt));
       if (cb_type == 2) return static_cast<intf::DecCore*>(new T<2>(opt, cb_evt));
@@ -120,7 +120,7 @@ struct DecCore {
     return maker;
   }
 
-  std::function<intf::DecCore* (Options opt, intf::EventCallback& cb_evt, int cb_type)> func;
+  std::function<intf::DecCore* (intf::Options opt, intf::EventCallback& cb_evt, int cb_type)> func;
 };
 
 } // factory
@@ -133,7 +133,7 @@ public:
 
   using EventCallback = T::EventCallback;
 
-  DecCore(Options opt, EventCallback& cb_evt) : impl(opt, cb_evt) {}
+  DecCore(intf::Options opt, EventCallback& cb_evt) : impl(opt, cb_evt) {}
 
   void initialize() override { impl.initialize(); }
   void finalize() override { impl.finalize(); }
@@ -148,5 +148,5 @@ public:
 
 } // libso
 
-} // itk::pix::decoder
+} // itksw::pix::endec
 

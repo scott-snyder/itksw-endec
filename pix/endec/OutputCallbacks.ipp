@@ -5,11 +5,11 @@ namespace itksw::pix::endec {
 // MultiOutputCallback
 
 MultiOutputCallback::MultiOutputCallback(
-    std::vector<std::shared_ptr<itksw::pix::endec::intf::OutputCallback>> callbacks
+    std::vector<std::shared_ptr<intf::OutputCallback>> callbacks
 ) : callbacks_(std::move(callbacks)) {}
 
 void MultiOutputCallback::add_callback
-    (std::shared_ptr<itksw::pix::endec::intf::OutputCallback> callback) {
+    (std::shared_ptr<intf::OutputCallback> callback) {
     callbacks_.push_back(std::move(callback));
 }
 
@@ -31,7 +31,7 @@ void MultiOutputCallback::out_data(uint64_t data) {
     }
 }
 
-uint8_t MultiOutputCallback::on_error(itksw::pix::endec::OutputError error) {
+uint8_t MultiOutputCallback::on_error(intf::OutputError error) {
     uint8_t result = 0;
     for (auto& callback : callbacks_) {
         result |= callback->on_error(error);
@@ -65,7 +65,7 @@ void PrintOutputCallback::out_data(uint64_t data) {
     }
 }
 
-uint8_t PrintOutputCallback::on_error(itksw::pix::endec::OutputError error) {
+uint8_t PrintOutputCallback::on_error(intf::OutputError error) {
     std::cerr << "on_error(" << out_error_to_string(error) << ")" << std::endl;
     return 0;
 }
@@ -79,7 +79,7 @@ void Vec64OutputCallback::out_data(uint64_t data) {
     frames_.push_back(data);
 }
 
-uint8_t Vec64OutputCallback::on_error(itksw::pix::endec::OutputError error) {
+uint8_t Vec64OutputCallback::on_error(intf::OutputError error) {
     (void)error;
     return 0;
 }
@@ -107,7 +107,7 @@ void JSONOutputCallback::out_data(uint64_t data) {
     }
 }
 
-uint8_t JSONOutputCallback::on_error(itksw::pix::endec::OutputError error) {
+uint8_t JSONOutputCallback::on_error(intf::OutputError error) {
     err_stream_ << "JSONOutputCallback: " << out_error_to_string(error) << std::endl;
     return 0;
 }
@@ -126,7 +126,7 @@ void PrintStreamCallback::stream_bits(uint64_t data, uint8_t num) {
     std::cout << "out_data(" << HexFmt(data) << ", " << num << ")" << std::endl;
 }
 
-uint8_t PrintStreamCallback::on_error(itksw::pix::endec::OutputError error) {
+uint8_t PrintStreamCallback::on_error(intf::OutputError error) {
     std::cout << "on_error(" << out_error_to_string(error) << ")" << std::endl;
     return 0;
 }

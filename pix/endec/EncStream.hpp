@@ -6,7 +6,8 @@
 
 #include "pix/endec/ItkChip.hpp"
 #include "pix/endec/QCoreHitInclusive.hpp"
-#include "pix/endec/intf/endec.hpp"
+#include "pix/endec/intf/options.hpp"
+#include "pix/endec/intf/outcallback.hpp"
 
 namespace itksw::pix::endec {
 
@@ -20,13 +21,11 @@ namespace itksw::pix::endec {
  * 
  * @tparam TStreamCallback The stream output callback
  */
-template <itksw::pix::endec::concepts::StreamCallback TStreamCallback
-    = itksw::pix::endec::intf::StreamCallback> // make generic virtual interface default
+template <concepts::StreamCallback TStreamCallback
+    = intf::StreamCallback> // make generic virtual interface default
 class EncStream {
 public:
     using OutputCallback = TStreamCallback;
-    using Options = itksw::pix::endec::Options;
-    using OutputError = itksw::pix::endec::OutputError;
 
     /**
      * @brief Construct a new EncStream object
@@ -43,7 +42,7 @@ public:
      * @param cb The output callback
      * @param enable_tag True for adding tag in the output (which is the case for ITkPix)
      */
-    EncStream(Options opt, OutputCallback& cb);
+    EncStream(intf::Options opt, OutputCallback& cb);
 
     /**
      * @brief Initialize the encoder
@@ -100,12 +99,12 @@ public:
 
 private:
     void reset_state();
-    bool throw_error(uint8_t qcol, uint8_t qrow, OutputError::error_t code); // returns ABORT
+    bool throw_error(uint8_t qcol, uint8_t qrow, intf::OutputError::error_t code); // returns ABORT
     void add_hit_internal(uint16_t col, uint16_t row, uint16_t tot);
     void flush_current_qcore();
     bool flush_buffered_qcore(int new_qcol); // return success
 
-    Options opt_;
+    intf::Options opt_;
     OutputCallback& cb_;
 
     /**

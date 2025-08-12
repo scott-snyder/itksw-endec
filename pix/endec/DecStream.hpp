@@ -5,7 +5,7 @@
 #include <array>
 
 #include "pix/endec/ItkChip.hpp"
-#include "pix/endec/intf/endec.hpp"
+#include "pix/endec/intf/options.hpp"
 #include "pix/endec/DecStreamDefs.hpp"
 
 namespace itksw::pix::endec {
@@ -23,13 +23,11 @@ namespace itksw::pix::endec {
  * @tparam TCallback The output callback type, to which the decoded information is given.
  */
 template <DecStreamProvider TStreamProvider,
-    itksw::pix::endec::concepts::EventCallback TCallback
-        = itksw::pix::endec::intf::EventCallback> // make generic virtual interface default
+    concepts::EventCallback TCallback
+        = intf::EventCallback> // make generic virtual interface default
 class DecStream {
 public:
     using EventCallback = TCallback;
-    using Options = itksw::pix::endec::Options;
-    using EventError = itksw::pix::endec::EventError;
 
     /**
      * @brief Destroy the DecStream object
@@ -44,7 +42,7 @@ public:
      * @param cb_behav Selects the function that is called in the output callback. See DecCBType for more information.
      * @param token_out A callback for retrieving the tokens of the stream for information/debugging. Accepts nullptr
      */
-    DecStream(Options opt, EventCallback& cb
+    DecStream(intf::Options opt, EventCallback& cb
         , TStreamProvider* source, DecCBType cb_behav
         , TokenOutput* token_out=nullptr // null for no output
         );
@@ -127,7 +125,7 @@ private:
      * 
      * @param code Code of the error that has happened.
      */
-    inline void throw_error(EventError::error_t code);
+    inline void throw_error(intf::EventError::error_t code);
 
     /**
      * @brief Reset the internal decoding state
@@ -153,7 +151,7 @@ private:
     /**
      * @brief The decoding options used
      */
-    Options opt_;
+    intf::Options opt_;
 
     /**
      * @brief The output callback

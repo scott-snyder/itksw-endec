@@ -7,7 +7,7 @@
 // In particular, this is relevant for using either a HitVec or a HitMap (2D)
 // as the underlying representation of a HitMap
 
-#include "pix/endec/intf/endec.hpp"
+#include "pix/endec/intf/options.hpp"
 #include "pix/endec/HitVec.hpp"
 
 #include <memory>
@@ -35,7 +35,7 @@ public:
  * @tparam T The type of the HitMap implementation
  */
 template <typename T>
-requires itksw::pix::endec::concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
+requires concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
 class HitMapAdapter : public HitMapInterface {
 public:
   explicit HitMapAdapter(T& ref) : ref_(ref) {}
@@ -58,7 +58,7 @@ private:
 class HitMapView {
 public:
   template <typename T>
-  requires itksw::pix::endec::concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
+  requires concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
   explicit HitMapView(T& ref) {
     adapter_ = std::make_unique<HitMapAdapter<T>>(ref);
   }

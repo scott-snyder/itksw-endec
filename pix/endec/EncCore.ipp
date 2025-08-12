@@ -1,14 +1,14 @@
 #include "pix/endec/utils.hpp"
 
-#include "pix/endec/intf/endec.hpp"
+#include "pix/endec/intf/options.hpp"
 
 #include <cassert>
 
 namespace itksw::pix::endec {
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 EncCore<TOutputCallback>::EncCore
-    ( Options opt
+    ( intf::Options opt
     , TOutputCallback& cb
     , EncoderOptions enc_opt )
     : opt_(opt), cb_(cb), enc_opt_{enc_opt}
@@ -25,7 +25,7 @@ EncCore<TOutputCallback>::EncCore
 
 // Interface methods
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::initialize() {
     es_ = false;
     ns_ = false;
@@ -34,7 +34,7 @@ void EncCore<TOutputCallback>::initialize() {
     enc_stream_.initialize();
 }
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::finalize() {
     enc_stream_.finalize();
     // std::cout << "Remaining buffer: " << std::hex << buf_ << std::dec << std::endl;
@@ -47,49 +47,49 @@ void EncCore<TOutputCallback>::finalize() {
     cb_.out_done();
 }
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::evt_init(uint8_t tag) {
     enc_stream_.evt_init(tag);
 }
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::evt_next(uint8_t tag) {
     enc_stream_.evt_next(tag);
 }
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::evt_done() {
     enc_stream_.evt_done();
 }
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::add_hit(uint16_t col, uint16_t row, uint16_t tot) {
     enc_stream_.add_hit(col, row, tot);
 }
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
     enc_stream_.add_hmap(qcol, qrow, hmap, tots);
 }
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
     enc_stream_.add_qcore(qcol, qrow, qtot);
 }
 
 // Private
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::stream_init() {
     ns_ = true; // cleared when next frame is finished
 }
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::stream_done() {
     es_ = true; // cleared when next frame is finished
 }
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::stream_bits(uint64_t bits, uint8_t num) {
     // std::cout << "EncCore> ";
     // for (int i = num-1; i >= 0; i--) {
@@ -100,20 +100,20 @@ void EncCore<TOutputCallback>::stream_bits(uint64_t bits, uint8_t num) {
     push_token(bits, num);
 }
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
-uint8_t EncCore<TOutputCallback>::on_error(OutputError error) {
+template<concepts::OutputCallback TOutputCallback>
+uint8_t EncCore<TOutputCallback>::on_error(intf::OutputError error) {
     return cb_.on_error(error);
 }
 
 // Buffer related stuff
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::clear_buffer() {
     buf_ = 0;
     buf_used_ = reserved_bits_;
 }
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::push_token(uint64_t token, size_t bits) {
     while (bits > bits_left()) {
         int left = bits_left();
@@ -125,7 +125,7 @@ void EncCore<TOutputCallback>::push_token(uint64_t token, size_t bits) {
     push_partial(token, bits);
 }
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::push_partial(uint64_t token, size_t bits) {
     int shift = bits_left() - bits;
     assert(shift >= 0);
@@ -137,7 +137,7 @@ void EncCore<TOutputCallback>::push_partial(uint64_t token, size_t bits) {
     }
 }
 
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback>
+template<concepts::OutputCallback TOutputCallback>
 void EncCore<TOutputCallback>::flush_buffer() {
     // Build header
     uint64_t header = 0;
@@ -157,7 +157,6 @@ void EncCore<TOutputCallback>::flush_buffer() {
     clear_buffer();
 }
 
-static_assert(itksw::pix::endec::concepts::EncCore
-    <EncCore<itksw::pix::endec::intf::OutputCallback>>);
+static_assert(concepts::EncCore<EncCore<intf::OutputCallback>>);
 
 } 

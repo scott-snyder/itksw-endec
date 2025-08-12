@@ -2,25 +2,23 @@
 
 #include "pix/endec/HitMap.hpp"
 #include "pix/endec/EncCore.hpp"
-#include "pix/endec/intf/endec.hpp"
+#include "pix/endec/intf/options.hpp"
+#include "pix/endec/intf/outcallback.hpp"
 
 namespace itksw::pix::endec {
 
 /**
  * @brief Higher-level encoder to encode from full hitmaps into a 64-bit frame buffer.
  */
-class Encoder : itksw::pix::endec::intf::OutputCallback {
+class Encoder : intf::OutputCallback {
 public:
-    using Options = itksw::pix::endec::Options;
-    using OutputError = itksw::pix::endec::OutputError;
-
     /**
      * @brief Construct a new Encoder object
      * 
      * @param opt The ITkPix options
      * @param enc_opt Encoding-specific options
      */
-    Encoder(Options opt, EncoderOptions enc_opt);
+    Encoder(intf::Options opt, EncoderOptions enc_opt);
     ~Encoder() override = default;
 
     /**
@@ -63,9 +61,9 @@ private:
     void out_init() override;
     void out_done() override;
     void out_data(uint64_t data) override;
-    uint8_t on_error(OutputError error) override;
+    uint8_t on_error(intf::OutputError error) override;
 
-    EncCore<itksw::pix::endec::intf::OutputCallback> core_;
+    EncCore<intf::OutputCallback> core_;
     std::vector<uint64_t>* stream_;
 }; // Encoder
 

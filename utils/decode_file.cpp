@@ -8,10 +8,9 @@
 #include "pix/endec/PrintTokenOutput.hpp"
 #include "pix/endec/json_serdes.hpp"
 #include "pix/endec/ServiceFrame.hpp"
-#include "pix/endec/intf/endec.hpp"
+// #include "pix/endec/intf/endec.hpp"
 
 using namespace itksw::pix::endec;
-using namespace itksw::pix::endec;  // interface
 
 int main(int argc, char** argv) {
   // Read arguments

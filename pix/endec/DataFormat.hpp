@@ -6,7 +6,7 @@
 namespace itksw::pix::endec {
 
 /**
- * @brief The format of ITkPix (V1 or V2) data. Extends itksw::pix::endec::Options
+ * @brief The format of ITkPix (V1 or V2) data. Extends itksw::pix::endec::intf::Options
  */
 struct DataFormat {
     /**
@@ -16,7 +16,7 @@ struct DataFormat {
     /**
      * @brief The hit data format options
      */
-    itksw::pix::endec::Options options;
+    intf::Options options;
 
     /**
      * @brief Check for equality

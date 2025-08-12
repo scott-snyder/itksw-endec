@@ -1,5 +1,7 @@
 #include "pix/endec/DecCore.hpp"
 
+#include <iostream>
+
 using namespace itksw::pix::endec;
 
 class TestEventCallback {
@@ -32,7 +34,7 @@ public:
           << ",qtot=" << qtot << ")" << std::endl;
   }
 
-  static inline uint8_t on_error(itksw::pix::endec::EventError error) {
+  static inline uint8_t on_error(intf::EventError error) {
       std::cout << "on_error(" << error.code << ")" << std::endl;
       return 0;
   }

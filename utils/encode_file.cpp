@@ -4,7 +4,6 @@
 #include "pix/endec/OutputCallbacks.hpp"
 #include "pix/endec/JSONEventCallback.hpp"
 #include "pix/endec/EncCore.hpp"
-#include "pix/endec/intf/endec.hpp"
 #include "pix/endec/json_serdes.hpp"
 #include "CLI_utils.hpp"
 
@@ -12,7 +11,6 @@
 #include <fstream>
 
 using namespace itksw::pix::endec;
-using namespace itksw::pix::endec; // interface
 
 int main(int argc, char** argv) {
   // Read arguments
@@ -41,7 +39,7 @@ int main(int argc, char** argv) {
   }
 
   // Prepare options
-  Options opt = format.options;
+  intf::Options opt = format.options;
   EncoderOptions enc_opt {
     .chip_type = format.chip_type,
     .chip_id = static_cast<uint8_t>(chip_id)

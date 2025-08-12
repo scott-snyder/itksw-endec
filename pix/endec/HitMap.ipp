@@ -1,7 +1,5 @@
 #pragma once
-#include "pix/endec/intf/endec.hpp"
-#include "pix/endec/utils.hpp"
-
+#include "pix/endec/intf/options.hpp"
 
 namespace itksw::pix::endec {
 

@@ -5,7 +5,7 @@
 
 #include "pix/endec/EncoderOptions.hpp"
 #include "pix/endec/EncStream.hpp"
-#include "pix/endec/intf/endec.hpp"
+#include "pix/endec/intf/options.hpp"
 
 namespace itksw::pix::endec {
 
@@ -25,13 +25,11 @@ namespace itksw::pix::endec {
  * 
  * @tparam TOutputCallback The output callback to which the encoded frames are passed.
  */
-template<itksw::pix::endec::concepts::OutputCallback TOutputCallback
-    = itksw::pix::endec::intf::OutputCallback> // make generic virtual interface default
-class EncCore : itksw::pix::endec::intf::StreamCallback {
+template<concepts::OutputCallback TOutputCallback
+    = intf::OutputCallback> // make generic virtual interface default
+class EncCore : intf::StreamCallback {
 public:
     using OutputCallback = TOutputCallback;
-    using Options = itksw::pix::endec::Options;
-    using OutputError = itksw::pix::endec::OutputError;
 
     /**
      * @brief Destroy the EncCore object
@@ -44,7 +42,7 @@ public:
      * @param cb The callback to which the result is written
      * @param enc_opt Other encoding-related options not present in the normal chip options
      */
-    EncCore(Options opt, OutputCallback& cb, EncoderOptions enc_opt=EncoderOptions{});
+    EncCore(intf::Options opt, OutputCallback& cb, EncoderOptions enc_opt=EncoderOptions{});
 
     /**
      * @brief Initialize the encoder
@@ -117,7 +115,7 @@ private:
     /**
      * @brief Error callback of the internal EncStream.
      */
-    uint8_t on_error(OutputError error) override;
+    uint8_t on_error(intf::OutputError error) override;
 
     /**
      * @brief Empty the buffer used for building a frame
@@ -152,7 +150,7 @@ private:
     /**
      * @brief The ITkPix options used for encoding.
      */
-    Options opt_;
+    intf::Options opt_;
     /**
      * @brief The output callback.
      */
@@ -168,7 +166,7 @@ private:
     /**
      * @brief The EncStream object encoding the bitstream.
      */
-    EncStream<itksw::pix::endec::intf::StreamCallback> enc_stream_;
+    EncStream<intf::StreamCallback> enc_stream_;
 
     /**
      * @brief A buffer holding the current ITkPix frame while it is being built.

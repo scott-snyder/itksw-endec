@@ -2,6 +2,8 @@
 
 #include <cstdint>
 #include <cstddef>
+
+#include "intf/DataFmt.hpp"
 #include "utils.hpp"
 
 namespace itksw::pix::endec {
@@ -157,6 +159,6 @@ struct Hit {
   uint16_t tot{};
 };
 
-static_assert(itksw::pix::endec::concepts::Hit<Hit>);
+static_assert(concepts::Hit<Hit>);
 
 }

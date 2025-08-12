@@ -11,6 +11,9 @@
 #include <concepts>
 
 namespace itksw::pix::endec {
+
+namespace intf {
+
 /**
  * @struct EventError
  * @brief Callback on event decoding error.
@@ -38,8 +41,6 @@ struct EventError {
 
 };
 
-
-namespace intf {
 /**
  * @class EventCallback
  * @brief Callback interface for event.
@@ -109,10 +110,10 @@ concept EventCallback =
   requires(T self, uint8_t qcol, uint8_t qrow, uint64_t qtot) {
     { self.add_qcore(qcol, qrow, qtot) } -> std::same_as<void>;
   } and
-  requires(T self, EventError error) {
+  requires(T self, intf::EventError error) {
     { self.on_error(error) } -> std::same_as<uint8_t>;
   };
 
 } // concepts
 
-} // itk::pix::decoder
+} // itksw::pix::endec

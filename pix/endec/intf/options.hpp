@@ -7,7 +7,7 @@
  */
 #pragma once
 
-namespace itksw::pix::endec {
+namespace itksw::pix::endec::intf {
 
   /// @brief Common encoder/decoder options.
   struct Options {
@@ -22,4 +22,4 @@ namespace itksw::pix::endec {
     bool operator==(const Options& other) const = default;
   };
 
-} // itk::pix::endec
+} // itksw::pix::endec::intf
