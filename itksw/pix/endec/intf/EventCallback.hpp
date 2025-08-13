@@ -8,8 +8,9 @@
 #pragma once
 
 #include <cstdint>
+
+#include "itksw/pix/endec/concepts/EventCallback.hpp"
 #include "itksw/pix/endec/intf/errors.hpp"
-#include "itksw/pix/endec/concepts/evtcallback.hpp"
 
 namespace itksw::pix::endec {
 

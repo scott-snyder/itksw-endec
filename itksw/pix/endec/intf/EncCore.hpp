@@ -9,9 +9,9 @@
 
 #include <functional>
 
+#include "itksw/pix/endec/concepts/EncCore.hpp"
 #include "options.hpp"
 #include "outcallback.hpp"
-#include "itksw/pix/endec/concepts/enccore.hpp"
 
 namespace itksw::pix::endec {
 

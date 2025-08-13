@@ -1,11 +1,11 @@
 #pragma once
 
-#include "itksw/pix/endec/intf/evtcallback.hpp"
-
-#include <cstdint>
-#include <cstddef>
 #include <concepts>
+#include <cstddef>
+#include <cstdint>
 #include <optional>
+
+#include "itksw/pix/endec/intf/EventCallback.hpp"
 
 namespace itksw::pix::endec {
 

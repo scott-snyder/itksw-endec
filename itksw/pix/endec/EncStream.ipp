@@ -1,6 +1,6 @@
-#include "itksw/pix/endec/utils.hpp"
 #include "itksw/pix/endec/BinaryTree.hpp"
-#include "itksw/pix/endec/intf/enccore.hpp"
+#include "itksw/pix/endec/intf/EncCore.hpp"
+#include "itksw/pix/endec/utils.hpp"
 
 namespace itksw::pix::endec {
 

@@ -1,6 +1,6 @@
+#include <itksw/pix/endec/intf/EventCallback.hpp>
 #include <itksw/pix/endec/intf/options.hpp>
 #include <itksw/pix/endec/intf/outcallback.hpp>
-#include <itksw/pix/endec/intf/evtcallback.hpp>
 
 namespace itksw::pix::endec {
 

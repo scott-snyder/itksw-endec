@@ -1,12 +1,11 @@
-#include "itksw/pix/endec/DecCore.hpp"
-
-#include "itksw/pix/endec/ItkChip.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
-#include "itksw/pix/endec/intf/deccore.hpp"
-#include "itksw/pix/endec/intf/evtcallback.hpp"
-#include "itksw/pix/endec/DataFormat.hpp"
-
 #include <optional>
+
+#include "itksw/pix/endec/DataFormat.hpp"
+#include "itksw/pix/endec/DecCore.hpp"
+#include "itksw/pix/endec/ItkChip.hpp"
+#include "itksw/pix/endec/intf/DecCore.hpp"
+#include "itksw/pix/endec/intf/EventCallback.hpp"
+#include "itksw/pix/endec/intf/options.hpp"
 
 namespace itksw::pix::endec {
 

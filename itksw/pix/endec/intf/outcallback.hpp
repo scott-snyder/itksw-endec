@@ -10,7 +10,7 @@
 #include <cstdint>
 
 #include "errors.hpp"
-#include "itksw/pix/endec/concepts/outcallback.hpp"
+#include "itksw/pix/endec/concepts/OutputCallback.hpp"
 
 namespace itksw::pix::endec {
 namespace intf {

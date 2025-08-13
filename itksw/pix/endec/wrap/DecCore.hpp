@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "itksw/pix/endec/intf/deccore.hpp"
+#include "itksw/pix/endec/intf/DecCore.hpp"
 
 namespace itksw::pix::endec {
 

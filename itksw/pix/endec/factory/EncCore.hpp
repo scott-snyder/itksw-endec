@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "itksw/pix/endec/intf/enccore.hpp"
+#include "itksw/pix/endec/intf/EncCore.hpp"
 
 namespace itksw::pix::endec {
 namespace factory {

@@ -1,4 +1,4 @@
-#include "itksw/pix/endec/print_utils.hpp"
+#include "itksw/pix/endec/PrintUtils.hpp"
 
 namespace itksw::pix::endec {
 

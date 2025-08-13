@@ -7,12 +7,12 @@
  */
 #pragma once
 
-#include <span>
 #include <functional>
+#include <span>
 
+#include "EventCallback.hpp"
+#include "itksw/pix/endec/concepts/DecCore.hpp"
 #include "options.hpp"
-#include "evtcallback.hpp"
-#include "itksw/pix/endec/concepts/deccore.hpp"
 
 namespace itksw::pix::endec {
 
