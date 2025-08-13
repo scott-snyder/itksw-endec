@@ -3,7 +3,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS On)
 set(CMAKE_CXX_STANDARD 20)
 
 
-project(itksw_pix_endec)
+project(itksw_endec)
 include(FetchContent)
 include(CMakePackageConfigHelpers)
 
@@ -70,7 +70,7 @@ write_basic_package_version_file(
 install(
         EXPORT endecTargets
         FILE endecTargets.cmake
-        NAMESPACE itksw::pix::
+        NAMESPACE itksw::
         DESTINATION lib/cmake/endec
 )
 
