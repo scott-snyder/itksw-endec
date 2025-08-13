@@ -31,5 +31,5 @@ class EncCore : public intf::EncCore {
   T impl;
 };
 
-} // wrap
-}
+}  // namespace wrap
+}  // namespace itksw::pix::endec

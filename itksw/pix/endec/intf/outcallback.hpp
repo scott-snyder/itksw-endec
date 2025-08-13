@@ -20,7 +20,7 @@ namespace intf {
  * @brief Callback interface for output.
  */
 class OutputCallback {
-public:
+ public:
   /// @brief Destructor.
   virtual ~OutputCallback() = default;
 
@@ -41,7 +41,7 @@ public:
 };
 
 class StreamCallback {
-public:
+ public:
   virtual ~StreamCallback() = default;
   virtual void stream_init() = 0;
   virtual void stream_done() = 0;
@@ -49,9 +49,9 @@ public:
   virtual uint8_t on_error(OutputError error) = 0;
 };
 
-} // intf
+}  // namespace intf
 
 static_assert(concepts::OutputCallback<intf::OutputCallback>);
 static_assert(concepts::StreamCallback<intf::StreamCallback>);
 
-} // itksw::itkpix::endec
+}  // namespace itksw::pix::endec

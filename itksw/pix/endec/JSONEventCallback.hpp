@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+
 #include "itksw/pix/endec/EventCallbacks.hpp"
 #include "itksw/pix/endec/json_serdes.hpp"
 
@@ -8,7 +9,7 @@ namespace itksw::pix::endec {
 
 /**
  * @brief The mode of the JSON event callback.
- * This defines how the events are serialized and what information is included. 
+ * This defines how the events are serialized and what information is included.
  */
 enum class JSONEventCallbackMode {
   /**
@@ -66,5 +67,5 @@ class JSONEventCallback : public intf::EventCallback {
   JSONWriter out_;
   std::ostream& err_stream_;
 };
-}
+}  // namespace itksw::pix::endec
 #include "JSONEventCallback.ipp"

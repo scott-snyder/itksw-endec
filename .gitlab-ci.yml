@@ -22,12 +22,12 @@ pages:
   image: alpine
   before_script: echo "overriding before_script..."
   script:
-  - apk update && apk add doxygen graphviz ttf-freefont
-  - doxygen
-  - mv docs/html/ public/
+    - apk update && apk add doxygen graphviz ttf-freefont
+    - doxygen
+    - mv docs/html/ public/
   artifacts:
     paths:
-    - public
+      - public
   only:
-  - issue/20_docs
-  - main
+    - issue/20_docs
+    - main

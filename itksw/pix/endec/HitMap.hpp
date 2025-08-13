@@ -29,31 +29,32 @@ struct HitMap final {
   inline HitMap();
   /**
    * @brief Construct a new HitMap object from another HitMap
-   * 
+   *
    * @param other The source HitMap
    */
-  inline HitMap(const HitMap &other);
+  inline HitMap(const HitMap& other);
   /**
    * @brief Construct a new HitMap object from another HitMap
-   * 
+   *
    * @param other The source HitMap
    */
-  inline HitMap(HitMap &&other) noexcept = default;
+  inline HitMap(HitMap&& other) noexcept = default;
   /**
    * @brief Construct a new HitMap object from a vector of hits
-   * 
+   *
    * @tparam Vec The vector type, which must have a hits member
    * @param hit_vec The vector of hits
    */
-  template<typename Vec> explicit inline HitMap(const Vec& hit_vec) {
+  template <typename Vec>
+  explicit inline HitMap(const Vec& hit_vec) {
     clear();
     for (auto hit : hit_vec.hits) {
-        set_hit(hit);
+      set_hit(hit);
     }
   }
   /**
    * @brief Construct a new HitMap object from a vector of QCore hits
-   * 
+   *
    * @param qcore_vec The vector of QCore hits
    */
   explicit inline HitMap(const std::vector<QCoreHit>& qcore_vec);
@@ -64,27 +65,27 @@ struct HitMap final {
 
   /**
    * @brief Copy assignment operator
-   * 
+   *
    * @param other The source HitMap
-   * @return HitMap& 
+   * @return HitMap&
    */
-  inline HitMap& operator=(const HitMap &other) = default;
+  inline HitMap& operator=(const HitMap& other) = default;
   /**
    * @brief Move assignment operator
-   * 
+   *
    * @param other The source HitMap
-   * @return HitMap& 
+   * @return HitMap&
    */
-  inline HitMap& operator=(HitMap &&other) noexcept = default;
+  inline HitMap& operator=(HitMap&& other) noexcept = default;
   /**
    * @brief Check if two HitMap objects are equal
    *
-   * This has to check each individual pixel value, so it is not a fast operation. 
+   * This has to check each individual pixel value, so it is not a fast operation.
    *
    * @param other The source HitMap
    * @return true if equal, false otherwise
    */
-  inline bool operator==(const HitMap &other) const = default;
+  inline bool operator==(const HitMap& other) const = default;
   /**
    * @brief Check if two HitMap objects are not equal
    *
@@ -93,7 +94,7 @@ struct HitMap final {
    * @param other The source HitMap
    * @return true if not equal, false otherwise
    */
-  inline bool operator!=(const HitMap &other) const = default;
+  inline bool operator!=(const HitMap& other) const = default;
 
   /**
    * @brief Get a reference to the ToT value at the specified column and row
@@ -191,7 +192,7 @@ struct HitMap final {
   inline void set_hit(Hit&& hit) { tots(hit.col, hit.row) = hit.tot; }
 
   // Iterating
-  
+
   /**
    * @brief Iterate over all hits (non-empty ToT values) in the HitMap
    * @param fn The function to call for each hit
@@ -226,6 +227,6 @@ inline int count_hits(const HitMap& hitmap);
  */
 inline double occupancy(const HitMap& hitmap);
 
-}
+}  // namespace itksw::pix::endec
 
 #include "HitMap.ipp"

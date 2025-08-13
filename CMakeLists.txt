@@ -28,9 +28,9 @@ if (BUILD_SERDES)
             GIT_SHALLOW TRUE
     )
     FetchContent_MakeAvailable(glaze)
-endif()
+endif ()
 
-if(BUILD_UTILS)
+if (BUILD_UTILS)
     FetchContent_Declare(
             cli11_proj
             QUIET
@@ -51,8 +51,8 @@ add_library(endec INTERFACE
 install(DIRECTORY iwktsw/
         DESTINATION include/itksw
         FILES_MATCHING
-            PATTERN "*.ipp"
-            PATTERN "*.hpp"
+        PATTERN "*.ipp"
+        PATTERN "*.hpp"
 )
 
 include_directories(endec .)
@@ -99,16 +99,16 @@ if (BUILD_TESTS)
             tests/test_MemStreamProvider.cpp
             tests/test_codec.cpp
     )
-    if(BUILD_SERDES)
+    if (BUILD_SERDES)
         list(APPEND TEST_SOURCES tests/test_json.cpp)
-    endif()
+    endif ()
     add_executable(test_all ${TEST_SOURCES})
     add_executable(test_header_only tests/test_header_only.cpp)
     # Link the library to the executables along with Catch2
     target_link_libraries(test_all PRIVATE Catch2::Catch2WithMain)
-    if(BUILD_SERDES)
+    if (BUILD_SERDES)
         target_link_libraries(test_all PRIVATE endec itkpix_serdes)
-    endif()
+    endif ()
     target_link_libraries(roundtrip_example PRIVATE endec)
     target_link_libraries(test_header_only endec)
 endif ()
@@ -127,12 +127,12 @@ if (BUILD_UTILS AND BUILD_SERDES)
         set_source_files_properties(${util} utils/${util}.cpp PROPERTIES COMPILE_FLAGS "-std=c++23")
         target_link_libraries(${util} PRIVATE itkpix_serdes endec CLI11::CLI11)
     endforeach ()
-    
+
     install(TARGETS ${ENDEC_UTILS})
 endif ()
 
 include(CTest)
-if(BUILD_TESTS)
+if (BUILD_TESTS)
     include(Catch)
     catch_discover_tests(test_all)
-endif()
+endif ()

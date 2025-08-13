@@ -8,8 +8,9 @@ namespace itksw::pix::endec {
 namespace detail {
 
 /**
- * @brief Class for encoding and decoding according to the binary tree hitmap compression implemented in RD53B/RD53C
- * 
+ * @brief Class for encoding and decoding according to the binary tree hitmap compression implemented in
+ * RD53B/RD53C
+ *
  * @tparam USE_LUT Generate a lookup table at compile time
  */
 template <bool USE_LUT = true>
@@ -45,14 +46,14 @@ class BinaryTreeLUT {
     } else
       return decode_(encoded, decoded);
   }
+
  private:
-  using HitLutEntry = std::pair<uint8_t,uint8_t>;
+  using HitLutEntry = std::pair<uint8_t, uint8_t>;
   using HitLutRow = std::array<HitLutEntry, 16>;
-  using HitLutType = std::array<HitLutRow, 1<<16>;
+  using HitLutType = std::array<HitLutRow, 1 << 16>;
   static inline constexpr auto create_hit_lut_length_() {
-    std::array<uint8_t, 1<<16> result{};
-    for(uint32_t i = 0; i < (1<<16); i++)
-      result[i] = std::popcount(i);
+    std::array<uint8_t, 1 << 16> result{};
+    for (uint32_t i = 0; i < (1 << 16); i++) result[i] = std::popcount(i);
     return result;
   }
   static inline constexpr auto create_hit_lut_() {
@@ -60,15 +61,17 @@ class BinaryTreeLUT {
     for (uint32_t hitmap = 0; hitmap < (1 << 16); ++hitmap) {
       int index{};
       for (uint8_t bit = 0; bit < 16; ++bit) {
-        if((hitmap & (1<< bit)) == 0) continue;
+        if ((hitmap & (1 << bit)) == 0) continue;
         result[hitmap][index++] = {bit % 8, bit / 8};
       }
     }
     return result;
   }
+
  public:
-  static inline HitLutType hit_lut {create_hit_lut_()};
-  static inline std::array<uint8_t, (1<<16)> hit_lut_length{create_hit_lut_length_()};
+  static inline HitLutType hit_lut{create_hit_lut_()};
+  static inline std::array<uint8_t, (1 << 16)> hit_lut_length{create_hit_lut_length_()};
+
  private:
   using LUT1_entry = std::tuple<uint16_t, uint8_t, uint8_t>;
   using LUT2_entry = std::tuple<uint8_t, uint8_t>;
@@ -95,6 +98,7 @@ class BinaryTreeLUT {
 
  public:
   static inline LUT1_type lut_top{create_lut_top_()};
+
  private:
   static inline constexpr auto create_lut_bottom_() {
     LUT2_type lut;
@@ -105,8 +109,10 @@ class BinaryTreeLUT {
     }
     return lut;
   }
+
  public:
   static inline LUT2_type lut_bottom{create_lut_bottom_()};
+
  private:
   static inline constexpr auto create_lut_encode_() {
     LUT_ENCODE_type lut;
@@ -283,4 +289,4 @@ class BinaryTreeLUT {
 }  // namespace detail
 using BinaryTreeLUT = detail::BinaryTreeLUT<true>;
 using BinaryTreeNoLUT = detail::BinaryTreeLUT<false>;
-}  // namespace pix::codec
+}  // namespace itksw::pix::endec

@@ -18,7 +18,7 @@ namespace itksw::pix::endec {
 namespace intf {
 
 class EncCore {
-public:
+ public:
   /// @brief Destructor.
   virtual ~EncCore() = default;
 
@@ -57,9 +57,8 @@ public:
   /// @param qrow - hitmap row
   /// @param qtot - decoded 16x4 bits of ToT according to hitmap, no-hit marked as 0xF
   virtual void add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) = 0;
-
 };
 
-} // intf
+}  // namespace intf
 
-} // itksw::pix::encoder
+}  // namespace itksw::pix::endec

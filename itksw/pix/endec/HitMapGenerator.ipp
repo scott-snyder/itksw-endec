@@ -14,12 +14,11 @@ bool apply_generator(HitGen& gen, HitMap& map) {
 
 // FixedOccHitGen
 
-FixedOccHitGen::FixedOccHitGen(uint32_t seed, int occupancy)
-  : HitGen(seed), occupancy_(occupancy) {
+FixedOccHitGen::FixedOccHitGen(uint32_t seed, int occupancy) : HitGen(seed), occupancy_(occupancy) {
   // Implementation should be reviewed for large occupancies,
   // because discarding Hit candidates when they are already occupied
   // becomes costly at high occupancies
-  assert(occupancy <= ItkChip::nPixels/2);
+  assert(occupancy <= ItkChip::nPixels / 2);
 }
 
 bool FixedOccHitGen::gen_next(HitMapView& map_ref) {
@@ -31,9 +30,8 @@ bool FixedOccHitGen::gen_next(HitMapView& map_ref) {
     Hit candidate(col, row, tot);
     if (map_ref.get_hit(col, row) == ZERO_TOT) {
       map_ref.set_hit(col, row, tot);
-    }
-    else {
-      i --; // retry
+    } else {
+      i--;  // retry
     }
   }
   return true;
@@ -42,7 +40,7 @@ bool FixedOccHitGen::gen_next(HitMapView& map_ref) {
 // FixedProbGenerator
 
 FixedProbGenerator::FixedProbGenerator(uint32_t seed, float occupancy)
-  : HitGen(seed), occupancy_(static_cast<int>(occupancy * 1000000)) {}
+    : HitGen(seed), occupancy_(static_cast<int>(occupancy * 1000000)) {}
 
 bool FixedProbGenerator::gen_next(HitMapView& map_ref) {
   map_ref.clear();
@@ -56,4 +54,4 @@ bool FixedProbGenerator::gen_next(HitMapView& map_ref) {
   return true;
 }
 
-}
+}  // namespace itksw::pix::endec

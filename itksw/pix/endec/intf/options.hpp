@@ -9,17 +9,17 @@
 
 namespace itksw::pix::endec::intf {
 
-  /// @brief Common encoder/decoder options.
-  struct Options {
-    bool en_chip_id = true;  /// En. Chip ID
-    bool en_l1id    = false; /// En. Trig ID
-    bool en_bcid    = false; /// En. BCID
-    bool en_crc     = false; /// En. CRC
-    bool en_eos     = true;  /// EoS marker
-    bool drop_tot   = false; /// Drop ToT
-    bool raw_hitmap = false; /// Raw Map
+/// @brief Common encoder/decoder options.
+struct Options {
+  bool en_chip_id = true;   /// En. Chip ID
+  bool en_l1id = false;     /// En. Trig ID
+  bool en_bcid = false;     /// En. BCID
+  bool en_crc = false;      /// En. CRC
+  bool en_eos = true;       /// EoS marker
+  bool drop_tot = false;    /// Drop ToT
+  bool raw_hitmap = false;  /// Raw Map
 
-    bool operator==(const Options& other) const = default;
-  };
+  bool operator==(const Options& other) const = default;
+};
 
-} // itksw::pix::endec::intf
+}  // namespace itksw::pix::endec::intf

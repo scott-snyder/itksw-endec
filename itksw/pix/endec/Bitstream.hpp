@@ -43,7 +43,6 @@ concept UnsignedVector =
 template <typename Buffer>
   requires UnsignedVector<Buffer> || UnsignedArray<Buffer>
 struct BitStreamReader {
-
   BitStreamReader(const BitStreamReader &other)
       : data(other.data),
         size(other.size),
@@ -129,13 +128,9 @@ struct BitStreamReader {
     return {true, value};
   }
 
-  [[gnu::always_inline]] inline result_type prefetch(const std::size_t sz) {
-    return _fetch<false>(sz);
-  }
+  [[gnu::always_inline]] inline result_type prefetch(const std::size_t sz) { return _fetch<false>(sz); }
 
-  [[gnu::always_inline]] inline result_type fetch(const std::size_t sz) {
-    return _fetch<true>(sz);
-  }
+  [[gnu::always_inline]] inline result_type fetch(const std::size_t sz) { return _fetch<true>(sz); }
 
   Buffer const &data;
   const std::size_t size;
@@ -212,7 +207,7 @@ struct BitStreamWriter {
     for (int i = 0; i < index / nBits; i++) {
       data[i] &= mask;
       data[i] |= value_type(value) << nBitsInWord;
-      data[0] |= (uint64_t(1)<<63);
+      data[0] |= (uint64_t(1) << 63);
     }
   }
   std::size_t wordSize() const {
@@ -230,4 +225,4 @@ struct BitStreamWriter {
   std::size_t index{Offset};
   std::size_t nBitsInWord = (nBits - Offset);
 };
-}  // namespace itkpix::codec
+}  // namespace itksw::itkpix::endec

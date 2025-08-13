@@ -1,16 +1,17 @@
 #pragma once
 
 #include <cstdlib>
+
 #include "itksw/pix/endec/ChipArray.hpp"
 
 namespace itksw::itkpix::endec {
 
 /**
-  * @brief A struct that counts the sum of hits for each Pixel like a histogram.
-  */
+ * @brief A struct that counts the sum of hits for each Pixel like a histogram.
+ */
 inline struct HitSum final {
   using sum_t = int;
-  
+
   // Constructors
 
   /**
@@ -19,13 +20,13 @@ inline struct HitSum final {
   HitSum();
   /**
    * @brief Construct a new HitSum object from another
-   * 
+   *
    * @param other The source HitSum
    */
   HitSum(const HitSum& other);
   /**
    * @brief Construct a new HitSum object from another
-   * 
+   *
    * @param other The source HitSum
    */
   HitSum(HitSum&& other) noexcept = default;
@@ -39,31 +40,31 @@ inline struct HitSum final {
   /**
    * @brief Copy assignment operator
    * @param other The source HitSum
-   * @return HitSum& 
+   * @return HitSum&
    */
-  HitSum& operator=(const HitSum &other) = default;
+  HitSum& operator=(const HitSum& other) = default;
   /**
    * @brief Move assignment operator
    * @param other The source HitSum
-   * @return HitSum& 
+   * @return HitSum&
    */
-  HitSum& operator=(HitSum &&other) noexcept = default;
+  HitSum& operator=(HitSum&& other) noexcept = default;
   /**
    * @brief Check if two HitSum objects are equal
    * @param other The source HitSum
    * @return true if equal, false otherwise
    */
-  bool operator==(const HitSum &other) const = default;
+  bool operator==(const HitSum& other) const = default;
   /**
    * @brief Check if two HitSum objects are not equal
    * @param other The source HitSum
    * @return true if not equal, false otherwise
    */
-  bool operator!=(const HitSum &other) const = default;
+  bool operator!=(const HitSum& other) const = default;
 
   /**
    * @brief Get the hit sum for a specific pixel
-   * 
+   *
    * @param col The column of the pixel
    * @param row The row of the pixel
    * @return const sum_t& The hit sum for the specified pixel
@@ -71,7 +72,7 @@ inline struct HitSum final {
   const sum_t& operator()(uint16_t col, uint16_t row) const;
   /**
    * @brief Get a reference to the hit sum for a specific pixel
-   * 
+   *
    * @param col The column of the pixel
    * @param row The row of the pixel
    * @return sum_t& A reference to the hit sum for the specified pixel
@@ -95,7 +96,7 @@ inline struct HitSum final {
   void add_qcore(uint16_t qcol, uint16_t qrow, uint16_t hitmap);
   /**
    * @brief Get the sum of hits for a specific pixel
-   * 
+   *
    * @param col The column of the pixel
    * @param row The row of the pixel
    * @return sum_t The sum of hits for the specified pixel
@@ -107,7 +108,7 @@ inline struct HitSum final {
   void clear();
   /**
    * @brief To be removed in the future...
-   * 
+   *
    * @return uint32_t The status
    */
   static uint32_t get_status();
@@ -118,6 +119,6 @@ inline struct HitSum final {
   ChipArray<sum_t> sums;
 };
 
-}
+}  // namespace itksw::itkpix::endec
 
 #include "HitSum.ipp"

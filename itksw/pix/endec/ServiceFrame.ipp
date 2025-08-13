@@ -1,4 +1,5 @@
 #include <cassert>
+
 #include "itksw/pix/endec/utils.hpp"
 
 namespace itksw::pix::endec {
@@ -15,23 +16,17 @@ static constexpr uint8_t KWORD_REGERROR = 0xcc;
 inline AuroraKWord decode_kword(uint8_t kword) {
   if (kword == KWORD_IDLE) {
     return AuroraKWord::Idle;
-  }
-  else if (kword == KWORD_REGBOTHAUTOREAD) {
+  } else if (kword == KWORD_REGBOTHAUTOREAD) {
     return AuroraKWord::RegBothAutoRead;
-  }
-  else if (kword == KWORD_REGFIRSTAUTOREAD) {
+  } else if (kword == KWORD_REGFIRSTAUTOREAD) {
     return AuroraKWord::RegFirstAutoRead;
-  }
-  else if (kword == KWORD_REGSECONDAUTOREAD) {
+  } else if (kword == KWORD_REGSECONDAUTOREAD) {
     return AuroraKWord::RegSecondAutoRead;
-  }
-  else if (kword == KWORD_REGNOAUTOREAD) {
+  } else if (kword == KWORD_REGNOAUTOREAD) {
     return AuroraKWord::RegNoAutoRead;
-  }
-  else if (kword == KWORD_REGERROR) {
+  } else if (kword == KWORD_REGERROR) {
     return AuroraKWord::Error;
-  }
-  else {
+  } else {
     return AuroraKWord::Unknown;
   }
 }
@@ -41,39 +36,30 @@ inline IdleFrame decode_idle_frame(uint64_t frame) {
   bool cb = bit_extract<uint64_t>(frame, 54, 54) == 1;
   bool nr = bit_extract<uint64_t>(frame, 53, 53) == 1;
   bool sa = bit_extract<uint64_t>(frame, 52, 52) == 1;
-  return IdleFrame {
-    .clock_compensation=cc,
-    .channel_bonding=cb,
-    .not_ready=nr,
-    .strict_alignment=sa
-  };
+  return IdleFrame{.clock_compensation = cc, .channel_bonding = cb, .not_ready = nr, .strict_alignment = sa};
 }
 
 inline RegisterFrame decode_register_frame(uint64_t frame) {
   AuroraKWord kword = decode_kword(bit_extract(frame, 63, 56));
-  uint64_t id   = bit_extract(frame, 55, 54);
+  uint64_t id = bit_extract(frame, 55, 54);
   assert(id >= 0 && id <= 3);
   bool warn = bit_extract(frame, 53, 53) == 1;
-  bool err  = bit_extract(frame, 52, 52) == 1;
+  bool err = bit_extract(frame, 52, 52) == 1;
   uint64_t adr1 = bit_extract(frame, 51, 42);
   uint64_t val1 = bit_extract(frame, 41, 26);
   uint64_t adr2 = bit_extract(frame, 25, 16);
   uint64_t val2 = bit_extract(frame, 15, 0);
-  return RegisterFrame {
-    .id=static_cast<uint8_t>(id),
-    .warning=warn,
-    .error=err,
-    .read1=RegisterRead {
-      .address=static_cast<uint16_t>(adr1),
-      .value=static_cast<uint16_t>(val1),
-      .auto_read=(kword == AuroraKWord::RegBothAutoRead || kword == AuroraKWord::RegFirstAutoRead)
-    },
-    .read2=RegisterRead {
-      .address=static_cast<uint16_t>(adr2),
-      .value=static_cast<uint16_t>(val2),
-      .auto_read=(kword == AuroraKWord::RegBothAutoRead || kword == AuroraKWord::RegSecondAutoRead)
-    }
-  };
+  return RegisterFrame{.id = static_cast<uint8_t>(id),
+                       .warning = warn,
+                       .error = err,
+                       .read1 = RegisterRead{.address = static_cast<uint16_t>(adr1),
+                                             .value = static_cast<uint16_t>(val1),
+                                             .auto_read = (kword == AuroraKWord::RegBothAutoRead ||
+                                                           kword == AuroraKWord::RegFirstAutoRead)},
+                       .read2 = RegisterRead{.address = static_cast<uint16_t>(adr2),
+                                             .value = static_cast<uint16_t>(val2),
+                                             .auto_read = (kword == AuroraKWord::RegBothAutoRead ||
+                                                           kword == AuroraKWord::RegSecondAutoRead)}};
 }
 
 inline ServiceFrame decode_service_frame(uint64_t frame) {
@@ -81,29 +67,19 @@ inline ServiceFrame decode_service_frame(uint64_t frame) {
   AuroraKWord kword_dec = decode_kword(kword);
   switch (kword_dec) {
     case AuroraKWord::Idle:
-      return ServiceFrame {
-        .type=ServiceFrameType::IdleFrame,
-        .frame=decode_idle_frame(frame)
-      };
+      return ServiceFrame{.type = ServiceFrameType::IdleFrame, .frame = decode_idle_frame(frame)};
     case AuroraKWord::RegBothAutoRead:
     case AuroraKWord::RegFirstAutoRead:
     case AuroraKWord::RegSecondAutoRead:
     case AuroraKWord::RegNoAutoRead:
-      return ServiceFrame {
-        .type=ServiceFrameType::RegisterFrame,
-        .frame=decode_register_frame(frame)
-      };
+      return ServiceFrame{.type = ServiceFrameType::RegisterFrame, .frame = decode_register_frame(frame)};
     case AuroraKWord::Error:
-      return ServiceFrame {
-        .type=ServiceFrameType::RegisterFrameError
-      };
+      return ServiceFrame{.type = ServiceFrameType::RegisterFrameError};
     case AuroraKWord::Unknown:
-      return ServiceFrame {
-        .type=ServiceFrameType::Unknown
-      };
+      return ServiceFrame{.type = ServiceFrameType::Unknown};
     default:
-      assert(false); // should have been handled by caller
-      return ServiceFrame{.type=ServiceFrameType::Unknown};
+      assert(false);  // should have been handled by caller
+      return ServiceFrame{.type = ServiceFrameType::Unknown};
   }
 }
 
@@ -133,14 +109,11 @@ inline uint64_t encode_register_frame(const RegisterFrame& reg) {
   uint8_t kword = 0;
   if (reg.read1.auto_read && reg.read2.auto_read) {
     kword = KWORD_REGBOTHAUTOREAD;
-  }
-  else if (reg.read1.auto_read && ! reg.read2.auto_read) {
+  } else if (reg.read1.auto_read && !reg.read2.auto_read) {
     kword = KWORD_REGFIRSTAUTOREAD;
-  }
-  else if (! reg.read1.auto_read && reg.read2.auto_read) {
+  } else if (!reg.read1.auto_read && reg.read2.auto_read) {
     kword = KWORD_REGSECONDAUTOREAD;
-  }
-  else {
+  } else {
     kword = KWORD_REGNOAUTOREAD;
   }
   val = bit_set(val, 63, 56, static_cast<uint64_t>(kword));
@@ -148,7 +121,7 @@ inline uint64_t encode_register_frame(const RegisterFrame& reg) {
   // set fields
   assert(reg.id >= 0 && reg.id <= 3);
   val = bit_set(val, 55, 54, static_cast<uint64_t>(reg.id));
-  val = bit_set(val, 53, 53, static_cast<uint64_t>(reg.warning? 1UL : 0UL));
+  val = bit_set(val, 53, 53, static_cast<uint64_t>(reg.warning ? 1UL : 0UL));
   val = bit_set(val, 52, 52, static_cast<uint64_t>(reg.error ? 1UL : 0UL));
   val = bit_set(val, 51, 42, static_cast<uint64_t>(reg.read1.address));
   val = bit_set(val, 41, 26, static_cast<uint64_t>(reg.read1.value));
@@ -173,5 +146,5 @@ inline uint64_t encode_service_frame(const ServiceFrame& frame) {
       return 0UL;
   }
 }
-  
-}
+
+}  // namespace itksw::pix::endec

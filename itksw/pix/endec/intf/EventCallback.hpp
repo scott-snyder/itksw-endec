@@ -21,7 +21,7 @@ namespace intf {
  * @brief Callback interface for event.
  */
 class EventCallback {
-public:
+ public:
   /// @brief Destructor.
   virtual ~EventCallback() = default;
 
@@ -60,6 +60,6 @@ public:
   /// @return - feedback on error, 0 - continue decoding, 1 - drop the rest of the event
   virtual uint8_t on_error(EventError error) = 0;
 };
-} // intf
+}  // namespace intf
 
-} // itksw::pix::endec
+}  // namespace itksw::pix::endec

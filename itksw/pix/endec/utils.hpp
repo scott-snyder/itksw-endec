@@ -1,32 +1,31 @@
 #pragma once
 
+#include <cassert>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <tuple>
+
 #include "itksw/pix/endec/ItkChip.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
-
-#include <tuple>
-#include <cstdint>
-#include <cassert>
-#include <optional>
-#include <functional>
 
 namespace itksw::pix::endec {
 
 constexpr uint8_t ZERO_TOT = 0xf;
-constexpr uint64_t QCORE_ZERO_TOT = ~0; // 0xffff....
+constexpr uint64_t QCORE_ZERO_TOT = ~0;  // 0xffff....
 
 // Bit-banging functions
 
 template <typename T>
 inline size_t N_bits() {
-  return sizeof(T)*8;
+  return sizeof(T) * 8;
 }
 
 inline uint64_t mask(size_t N) {
   assert(N <= 64);
   if (N == 64) {
     return ~0;
-  }
-  else {
+  } else {
     return (1UL << N) - 1;
   }
 }
@@ -58,7 +57,7 @@ T lsb_head(T bits, int N_bits, int N_extract) {
 // A = dest, b = insert
 template <typename T>
 T insert_lsb_in_msb(T dest, int dest_bits, T insert_lsb, int insert_bits) {
-  int trailing_zeros = sizeof(T)*8 - insert_bits - dest_bits;
+  int trailing_zeros = sizeof(T) * 8 - insert_bits - dest_bits;
   return dest | (insert_lsb << trailing_zeros);
 }
 
@@ -69,7 +68,7 @@ inline T bit_extract(T val, size_t from, size_t downto) {
   assert(from <= N_bits<T>());
   assert(downto <= N_bits<T>());
   assert(from >= downto);
-  return (val >> downto) & static_cast<T>(mask(from-downto+1));
+  return (val >> downto) & static_cast<T>(mask(from - downto + 1));
 }
 
 // Sets bits from:downto to value new_val_lsb[N:0], with N of the
@@ -90,60 +89,56 @@ inline T bit_set(T val, size_t from, size_t downto, T new_val_lsb) {
 // Chip format related functions
 
 inline int reserved_bits(intf::Options& options) {
-  int reserved = 1; // ES/NS
+  int reserved = 1;  // ES/NS
   if (options.en_chip_id) {
-      reserved += 2;
+    reserved += 2;
   }
   return reserved;
 }
 
 // Checks if the options are such that the ITkPix inserts a full
 // empty frame if less than 6 bits are left after EOS.
-inline bool is_filler_frame_en(intf::Options& options) {
-  return options.en_eos;
+inline bool is_filler_frame_en(intf::Options& options) { return options.en_eos; }
+
+// returns the index of the next stream end after start_index.
+// Or empty, if no end is found
+inline std::optional<size_t> find_eos_rd53b(const uint64_t* buffer, size_t buffer_size, size_t start_index) {
+  assert(buffer);
+  assert(start_index < buffer_size);
+
+  size_t cur_index = start_index;
+  while (cur_index + 1 < buffer_size) {
+    uint64_t next_word = buffer[cur_index + 1];
+    if (bit_extract(next_word, 63, 63) == 1) {
+      // Next word has new stream -> current stream ends
+      return cur_index;
+    }
+    cur_index += 1;
+  }
+
+  return {};
 }
 
 // returns the index of the next stream end after start_index.
 // Or empty, if no end is found
-inline std::optional<size_t> find_eos_rd53b
-  (const uint64_t* buffer, size_t buffer_size, size_t start_index) {
-    assert(buffer);
-    assert(start_index < buffer_size);
+inline std::optional<size_t> find_eos_rd53c(const uint64_t* buffer, size_t buffer_size, size_t start_index) {
+  assert(buffer);
+  assert(start_index < buffer_size);
 
-    size_t cur_index = start_index;
-    while (cur_index + 1 < buffer_size) {
-      uint64_t next_word = buffer[cur_index + 1];
-      if (bit_extract(next_word, 63, 63) == 1) {
-        // Next word has new stream -> current stream ends
-        return cur_index;
+  size_t cur_index = start_index;
+  while (cur_index < buffer_size) {
+    uint64_t cur_word = buffer[cur_index];
+    if (bit_extract(cur_word, 63, 63) == 1) {
+      // potential filler frame
+      if (cur_index + 1 < buffer_size && buffer[cur_index + 1] == 0) {
+        return cur_index + 1;
       }
-      cur_index += 1;
+      // Current frame has end of stream
+      return cur_index;
     }
-
-    return {};
-}
-
-// returns the index of the next stream end after start_index.
-// Or empty, if no end is found
-inline std::optional<size_t> find_eos_rd53c
-  (const uint64_t* buffer, size_t buffer_size, size_t start_index) {
-    assert(buffer);
-    assert(start_index < buffer_size);
-
-    size_t cur_index = start_index;
-    while (cur_index < buffer_size) {
-      uint64_t cur_word = buffer[cur_index];
-      if (bit_extract(cur_word, 63, 63) == 1) {
-        // potential filler frame
-        if (cur_index + 1 < buffer_size && buffer[cur_index + 1] == 0) {
-          return cur_index + 1;
-        }
-        // Current frame has end of stream
-        return cur_index;
-      }
-      cur_index += 1;
-    }
-    return {};
+    cur_index += 1;
+  }
+  return {};
 }
 
 // Chip coordinate transformations
@@ -176,20 +171,20 @@ inline std::tuple<int, int> qcore_index_to_offset(int index) {
 }
 
 inline uint64_t qtot_set_hit(uint64_t qtot, int col_off, int row_off, uint8_t tot) {
-  int index_shift = qcore_offset_to_index(col_off, row_off)*4;
-  qtot = qtot & ~(0xfUL << index_shift); // clear space
+  int index_shift = qcore_offset_to_index(col_off, row_off) * 4;
+  qtot = qtot & ~(0xfUL << index_shift);  // clear space
   return qtot | (tot & 0xfUL) << index_shift;
 }
 
 inline uint8_t qtot_get_hit(uint64_t qtot, int col_off, int row_off) {
-  return (qtot >> (qcore_offset_to_index(col_off, row_off)*4)) & 0xf;
+  return (qtot >> (qcore_offset_to_index(col_off, row_off) * 4)) & 0xf;
 }
 
 inline uint16_t hitmap_from_qtot(uint64_t qtot) {
   uint16_t result = 0;
   int col_off;
   int row_off;
-  for (int i = 0; i < 16; i ++) {
+  for (int i = 0; i < 16; i++) {
     std::tie(col_off, row_off) = qcore_index_to_offset(i);
     uint8_t tot = qtot_get_hit(qtot, col_off, row_off);
     if (tot != ZERO_TOT) {
@@ -210,13 +205,11 @@ inline void iterate_hitmap(uint16_t hitmap, std::function<void(int, int)> fn) {
 }
 
 // Iterate over the tots. Also iterates empty hits
-inline void iterate_qtot
-  (uint64_t qtot
-  , std::function<void(int, int, uint8_t)> fn // int = offsets
-  ) {
+inline void iterate_qtot(uint64_t qtot, std::function<void(int, int, uint8_t)> fn  // int = offsets
+) {
   int col_off;
   int row_off;
-  for (int i = 0; i < 16; i ++) {
+  for (int i = 0; i < 16; i++) {
     std::tie(col_off, row_off) = qcore_index_to_offset(i);
     uint8_t tot = qtot_get_hit(qtot, col_off, row_off);
     fn(col_off, row_off, tot);
@@ -227,10 +220,10 @@ inline int hitmap_count_hits(uint16_t hitmap) {
   int cnt = 0;
   for (int i = 0; i < 16; i++) {
     if (((hitmap >> i) & 1) == 1) {
-      cnt ++;
+      cnt++;
     }
   }
   return cnt;
 }
 
-}
+}  // namespace itksw::pix::endec

@@ -1,6 +1,6 @@
-#include "itksw/pix/endec/json_serdes.hpp"
-
 #include <iostream>
+
+#include "itksw/pix/endec/json_serdes.hpp"
 
 using namespace itksw::pix::endec;
 

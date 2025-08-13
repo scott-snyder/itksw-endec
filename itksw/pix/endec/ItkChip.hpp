@@ -79,8 +79,6 @@ struct ItkChip {
 /**
  * @brief The chip type, either RD53B or RD53C.
  */
-enum class ChipType {
-    RD53B, RD53C
-};
+enum class ChipType { RD53B, RD53C };
 
-}
+}  // namespace itksw::pix::endec

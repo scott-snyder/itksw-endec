@@ -62,4 +62,4 @@ void JSONEventCallback::write_service_frame(const ServiceFrame& service) {
   out_ << ChipEvent::service(service);
 }
 
-}
+}  // namespace itksw::pix::endec

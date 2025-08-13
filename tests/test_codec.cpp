@@ -1,29 +1,29 @@
+#include <iostream>
 #include <vector>
+
+#include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
-#include "itksw/pix/endec/EventCallbacks.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/Event.hpp"
+#include "itksw/pix/endec/EventCallbacks.hpp"
 #include "itksw/pix/endec/HitMap.hpp"
 #include "itksw/pix/endec/utils.hpp"
-#include "catch2/catch_test_macros.hpp"
-
-#include <iostream>
 
 using namespace itksw::pix::endec;
 
 void print_hmap(HitMap& hmap) {
   std::cout << "HitMap[";
-  for (int col = 0; col < ItkChip::nCol; col ++) {
-    for (int row = 0; row < ItkChip::nRow; row ++) {
-        if (hmap(col, row) != ZERO_TOT) {
-          std::cout << "(" << col << ", " << row << ", " << hmap(col, row) << ") ";
-        }
+  for (int col = 0; col < ItkChip::nCol; col++) {
+    for (int row = 0; row < ItkChip::nRow; row++) {
+      if (hmap(col, row) != ZERO_TOT) {
+        std::cout << "(" << col << ", " << row << ", " << hmap(col, row) << ") ";
+      }
     }
   }
   std::cout << "]" << std::endl;
 }
 
-bool test_encode_decode(const std::vector<Hit> &event) {
+bool test_encode_decode(const std::vector<Hit>& event) {
   HitMap hitmap(HitVec{event});
   // print_hmap(hitmap);
   // std::cout << "Prev hits " << hitmap.hits() << std::endl;
@@ -52,8 +52,8 @@ TEST_CASE("Encoding / Decoding Roundtrip", "[Codec]") {
   auto result = test_encode_decode(hits);
   REQUIRE(result == true);
 
-  ItkChip::iterate_by_q_core([](uint16_t col, uint16_t row) { 
-    if ((col + row)%2 == 0) return; // save some time
+  ItkChip::iterate_by_q_core([](uint16_t col, uint16_t row) {
+    if ((col + row) % 2 == 0) return;  // save some time
     // std::cout << "col=" << col << " row=" << row << std::endl;
     std::vector<Hit> hits{{col, row, 7}};
     REQUIRE(test_encode_decode(hits) == true);

@@ -29,5 +29,5 @@ class DecCore : public intf::DecCore {
   T impl;
 };
 
-} // wrap
-}
+}  // namespace wrap
+}  // namespace itksw::pix::endec

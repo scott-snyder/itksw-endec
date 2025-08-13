@@ -80,6 +80,6 @@ concept HitSum =
       { self.get_status() } -> std::same_as<uint32_t>;
     };
 
-}  // namespace intf
+}  // namespace concepts
 
 }  // namespace itksw::pix::endec

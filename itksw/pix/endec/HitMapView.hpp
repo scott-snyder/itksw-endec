@@ -7,10 +7,10 @@
 // In particular, this is relevant for using either a HitVec or a HitMap (2D)
 // as the underlying representation of a HitMap
 
-#include "itksw/pix/endec/intf/options.hpp"
-#include "itksw/pix/endec/HitVec.hpp"
-
 #include <memory>
+
+#include "itksw/pix/endec/HitVec.hpp"
+#include "itksw/pix/endec/intf/options.hpp"
 
 namespace itksw::pix::endec {
 
@@ -20,7 +20,7 @@ namespace itksw::pix::endec {
  * This interface allows for run-time polymorphism on types implementing the HitMap concept.
  */
 class HitMapInterface {
-public:
+ public:
   virtual ~HitMapInterface() = default;
   virtual void clear() = 0;
   virtual void set_hit(uint16_t col, uint16_t row, uint16_t tot) = 0;
@@ -35,18 +35,16 @@ public:
  * @tparam T The type of the HitMap implementation
  */
 template <typename T>
-requires concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
+  requires concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
 class HitMapAdapter : public HitMapInterface {
-public:
+ public:
   explicit HitMapAdapter(T& ref) : ref_(ref) {}
 
-  void clear() override
-    { ref_.clear(); }
-  void set_hit(uint16_t col, uint16_t row, uint16_t tot) override
-    { ref_.set_hit(col, row, tot); }
-  uint16_t get_hit(uint16_t col, uint16_t row) override
-    { return ref_.get_hit(col, row); }
-private:
+  void clear() override { ref_.clear(); }
+  void set_hit(uint16_t col, uint16_t row, uint16_t tot) override { ref_.set_hit(col, row, tot); }
+  uint16_t get_hit(uint16_t col, uint16_t row) override { return ref_.get_hit(col, row); }
+
+ private:
   T& ref_;
 };
 
@@ -56,21 +54,19 @@ private:
  * This class allows for using either a HitVec or a HitMap (2D) as the underlying representation of a HitMap.
  */
 class HitMapView {
-public:
+ public:
   template <typename T>
-  requires concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
+    requires concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
   explicit HitMapView(T& ref) {
     adapter_ = std::make_unique<HitMapAdapter<T>>(ref);
   }
 
-  void clear()
-    { adapter_->clear(); }
-  void set_hit(uint16_t col, uint16_t row, uint16_t tot)
-    { adapter_->set_hit(col, row, tot); };
-  uint16_t get_hit(uint16_t col, uint16_t row)
-    { return adapter_->get_hit(col, row); };
-private:
+  void clear() { adapter_->clear(); }
+  void set_hit(uint16_t col, uint16_t row, uint16_t tot) { adapter_->set_hit(col, row, tot); };
+  uint16_t get_hit(uint16_t col, uint16_t row) { return adapter_->get_hit(col, row); };
+
+ private:
   std::unique_ptr<HitMapInterface> adapter_;
 };
 
-}
+}  // namespace itksw::pix::endec

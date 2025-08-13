@@ -39,5 +39,5 @@ struct DecCore {
   std::function<intf::DecCore*(intf::Options opt, intf::EventCallback& cb_evt, int cb_type)> func;
 };
 
-} // factory
-}
+}  // namespace factory
+}  // namespace itksw::pix::endec

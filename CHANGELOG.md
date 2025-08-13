@@ -37,7 +37,7 @@ and this project adheres to
 - cmake exports
 - Optional builds for utils and serialization support
 
-##  [v1.0.1] (2025-06-10)
+## [v1.0.1] (2025-06-10)
 
 ### Fixed
 
@@ -45,15 +45,20 @@ and this project adheres to
 
 ## [v1.0.0] (2025-06-10)
 
-### Added 
+### Added
 
 - Initial Release
 
 ---
 
 [v2.0.0]: https://gitlab.cern.ch/itksw/endec/-/tags/v2.0.0
+
 [v1.1.1]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.1.1
+
 [v1.1.0]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.1.0
+
 [v1.0.2]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.0.2
+
 [v1.0.1]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.0.1
+
 [v1.0.0]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.0.0

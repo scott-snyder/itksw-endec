@@ -156,6 +156,6 @@ inline ServiceFrame decode_service_frame(uint64_t frame);
  */
 inline uint64_t encode_service_frame(const ServiceFrame& frame);
 
-}
+}  // namespace itksw::pix::endec
 
 #include "ServiceFrame.ipp"
