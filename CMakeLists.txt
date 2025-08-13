@@ -48,8 +48,8 @@ add_library(endec INTERFACE
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
         $<INSTALL_INTERFACE:include>
 )
-install(DIRECTORY iwktsw/
-        DESTINATION include/itksw
+install(DIRECTORY itksw
+        DESTINATION include/
         FILES_MATCHING
         PATTERN "*.ipp"
         PATTERN "*.hpp"
@@ -62,23 +62,23 @@ install(
         INCLUDES DESTINATION include
 )
 write_basic_package_version_file(
-        "${CMAKE_CURRENT_BINARY_DIR}/endecConfigVersion.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/itksw_endecConfigVersion.cmake"
         VERSION 2.0.0
         COMPATIBILITY AnyNewerVersion
 )
 
 install(
         EXPORT endecTargets
-        FILE endecTargets.cmake
+        FILE itksw_endecTargets.cmake
         NAMESPACE itksw::
-        DESTINATION lib/cmake/endec
+        DESTINATION lib/cmake/itksw_endec
 )
 
 install(
         FILES
-        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/endecConfig.cmake"
-        "${CMAKE_CURRENT_BINARY_DIR}/endecConfigVersion.cmake"
-        DESTINATION lib/cmake/endec
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/itksw_endecConfig.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/itksw_endecConfigVersion.cmake"
+        DESTINATION lib/cmake/itksw_endec
 )
 
 if (BUILD_SERDES)
