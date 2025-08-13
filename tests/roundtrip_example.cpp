@@ -1,16 +1,13 @@
 #include <chrono>
-
-#include "itkpix-endec/DecCore.hpp"
-#include "itkpix-endec/Encoder.hpp"
-#include "itkpix-endec/HitMapGenerator.hpp"
-#include "itkpix-endec/EventCallbacks.hpp"
-#include "itkpix-endec/EncoderOptions.hpp"
-#include "itkpix-endec/interface/endec.hpp"
-
 #include <iostream>
 
-using namespace itksw::itkpix::endec;
-using namespace itk::itkpix::endec; // interface
+#include "itksw/pix/endec/DecCore.hpp"
+#include "itksw/pix/endec/Encoder.hpp"
+#include "itksw/pix/endec/EncoderOptions.hpp"
+#include "itksw/pix/endec/EventCallbacks.hpp"
+#include "itksw/pix/endec/HitMapGenerator.hpp"
+
+using namespace itksw::pix::endec;
 
 size_t N = 1000;
 std::vector<HitMap> hit_maps;
@@ -19,7 +16,7 @@ using EncodedStream = std::vector<uint64_t>;
 std::vector<EncodedStream> streams;
 uint32_t seed = 42;
 double occ = 0.2;
-Options opt;
+intf::Options opt;
 
 void generate() {
   // generate and encode events
@@ -44,8 +41,7 @@ void generate() {
 }
 void decode() {
   std::cout << "Decode N = " << N << " events\n";
-  auto start =
-      std::chrono::high_resolution_clock::now();
+  auto start = std::chrono::high_resolution_clock::now();
   for (int i = 0; i < N; ++i) {
     HitMapCallback cb(output[i]);
     DecCore dec_core(opt, cb);
@@ -58,11 +54,11 @@ void decode() {
   std::cout << "Decode time: " << duration.count() << " ms\n";
   double n_bits = 0;
   for (int i = 0; i < N; ++i) {
-    //std::cout << streams[i].size() << "\n";
+    // std::cout << streams[i].size() << "\n";
     n_bits += static_cast<double>(streams[i].size()) * 64;
   }
   std::cout << "Number of bits: " << n_bits << std::endl;
-  std::cout << "Decode throughput: " << n_bits/(duration.count()) / 1'000'000 << " Gbps\n";
+  std::cout << "Decode throughput: " << n_bits / (duration.count()) / 1'000'000 << " Gbps\n";
 }
 
 bool validate() {
@@ -92,17 +88,17 @@ bool validate() {
 }
 
 int main(int argc, char *argv[]) {
-  if (argc !=1 and argc < 4) {
-        std::cerr << "Usage: " << argv[0] << " <Events> <Occupancy> <Seed>\n";
-        return 1;
+  if (argc != 1 and argc < 4) {
+    std::cerr << "Usage: " << argv[0] << " <Events> <Occupancy> <Seed>\n";
+    return 1;
   }
-  if(argc == 4) {
+  if (argc == 4) {
     N = std::atoi(argv[1]);
     occ = std::atof(argv[2]);
     seed = std::atoi(argv[3]);
   }
-  std::cout << "N : " << N <<"\n";
-  std::cout << "occupancy : " << occ <<"\n";
+  std::cout << "N : " << N << "\n";
+  std::cout << "occupancy : " << occ << "\n";
   std::cout << "seed : " << seed << "\n";
   hit_maps = std::vector<HitMap>(N);
   output = std::vector<HitMap>(N);

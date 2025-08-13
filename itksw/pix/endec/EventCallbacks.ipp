@@ -1,0 +1,106 @@
+#include "itksw/pix/endec/PrintUtils.hpp"
+
+namespace itksw::pix::endec {
+
+// MultiEventCallback
+
+MultiEventCallback::MultiEventCallback(std::vector<std::shared_ptr<intf::EventCallback>> callbacks)
+    : callbacks_(std::move(callbacks)) {}
+
+void MultiEventCallback::add_callback(const std::shared_ptr<intf::EventCallback>& callback) {
+  callbacks_.emplace_back(callback);
+}
+
+void MultiEventCallback::evt_init(uint8_t tag) {
+  for (auto& callback : callbacks_) {
+    callback->evt_init(tag);
+  }
+}
+
+void MultiEventCallback::evt_next(uint8_t tag) {
+  for (auto& callback : callbacks_) {
+    callback->evt_next(tag);
+  }
+}
+
+void MultiEventCallback::evt_done() {
+  for (auto& callback : callbacks_) {
+    callback->evt_done();
+  }
+}
+
+void MultiEventCallback::add_hit(uint16_t col, uint16_t row, uint16_t tot) {
+  for (auto& callback : callbacks_) {
+    callback->add_hit(col, row, tot);
+  }
+}
+
+void MultiEventCallback::add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
+  for (auto& callback : callbacks_) {
+    callback->add_hmap(qcol, qrow, hmap, tots);
+  }
+}
+
+void MultiEventCallback::add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
+  for (auto& callback : callbacks_) {
+    callback->add_qcore(qcol, qrow, qtot);
+  }
+}
+
+uint8_t MultiEventCallback::on_error(intf::EventError error) {
+  uint8_t result = 0;
+  for (auto& callback : callbacks_) {
+    result |= callback->on_error(error);
+  }
+  return result;
+}
+
+// HitMapCallback
+
+HitMapCallback::HitMapCallback(HitMap& map) : map_(map) {}
+
+void HitMapCallback::evt_init(uint8_t tag) {}
+void HitMapCallback::evt_next(uint8_t tag) {}
+void HitMapCallback::evt_done() {}
+
+void HitMapCallback::add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
+  assert(false);  // Unimplemented
+}
+void HitMapCallback::add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
+  assert(false);  // Unimplemented
+}
+uint8_t HitMapCallback::on_error(intf::EventError error) {
+  std::cout << "on_error(" << evt_error_to_string(error) << ")" << std::endl;
+  assert(false);  // Unimplemented
+  return 0;
+}
+
+// JSONEventCallback
+
+// PrintCallback
+
+void PrintEventCallback::evt_init(uint8_t tag) { std::cout << "evt_init(" << tag << ")" << std::endl; }
+
+void PrintEventCallback::evt_next(uint8_t tag) { std::cout << "evt_next(" << tag << ")" << std::endl; }
+
+void PrintEventCallback::evt_done() { std::cout << "evt_done()" << std::endl; }
+
+void PrintEventCallback::add_hit(uint16_t col, uint16_t row, uint16_t tot) {
+  std::cout << "add_hit(" << col << "," << row << "," << tot << ")" << std::endl;
+}
+
+void PrintEventCallback::add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
+  std::cout << "add_hmap(qcol=" << qcol << ",qrow=" << qrow << ",hmap=" << HexFmt(hmap, 16)
+            << ",tots=" << HexFmt(tots) << ")" << std::endl;
+}
+
+void PrintEventCallback::add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
+  std::cout << "add_qcore(qcol=" << qcol << ",qrow=" << qrow << ",qtot=" << HexFmt(qtot) << ")" << std::endl;
+}
+
+uint8_t PrintEventCallback::on_error(intf::EventError error) {
+  std::cout << "on_error(" << evt_error_to_string(error) << ")" << std::endl;
+  return 0;
+}
+
+}  // namespace itksw::pix::endec

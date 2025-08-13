@@ -1,0 +1,122 @@
+#pragma once
+
+#include <cstdint>
+#include <random>
+
+#include "itksw/pix/endec/HitMap.hpp"
+#include "itksw/pix/endec/HitMapView.hpp"
+#include "itksw/pix/endec/utils.hpp"
+
+namespace itksw::pix::endec {
+
+/**
+ * @brief The abstract definition of a hit/pattern generator
+ */
+class HitGen {
+ public:
+  /**
+   * @brief Construct a new HitGen object
+   *
+   * @param seed The seed to use for the RNG.
+   */
+  explicit HitGen(uint32_t seed) : seed_(seed), rng_(seed) {}
+  /**
+   * @brief Destroy the HitGen object
+   */
+  virtual ~HitGen() = default;
+  /**
+   * @brief Generate the next event, to be output to the given hitmap (view)
+   *
+   * @param view The hitmap view (writes to either HitVec or HitMap internally)
+   */
+  virtual bool gen_next(HitMapView& view) = 0;
+  /**
+   * @brief Reset the RNG to the original seed.
+   */
+  void reset() { rng_ = std::mt19937(seed_); }
+
+ protected:
+  /**
+   * @brief Store the seed
+   */
+  uint32_t seed_;
+  /**
+   * @brief Store the RNG.
+   */
+  std::mt19937 rng_;
+};
+
+/**
+ * @brief Apply the given generator to a HitVec
+ *
+ * @param gen The generator
+ * @param vec The HitVec to place the output into
+ * @return The return value of HitGen::gen_next(HitMapView&)
+ */
+bool apply_generator(HitGen& gen, HitVec& vec);
+/**
+ * @brief Apply the given generator to a HitMap
+ *
+ * @param gen The generator
+ * @param map The HitMap to place the output into
+ * @return The return value of HitGen::gen_next(HitMapView&)
+ */
+bool apply_generator(HitGen& gen, HitMap& map);
+
+/**
+ * @brief Place a fixed number of N randomly placed hits on the chip
+ * for each event, with evenly distributed ToT.
+ */
+class FixedOccHitGen : public HitGen {
+ public:
+  /**
+   * @brief Construct a new FixedOccHitGen object
+   *
+   * @param seed The RNG seed
+   * @param occupancy The target occupancy (fixed number of pixels in the output)
+   */
+  FixedOccHitGen(uint32_t seed, int occupancy);
+  /**
+   * @brief Generate the next event, to be output to the given hitmap (view)
+   *
+   * @param map_ref The hitmap view (writes to either HitVec or HitMap internally)
+   * @return Success?
+   */
+  bool gen_next(HitMapView& map_ref) override;
+
+ private:
+  int occupancy_;
+  std::uniform_int_distribution<uint16_t> col_dist_{0, ItkChip::nCol - 1};
+  std::uniform_int_distribution<uint16_t> row_dist_{0, ItkChip::nRow - 1};
+  std::uniform_int_distribution<uint16_t> tot_dist_{0, 14};
+};
+
+/**
+ * @brief A generator, where each Pixel has a fixed probability to be hit.
+ * The occupancy of an individual event may then fluctuate.
+ */
+class FixedProbGenerator : public HitGen {
+ public:
+  /**
+   * @brief Construct a new FixedProbGenerator object
+   *
+   * @param seed The RNG seed
+   * @param occupancy The probability that a pixel is being hit. 1.0 for 100% chip occupancy, 0.0 for no hits
+   */
+  FixedProbGenerator(uint32_t seed, float occupancy);
+  /**
+   * @brief Generate the next event, to be output to the given hitmap (view)
+   *
+   * @param map_ref The hitmap view (writes to either HitVec or HitMap internally)
+   * @return Success?
+   */
+  bool gen_next(HitMapView& map_ref) override;
+
+ private:
+  int occupancy_;
+  std::uniform_int_distribution<uint32_t> hitProb_{0, 1000000};
+  std::uniform_int_distribution<uint8_t> totProb_{0, 14};
+};
+
+}  // namespace itksw::pix::endec
+#include "HitMapGenerator.ipp"

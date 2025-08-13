@@ -1,17 +1,15 @@
 #include <CLI/CLI.hpp>
-
 #include <fstream>
 #include <iostream>
 
-#include "itkpix-endec/DecCore.hpp"
-#include "itkpix-endec/JSONEventCallback.hpp"
-#include "itkpix-endec/PrintTokenOutput.hpp"
-#include "itkpix-endec/json_serdes.hpp"
-#include "itkpix-endec/ServiceFrame.hpp"
-#include "itkpix-endec/interface/endec.hpp"
+#include "itksw/pix/endec/DecCore.hpp"
+#include "itksw/pix/endec/JSONEventCallback.hpp"
+#include "itksw/pix/endec/PrintTokenOutput.hpp"
+#include "itksw/pix/endec/ServiceFrame.hpp"
+#include "itksw/pix/endec/json_serdes.hpp"
+// #include "itksw/pix/endec/intf/endec.hpp"
 
-using namespace itksw::itkpix::endec;
-using namespace itk::itkpix::endec;  // interface
+using namespace itksw::pix::endec;
 
 int main(int argc, char** argv) {
   // Read arguments
@@ -23,10 +21,8 @@ int main(int argc, char** argv) {
   CLI11_PARSE(app, argc, argv);
 
   // Open file or stdin
-  std::optional<JSONFileHandle> maybe_handle = open_file_or_stdin
-    (input_file
-    , {FILETYPE_DATA_FRAMES, FILETYPE_CHIP_FRAMES}
-    );
+  std::optional<JSONFileHandle> maybe_handle =
+      open_file_or_stdin(input_file, {FILETYPE_DATA_FRAMES, FILETYPE_CHIP_FRAMES});
   if (!maybe_handle.has_value()) {
     return 1;
   }
@@ -49,8 +45,7 @@ int main(int argc, char** argv) {
   JSONEventCallbackMode cb_mode;
   if (handle.type == FILETYPE_DATA_FRAMES) {
     cb_mode = JSONEventCallbackMode::Events;
-  }
-  else { // ChipEvents
+  } else {  // ChipEvents
     cb_mode = JSONEventCallbackMode::ChipEvents;
   }
   json_cb = std::make_shared<JSONEventCallback>(cb_mode, std::cout, std::cerr);
@@ -62,7 +57,7 @@ int main(int argc, char** argv) {
   DecCore core(format, cb, token_out);
 
   // Decode
-  
+
   core.initialize();
 
   if (handle.type == FILETYPE_DATA_FRAMES) {
@@ -70,15 +65,13 @@ int main(int argc, char** argv) {
     while (reader->read_data_frame(data)) {
       core.decode(data);
     }
-  }
-  else if (handle.type == FILETYPE_CHIP_FRAMES) {
+  } else if (handle.type == FILETYPE_CHIP_FRAMES) {
     ChipFrame cframe;
-    while(reader->read_chip_frame(cframe)) {
+    while (reader->read_chip_frame(cframe)) {
       if (cframe.is_service) {
         ServiceFrame service = decode_service_frame(cframe.frame);
         json_cb->write_service_frame(service);
-      }
-      else { // data
+      } else {  // data
         core.decode(cframe.frame);
       }
     }

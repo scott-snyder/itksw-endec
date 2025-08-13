@@ -1,10 +1,8 @@
-#include "itkpix-endec/interface/endec.hpp"
-#include "itkpix-endec/json_serdes.hpp"
-
 #include <iostream>
 
-using namespace itksw::itkpix::endec;
-using namespace itk::itkpix::endec; // interface
+#include "itksw/pix/endec/json_serdes.hpp"
+
+using namespace itksw::pix::endec;
 
 int main(int argc, char** argv) {
   (void)argc;

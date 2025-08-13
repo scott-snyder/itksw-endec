@@ -1,0 +1,164 @@
+#include <optional>
+
+#include "itksw/pix/endec/DataFormat.hpp"
+#include "itksw/pix/endec/DecCore.hpp"
+#include "itksw/pix/endec/ItkChip.hpp"
+#include "itksw/pix/endec/intf/DecCore.hpp"
+#include "itksw/pix/endec/intf/EventCallback.hpp"
+#include "itksw/pix/endec/intf/options.hpp"
+
+namespace itksw::pix::endec {
+
+template <concepts::EventCallback TCallback>
+[[gnu::always_inline]] inline DecCore<TCallback>::DecCore(DataFormat fmt, TCallback& cb,
+                                                          TokenOutput* token_out)
+    : fmt_(fmt), cb_(cb), dec_stream_(fmt.options, cb, nullptr, DecCBType::HIT, token_out) {
+  // Check for unimplemented options
+  // assert(fmt.includes_tag == true);
+  assert(fmt.options.en_l1id == false);
+  assert(fmt.options.en_bcid == false);
+  assert(fmt.options.en_crc == false);
+  assert(fmt.options.drop_tot == false);
+  assert(fmt.options.raw_hitmap == false);
+}
+
+// "Legacy" constructor needed to fulfill interface implementation
+template <concepts::EventCallback TCallback>
+[[gnu::always_inline]] inline DecCore<TCallback>::DecCore(intf::Options opt, TCallback& cb,
+                                                          TokenOutput* token_out, ChipType chip_type)
+    : fmt_(DataFormat{.chip_type = chip_type, .options = opt}),
+      cb_(cb),
+      dec_stream_(opt, cb, nullptr, DecCBType::HIT, token_out) {
+  assert(opt.en_l1id == false);
+  assert(opt.en_bcid == false);
+  assert(opt.en_crc == false);
+  assert(opt.drop_tot == false);
+  assert(opt.raw_hitmap == false);
+}
+
+template <concepts::EventCallback TCallback>
+[[gnu::always_inline]] inline void DecCore<TCallback>::initialize() {
+  buffer_.clear();
+}
+
+template <concepts::EventCallback TCallback>
+[[gnu::always_inline]] inline void DecCore<TCallback>::finalize() {
+  if (!buffer_.empty()) {
+    decode_buffer();
+  }
+}
+
+template <concepts::EventCallback TCallback>
+[[gnu::always_inline]] inline void DecCore<TCallback>::decode(uint64_t data) {
+  std::vector<uint64_t> vec{data};
+  std::span<uint64_t> vec_span(vec.data(), vec.size());
+  decode(vec_span);
+}
+
+template <concepts::EventCallback TCallback>
+[[gnu::always_inline]] inline void DecCore<TCallback>::decode(const std::span<const uint8_t> buff) {
+  // Just reshuffle for now, but it would be more efficient to
+  // have a custom mapper for this case
+  std::vector<uint64_t> frames;
+  uint64_t current;
+  // assert(buff.size()%8 == 0);
+  if (buff.size() % 8 != 0) {
+    cb_.on_error(intf::EventError{.code = intf::EventError::TRUNCATED_STREAM, .qcol = 0, .qrow = 0});
+  }
+  for (size_t i = 0; i < buff.size() / 8; i++) {
+    // BIG TODO: check mapping, I'm going from memory
+    // 4.5 6.7 0.1 2.3
+    current = 0;
+    uint32_t lower = 0;
+    uint32_t upper = 0;
+    for (size_t j = 0; j < 8; j++) {
+      if (j < 4) {
+        upper = upper << 8;
+        upper = upper | buff[i * 8 + j];
+      } else {
+        lower = lower << 8;
+        lower = lower | buff[i * 8 + j];
+      }
+    }
+    current = ((uint64_t)lower) << 32 | upper;
+    frames.push_back(current);
+  }
+  decode(frames);
+}
+
+template <concepts::EventCallback TCallback>
+[[gnu::always_inline]] inline void DecCore<TCallback>::decode(const std::span<const uint64_t> buff64) {
+  size_t cur_idx = 0;
+  const uint64_t* data = buff64.data();
+  size_t data_size = buff64.size();
+
+  // First part of the data is dedicated to a potentially unfinished stream
+  // left in the buffer
+  if (!buffer_.empty()) {
+    std::optional<size_t> buffered_end = find_eos(data, data_size, cur_idx);
+    bool had_value = buffered_end.has_value();
+    size_t end_idx = buffered_end.value_or(data_size - 1);
+    buffer_.insert(buffer_.end(), data + cur_idx, data + (end_idx - cur_idx + 1));
+    if (had_value) {  // can't decode if we still don't have the full stream
+      decode_buffer();
+      buffer_.clear();
+    }
+    cur_idx = end_idx + 1;
+  }
+
+  // Decode streams that are fully within buff
+  while (cur_idx < data_size) {
+    if (data[cur_idx] == 0 && fmt_.chip_type == ChipType::RD53C && is_filler_frame_en(fmt_.options)) {
+      // When streaming data from file for RD53C,
+      // the ES bit before a filler frame might have already
+      // ended the event, so we skip the filler frame in this case.
+      cur_idx += 1;
+    } else {
+      std::optional<size_t> maybe_stream_end = find_eos(data, data_size, cur_idx);
+      if (!maybe_stream_end.has_value()) {
+        break;
+      }
+
+      size_t stream_end = maybe_stream_end.value();
+      decode_stream(data + cur_idx, stream_end - cur_idx + 1);
+      cur_idx = stream_end + 1;
+    }
+  }
+
+  // place remaining frames in buffer for later decoding
+  if (cur_idx < data_size) {
+    buffer_.insert(buffer_.end(), data + cur_idx, data + data_size);
+  }
+}
+
+template <concepts::EventCallback TCallback>
+[[gnu::always_inline]] inline std::optional<size_t> DecCore<TCallback>::find_eos(const uint64_t* buffer,
+                                                                                 size_t buffer_size,
+                                                                                 size_t start_index) const {
+  switch (fmt_.chip_type) {
+    case ChipType::RD53B:
+      return find_eos_rd53b(buffer, buffer_size, start_index);
+    case ChipType::RD53C:
+      return find_eos_rd53c(buffer, buffer_size, start_index);
+  }
+  return {};  // should never be reached
+}
+
+template <concepts::EventCallback TCallback>
+[[gnu::always_inline]] inline void DecCore<TCallback>::decode_buffer() {
+  decode_stream(buffer_.data(), buffer_.size());
+}
+
+template <concepts::EventCallback TCallback>
+[[gnu::always_inline]] inline void DecCore<TCallback>::decode_stream(const uint64_t* buff, size_t size) {
+  MemStreamProvider prov(buff, size, static_cast<size_t>(64 - reserved_bits(fmt_.options)));
+  dec_stream_.initialize();
+  dec_stream_.set_source(&prov);
+  dec_stream_.decode_all();
+  dec_stream_.set_source(nullptr);
+  dec_stream_.finalize();
+}
+
+static_assert(concepts::DecCore<DecCore<intf::EventCallback>>);
+
+}  // namespace itksw::pix::endec

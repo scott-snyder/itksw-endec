@@ -6,8 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [unreleased]
+## [v2.0.0] (2025-08-12)
 
+- Refactor namespaces and include file layout
 - Fix column debugging output in DecStream
 - Fix (non-zero) chip ID not being put into encoder output
 - Remove enable_tag option from DataFormat and EncoderOptions, JSON file format version bumped to 2
@@ -36,7 +37,7 @@ and this project adheres to
 - cmake exports
 - Optional builds for utils and serialization support
 
-##  [v1.0.1] (2025-06-10)
+## [v1.0.1] (2025-06-10)
 
 ### Fixed
 
@@ -44,14 +45,20 @@ and this project adheres to
 
 ## [v1.0.0] (2025-06-10)
 
-### Added 
+### Added
 
 - Initial Release
 
 ---
 
+[v2.0.0]: https://gitlab.cern.ch/itksw/endec/-/tags/v2.0.0
+
 [v1.1.1]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.1.1
+
 [v1.1.0]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.1.0
+
 [v1.0.2]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.0.2
+
 [v1.0.1]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.0.1
+
 [v1.0.0]: https://gitlab.cern.ch/itksw/endec/-/tags/v1.0.0
