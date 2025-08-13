@@ -9,11 +9,10 @@
 
 #include <span>
 #include <functional>
-#include <concepts>
 
 #include "options.hpp"
 #include "evtcallback.hpp"
-
+#include "itksw/pix/endec/concepts/deccore.hpp"
 
 namespace itksw::pix::endec {
 
@@ -41,11 +40,11 @@ public:
   /// @brief Decode data packet as received from FELIX.
   /// When reinterpreting as 64-bit words requires swapping of 32-bit words.
   /// @param buff - 8-bit data buffer (match FELIX data packet)
-  virtual void decode(const std::span<const uint8_t> buff) = 0;
+  virtual void decode(std::span<const uint8_t> buff) = 0;
 
   /// @brief Decode data packet.
   /// @param buff - 64-bit data buffer (32-bit words are already swapped)
-  virtual void decode(const std::span<const uint64_t> buff64) = 0;
+  virtual void decode(std::span<const uint64_t> buff64) = 0;
 
   /// @brief Decode data packet as received from FELIX.
   /// When reinterpreting as 64-bit words requires swapping of 32-bit words.
@@ -61,92 +60,6 @@ public:
 };
 
 } // intf
-
-namespace concepts {
-
-template<typename T>
-concept DecCore =
-  std::constructible_from<T, intf::Options, typename T::EventCallback&> and // (opt, cb_evt)
-  std::destructible<T> and
-  requires(T self) {
-    { self.initialize() } -> std::same_as<void>;
-    { self.finalize() } -> std::same_as<void>;
-  } and
-  requires(T self, uint64_t data) {
-    { self.decode(data) } -> std::same_as<void>;
-  } and
-  requires(T self, const uint8_t *buff, size_t size) {
-    { self.decode(buff, size) } -> std::same_as<void>;
-  } and
-  requires(T self, const uint64_t *buff, size_t size) {
-    { self.decode(buff, size) } -> std::same_as<void>;
-  } and
-  requires(T self, const std::span<const uint8_t> buff) {
-    { self.decode(buff) } -> std::same_as<void>;
-  } and
-  requires(T self, const std::span<const uint64_t> buff) {
-    { self.decode(buff) } -> std::same_as<void>;
-  };
-
-} // concepts
-
-
-namespace factory {
-
-/// @struct DecCore
-/// @brief Constructor for DecCore.
-struct DecCore {
-
-  /// @brief Constructor.
-  /// @param opt - options for decoder
-  /// @param cb_evt - reference to event callback
-  /// @param cb_type - callback type: 0 - hit, 1 - hmap
-  /// @result - pointer to DecCore
-  inline auto operator()(intf::Options opt, intf::EventCallback& cb_evt, int cb_type = 0) {
-    return func(opt, cb_evt, cb_type);
-  }
-
-  /// @brief Create DecCore maker.
-  /// @tparam Implementation of DecCore.
-  template<template <int> class T>
-  static inline DecCore make() {
-    DecCore maker;
-    maker.func = [](intf::Options opt, intf::EventCallback& cb_evt, int cb_type) -> auto {
-      if (cb_type == 0) return static_cast<intf::DecCore*>(new T<0>(opt, cb_evt));
-      if (cb_type == 1) return static_cast<intf::DecCore*>(new T<1>(opt, cb_evt));
-      if (cb_type == 2) return static_cast<intf::DecCore*>(new T<2>(opt, cb_evt));
-      return static_cast<intf::DecCore*>(nullptr);
-    };
-    return maker;
-  }
-
-  std::function<intf::DecCore* (intf::Options opt, intf::EventCallback& cb_evt, int cb_type)> func;
-};
-
-} // factory
-
-namespace wrap {
-
-template<typename T>
-class DecCore : public intf::DecCore {
-public:
-
-  using EventCallback = T::EventCallback;
-
-  DecCore(intf::Options opt, EventCallback& cb_evt) : impl(opt, cb_evt) {}
-
-  void initialize() override { impl.initialize(); }
-  void finalize() override { impl.finalize(); }
-  void decode(uint64_t data) override { impl.decode(data); }
-  // void decode(const uint8_t *buff, size_t size) override { impl.decode(buff, size); }
-  // void decode(const uint64_t *buff64, size_t size64) override { impl.decode(buff64, size64); }
-  void decode(const std::span<const uint8_t> buff) override { impl.decode(buff.data(), buff.size()); }
-  void decode(const std::span<const uint64_t> buff64) override { impl.decode(buff64.data(), buff64.size()); }
-
-  T impl;
-};
-
-} // libso
 
 } // itksw::pix::endec
 

@@ -1,9 +1,9 @@
 #pragma once
 
-#include <cstdint>
 #include <cstddef>
+#include <cstdint>
 
-#include "intf/DataFmt.hpp"
+#include "itksw/pix/endec/concepts/DataFmt.hpp"
 #include "utils.hpp"
 
 namespace itksw::pix::endec {

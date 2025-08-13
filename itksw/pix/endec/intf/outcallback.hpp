@@ -8,68 +8,11 @@
 #pragma once
 
 #include <cstdint>
-#include <concepts>
+
+#include "errors.hpp"
+#include "itksw/pix/endec/concepts/outcallback.hpp"
 
 namespace itksw::pix::endec {
-
-namespace intf {
- 
-/**
- * @struct OutputError
- * @brief Callback on event decoding error.
- */
-struct OutputError {
-
-  /// @brief Encoding errors.
-  enum error_t {
-    UNDEFINED         = 0, ///< undefined
-    QCOL_RANGE_ERROR  = 1, ///< qcol out of range
-    QROW_RANGE_ERROR  = 2, ///< qrow out of range
-    QROW_ORDER_ERROR  = 3, ///< incorrect order of qrow
-    WRONG_STATE_ERROR = 4, ///< wrong state
-    TOT_NOHIT_ERROR   = 5  ///< appeared "no hit" ToT = 0xF, which should never appear
-  };
-
-  error_t code; ///< error code
-  uint8_t qcol; ///< error qcol
-  uint8_t qrow; ///< error qrow
-
-};
-
-}
-
-namespace concepts {
-
-template<typename T>
-concept OutputCallback =
-  std::destructible<T> and
-  requires(T self) {
-    { self.out_init() } -> std::same_as<void>;
-    { self.out_done() } -> std::same_as<void>;
-  } and
-  requires(T self, uint64_t data) {
-    { self.out_data(data) } -> std::same_as<void>;
-  } and
-  requires(T self, intf::OutputError error) {
-    { self.on_error(error) } -> std::same_as<uint8_t>;
-  };
-
-template<typename T>
-concept StreamCallback =
-  std::destructible<T> and
-  requires(T self) {
-    { self.stream_init() } -> std::same_as<void>;
-    { self.stream_done() } -> std::same_as<void>;
-  } and
-  requires(T self, uint64_t data, uint8_t num) {
-    { self.stream_bits(data, num) } -> std::same_as<void>;
-  } and
-  requires(T self, intf::OutputError error) {
-    { self.on_error(error) } -> std::same_as<uint8_t>;
-  };
-
-} // concepts
-
 namespace intf {
 
 /**
