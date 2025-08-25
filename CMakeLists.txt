@@ -115,6 +115,9 @@ endif ()
 
 # Utilities
 if (BUILD_UTILS AND BUILD_SERDES)
+    set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+    set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
+
     set(ENDEC_UTILS
             encode_file
             decode_file
