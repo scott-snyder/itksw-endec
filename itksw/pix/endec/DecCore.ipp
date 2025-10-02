@@ -95,6 +95,12 @@ template <concepts::EventCallback TCallback>
   // First part of the data is dedicated to a potentially unfinished stream
   // left in the buffer
   if (!buffer_.empty()) {
+    // If we observe ES for RD53B we know that the buffered data is fully complete
+    if (fmt_.chip_type == ChipType::RD53B && data_size > 0 && bit_extract(data[0], 63, 63) == 1) {
+      decode_buffer();
+      buffer_.clear();
+    }
+
     std::optional<size_t> buffered_end = find_eos(data, data_size, cur_idx);
     bool had_value = buffered_end.has_value();
     size_t end_idx = buffered_end.value_or(data_size - 1);

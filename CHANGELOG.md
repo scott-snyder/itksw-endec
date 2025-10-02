@@ -8,7 +8,8 @@ and this project adheres to
 
 ## [unreleased]
 
-- Fix RPATH in cmake
+- Fix RPATH
+- Fix RD53B event splitting in the case where data comes in incomplete packets
 
 ## [v2.0.0] (2025-08-12)
 
