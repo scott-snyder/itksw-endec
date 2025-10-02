@@ -42,13 +42,13 @@ void generate() {
 void decode() {
   std::cout << "Decode N = " << N << " events\n";
   auto start = std::chrono::high_resolution_clock::now();
+  HitMapCallback cb(output);
+  DecCore dec_core(opt, cb);
+  dec_core.initialize();
   for (int i = 0; i < N; ++i) {
-    HitMapCallback cb(output);
-    DecCore dec_core(opt, cb);
-    dec_core.initialize();
     dec_core.decode(streams[i]);
-    dec_core.finalize();
   }
+  dec_core.finalize();
   auto end = std::chrono::high_resolution_clock::now();
   std::chrono::duration<double, std::milli> duration = end - start;
   std::cout << "Decode time: " << duration.count() << " ms\n";
@@ -107,7 +107,8 @@ int main(int argc, char *argv[]) {
   std::cout << "occupancy : " << occ << "\n";
   std::cout << "seed : " << seed << "\n";
   hit_maps = std::vector<HitMap>(N);
-  output = std::vector<HitMap>(N);
+  // output = std::vector<HitMap>(N);
+  output.reserve(N);
   generate();
   decode();
   bool success = validate();
