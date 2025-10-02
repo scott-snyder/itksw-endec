@@ -34,12 +34,15 @@ bool test_encode_decode(const std::vector<Hit>& event) {
   encoder.encode(0, event);
   encoder.finalize();
   // stream.push_back(0); // TODO: Shouldn't be necessary
-  HitMap result_hitmap;
-  HitMapCallback cb(result_hitmap);
+  std::vector<HitMap> result_hitmaps;
+  HitMapCallback cb(result_hitmaps);
   DecCore dec_core(intf::Options{}, cb);
   dec_core.initialize();
   dec_core.decode(stream);
   dec_core.finalize();
+
+  REQUIRE(result_hitmaps.size() == 1);
+  HitMap result_hitmap = result_hitmaps.at(0);
 
   // print_hmap(result_hitmap);
   // std::cout << "After hits " << result_hitmap.hits() << std::endl;

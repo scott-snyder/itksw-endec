@@ -43,7 +43,7 @@ void decode() {
   std::cout << "Decode N = " << N << " events\n";
   auto start = std::chrono::high_resolution_clock::now();
   for (int i = 0; i < N; ++i) {
-    HitMapCallback cb(output[i]);
+    HitMapCallback cb(output);
     DecCore dec_core(opt, cb);
     dec_core.initialize();
     dec_core.decode(streams[i]);
@@ -65,6 +65,12 @@ bool validate() {
   std::cout << "Validate N = " << N << " events\n";
   auto start = std::chrono::high_resolution_clock::now();
   bool success = true;
+  
+  if (output.size() != hit_maps.size()) {
+    std::cout << "Decoded " << output.size() << " hitmaps, expected " << hit_maps.size() << std::endl;
+    return false;
+  }
+
   for (int i = 0; i < N; ++i) {
     // for (int col = 0; col < ItkChip::nCol; col ++) {
     //   for (int row = 0; row < ItkChip::nRow; row ++) {
