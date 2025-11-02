@@ -98,6 +98,7 @@ if (BUILD_TESTS)
             tests/test_encodeLUT.cpp
             tests/test_MemStreamProvider.cpp
             tests/test_codec.cpp
+            tests/test_felix_format.cpp
             tests/test_split.cpp
             tests/test_chip_id.cpp
     )

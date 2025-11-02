@@ -118,4 +118,22 @@ inline std::string dec_state_to_string(const DecState& state) {
   }
 }
 
+inline std::string hitmap_to_string(const HitMap& hmap) {
+  std::string result = "HitMap[";
+  for (int col = 0; col < ItkChip::nCol; ++col) {
+    for (int row = 0; row < ItkChip::nRow; ++row) {
+      auto val = hmap(col, row);
+      if (val != ZERO_TOT) {
+        result += "(" + std::to_string(col) + ", " + std::to_string(row) + ", " +
+                  std::to_string(val) + ") ";
+      }
+    }
+  }
+  if (!result.empty() && result.back() == ' ') {
+    result.pop_back(); // remove trailing space if any
+  }
+  result += "]";
+  return result;
+}
+
 }  // namespace itksw::pix::endec

@@ -135,6 +135,7 @@ inline std::string options_to_string(const intf::Options& opt);
 inline std::string out_error_to_string(const intf::OutputError& err);
 inline std::string evt_error_to_string(const intf::EventError& evt);
 inline std::string dec_state_to_string(const DecState& state);
+inline std::string hitmap_to_string(const HitMap& hmap);
 
 }  // namespace itksw::pix::endec
 
