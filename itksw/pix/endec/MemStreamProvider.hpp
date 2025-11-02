@@ -37,14 +37,17 @@ class MemStreamProvider {
    * @param data The pointer to the data to read from
    * @param data_size The size of the data buffer in bytes
    * @param frame_size The number of bits in a frame excluding ID/NS/ES bits
+   * @param chip_id_filter Nth bit high enables reading chip ID N
    */
   MemStreamProvider(const uint64_t* data, size_t data_size,
-                    size_t frame_size  // number of bits in frame excluding status bits
+                    size_t frame_size, // number of bits in frame excluding status bits
+                    uint8_t chip_id_filter=0b1111
                     )
       : state_(MemStreamState{.index = 0, .bit = frame_size}),
         data_(data),
         data_size_(data_size),
-        frame_size_(frame_size) {
+        frame_size_(frame_size),
+        chip_id_filter_(chip_id_filter) {
     assert(frame_size > 1 && frame_size <= 64);
   }
 
@@ -125,13 +128,17 @@ class MemStreamProvider {
     while (*N_bits_ref > 0) {
       // check if we need to get a new frame
       if (state_ref->bit == 0) {
-        if (state_ref->index + 1 >= data_size_) {
-          return FetchResult::EndOfData;
-        }
+        do {
+          if (state_ref->index + 1 >= data_size_) {
+            return FetchResult::EndOfData;
+          }
+  
+          // Fetch new word
+          state_ref->index += 1;
+          state_ref->bit = frame_size_;
 
-        // Fetch new word
-        state_ref->index += 1;
-        state_ref->bit = frame_size_;
+          // Repeat if the new frame has a chip ID that we don't care about
+        } while ((chip_id_filter_ >> read_chip_id(data_[state_ref->index])) & 0b1 == 0);
       }
 
       int bits_to_read = std::min(*N_bits_ref, static_cast<int>(state_ref->bit));
@@ -151,6 +158,7 @@ class MemStreamProvider {
   const size_t frame_size_;  // Number of bits in frame excluding status bits
   const uint64_t* data_;
   const size_t data_size_;
+  const uint8_t chip_id_filter_; // bit N -> enables reading from chip id N
 };
 
 }  // namespace itksw::pix::endec

@@ -105,6 +105,13 @@ class DecCore {
    */
   inline void decode(const uint64_t* buff64, size_t size64) { decode({buff64, size64}); }
 
+  /**
+   * @brief Filter the data by chip ID
+   *
+   * @param filter Bitmask of which chip ID to enable (bit 0 = enable chip ID 0)
+   */
+  void set_chip_id_filter(uint8_t filter);
+
  private:
   /**
    * @brief Search the buffer for the end of an event starting from some index.
@@ -140,6 +147,10 @@ class DecCore {
    * @brief Output callback reference
    */
   TCallback& cb_;
+  /**
+   * @brief Bitmask of which chip ID to enable (bit 0 = enable chip ID 0)
+   */
+  uint8_t chip_id_filter_ = 0b1111;
   /**
    * @brief Object for decoding of the data stream within the ITkPix frames.
    */

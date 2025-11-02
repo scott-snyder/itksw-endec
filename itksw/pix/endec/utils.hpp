@@ -100,6 +100,11 @@ inline int reserved_bits(intf::Options& options) {
 // empty frame if less than 6 bits are left after EOS.
 inline bool is_filler_frame_en(intf::Options& options) { return options.en_eos; }
 
+// Helper to read chip id position in frame
+inline uint8_t read_chip_id(uint64_t frame) {
+  return static_cast<uint8_t>(bit_extract<uint64_t>(frame, 62, 61));
+}
+
 // returns the index of the next stream end after start_index.
 // Or empty, if no end is found
 inline std::optional<size_t> find_eos_rd53b(const uint64_t* buffer, size_t buffer_size, size_t start_index) {

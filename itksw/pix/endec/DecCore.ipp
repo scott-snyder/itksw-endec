@@ -138,6 +138,13 @@ template <concepts::EventCallback TCallback>
 }
 
 template <concepts::EventCallback TCallback>
+void DecCore<TCallback>::set_chip_id_filter(uint8_t filter) {
+  // Doesn't work if we don't have a chip ID in the frame
+  assert(fmt_.options.en_chip_id);
+  chip_id_filter_ = filter;
+}
+
+template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline std::optional<size_t> DecCore<TCallback>::find_eos(const uint64_t* buffer,
                                                                                  size_t buffer_size,
                                                                                  size_t start_index) const {
@@ -157,7 +164,7 @@ template <concepts::EventCallback TCallback>
 
 template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline void DecCore<TCallback>::decode_stream(const uint64_t* buff, size_t size) {
-  MemStreamProvider prov(buff, size, static_cast<size_t>(64 - reserved_bits(fmt_.options)));
+  MemStreamProvider prov(buff, size, static_cast<size_t>(64 - reserved_bits(fmt_.options)), chip_id_filter_);
   dec_stream_.initialize();
   dec_stream_.set_source(&prov);
   dec_stream_.decode_all();

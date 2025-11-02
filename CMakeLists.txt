@@ -99,6 +99,7 @@ if (BUILD_TESTS)
             tests/test_MemStreamProvider.cpp
             tests/test_codec.cpp
             tests/test_split.cpp
+            tests/test_chip_id.cpp
     )
     if (BUILD_SERDES)
         list(APPEND TEST_SOURCES tests/test_json.cpp)
