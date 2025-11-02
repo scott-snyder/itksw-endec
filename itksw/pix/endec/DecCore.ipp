@@ -1,4 +1,5 @@
 #include <optional>
+#include <cstring>
 
 #include "itksw/pix/endec/DataFormat.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
@@ -57,25 +58,29 @@ template <concepts::EventCallback TCallback>
 
 template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline void DecCore<TCallback>::decode(const std::span<const uint8_t> buff) {
-  uint64_t current;
   // assert(buff.size()%8 == 0);
   if (buff.size() % 8 != 0) {
     cb_.on_error(intf::EventError{.code = intf::EventError::TRUNCATED_STREAM, .qcol = 0, .qrow = 0});
   }
-  for (size_t i = 0; i < buff.size() / 8; i++) {
-    // Map 0x33.0x22.0x11.0x00 0x77 0x66 0x55 0x44
-    // to  0x0011223344556677
-    current =
-      (static_cast<uint64_t>(buff[i*8 + 0]) << 4*8)
-      | (static_cast<uint64_t>(buff[i*8 + 1]) << 5*8)
-      | (static_cast<uint64_t>(buff[i*8 + 2]) << 6*8)
-      | (static_cast<uint64_t>(buff[i*8 + 3]) << 7*8)
-      | (static_cast<uint64_t>(buff[i*8 + 4]) << 0*8)
-      | (static_cast<uint64_t>(buff[i*8 + 5]) << 1*8)
-      | (static_cast<uint64_t>(buff[i*8 + 6]) << 2*8)
-      | (static_cast<uint64_t>(buff[i*8 + 7]) << 3*8);
-    decode(current);
+
+  size_t frames = buff.size() / 8;
+  // It would be nice to have a version of this function in the future
+  // to allow in-place editing of the buffer passed to this function,
+  // to save this allocation
+  std::vector<uint64_t> buff64;
+  buff64.resize(frames);
+  std::memcpy(buff64.data(), buff.data(), frames * sizeof(uint64_t));
+
+  // Need to shuffle bytes around:
+  // 0x33 0x22 0x11 0x00 0x77 0x66 0x55 0x44
+  // -> 0x0011223344556677
+  for (int i = 0; i < buff64.size(); i++) {
+    uint64_t frame = buff64[i];
+    buff64[i] = (frame >> 32) | ((frame & mask(32)) << 32);
   }
+
+  std::span<const uint64_t> vec_span(buff64.data(), buff64.size());
+  decode(vec_span);
 }
 
 template <concepts::EventCallback TCallback>
