@@ -67,8 +67,7 @@ template <concepts::EventCallback TCallback>
   // It would be nice to have a version of this function in the future
   // to allow in-place editing of the buffer passed to this function,
   // to save this allocation
-  std::vector<uint64_t> buff64;
-  buff64.resize(frames);
+  std::vector<uint64_t> buff64(frames);
   std::memcpy(buff64.data(), buff.data(), frames * sizeof(uint64_t));
 
   // Need to shuffle bytes around:
