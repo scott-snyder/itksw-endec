@@ -73,10 +73,8 @@ template <concepts::EventCallback TCallback>
   // Need to shuffle bytes around:
   // 0x33 0x22 0x11 0x00 0x77 0x66 0x55 0x44
   // -> 0x0011223344556677
-  for (int i = 0; i < buff64.size(); i++) {
-    uint64_t frame = buff64[i];
-    buff64[i] = (frame >> 32) | ((frame & mask(32)) << 32);
-  }
+  for (auto &frame : buff64)
+    frame = (frame >> 32) | (frame << 32);
 
   std::span<const uint64_t> vec_span(buff64.data(), buff64.size());
   decode(vec_span);
