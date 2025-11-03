@@ -11,6 +11,7 @@ and this project adheres to
 - Fix RPATH
 - Fix RD53B event splitting in the case where data comes in incomplete packets
 - Fix FELIX-style input method for decoder
+- Add option to make DecCore consider only data from certain chip IDs
 
 ## [v2.0.0] (2025-08-12)
 
