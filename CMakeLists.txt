@@ -100,11 +100,13 @@ if (BUILD_TESTS)
             tests/test_codec.cpp
             tests/test_felix_format.cpp
             tests/test_split.cpp
+            tests/test_chip_id.cpp
     )
     if (BUILD_SERDES)
         list(APPEND TEST_SOURCES tests/test_json.cpp)
     endif ()
     add_executable(test_all ${TEST_SOURCES})
+    target_compile_options(test_all PRIVATE -g)
     add_executable(test_header_only tests/test_header_only.cpp)
     # Link the library to the executables along with Catch2
     target_link_libraries(test_all PRIVATE Catch2::Catch2WithMain)

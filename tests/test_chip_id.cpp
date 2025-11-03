@@ -1,0 +1,86 @@
+#include "catch2/catch_test_macros.hpp"
+#include "itksw/pix/endec/DecCore.hpp"
+#include "itksw/pix/endec/Hit.hpp"
+#include "itksw/pix/endec/HitMap.hpp"
+#include "itksw/pix/endec/HitVec.hpp"
+#include "itksw/pix/endec/PrintUtils.hpp"
+#include "itksw/pix/endec/EventCallbacks.hpp"
+#include <vector>
+
+using namespace itksw::pix::endec;
+
+TEST_CASE("ChipID", "[Codec]") {
+  // From FELIG-Pixel...
+  std::vector<uint64_t> frames_rd53c = {
+      0x608b559103536cad, //[h=0,id=3]
+      0x008e0e28aa894682, //[h=0,id=0]
+      0x20864222542bf544, //[h=0,id=1]
+      0x4088c7f544b04620, //[h=0,id=2]
+      0xee41a55551b80800, //[h=1,id=3]  << (sz=40)
+      0x8f9516b9cd4c0000, //[h=1,id=0]  << (sz=8)
+      0xb5afe2abe0090400, //[h=1,id=1]  << (sz=8)
+      0xd2ec4d7cd2570000, //[h=1,id=2]  << (sz=8)
+  };
+  std::vector<uint64_t> frames_rd53b;
+  for (auto frame : frames_rd53c) {
+    frames_rd53b.push_back(bit_flip(frame, 63));
+  }
+
+  HitVec hits0 = {
+    {217,325,6},{219,227,10},{249,248,5},{337,231,12}
+  };
+  HitVec hits1 = {
+    {94,35,5},{120,383,2},{166,382,10},{373,0,1}
+  };
+  HitVec hits2 = {
+    {128,126,2},{174,71,0},{174,186,6},{372,211,14}
+  };
+  HitVec hits3 = {
+    {174,344,0},{204,218,13},{220,27,10},{335,111,1}
+  };
+  HitMap hm0(hits0);
+  HitMap hm1(hits1);
+  HitMap hm2(hits2);
+  HitMap hm3(hits3);
+  
+  std::vector<HitMap> result_hitmaps_rd53b;
+  HitMapCallback cb_rd53b(result_hitmaps_rd53b);
+  DecCore dec_core_rd53b(intf::Options{.en_chip_id=true}, cb_rd53b, nullptr, ChipType::RD53B);
+
+  std::vector<HitMap> result_hitmaps_rd53c;
+  HitMapCallback cb_rd53c(result_hitmaps_rd53c);
+  DecCore dec_core_rd53c(intf::Options{.en_chip_id=true}, cb_rd53c, nullptr, ChipType::RD53C);
+
+  std::vector<uint8_t> masks = {
+    0b0001, 0b0010, 0b0100, 0b1000
+  };
+  for (auto mask : masks) {
+    dec_core_rd53b.set_chip_id_filter(mask);
+    dec_core_rd53b.initialize();
+    dec_core_rd53b.decode(frames_rd53b);
+    dec_core_rd53b.finalize();
+
+    dec_core_rd53c.set_chip_id_filter(mask);
+    dec_core_rd53c.initialize();
+    dec_core_rd53c.decode(frames_rd53c);
+    dec_core_rd53c.finalize();
+  }
+
+  // for (auto& hmap : result_hitmaps_rd53b) {
+  //   std::cout << hitmap_to_string(hmap) << std::endl;
+  // }
+
+  REQUIRE(cb_rd53b.has_errors() == false);
+  REQUIRE(result_hitmaps_rd53b.size() == 4);
+  REQUIRE(result_hitmaps_rd53b[0] == hm0);
+  REQUIRE(result_hitmaps_rd53b[1] == hm1);
+  REQUIRE(result_hitmaps_rd53b[2] == hm2);
+  REQUIRE(result_hitmaps_rd53b[3] == hm3);
+
+  REQUIRE(cb_rd53c.has_errors() == false);
+  REQUIRE(result_hitmaps_rd53c.size() == 4);
+  REQUIRE(result_hitmaps_rd53c[0] == hm0);
+  REQUIRE(result_hitmaps_rd53c[1] == hm1);
+  REQUIRE(result_hitmaps_rd53c[2] == hm2);
+  REQUIRE(result_hitmaps_rd53c[3] == hm3);
+}

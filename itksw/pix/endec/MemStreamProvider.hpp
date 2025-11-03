@@ -37,14 +37,17 @@ class MemStreamProvider {
    * @param data The pointer to the data to read from
    * @param data_size The size of the data buffer in bytes
    * @param frame_size The number of bits in a frame excluding ID/NS/ES bits
+   * @param chip_id_filter Nth bit high enables reading chip ID N
    */
   MemStreamProvider(const uint64_t* data, size_t data_size,
-                    size_t frame_size  // number of bits in frame excluding status bits
+                    size_t frame_size, // number of bits in frame excluding status bits
+                    uint8_t chip_id_filter=0b1111
                     )
       : state_(MemStreamState{.index = 0, .bit = frame_size}),
         data_(data),
         data_size_(data_size),
-        frame_size_(frame_size) {
+        frame_size_(frame_size),
+        chip_id_filter_(chip_id_filter) {
     assert(frame_size > 1 && frame_size <= 64);
   }
 
@@ -99,11 +102,13 @@ class MemStreamProvider {
    * @return std::optional<itk::pix::endec::EventError::error_t> The errors this callback has detected.
    */
   inline std::optional<intf::EventError::error_t> reached_eos() {
+    // Check current frame
     if (bit_extract(data_[state_.index], state_.bit, 0) != 0) {
       return intf::EventError::DATA_AFTER_EOS;
     }
+    // Check following frames (matching chip ID)
     for (size_t idx = state_.index + 1; idx < data_size_; idx++) {
-      if (bit_extract(data_[idx], frame_size_ - 1, 0) != 0) {
+      if (bit_extract(data_[idx], frame_size_ - 1, 0) != 0 && check_chip_id(data_[idx], chip_id_filter_)) {
         return intf::EventError::DATA_AFTER_EOS;
       }
     }
@@ -119,19 +124,33 @@ class MemStreamProvider {
   // In case of a successful read, it is 0.
   inline FetchResult read(MemStreamState* state_ref, int* N_bits_ref, uint64_t* out) {
     assert(*N_bits_ref <= 64);  // Can't output more on uint64_t out
+    
+    auto check_id_mismatch = [&]() -> bool {
+      if (chip_id_filter_ == 0b1111) {
+        return false; // fast-track this option
+      }
+      if (state_ref->index >= data_size_) {
+        return true;
+      }
+      return !check_chip_id(data_[state_ref->index], chip_id_filter_);
+    };
 
     // Now build the output without further checks
     *out = 0;
     while (*N_bits_ref > 0) {
       // check if we need to get a new frame
-      if (state_ref->bit == 0) {
-        if (state_ref->index + 1 >= data_size_) {
-          return FetchResult::EndOfData;
-        }
+      if (state_ref->bit == 0 || check_id_mismatch()) {
+        do {
+          if (state_ref->index + 1 >= data_size_) {
+            return FetchResult::EndOfData;
+          }
+  
+          // Fetch new word
+          state_ref->index += 1;
+          state_ref->bit = frame_size_;
 
-        // Fetch new word
-        state_ref->index += 1;
-        state_ref->bit = frame_size_;
+          // Repeat if the new frame has a chip ID that we don't care about
+        } while (check_id_mismatch());
       }
 
       int bits_to_read = std::min(*N_bits_ref, static_cast<int>(state_ref->bit));
@@ -151,6 +170,7 @@ class MemStreamProvider {
   const size_t frame_size_;  // Number of bits in frame excluding status bits
   const uint64_t* data_;
   const size_t data_size_;
+  const uint8_t chip_id_filter_; // bit N -> enables reading from chip id N
 };
 
 }  // namespace itksw::pix::endec
