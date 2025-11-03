@@ -144,9 +144,9 @@ template <concepts::EventCallback TCallback>
                                                                                  size_t start_index) const {
   switch (fmt_.chip_type) {
     case ChipType::RD53B:
-      return find_eos_rd53b(buffer, buffer_size, start_index);
+      return find_eos_rd53b(buffer, buffer_size, start_index, chip_id_filter_);
     case ChipType::RD53C:
-      return find_eos_rd53c(buffer, buffer_size, start_index);
+      return find_eos_rd53c(buffer, buffer_size, start_index, chip_id_filter_);
   }
   return {};  // should never be reached
 }

@@ -86,6 +86,13 @@ inline T bit_set(T val, size_t from, size_t downto, T new_val_lsb) {
   return val;
 }
 
+// Flip a bit
+template <typename T>
+inline T bit_flip(T val, size_t idx) {
+  T mask = 1UL << idx;
+  return (val & (~mask)) | ((~(val & mask)) & mask);
+}
+
 // Chip format related functions
 
 inline int reserved_bits(intf::Options& options) {
@@ -105,16 +112,26 @@ inline uint8_t read_chip_id(uint64_t frame) {
   return static_cast<uint8_t>(bit_extract<uint64_t>(frame, 62, 61));
 }
 
+// Check if frame has chip ID according to allowed mask (Nth bit = chip ID N allowed)
+inline bool check_chip_id(uint64_t frame, uint8_t allowed_mask) {
+  return ((allowed_mask >> read_chip_id(frame)) & 1) == 1;
+}
+
+// Read NS/ES bit
+inline uint8_t read_header(uint64_t frame) {
+  return static_cast<uint8_t>(bit_extract<uint64_t>(frame, 63, 63));
+}
+
 // returns the index of the next stream end after start_index.
 // Or empty, if no end is found
-inline std::optional<size_t> find_eos_rd53b(const uint64_t* buffer, size_t buffer_size, size_t start_index) {
+inline std::optional<size_t> find_eos_rd53b(const uint64_t* buffer, size_t buffer_size, size_t start_index, uint8_t chip_id_mask=0b1111) {
   assert(buffer);
   assert(start_index < buffer_size);
 
   size_t cur_index = start_index;
   while (cur_index + 1 < buffer_size) {
     uint64_t next_word = buffer[cur_index + 1];
-    if (bit_extract(next_word, 63, 63) == 1) {
+    if (read_header(next_word) == 1 && check_chip_id(next_word, chip_id_mask)) {
       // Next word has new stream -> current stream ends
       return cur_index;
     }
@@ -126,14 +143,14 @@ inline std::optional<size_t> find_eos_rd53b(const uint64_t* buffer, size_t buffe
 
 // returns the index of the next stream end after start_index.
 // Or empty, if no end is found
-inline std::optional<size_t> find_eos_rd53c(const uint64_t* buffer, size_t buffer_size, size_t start_index) {
+inline std::optional<size_t> find_eos_rd53c(const uint64_t* buffer, size_t buffer_size, size_t start_index, uint8_t chip_id_mask=0b1111) {
   assert(buffer);
   assert(start_index < buffer_size);
 
   size_t cur_index = start_index;
   while (cur_index < buffer_size) {
     uint64_t cur_word = buffer[cur_index];
-    if (bit_extract(cur_word, 63, 63) == 1) {
+    if (read_header(cur_word) == 1 && check_chip_id(cur_word, chip_id_mask)) {
       // potential filler frame
       if (cur_index + 1 < buffer_size && buffer[cur_index + 1] == 0) {
         return cur_index + 1;
