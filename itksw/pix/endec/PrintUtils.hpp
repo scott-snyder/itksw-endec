@@ -6,6 +6,7 @@
 #include <string>
 
 #include "itksw/pix/endec/DecStreamDefs.hpp"
+#include "itksw/pix/endec/HitMap.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 #include "itksw/pix/endec/intf/outcallback.hpp"
 
