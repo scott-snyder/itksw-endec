@@ -5,3 +5,6 @@ build
 .vscode
 .cache
 docs
+venv
+*.so
+__pycache__
