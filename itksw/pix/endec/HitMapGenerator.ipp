@@ -37,12 +37,12 @@ bool FixedOccHitGen::gen_next(HitMapView& map_ref) {
   return true;
 }
 
-// FixedProbGenerator
+// FixedProbHitGen
 
-FixedProbGenerator::FixedProbGenerator(uint32_t seed, float occupancy)
+FixedProbHitGen::FixedProbHitGen(uint32_t seed, float occupancy)
     : HitGen(seed), occupancy_(static_cast<int>(occupancy * 1000000)) {}
 
-bool FixedProbGenerator::gen_next(HitMapView& map_ref) {
+bool FixedProbHitGen::gen_next(HitMapView& map_ref) {
   map_ref.clear();
   ItkChip::iterate_by_q_core([this, &map_ref](uint16_t col, uint16_t row) {
     auto hit_prob = hitProb_(rng_);

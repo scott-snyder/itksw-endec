@@ -1,4 +1,4 @@
-# Contributing to configdb development
+# Contributing to endec development
 
 ## Contributing
 

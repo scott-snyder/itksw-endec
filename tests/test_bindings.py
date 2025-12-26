@@ -27,3 +27,10 @@ options.en_chip_id = False
 options.raw_hitmap = False
 options.drop_tot = False
 print_options(options)
+
+map = e.HitMap()
+print(e.count_hits(map))
+gen = e.FixedOccHitGen(0, 10)
+gen.gen_next(map)
+print(e.count_hits(map))
+print(map)

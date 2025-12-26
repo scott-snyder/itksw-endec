@@ -7,6 +7,7 @@
 
 #include "itksw/pix/endec/DecStreamDefs.hpp"
 #include "itksw/pix/endec/HitMap.hpp"
+#include "itksw/pix/endec/HitVec.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 #include "itksw/pix/endec/intf/outcallback.hpp"
 
@@ -137,6 +138,7 @@ inline std::string out_error_to_string(const intf::OutputError& err);
 inline std::string evt_error_to_string(const intf::EventError& evt);
 inline std::string dec_state_to_string(const DecState& state);
 inline std::string hitmap_to_string(const HitMap& hmap);
+inline std::string hitmap_to_string(const HitVec& hvec);
 
 }  // namespace itksw::pix::endec
 

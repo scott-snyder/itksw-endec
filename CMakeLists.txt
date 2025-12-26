@@ -10,7 +10,7 @@ include(CMakePackageConfigHelpers)
 option(BUILD_TESTS "Build tests" ON)
 option(BUILD_UTILS "Build utils" ON)
 option(BUILD_SERDES "Build serdes" ON)
-option(BUILD_BINDINGS "Build Python bindings" ON)
+option(BUILD_BINDINGS "Build Python bindings" Off)
 
 if (BUILD_TESTS)
     FetchContent_Declare(

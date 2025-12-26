@@ -22,7 +22,7 @@ void generate() {
   // generate and encode events
   std::cout << "Generate N = " << N << " events\n";
   auto start = std::chrono::high_resolution_clock::now();
-  FixedProbGenerator gen(seed, occ);
+  FixedProbHitGen gen(seed, occ);
   for (int i = 0; i < N; ++i) {
     apply_generator(gen, hit_maps[i]);
     EncodedStream stream;
