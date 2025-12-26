@@ -9,6 +9,7 @@
 #include "itksw/pix/endec/PrintUtils.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/Decoder.hpp"
+#include "itksw/pix/endec/BitFlipper.hpp"
 
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/tuple.h>
@@ -200,6 +201,18 @@ NB_MODULE(_endec, m) {
         .def("get_hitvecs", &Decoder::get_hitvecs)
         .def("get_errors", &Decoder::get_errors);
 
+    nb::class_<BitFlipper>(m, "BitFlipper")
+        .def(nb::init<uint32_t, double>())
+        .def("set_ber", &BitFlipper::set_ber)
+        .def("get_flip_count", &BitFlipper::get_flip_count)
+        .def("get_bit_count", &BitFlipper::get_bit_count)
+        // Need to copy for now, as in-place doesn't work with nanobind,
+        // at least not for vectors
+        .def("flip", [](BitFlipper& flipper, std::vector<uint64_t>& frames) {
+                 flipper.flip(std::span(frames));
+                 return frames;
+             });
+    
     m.def("count_hits", nb::overload_cast<const HitVec&>(&count_hits));
     m.def("count_hits", nb::overload_cast<const HitMap&>(&count_hits));
     m.def("occupancy", nb::overload_cast<const HitVec&>(&occupancy));
