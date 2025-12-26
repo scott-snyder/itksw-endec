@@ -2,6 +2,7 @@
 
 #include "itksw/pix/endec/EncCore.hpp"
 #include "itksw/pix/endec/HitMap.hpp"
+#include "itksw/pix/endec/HitVec.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 #include "itksw/pix/endec/intf/outcallback.hpp"
 
@@ -37,6 +38,9 @@ class Encoder : intf::OutputCallback {
    * @param hmap The hitmap of the event
    */
   void encode(uint8_t tag, const HitMap& hmap);
+
+  void encode(uint8_t tag, const HitVec& hvec);
+
   /**
    * @brief Encode the given hitmap
    *
@@ -46,16 +50,9 @@ class Encoder : intf::OutputCallback {
   void encode(uint8_t tag, const std::vector<Hit>& hvec);
   // virtual void encode(uint8_t tag, const datafmt::QCoreVec &qvec) = 0;
 
-  /**
-   * @brief Set the output vector to be written to
-   *
-   * @param stream The pointer to the output
-   */
-  void set_stream(std::vector<uint64_t>* stream);
-  /**
-   * @brief Get the output location
-   */
-  std::vector<uint64_t>* get_stream();
+  const std::vector<uint64_t>& get_data();
+  const std::vector<intf::OutputError>& get_errors();
+  void clear();
 
  private:
   // Implement output callback interface
@@ -65,7 +62,9 @@ class Encoder : intf::OutputCallback {
   uint8_t on_error(intf::OutputError error) override;
 
   EncCore<intf::OutputCallback> core_;
-  std::vector<uint64_t>* stream_;
+
+  std::vector<uint64_t> data_;
+  std::vector<intf::OutputError> errors_;
 };  // Encoder
 
 }  // namespace itksw::pix::endec

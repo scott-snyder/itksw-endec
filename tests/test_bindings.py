@@ -34,3 +34,14 @@ gen = e.FixedOccHitGen(0, 10)
 gen.gen_next(map)
 print(e.count_hits(map))
 print(map)
+
+enc_opt = e.EncoderOptions()
+enc_opt.chip_type = e.ChipType.RD53C
+enc_opt.chip_id = 0
+encoder = e.Encoder(options, enc_opt)
+encoder.initialize()
+encoder.encode(0, map)
+encoder.finalize()
+
+print(f"Data: {encoder.get_data()}")
+print(f"Errors: {encoder.get_errors()}")

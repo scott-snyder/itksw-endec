@@ -7,6 +7,7 @@
 #include "itksw/pix/endec/HitVec.hpp"
 #include "itksw/pix/endec/HitMapGenerator.hpp"
 #include "itksw/pix/endec/PrintUtils.hpp"
+#include "itksw/pix/endec/Encoder.hpp"
 
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/tuple.h>
@@ -49,14 +50,32 @@ NB_MODULE(_endec, m) {
         .def_rw("drop_tot", &Options::drop_tot)
         .def_rw("raw_hitmap", &Options::raw_hitmap);
 
+    nb::enum_<ChipType>(m, "ChipType")
+        .value("RD53C", ChipType::RD53C)
+        .value("RD53B", ChipType::RD53B)
+        .export_values();
+
+    nb::class_<EncoderOptions>(m, "EncoderOptions")
+        .def(nb::init<>())
+        .def_rw("chip_type", &EncoderOptions::chip_type)
+        .def_rw("chip_id", &EncoderOptions::chip_id);
+
     nb::class_<OutputError>(m, "OutputError")
         .def(nb::init<>())
+        .def("__repr__", [](OutputError& err) {
+                    auto str = out_error_to_string(err);
+                    return nb::str(str.c_str());
+                })
         .def_rw("code", &OutputError::code)
         .def_rw("qcol", &OutputError::qcol)
         .def_rw("qrow", &OutputError::qrow);
 
     nb::class_<EventError>(m, "EventError")
         .def(nb::init<>())
+        .def("__repr__", [](EventError& err) {
+                    auto str = evt_error_to_string(err);
+                    return nb::str(str.c_str());
+                })
         .def_rw("code", &EventError::code)
         .def_rw("qcol", &EventError::qcol)
         .def_rw("qrow", &EventError::qrow);
@@ -144,6 +163,17 @@ NB_MODULE(_endec, m) {
                  HitMapView view(vec);
                  hgen.gen_next(view);
              });
+
+    nb::class_<Encoder>(m, "Encoder")
+        .def(nb::init<intf::Options, EncoderOptions>())
+        .def("initialize", &Encoder::initialize)
+        .def("finalize", &Encoder::finalize)
+        .def("encode", nb::overload_cast<uint8_t, const HitMap&>(&Encoder::encode))
+        .def("encode", nb::overload_cast<uint8_t, const HitVec&>(&Encoder::encode))
+        .def("encode", nb::overload_cast<uint8_t, const std::vector<Hit>&>(&Encoder::encode))
+        .def("clear", &Encoder::clear)
+        .def("get_data", &Encoder::get_data)
+        .def("get_errors", &Encoder::get_errors);
 
     m.def("count_hits", nb::overload_cast<const HitVec&>(&count_hits));
     m.def("count_hits", nb::overload_cast<const HitMap&>(&count_hits));

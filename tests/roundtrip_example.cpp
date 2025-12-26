@@ -25,15 +25,13 @@ void generate() {
   FixedProbHitGen gen(seed, occ);
   for (int i = 0; i < N; ++i) {
     apply_generator(gen, hit_maps[i]);
-    EncodedStream stream;
     Encoder encoder(opt, EncoderOptions{});
-    encoder.set_stream(&stream);
     encoder.initialize();
     encoder.encode(0xff, hit_maps[i]);
     encoder.finalize();
     // add additional word to stream
     // stream.push_back(0);
-    streams.emplace_back(stream);
+    streams.emplace_back(encoder.get_data());
   }
   auto end = std::chrono::high_resolution_clock::now();
   std::chrono::duration<double, std::milli> duration = end - start;
