@@ -1,15 +1,5 @@
 import itksw.pix.endec as e
 
-def print_options(opt):
-    print("--- OPTIONS ---")
-    print(f"en_chip_id = {opt.en_chip_id}")
-    print(f"en_l1id = {opt.en_l1id}")
-    print(f"en_bcid = {opt.en_bcid}")
-    print(f"en_crc = {opt.en_crc}")
-    print(f"en_eos = {opt.en_eos}")
-    print(f"drop_tot = {opt.drop_tot}")
-    print(f"raw_hitmap = {opt.raw_hitmap}")
-
 def print_itkchip_params():
     print("--- ITkChip PARAMS ---")
     print(f"nCol       = {endec.ItkChip.nCol}")
@@ -26,7 +16,7 @@ options = e.Options()
 options.en_chip_id = False
 options.raw_hitmap = False
 options.drop_tot = False
-print_options(options)
+print(options)
 
 map = e.HitMap()
 print(e.count_hits(map))

@@ -43,6 +43,10 @@ NB_MODULE(_endec, m) {
     
     nb::class_<Options>(m, "Options")
         .def(nb::init<>())
+        .def("__repr__", [](Options& opt) {
+                 auto str = options_to_string(opt);
+                 return nb::str(str.c_str());
+             })
         .def_rw("en_chip_id", &Options::en_chip_id)
         .def_rw("en_l1id", &Options::en_l1id)
         .def_rw("en_bcid", &Options::en_bcid)
@@ -200,10 +204,4 @@ NB_MODULE(_endec, m) {
     m.def("count_hits", nb::overload_cast<const HitMap&>(&count_hits));
     m.def("occupancy", nb::overload_cast<const HitVec&>(&occupancy));
     m.def("occupancy", nb::overload_cast<const HitMap&>(&occupancy));
-
-    // nb::class_<DecCore>(m, "DecCore")
-    //     .def(nb::init<intf::Options, TCallback>())
-    //     .def("initialize", &DecCore::initialize)
-    //     .def("finalize", &DecCore::finalize)
-    //     .def("decode", &DecCore::decode);
 }
