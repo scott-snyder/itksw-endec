@@ -8,6 +8,7 @@
 #include "itksw/pix/endec/HitMapGenerator.hpp"
 #include "itksw/pix/endec/PrintUtils.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
+#include "itksw/pix/endec/Decoder.hpp"
 
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/tuple.h>
@@ -97,6 +98,7 @@ NB_MODULE(_endec, m) {
 
     nb::class_<HitMap>(m, "HitMap")
         .def(nb::init<>())
+        .def(nb::init<const HitVec&>())
         .def(nb::init<const HitMap&>())
         .def("__getitem__", [](const HitMap &hmap, std::tuple<size_t, size_t> index) {
                 return hmap(std::get<0>(index), std::get<1>(index));
@@ -108,6 +110,8 @@ NB_MODULE(_endec, m) {
                     auto str = hitmap_to_string(hmap);
                     return nb::str(str.c_str());
                 })
+        .def("__eq__", &HitMap::operator==)
+        .def("__ne__", &HitMap::operator!=)
         .def("set_hit", nb::overload_cast<uint16_t, uint16_t, uint16_t>(&HitMap::set_hit))
         .def("set_hit", [](HitMap& hmap, Hit&& hit) {
                 hmap.set_hit(std::move(hit));
@@ -120,6 +124,7 @@ NB_MODULE(_endec, m) {
 
     nb::class_<HitVec>(m, "HitVec")
         .def(nb::init<>())
+        .def(nb::init<const HitMap&>())
         .def(nb::init<const HitVec&>())
         .def("__getitem__", [](const HitVec& hvec, std::tuple<uint16_t, uint16_t> index) {
                 return hvec.get_hit(std::get<0>(index), std::get<1>(index));
@@ -131,6 +136,8 @@ NB_MODULE(_endec, m) {
                     auto str = hitvec_to_string(hvec);
                     return nb::str(str.c_str());
                 })
+        .def("__eq__", &HitVec::operator==)
+        .def("__ne__", &HitVec::operator!=)
         .def("set_hit", nb::overload_cast<uint16_t, uint16_t, uint16_t>(&HitVec::set_hit))
         .def("set_hit", [](HitVec& hvec, Hit&& hit) {
                 hvec.set_hit(std::move(hit));
@@ -174,6 +181,20 @@ NB_MODULE(_endec, m) {
         .def("clear", &Encoder::clear)
         .def("get_data", &Encoder::get_data)
         .def("get_errors", &Encoder::get_errors);
+
+    nb::class_<Decoder>(m, "Decoder")
+        .def(nb::init<intf::Options>())
+        .def(nb::init<intf::Options, ChipType>())
+        .def(nb::init<intf::Options, ChipType, uint8_t>())
+        .def("initialize", &Decoder::initialize)
+        .def("finalize", &Decoder::finalize)
+        .def("decode", nb::overload_cast<uint64_t>(&Decoder::decode))
+        .def("decode", [](Decoder& dec, const std::vector<uint64_t>& vec) {
+                 dec.decode(std::span(vec));
+             })
+        .def("clear", &Decoder::clear)
+        .def("get_hitvecs", &Decoder::get_hitvecs)
+        .def("get_errors", &Decoder::get_errors);
 
     m.def("count_hits", nb::overload_cast<const HitVec&>(&count_hits));
     m.def("count_hits", nb::overload_cast<const HitMap&>(&count_hits));
