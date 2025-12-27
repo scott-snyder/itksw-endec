@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <cassert>
 #include <random>
 
 #include "itksw/pix/endec/HitMap.hpp"
@@ -15,6 +16,7 @@ private:
     int bit_idx = bit_pos & 0b111111; // 0 - 63
     uint64_t frame_idx = bit_pos >> 6;
     // std::cout << "Frame before: " << std::hex << frames[frame_idx] << std::endl;
+    assert(frame_idx < frames.size());
     frames[frame_idx] = bit_flip(frames[frame_idx], bit_idx);
     // std::cout << "Frame after: " << std::hex << frames[frame_idx] << std::endl;
     flip_count_ ++;

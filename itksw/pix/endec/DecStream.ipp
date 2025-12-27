@@ -99,6 +99,11 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
           token_out(cur_qcol_, 6, TokenType::CCol);
           if (cur_qcol_ > MAX_QCOL) {
             throw_error(intf::EventError::QCOL_RANGE_ERROR);
+            // we might continue decoding
+            // to not get nasty out of bound bugs we need to make sure
+            // to put this to a good value, but which one to take?
+            // for now just 0
+            cur_qcol_ = 0;
           }
           state_ = DecState::CTRL_BITS;
         }

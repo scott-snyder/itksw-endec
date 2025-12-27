@@ -19,17 +19,17 @@ class Encoder : intf::OutputCallback {
    * @param opt The ITkPix options
    * @param enc_opt Encoding-specific options
    */
-  Encoder(intf::Options opt, EncoderOptions enc_opt);
+  inline Encoder(intf::Options opt, EncoderOptions enc_opt);
   ~Encoder() override = default;
 
   /**
    * @brief Initialize the encoder
    */
-  void initialize();
+  inline void initialize();
   /**
    * @brief Finalize the encoder (flushing buffers)
    */
-  void finalize();
+  inline void finalize();
 
   /**
    * @brief Encode the given hitmap
@@ -37,9 +37,9 @@ class Encoder : intf::OutputCallback {
    * @param tag The tag the event should have
    * @param hmap The hitmap of the event
    */
-  void encode(uint8_t tag, const HitMap& hmap);
+  inline void encode(uint8_t tag, const HitMap& hmap);
 
-  void encode(uint8_t tag, const HitVec& hvec);
+  inline void encode(uint8_t tag, const HitVec& hvec);
 
   /**
    * @brief Encode the given hitmap
@@ -47,19 +47,19 @@ class Encoder : intf::OutputCallback {
    * @param tag The tag the event should have
    * @param hvec The hitmap of the event given as only the non-zero hits
    */
-  void encode(uint8_t tag, const std::vector<Hit>& hvec);
+  inline void encode(uint8_t tag, const std::vector<Hit>& hvec);
   // virtual void encode(uint8_t tag, const datafmt::QCoreVec &qvec) = 0;
 
-  const std::vector<uint64_t>& get_data();
-  const std::vector<intf::OutputError>& get_errors();
-  void clear();
+  inline const std::vector<uint64_t>& get_data();
+  inline const std::vector<intf::OutputError>& get_errors();
+  inline void clear();
 
  private:
   // Implement output callback interface
-  void out_init() override;
-  void out_done() override;
-  void out_data(uint64_t data) override;
-  uint8_t on_error(intf::OutputError error) override;
+  inline void out_init() override;
+  inline void out_done() override;
+  inline void out_data(uint64_t data) override;
+  inline uint8_t on_error(intf::OutputError error) override;
 
   EncCore<intf::OutputCallback> core_;
 
