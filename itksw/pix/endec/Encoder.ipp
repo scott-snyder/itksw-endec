@@ -1,6 +1,6 @@
 namespace itksw::pix::endec {
 
-Encoder::Encoder(intf::Options opt, EncoderOptions enc_opt) : core_(opt, *this, enc_opt), stream_(nullptr) {}
+Encoder::Encoder(intf::Options opt, EncoderOptions enc_opt) : core_(opt, *this, enc_opt) {}
 
 void Encoder::initialize() { core_.initialize(); }
 
@@ -16,6 +16,10 @@ void Encoder::encode(uint8_t tag, const HitMap &hmap) {
   core_.evt_done();
 }
 
+void Encoder::encode(uint8_t tag, const HitVec& hvec) {
+  encode(tag, hvec.hits);
+}
+
 void Encoder::encode(uint8_t tag, const std::vector<Hit> &hvec) {
   core_.evt_init(tag);
   std::vector<Hit> sorted_hvec = hvec;
@@ -28,9 +32,19 @@ void Encoder::encode(uint8_t tag, const std::vector<Hit> &hvec) {
 
 // virtual void encode(uint8_t tag, const datafmt::QCoreVec &qvec) = 0;
 
-void Encoder::set_stream(std::vector<uint64_t> *stream) { stream_ = stream; }
 
-std::vector<uint64_t> *Encoder::get_stream() { return stream_; }
+const std::vector<uint64_t>& Encoder::get_data() {
+  return data_;
+}
+
+const std::vector<intf::OutputError>& Encoder::get_errors() {
+  return errors_;
+}
+
+void Encoder::clear() {
+  data_.clear();
+  errors_.clear();
+}
 
 // Implement output callback interface
 
@@ -39,12 +53,12 @@ void Encoder::out_init() {}
 void Encoder::out_done() {}
 
 void Encoder::out_data(uint64_t data) {
-  if (stream_) {
-    // std::cout << "DATA> " << data << std::endl;
-    stream_->push_back(data);
-  }
+  data_.push_back(data);
 }
 
-uint8_t Encoder::on_error(intf::OutputError error) { return 0; }
+uint8_t Encoder::on_error(intf::OutputError error) {
+  errors_.push_back(error);
+  return 0;
+}
 
 }  // namespace itksw::pix::endec

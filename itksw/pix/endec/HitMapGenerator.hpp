@@ -95,7 +95,7 @@ class FixedOccHitGen : public HitGen {
  * @brief A generator, where each Pixel has a fixed probability to be hit.
  * The occupancy of an individual event may then fluctuate.
  */
-class FixedProbGenerator : public HitGen {
+class FixedProbHitGen : public HitGen {
  public:
   /**
    * @brief Construct a new FixedProbGenerator object
@@ -103,7 +103,7 @@ class FixedProbGenerator : public HitGen {
    * @param seed The RNG seed
    * @param occupancy The probability that a pixel is being hit. 1.0 for 100% chip occupancy, 0.0 for no hits
    */
-  FixedProbGenerator(uint32_t seed, float occupancy);
+  FixedProbHitGen(uint32_t seed, float occupancy);
   /**
    * @brief Generate the next event, to be output to the given hitmap (view)
    *

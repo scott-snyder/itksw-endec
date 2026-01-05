@@ -27,9 +27,7 @@ bool test_encode_decode(const std::vector<Hit>& event) {
   HitMap hitmap(HitVec{event});
   // print_hmap(hitmap);
   // std::cout << "Prev hits " << hitmap.hits() << std::endl;
-  std::vector<uint64_t> stream;
   Encoder encoder(intf::Options{}, EncoderOptions{});
-  encoder.set_stream(&stream);
   encoder.initialize();
   encoder.encode(0, event);
   encoder.finalize();
@@ -38,7 +36,7 @@ bool test_encode_decode(const std::vector<Hit>& event) {
   HitMapCallback cb(result_hitmaps);
   DecCore dec_core(intf::Options{}, cb);
   dec_core.initialize();
-  dec_core.decode(stream);
+  dec_core.decode(encoder.get_data());
   dec_core.finalize();
 
   REQUIRE(result_hitmaps.size() == 1);

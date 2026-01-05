@@ -148,11 +148,12 @@ class DecStream {
 
   /**
    * @brief Decode ToT values from the stream (as many as expected from the current decoding state).
+   * @param hitmap_only ToTs have been dropped, so consider only the hit/no hit information
    *
    * @return true The ToT values could be decoded
    * @return false The ToT values could not be decoded
    */
-  inline bool decode_tots();
+  inline bool decode_tots(bool hitmap_only);
 
   /**
    * @brief The decoding options used

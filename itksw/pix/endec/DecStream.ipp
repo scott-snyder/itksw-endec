@@ -99,6 +99,11 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
           token_out(cur_qcol_, 6, TokenType::CCol);
           if (cur_qcol_ > MAX_QCOL) {
             throw_error(intf::EventError::QCOL_RANGE_ERROR);
+            // we might continue decoding
+            // to not get nasty out of bound bugs we need to make sure
+            // to put this to a good value, but which one to take?
+            // for now just 0
+            cur_qcol_ = 0;
           }
           state_ = DecState::CTRL_BITS;
         }
@@ -143,12 +148,22 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
     case DecState::HMAP:
       did_work = decode_hitmap();
       if (did_work) {
-        state_ = DecState::TOTS;
+        if (opt_.drop_tot) {
+          bool tot_success = decode_tots(true);
+           // when dropping ToTs there is no read that can fail,
+           // so decode_tots should always succeed
+          assert(tot_success);
+
+          state_ = DecState::COL1;
+        }
+        else {
+          state_ = DecState::TOTS;
+        }
       }
       break;
 
     case DecState::TOTS:
-      did_work = decode_tots();
+      did_work = decode_tots(false);
       if (did_work) {
         state_ = DecState::COL1;
       }
@@ -187,11 +202,15 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_hitmap() {
 }
 
 template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback>
-inline bool DecStream<TStreamProvider, TCallback>::decode_tots() {
+inline bool DecStream<TStreamProvider, TCallback>::decode_tots(bool hitmap_only) {
   uint64_t out;
-  if (!fetch_internal(cur_hits_ * 4, &out)) return false;
 
-  token_out(out, 4 * cur_hits_, TokenType::ToT);
+  if (!hitmap_only) {
+    if (!fetch_internal(cur_hits_ * 4, &out)) {
+      return false;
+    }
+    token_out(out, 4 * cur_hits_, TokenType::ToT);
+  }
 
   // If the qcol/qrow is out of range we should not
   // set the hits (can cause segvaults if you access hitmaps
@@ -207,7 +226,11 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_tots() {
         uint16_t col = col_base + uint16_t(h[i].first);
         uint16_t row = row_base + uint16_t(h[i].second);
         hit_count--;
-        uint16_t tot = ((out >> (hit_count * 4)) & 0xf);
+
+        uint16_t tot = 0; // Report 0 ToT when dropping ToTs
+        if (!hitmap_only) {
+          tot = ((out >> (hit_count * 4)) & 0xf);
+        }
         cb_.add_hit(col, row, tot);
       }
     } else if (cb_behav_ == DecCBType::HITMAP_TOT) {

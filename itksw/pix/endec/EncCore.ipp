@@ -12,8 +12,6 @@ EncCore<TOutputCallback>::EncCore(intf::Options opt, TOutputCallback& cb, Encode
   assert(opt.en_l1id == false);
   assert(opt.en_bcid == false);
   assert(opt.en_crc == false);
-  assert(opt.drop_tot == false);
-  assert(opt.raw_hitmap == false);
 }
 
 // Interface methods

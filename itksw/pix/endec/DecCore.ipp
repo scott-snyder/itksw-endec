@@ -19,7 +19,6 @@ template <concepts::EventCallback TCallback>
   assert(fmt.options.en_l1id == false);
   assert(fmt.options.en_bcid == false);
   assert(fmt.options.en_crc == false);
-  assert(fmt.options.drop_tot == false);
   assert(fmt.options.raw_hitmap == false);
 }
 
@@ -33,7 +32,6 @@ template <concepts::EventCallback TCallback>
   assert(opt.en_l1id == false);
   assert(opt.en_bcid == false);
   assert(opt.en_crc == false);
-  assert(opt.drop_tot == false);
   assert(opt.raw_hitmap == false);
 }
 

@@ -50,7 +50,7 @@ int main(int argc, char **argv) {
   if (fixed_occ->parsed()) {
     gen = std::make_unique<FixedOccHitGen>(seed, N_hits);
   } else if (fixed_prob->parsed()) {
-    gen = std::make_unique<FixedProbGenerator>(seed, occ);
+    gen = std::make_unique<FixedProbHitGen>(seed, occ);
   } else {
     assert(false);  // Unimplemented
   }
