@@ -70,10 +70,10 @@ Execute tests with
     ./build/test_all
     ./build/roundtrip_example
 
-The inclusion of the tests, utilities and serialization is controlled via the CMake flags `BUILD_TESTS`, `BUILD_UTILS`, `BUILD_SERDES` and `BUILD_BINDINGS`.
+The inclusion of the tests, utilities and serialization is controlled via the CMake flags `BUILD_TESTS`, `BUILD_UTILS`, `BUILD_SERDES` and `BUILD_PYTHON_BINDINGS`.
 So one could do a minimal build with
 
-    cmake -B build -S . -DBUILD_TESTS=Off -DBUILD_UTILS=Off -DBUILD_SERDES=Off -DBUILD_BINDINGS=Off
+    cmake -B build -S . -DBUILD_TESTS=Off -DBUILD_UTILS=Off -DBUILD_SERDES=Off -DBUILD_PYTHON_BINDINGS=Off
 
 which may be desired because serdes, utils and tests depend on external libraries (Catch2, glaze and CLI11).
 

@@ -121,9 +121,8 @@ inline std::string dec_state_to_string(const DecState& state) {
 inline std::string hitmap_to_string(const HitMap& hmap) {
   std::string result = "HitMap[";
   hmap.iterate_hits([&](Hit hit) {
-        result += "[" + std::to_string(hit.col) + "," + std::to_string(hit.row) + "," +
-                  std::to_string(hit.tot) + "],";
-                    });
+    result += std::format("[{},{},{}],", hit.col, hit.row, hit.tot);
+  });
   if (!result.empty() && result.back() == ',') {
     result.pop_back(); // remove trailing space if any
   }
@@ -134,9 +133,8 @@ inline std::string hitmap_to_string(const HitMap& hmap) {
 inline std::string hitvec_to_string(const HitVec& hvec) {
   std::string result = "HitVec[";
   hvec.iterate_hits([&](Hit hit) {
-        result += "[" + std::to_string(hit.col) + "," + std::to_string(hit.row) + "," +
-                  std::to_string(hit.tot) + "],";
-                    });
+    result += std::format("[{},{},{}],", hit.col, hit.row, hit.tot);
+  });
   if (!result.empty() && result.back() == ',') {
     result.pop_back(); // remove trailing space if any
   }

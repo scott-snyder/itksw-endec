@@ -4,6 +4,7 @@
 #include <iomanip>
 #include <iostream>
 #include <string>
+#include <format>
 
 #include "itksw/pix/endec/DecStreamDefs.hpp"
 #include "itksw/pix/endec/HitMap.hpp"

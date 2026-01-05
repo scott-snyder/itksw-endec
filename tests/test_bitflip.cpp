@@ -44,6 +44,7 @@ void perform_bitflip_test(
   auto flipper = BitFlipper(10, ber);
   flipper.flip(data);
   std::cout << "Flipped " << flipper.get_flip_count() << "/" << flipper.get_bit_count() << " bits" << std::endl;
+  std::cout << "Expected " << ber*flipper.get_bit_count() << "/" << flipper.get_bit_count() << " bits" << std::endl;
   std::cout << "Data ptr " << data.data() << std::endl;
 
   // for (int i = 0; i < data.size(); i++) {

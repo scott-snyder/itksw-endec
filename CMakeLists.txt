@@ -10,7 +10,7 @@ include(CMakePackageConfigHelpers)
 option(BUILD_TESTS "Build tests" ON)
 option(BUILD_UTILS "Build utils" ON)
 option(BUILD_SERDES "Build serdes" ON)
-option(BUILD_BINDINGS "Build Python bindings" Off)
+option(BUILD_PYTHON_BINDINGS "Build Python bindings" Off)
 
 if (BUILD_TESTS)
     FetchContent_Declare(
@@ -147,14 +147,14 @@ if (BUILD_TESTS)
 endif ()
 
 # Bindings
-if (BUILD_BINDINGS)
+if (BUILD_PYTHON_BINDINGS)
   if (CMAKE_VERSION VERSION_LESS 3.18)
       set(DEV_MODULE Development)
   else()
       set(DEV_MODULE Development.Module)
   endif()
 
-  find_package(Python 3.8 COMPONENTS Interpreter ${DEV_MODULE} REQUIRED)
+  find_package(Python 3.9 COMPONENTS Interpreter ${DEV_MODULE} REQUIRED)
 
   if (NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
       set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build." FORCE)
