@@ -8,6 +8,10 @@ and this project adheres to
 
 ## [unreleased]
 
+- Add Python Bindings
+- Decoder class
+- Bitflip tests
+- Implement drop ToT
 - Fix RPATH
 - Fix RD53B event splitting in the case where data comes in incomplete packets
 - Fix FELIX-style input method for decoder
