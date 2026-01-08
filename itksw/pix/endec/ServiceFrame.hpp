@@ -145,16 +145,18 @@ struct ServiceFrame {
  * @brief Decode a service frame from a 64-bit ITkPix frame.
  *
  * @param frame The 64-bit ITkPix frame to decode.
+ * @param chip RD53C/RD53B use different K-words due to a bug
  * @return ServiceFrame The decoded service frame.
  */
-inline ServiceFrame decode_service_frame(uint64_t frame);
+inline ServiceFrame decode_service_frame(uint64_t frame, ChipType chip);
 /**
  * @brief Encode a service frame into a 64-bit ITkPix frame.
  *
  * @param frame The service frame to encode.
+ * @param chip RD53C/RD53B use different K-words due to a bug
  * @return uint64_t The encoded 64-bit ITkPix frame.
  */
-inline uint64_t encode_service_frame(const ServiceFrame& frame);
+inline uint64_t encode_service_frame(const ServiceFrame& frame, ChipType chip);
 
 }  // namespace itksw::pix::endec
 

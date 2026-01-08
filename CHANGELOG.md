@@ -8,6 +8,7 @@ and this project adheres to
 
 ## [unreleased]
 
+- Make service frame encoding/decoding dependent on chip type, because the no auto read K-Word (0xd2) is swapped with the all auto read K-word (0xb4) for RD53B
 - Add Python Bindings
 - Decoder class
 - Bitflip tests
