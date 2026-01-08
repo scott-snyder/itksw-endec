@@ -39,14 +39,14 @@ inline AuroraKWord decode_kword_rd53c(uint8_t kword) {
 inline AuroraKWord decode_kword_rd53b(uint8_t kword) {
   if (kword == KWORD_IDLE) {
     return AuroraKWord::Idle;
-  } else if (kword == KWORD_RD53C_REGBOTHAUTOREAD) {
-    return AuroraKWord::RegNoAutoRead;
+  } else if (kword == KWORD_RD53B_REGBOTHAUTOREAD) {
+    return AuroraKWord::RegBothAutoRead;
   } else if (kword == KWORD_REGFIRSTAUTOREAD) {
     return AuroraKWord::RegFirstAutoRead;
   } else if (kword == KWORD_REGSECONDAUTOREAD) {
     return AuroraKWord::RegSecondAutoRead;
-  } else if (kword == KWORD_RD53C_REGNOAUTOREAD) {
-    return AuroraKWord::RegBothAutoRead;
+  } else if (kword == KWORD_RD53B_REGNOAUTOREAD) {
+    return AuroraKWord::RegNoAutoRead;
   } else if (kword == KWORD_REGERROR) {
     return AuroraKWord::Error;
   } else {
