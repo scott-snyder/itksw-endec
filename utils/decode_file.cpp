@@ -69,7 +69,7 @@ int main(int argc, char** argv) {
     ChipFrame cframe;
     while (reader->read_chip_frame(cframe)) {
       if (cframe.is_service) {
-        ServiceFrame service = decode_service_frame(cframe.frame);
+        ServiceFrame service = decode_service_frame(cframe.frame, format.chip_type);
         json_cb->write_service_frame(service);
       } else {  // data
         core.decode(cframe.frame);
