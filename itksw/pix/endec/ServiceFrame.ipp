@@ -6,27 +6,30 @@ namespace itksw::pix::endec {
 
 // RD53C Values!!!
 // For RD53B the manual says the same but b4 and d2 are swapped.
-static constexpr uint8_t KWORD_RD53C_IDLE = 0x78;
+static constexpr uint8_t KWORD_IDLE = 0x78;
 static constexpr uint8_t KWORD_RD53C_REGBOTHAUTOREAD = 0xb4;
-static constexpr uint8_t KWORD_RD53C_REGFIRSTAUTOREAD = 0x55;
-static constexpr uint8_t KWORD_RD53C_REGSECONDAUTOREAD = 0x99;
+static constexpr uint8_t KWORD_REGFIRSTAUTOREAD = 0x55;
+static constexpr uint8_t KWORD_REGSECONDAUTOREAD = 0x99;
 static constexpr uint8_t KWORD_RD53C_REGNOAUTOREAD = 0xd2;
-static constexpr uint8_t KWORD_RD53C_REGERROR = 0xcc;
+static constexpr uint8_t KWORD_REGERROR = 0xcc;
+
+static constexpr uint8_t KWORD_RD53B_REGBOTHAUTOREAD = KWORD_RD53C_REGNOAUTOREAD;
+static constexpr uint8_t KWORD_RD53B_REGNOAUTOREAD = KWORD_RD53C_REGBOTHAUTOREAD;
 
 // Decode
 
 inline AuroraKWord decode_kword_rd53c(uint8_t kword) {
-  if (kword == KWORD_RD53C_IDLE) {
+  if (kword == KWORD_IDLE) {
     return AuroraKWord::Idle;
   } else if (kword == KWORD_RD53C_REGBOTHAUTOREAD) {
     return AuroraKWord::RegBothAutoRead;
-  } else if (kword == KWORD_RD53C_REGFIRSTAUTOREAD) {
+  } else if (kword == KWORD_REGFIRSTAUTOREAD) {
     return AuroraKWord::RegFirstAutoRead;
-  } else if (kword == KWORD_RD53C_REGSECONDAUTOREAD) {
+  } else if (kword == KWORD_REGSECONDAUTOREAD) {
     return AuroraKWord::RegSecondAutoRead;
   } else if (kword == KWORD_RD53C_REGNOAUTOREAD) {
     return AuroraKWord::RegNoAutoRead;
-  } else if (kword == KWORD_RD53C_REGERROR) {
+  } else if (kword == KWORD_REGERROR) {
     return AuroraKWord::Error;
   } else {
     return AuroraKWord::Unknown;
@@ -34,17 +37,17 @@ inline AuroraKWord decode_kword_rd53c(uint8_t kword) {
 }
 
 inline AuroraKWord decode_kword_rd53b(uint8_t kword) {
-  if (kword == KWORD_RD53C_IDLE) {
+  if (kword == KWORD_IDLE) {
     return AuroraKWord::Idle;
   } else if (kword == KWORD_RD53C_REGBOTHAUTOREAD) {
     return AuroraKWord::RegNoAutoRead;
-  } else if (kword == KWORD_RD53C_REGFIRSTAUTOREAD) {
+  } else if (kword == KWORD_REGFIRSTAUTOREAD) {
     return AuroraKWord::RegFirstAutoRead;
-  } else if (kword == KWORD_RD53C_REGSECONDAUTOREAD) {
+  } else if (kword == KWORD_REGSECONDAUTOREAD) {
     return AuroraKWord::RegSecondAutoRead;
   } else if (kword == KWORD_RD53C_REGNOAUTOREAD) {
     return AuroraKWord::RegBothAutoRead;
-  } else if (kword == KWORD_RD53C_REGERROR) {
+  } else if (kword == KWORD_REGERROR) {
     return AuroraKWord::Error;
   } else {
     return AuroraKWord::Unknown;
@@ -111,7 +114,7 @@ inline ServiceFrame decode_service_frame(uint64_t frame, ChipType chip) {
 // Encode
 
 inline uint64_t encode_idle_frame(const IdleFrame& idle) {
-  auto val = bit_set<uint64_t>(0UL, 63, 56, KWORD_RD53C_IDLE);
+  auto val = bit_set<uint64_t>(0UL, 63, 56, KWORD_IDLE);
   if (idle.clock_compensation) {
     val = bit_set<uint64_t>(val, 55, 55, 1);
   }
@@ -134,18 +137,18 @@ inline uint64_t encode_register_frame(const RegisterFrame& reg, ChipType chip) {
   uint8_t kword = 0;
   if (reg.read1.auto_read && reg.read2.auto_read) {
     if (chip == ChipType::RD53B) {
-      kword = KWORD_RD53C_REGNOAUTOREAD; // swapped
+      kword = KWORD_RD53B_REGBOTHAUTOREAD;
     }
     else {
       kword = KWORD_RD53C_REGBOTHAUTOREAD;
     }
   } else if (reg.read1.auto_read && !reg.read2.auto_read) {
-    kword = KWORD_RD53C_REGFIRSTAUTOREAD;
+    kword = KWORD_REGFIRSTAUTOREAD;
   } else if (!reg.read1.auto_read && reg.read2.auto_read) {
-    kword = KWORD_RD53C_REGSECONDAUTOREAD;
+    kword = KWORD_REGSECONDAUTOREAD;
   } else {
     if (chip == ChipType::RD53B) {
-      kword = KWORD_RD53C_REGBOTHAUTOREAD;
+      kword = KWORD_RD53B_REGNOAUTOREAD;
     }
     else {
       kword = KWORD_RD53C_REGNOAUTOREAD;
@@ -171,7 +174,7 @@ inline uint64_t encode_service_frame(const ServiceFrame& frame, ChipType chip) {
     case ServiceFrameType::Unknown:
       return 0UL;
     case ServiceFrameType::RegisterFrameError:
-      return bit_set<uint64_t>(0UL, 63, 56, KWORD_RD53C_REGERROR);
+      return bit_set<uint64_t>(0UL, 63, 56, KWORD_REGERROR);
     case ServiceFrameType::RegisterFrame:
       return encode_register_frame(std::get<RegisterFrame>(frame.frame), chip);
     case ServiceFrameType::IdleFrame:
