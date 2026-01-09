@@ -14,7 +14,7 @@ void Decoder::finalize() {
 }
 
 void Decoder::decode(uint64_t data) {
-  // core_.decode(data);
+  core_.decode(data);
 }
 
 void Decoder::decode(std::span<const uint64_t> buff64) {
