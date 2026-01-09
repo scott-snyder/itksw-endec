@@ -18,19 +18,36 @@ DecStream<TStreamProvider, TCallback>::DecStream(intf::Options opt, EventCallbac
 
 template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback>
 void DecStream<TStreamProvider, TCallback>::initialize() {
-  started_evt_ = false;
   reset_state();
 }
 
 template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback>
 void DecStream<TStreamProvider, TCallback>::finalize() {
-  if ((state_ == DecState::COL1 || state_ == DecState::COL2) && started_evt_) {
+  // If we're still in the process of decoding some data,
+  // we need to check if that's a proper place to be ending
+  // and also end the event which has been started (evt_done)
+  if (started_evt_) {
+    // Check validity
+    bool valid_end_state = false;
+    if (opt_.en_eos) {
+      valid_end_state = (state_ == DecState::EOS);
+    }
+    else {
+      // Without EOS marker, we might be still reading
+      // the unfinished 6 0's, which would happen in COL1/COL2
+      valid_end_state =
+        (state_ == DecState::EOS
+          || state_ == DecState::COL1
+          || state_ == DecState::COL2);
+    }
+    if (!valid_end_state) {
+      throw_error(intf::EventError::TRUNCATED_STREAM);
+    }
+
     cb_.evt_done();
-    started_evt_ = false;
   }
-  // if (state_ != DecState::EOS && state_ != DecState::TAG) {
-  //     throw_error(intf::EventError::TRUNCATED_STREAM);
-  // }
+  
+  started_evt_ = false;
 }
 
 template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback>
@@ -174,8 +191,10 @@ inline bool DecStream<TStreamProvider, TCallback>::decode_next() {
       if (maybe_error.has_value()) {
         throw_error(maybe_error.value());
       }
+      
       cb_.evt_done();
-      reset_state();  // be ready for a new event
+      started_evt_ = false;
+
       did_work = false;
       break;
   }
@@ -349,6 +368,7 @@ inline void DecStream<TStreamProvider, TCallback>::reset_state() {
   cur_is_neighbour_ = false;
   cur_hitmap_ = 0;
   cur_hits_ = 0;
+  started_evt_ = false;
 }
 
 template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback>

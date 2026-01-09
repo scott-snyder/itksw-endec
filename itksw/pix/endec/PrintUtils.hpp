@@ -141,6 +141,8 @@ inline std::string dec_state_to_string(const DecState& state);
 inline std::string hitmap_to_string(const HitMap& hmap);
 inline std::string hitmap_to_string(const HitVec& hvec);
 
+inline void print_buffer(const std::span<const uint64_t> buf);
+
 }  // namespace itksw::pix::endec
 
 #include "PrintUtils.ipp"
