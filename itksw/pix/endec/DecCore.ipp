@@ -65,9 +65,7 @@ template <concepts::EventCallback TCallback>
 
 template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline void DecCore<TCallback>::decode(uint64_t data) {
-  std::vector<uint64_t> vec{data};
-  std::span<uint64_t> vec_span(vec.data(), vec.size());
-  decode(vec_span);
+  decode(std::span<uint64_t>(&data, 1));
 }
 
 template <concepts::EventCallback TCallback>
@@ -112,7 +110,9 @@ template <concepts::EventCallback TCallback>
     std::optional<size_t> buffered_end = find_eos(data, data_size, cur_idx);
     bool had_value = buffered_end.has_value();
     size_t end_idx = buffered_end.value_or(data_size - 1);
-    buffer_.insert(buffer_.end(), data + cur_idx, data + (end_idx - cur_idx + 1));
+    if (data) {
+      buffer_.insert(buffer_.end(), data + cur_idx, data + (end_idx - cur_idx + 1));
+    }
     if (had_value) {  // can't decode if we still don't have the full stream
       decode_buffer();
       buffer_.clear();
