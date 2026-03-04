@@ -18,6 +18,27 @@ inline std::string options_to_string(const intf::Options& opt) {
   return result;
 }
 
+inline std::string token_type_to_string(const TokenType tt) {
+  switch (tt) {
+    case TokenType::Tag:
+      return "Tag";
+    case TokenType::IntTag:
+      return "IntTag";
+    case TokenType::CCol:
+      return "CCol";
+    case TokenType::QRow:
+      return "QRow";
+    case TokenType::Hitmap:
+      return "Hitmap";
+    case TokenType::ToT:
+      return "ToT";
+    case TokenType::Ctrl:
+      return "Ctrl";
+    default:
+      return "UNKNOWN";
+  }
+}
+
 inline std::string out_error_to_string(const intf::OutputError& err) {
   std::string result = "OutputError{code=";
   switch (err.code) {
@@ -140,6 +161,12 @@ inline std::string hitvec_to_string(const HitVec& hvec) {
   }
   result += "]";
   return result;
+}
+
+inline void print_buffer(const std::span<const uint64_t> buf) {
+  for (size_t i = 0; i < buf.size(); ++i) {
+    std::cout << std::format("{}: {:016x}", i, buf[i]) << std::endl;
+  }
 }
 
 }  // namespace itksw::pix::endec

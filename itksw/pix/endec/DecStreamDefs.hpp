@@ -58,13 +58,15 @@ concept DecStreamProvider = requires(T t, size_t n_bits, uint64_t* out, bool pad
  */
 enum class DecState {
   TAG,
-  COL1,  // first 3 bit of col, indicating int_tag
+  COL1, // first 3 bit of col, indicating int_tag
   COL2,
   CTRL_BITS,
   ROW,
   HMAP,
   TOTS,
-  EOS  // finished
+  EOS, // finished, cleaning up
+  DONE,
+  ERROR // when event is aborted
 };
 
 /**

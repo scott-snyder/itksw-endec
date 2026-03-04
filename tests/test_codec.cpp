@@ -31,7 +31,9 @@ bool test_encode_decode(const std::vector<Hit>& event) {
   encoder.initialize();
   encoder.encode(0, event);
   encoder.finalize();
-  // stream.push_back(0); // TODO: Shouldn't be necessary
+
+  // print_buffer(encoder.get_data());
+
   std::vector<HitMap> result_hitmaps;
   HitMapCallback cb(result_hitmaps);
   DecCore dec_core(intf::Options{}, cb);

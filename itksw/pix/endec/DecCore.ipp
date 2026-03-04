@@ -7,6 +7,7 @@
 #include "itksw/pix/endec/intf/DecCore.hpp"
 #include "itksw/pix/endec/intf/EventCallback.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
+#include "itksw/pix/endec/intf/errors.hpp"
 
 namespace itksw::pix::endec {
 
@@ -43,6 +44,21 @@ template <concepts::EventCallback TCallback>
 template <concepts::EventCallback TCallback>
 [[gnu::always_inline]] inline void DecCore<TCallback>::finalize() {
   if (!buffer_.empty()) {
+    // For RD53C we know that the last frame has ES bit set, check for that
+    if (fmt_.chip_type == ChipType::RD53C) {
+      auto last_frame = buffer_.back();
+      if (read_header(last_frame) != 1) {
+        intf::EventError error {
+          .code = intf::EventError::DROPPED_FRAMES,
+          .qcol = 0,
+          .qrow = 0
+        };
+        if (cb_.on_error(error) == 1) { // 1 is code for dropping event
+          return;
+        }
+      }
+    }
+
     decode_buffer();
   }
 }
