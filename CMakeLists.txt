@@ -19,6 +19,8 @@ if (BUILD_TESTS)
             GIT_TAG v3.4.0
     )
     FetchContent_MakeAvailable(Catch2)
+    # Catch2 ships its CTest helpers in extras/
+    list(APPEND CMAKE_MODULE_PATH ${Catch2_SOURCE_DIR}/extras)
 endif ()
 
 if (BUILD_SERDES)
@@ -45,9 +47,10 @@ set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/json_serdes.cpp PROP
 add_compile_options(-std=c++20 -g -O3 -Werror)
 
 # Define the library part
-add_library(endec INTERFACE
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-        $<INSTALL_INTERFACE:include>
+add_library(endec INTERFACE)
+target_include_directories(endec INTERFACE
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<INSTALL_INTERFACE:include>
 )
 install(DIRECTORY itksw
         DESTINATION include/
@@ -56,7 +59,6 @@ install(DIRECTORY itksw
         PATTERN "*.hpp"
 )
 
-include_directories(endec .)
 install(
         TARGETS endec
         EXPORT endecTargets
