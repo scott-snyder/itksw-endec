@@ -6,7 +6,7 @@
 #include "itksw/pix/endec/EncCore.hpp"
 #include "itksw/pix/endec/EncoderOptions.hpp"
 #include "itksw/pix/endec/JSONEventCallback.hpp"
-#include "itksw/pix/endec/OutputCallbacks.hpp"
+#include "itksw/pix/endec/JSONOutputCallback.hpp"
 #include "itksw/pix/endec/json_serdes.hpp"
 
 using namespace itksw::pix::endec;

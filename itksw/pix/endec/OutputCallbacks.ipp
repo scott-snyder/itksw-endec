@@ -71,33 +71,10 @@ uint8_t PrintOutputCallback::on_error(intf::OutputError error) {
 void Vec64OutputCallback::out_init() {}
 void Vec64OutputCallback::out_done() {}
 
-void Vec64OutputCallback::out_data(uint64_t data) { frames_.push_back(data); }
+void Vec64OutputCallback::out_data(uint64_t data) { frames.push_back(data); }
 
 uint8_t Vec64OutputCallback::on_error(intf::OutputError error) {
-  (void)error;
-  return 0;
-}
-
-// JSONOutputCallback
-
-JSONOutputCallback::JSONOutputCallback(std::ostream& out, std::ostream& err_stream, const DataFormat& format)
-    : out_(JSONWriter(out)), err_stream_(err_stream) {
-  out_ << FILETYPE_DATA_FRAMES << format;
-}
-
-void JSONOutputCallback::out_init() {}
-
-void JSONOutputCallback::out_done() {}
-
-void JSONOutputCallback::out_data(uint64_t data) {
-  out_ << data;
-  if (out_.has_errors()) {
-    out_.print_errors(err_stream_, "JSONOutputCallback");
-  }
-}
-
-uint8_t JSONOutputCallback::on_error(intf::OutputError error) {
-  err_stream_ << "JSONOutputCallback: " << out_error_to_string(error) << std::endl;
+  errors.emplace_back(error);
   return 0;
 }
 
