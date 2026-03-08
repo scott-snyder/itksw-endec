@@ -17,6 +17,8 @@ and this project adheres to
 - Fix RD53B event splitting in the case where data comes in incomplete packets
 - Fix FELIX-style input method for decoder
 - Add option to make DecCore consider only data from certain chip IDs
+- Move JSONOutputCallback to its own file (JSONOutputCallback.hpp/.cpp)
+- Can actually retrieve result for Vec64OutputCallback now
 - Fix decoding for truncated streams (evt_done call was missing, no errors were given)
 
 ## [v2.0.0] (2025-08-12)
