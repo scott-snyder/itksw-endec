@@ -42,9 +42,9 @@ class MemStreamProvider {
                     size_t frame_size  // number of bits in frame excluding status bits
                     )
       : state_(MemStreamState{.index = 0, .bit = frame_size}),
+        frame_size_(frame_size),
         data_(data),
-        data_size_(data_size),
-        frame_size_(frame_size) {
+        data_size_(data_size) {
     assert(frame_size > 1 && frame_size <= 64);
   }
 
