@@ -2,7 +2,7 @@ image: gitlab-registry.cern.ch/linuxsupport/alma9-base
 
 before_script:
   - dnf update -y
-  - dnf install -y cmake make gcc-toolset-13 git
+  - dnf install -y cmake make gcc-toolset-13 git python3-pip
 
 test:
   script:
