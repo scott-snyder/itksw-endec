@@ -1,0 +1,18 @@
+dependencies:
+  # Conditional - only when BUILD_SERDES=ON
+  glaze:
+    version: "default"
+    condition: "BUILD_SERDES" 
+
+  # Conditional - only when BUILD_TESTS=ON
+  Catch2:
+    version: "default"
+    condition: "BUILD_TESTS"
+ 
+  # Conditional - only when BUILD_UTILS=ON    
+  CLI11:
+    version: "default"
+    condition: "BUILD_UTILS"
+
+# Base URL where to fetch package definitions and scripts
+package_repo: "https://gitlab.cern.ch/itksw/packages/-/raw/main/"

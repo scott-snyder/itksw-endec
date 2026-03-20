@@ -4,7 +4,6 @@ set(CMAKE_CXX_STANDARD 20)
 
 
 project(itksw_endec)
-include(FetchContent)
 include(CMakePackageConfigHelpers)
 
 option(BUILD_TESTS "Build tests" ON)
@@ -12,35 +11,18 @@ option(BUILD_UTILS "Build utils" ON)
 option(BUILD_SERDES "Build serdes" ON)
 option(BUILD_PYTHON_BINDINGS "Build Python bindings" Off)
 
+include(cmake/deps.cmake)
+
 if (BUILD_TESTS)
-    FetchContent_Declare(
-            Catch2
-            GIT_REPOSITORY https://github.com/catchorg/Catch2.git
-            GIT_TAG v3.4.0
-    )
-    FetchContent_MakeAvailable(Catch2)
-    # Catch2 ships its CTest helpers in extras/
-    list(APPEND CMAKE_MODULE_PATH ${Catch2_SOURCE_DIR}/extras)
+    find_package(Catch2 REQUIRED)	
 endif ()
 
 if (BUILD_SERDES)
-    FetchContent_Declare(
-            glaze
-            GIT_REPOSITORY https://github.com/stephenberry/glaze.git
-            GIT_TAG main
-            GIT_SHALLOW TRUE
-    )
-    FetchContent_MakeAvailable(glaze)
+    find_package(glaze REQUIRED)
 endif ()
 
 if (BUILD_UTILS)
-    FetchContent_Declare(
-            cli11_proj
-            QUIET
-            GIT_REPOSITORY https://github.com/CLIUtils/CLI11.git
-            GIT_TAG v2.3.2
-    )
-    FetchContent_MakeAvailable(cli11_proj)
+    find_package(CLI11 REQUIRED)
 endif ()
 
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/json_serdes.cpp PROPERTIES COMPILE_FLAGS "-std=c++23")
@@ -142,8 +124,9 @@ if (BUILD_UTILS AND BUILD_SERDES)
     install(TARGETS ${ENDEC_UTILS})
 endif ()
 
-include(CTest)
 if (BUILD_TESTS)
+    enable_testing()
+    include(CTest)
     include(Catch)
     catch_discover_tests(test_all)
 endif ()
