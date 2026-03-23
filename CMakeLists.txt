@@ -141,9 +141,9 @@ if (ENDEC_BUILD_PYTHON_BINDINGS)
 
   find_package(Python 3.9 COMPONENTS Interpreter ${DEV_MODULE} REQUIRED)
 
-  if (NOT CMAKE_ENDEC_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
-      set(CMAKE_ENDEC_BUILD_TYPE Release CACHE STRING "Choose the type of build." FORCE)
-      set_property(CACHE CMAKE_ENDEC_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo")
+  if (NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+      set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build." FORCE)
+      set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo")
   endif()
 
   # Detect the installed nanobind package and import it into CMake
