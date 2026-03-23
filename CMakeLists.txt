@@ -31,7 +31,7 @@ add_compile_options(-std=c++20 -g -O3 -Werror)
 # Define the library part
 add_library(endec INTERFACE)
 target_include_directories(endec INTERFACE
-    $<ENDEC_BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<INSTALL_INTERFACE:include>
 )
 install(DIRECTORY itksw
