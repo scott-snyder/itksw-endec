@@ -6,22 +6,22 @@ set(CMAKE_CXX_STANDARD 20)
 project(itksw_endec)
 include(CMakePackageConfigHelpers)
 
-option(BUILD_TESTS "Build tests" ON)
-option(BUILD_UTILS "Build utils" ON)
-option(BUILD_SERDES "Build serdes" ON)
-option(BUILD_PYTHON_BINDINGS "Build Python bindings" Off)
+option(ENDEC_BUILD_TESTS "Build tests" ON)
+option(ENDEC_BUILD_UTILS "Build utils" ON)
+option(ENDEC_BUILD_SERDES "Build serdes" ON)
+option(ENDEC_BUILD_PYTHON_BINDINGS "Build Python bindings" Off)
 
 include(cmake/deps.cmake)
 
-if (BUILD_TESTS)
+if (ENDEC_BUILD_TESTS)
     find_package(Catch2 REQUIRED)	
 endif ()
 
-if (BUILD_SERDES)
+if (ENDEC_BUILD_SERDES)
     find_package(glaze REQUIRED)
 endif ()
 
-if (BUILD_UTILS)
+if (ENDEC_BUILD_UTILS)
     find_package(CLI11 REQUIRED)
 endif ()
 
@@ -31,7 +31,7 @@ add_compile_options(-std=c++20 -g -O3 -Werror)
 # Define the library part
 add_library(endec INTERFACE)
 target_include_directories(endec INTERFACE
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<ENDEC_BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<INSTALL_INTERFACE:include>
 )
 install(DIRECTORY itksw
@@ -66,7 +66,7 @@ install(
         DESTINATION lib/cmake/itksw_endec
 )
 
-if (BUILD_SERDES)
+if (ENDEC_BUILD_SERDES)
     add_library(itkpix_serdes SHARED
             src/json_serdes.cpp
             itksw/pix/endec/JSONEventCallback.hpp
@@ -76,7 +76,7 @@ if (BUILD_SERDES)
     install(TARGETS itkpix_serdes)
 endif ()
 
-if (BUILD_TESTS)
+if (ENDEC_BUILD_TESTS)
     add_executable(roundtrip_example tests/roundtrip_example.cpp)
     set(TEST_SOURCES
             tests/test_DataFmt.cpp
@@ -88,7 +88,7 @@ if (BUILD_TESTS)
             tests/test_split.cpp
             tests/test_chip_id.cpp
     )
-    if (BUILD_SERDES)
+    if (ENDEC_BUILD_SERDES)
         list(APPEND TEST_SOURCES tests/test_json.cpp)
     endif ()
     add_executable(test_all ${TEST_SOURCES})
@@ -96,7 +96,7 @@ if (BUILD_TESTS)
     add_executable(test_header_only tests/test_header_only.cpp)
     # Link the library to the executables along with Catch2
     target_link_libraries(test_all PRIVATE Catch2::Catch2WithMain)
-    if (BUILD_SERDES)
+    if (ENDEC_BUILD_SERDES)
         target_link_libraries(test_all PRIVATE endec itkpix_serdes)
     endif ()
     target_link_libraries(roundtrip_example PRIVATE endec)
@@ -104,7 +104,7 @@ if (BUILD_TESTS)
 endif ()
 
 # Utilities
-if (BUILD_UTILS AND BUILD_SERDES)
+if (ENDEC_BUILD_UTILS AND ENDEC_BUILD_SERDES)
     set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
     set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 
@@ -124,7 +124,7 @@ if (BUILD_UTILS AND BUILD_SERDES)
     install(TARGETS ${ENDEC_UTILS})
 endif ()
 
-if (BUILD_TESTS)
+if (ENDEC_BUILD_TESTS)
     enable_testing()
     include(CTest)
     include(Catch)
@@ -132,7 +132,7 @@ if (BUILD_TESTS)
 endif ()
 
 # Bindings
-if (BUILD_PYTHON_BINDINGS)
+if (ENDEC_BUILD_PYTHON_BINDINGS)
   if (CMAKE_VERSION VERSION_LESS 3.18)
       set(DEV_MODULE Development)
   else()
@@ -141,9 +141,9 @@ if (BUILD_PYTHON_BINDINGS)
 
   find_package(Python 3.9 COMPONENTS Interpreter ${DEV_MODULE} REQUIRED)
 
-  if (NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
-      set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build." FORCE)
-      set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo")
+  if (NOT CMAKE_ENDEC_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+      set(CMAKE_ENDEC_BUILD_TYPE Release CACHE STRING "Choose the type of build." FORCE)
+      set_property(CACHE CMAKE_ENDEC_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo")
   endif()
 
   # Detect the installed nanobind package and import it into CMake

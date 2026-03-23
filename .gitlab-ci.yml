@@ -6,7 +6,7 @@ before_script:
 
 test:
   script:
-    - scl enable gcc-toolset-13 'cmake -B build -S . -DBUILD_PYTHON_BINDINGS=Off && cmake --build build/'
+    - scl enable gcc-toolset-13 'cmake -B build -S . -DENDEC_BUILD_PYTHON_BINDINGS=Off && cmake --build build/'
     - ./build/test_all
     - ./build/roundtrip_example
     - ./build/test_header_only
@@ -14,7 +14,7 @@ test:
 
 test-release:
   script:
-    - scl enable gcc-toolset-13 'cmake -DCMAKE_BUILD_TYPE=Release -B build -S . -DBUILD_PYTHON_BINDINGS=Off && cmake --build build/'
+    - scl enable gcc-toolset-13 'cmake -DCMAKE_ENDEC_BUILD_TYPE=Release -B build -S . -DENDEC_BUILD_PYTHON_BINDINGS=Off && cmake --build build/'
     - ./build/test_all
     - ./build/roundtrip_example
     - ./build/test_header_only

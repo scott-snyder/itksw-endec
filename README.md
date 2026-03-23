@@ -70,10 +70,10 @@ Execute tests with
     ./build/test_all
     ./build/roundtrip_example
 
-The inclusion of the tests, utilities and serialization is controlled via the CMake flags `BUILD_TESTS`, `BUILD_UTILS`, `BUILD_SERDES` and `BUILD_PYTHON_BINDINGS`.
+The inclusion of the tests, utilities and serialization is controlled via the CMake flags `ENDEC_BUILD_TESTS`, `ENDEC_BUILD_UTILS`, `ENDEC_BUILD_SERDES` and `ENDEC_BUILD_PYTHON_BINDINGS`.
 So one could do a minimal build with
 
-    cmake -B build -S . -DBUILD_TESTS=Off -DBUILD_UTILS=Off -DBUILD_SERDES=Off -DBUILD_PYTHON_BINDINGS=Off
+    cmake -B build -S . -DENDEC_BUILD_TESTS=Off -DENDEC_BUILD_UTILS=Off -DENDEC_BUILD_SERDES=Off -DENDEC_BUILD_PYTHON_BINDINGS=Off
 
 which may be desired because serdes, utils and tests depend on external libraries (Catch2, glaze and CLI11).
 
@@ -81,7 +81,7 @@ which may be desired because serdes, utils and tests depend on external librarie
 
 To use/develop the Python bindings:
 
-Ensure the `BUILD_BINDINGS` flag is on and build the library as described above.
+Ensure the `ENDEC_BUILD_BINDINGS` flag is on and build the library as described above.
 Then, create a virtual environment `python -m venv venv` and `source venv/bin/activate`.
 Install the python library for development `pip install -e .`.
 Import as `import itksw.pix.endec as endec`.
