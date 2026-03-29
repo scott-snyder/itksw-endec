@@ -30,7 +30,7 @@ add_compile_options(-std=c++20 -g -O3 -Werror)
 
 # Define the library part
 add_library(endec INTERFACE)
-add_library(itksw::itksw_endec ALIAS itksw_endec)
+add_library(itksw::endec ALIAS endec)
 target_include_directories(endec INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<INSTALL_INTERFACE:include>
