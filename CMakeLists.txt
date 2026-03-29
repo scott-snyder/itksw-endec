@@ -30,9 +30,15 @@ add_compile_options(-std=c++20 -g -O3 -Werror)
 
 # Define the library part
 add_library(endec INTERFACE)
+add_library(itksw::itksw_endec ALIAS itksw_endec)
 target_include_directories(endec INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<INSTALL_INTERFACE:include>
+)
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/itksw_endecConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/itksw_endecConfig.cmake"
+    INSTALL_DESTINATION lib/cmake/itksw_endec
 )
 install(DIRECTORY itksw
         DESTINATION include/
@@ -61,7 +67,7 @@ install(
 
 install(
         FILES
-        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/itksw_endecConfig.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/itksw_endecConfig.cmake"
         "${CMAKE_CURRENT_BINARY_DIR}/itksw_endecConfigVersion.cmake"
         DESTINATION lib/cmake/itksw_endec
 )
