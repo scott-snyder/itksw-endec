@@ -1,5 +1,10 @@
----
-Language: Cpp
 BasedOnStyle: Google
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
 ColumnLimit: 110
+NamespaceIndentation: None
 SortIncludes: true
+BreakBeforeBraces: Attach
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: None

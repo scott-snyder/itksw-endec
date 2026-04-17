@@ -1,35 +1,155 @@
 image: gitlab-registry.cern.ch/linuxsupport/alma9-base
 
-before_script:
-  - dnf update -y
-  - dnf install -y cmake make gcc-toolset-13 git python3-pip
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
-test:
+stages:
+  - lint
+  - build
+  - analyze
+  - test
+
+include:
+  - project: 'itksw/ci-templates'
+    ref: main
+    file:
+      - 'build/environments.yml'
+      - 'build/jobs.yml'
+      - 'test/jobs.yml'
+      - 'analysis/jobs.yml'
+      - 'analysis/pre-commit-checks.yml'
+  - local: '.gitlab/ci/pre-commit-checks.yml'
+
+variables:
+  GIT_STRATEGY: clone
+  GIT_DEPTH: 1
+  CMAKE_ARGS: '-DENDEC_BUILD_PYTHON_BINDINGS=Off'
+
+# Build jobs
+build:alma9:
+  extends:
+    - .build_env_alma9
+    - .cmake_build
+  variables:
+    CMAKE_ARGS: '-DCMAKE_BUILD_TYPE=RelWithDebInfo -DENDEC_BUILD_PYTHON_BINDINGS=Off'
+
+build:alma9:release:
+  extends:
+    - .build_env_alma9
+    - .cmake_build
+  variables:
+    CMAKE_ARGS: '-DCMAKE_BUILD_TYPE=Release -DENDEC_BUILD_PYTHON_BINDINGS=Off'
+    BUILD_DIR: build-release
+
+build:alma9:debug:
+  extends:
+    - .build_env_alma9
+    - .cmake_build
+  variables:
+    CMAKE_ARGS: '-DCMAKE_BUILD_TYPE=Debug -DENDEC_BUILD_PYTHON_BINDINGS=Off'
+    BUILD_DIR: build-debug
+
+build:ubuntu22:
+  extends:
+    - .build_env_ubuntu
+    - .cmake_build
+  image: ubuntu:22.04
+  variables:
+    CMAKE_ARGS: '-DENDEC_BUILD_PYTHON_BINDINGS=Off'
+
+build:ubuntu24:
+  extends:
+    - .build_env_ubuntu
+    - .cmake_build
+  image: ubuntu:24.04
+  variables:
+    CMAKE_ARGS: '-DENDEC_BUILD_PYTHON_BINDINGS=Off'
+
+build:ubuntu26:
+  extends:
+    - .build_env_ubuntu
+    - .cmake_build
+  image: ubuntu:26.04
+  variables:
+    CMAKE_ARGS: '-DENDEC_BUILD_PYTHON_BINDINGS=Off'
+
+# Analysis
+codechecker:
+  extends: .codechecker
+  needs:
+    - job: "build:alma9"
+
+# Test jobs
+test:alma9:
+  extends:
+    - .build_env_alma9
+    - .cmake_test
+  needs:
+    - job: "build:alma9"
   script:
-    - scl enable gcc-toolset-13 'cmake -B build -S . -DENDEC_BUILD_PYTHON_BINDINGS=Off && cmake --build build/'
     - ./build/test_all
     - ./build/roundtrip_example
     - ./build/test_header_only
     - ./build/gen_hits 100 fixed_occ 10 | ./build/encode_file -f RD53C,eos,id --id 0 | ./build/decode_file | ./build/events_to_hitmaps | ./build/gen_hits --check fixed_occ 10
 
-test-release:
+test:alma9:debug:
+  extends:
+    - .build_env_alma9
+    - .cmake_test
+  variables:
+    BUILD_DIR: build-debug
+  needs:
+    - job: "build:alma9:debug"
   script:
-    - scl enable gcc-toolset-13 'cmake -DCMAKE_ENDEC_BUILD_TYPE=Release -B build -S . -DENDEC_BUILD_PYTHON_BINDINGS=Off && cmake --build build/'
+    - ./build-debug/test_all
+    - ./build-debug/roundtrip_example
+    - ./build-debug/test_header_only
+
+test:ubuntu22:
+  extends:
+    - .build_env_ubuntu
+    - .cmake_test
+  image: ubuntu:22.04
+  needs:
+    - job: "build:ubuntu22"
+  script:
+    - ./build/test_all
+    - ./build/roundtrip_example
+    - ./build/test_header_only
+    - ./build/gen_hits 100 fixed_occ 10 | ./build/encode_file -f RD53C,eos,id --id 0 | ./build/decode_file | ./build/events_to_hitmaps | ./build/gen_hits --check fixed_occ 10
+
+test:ubuntu24:
+  extends:
+    - .build_env_ubuntu
+    - .cmake_test
+  image: ubuntu:24.04
+  needs:
+    - job: "build:ubuntu24"
+  script:
+    - ./build/test_all
+    - ./build/roundtrip_example
+    - ./build/test_header_only
+    - ./build/gen_hits 100 fixed_occ 10 | ./build/encode_file -f RD53C,eos,id --id 0 | ./build/decode_file | ./build/events_to_hitmaps | ./build/gen_hits --check fixed_occ 10
+
+test:ubuntu26:
+  extends:
+    - .build_env_ubuntu
+    - .cmake_test
+  image: ubuntu:26.04
+  needs:
+    - job: "build:ubuntu26"
+  script:
     - ./build/test_all
     - ./build/roundtrip_example
     - ./build/test_header_only
     - ./build/gen_hits 100 fixed_occ 10 | ./build/encode_file -f RD53C,eos,id --id 0 | ./build/decode_file | ./build/events_to_hitmaps | ./build/gen_hits --check fixed_occ 10
 
 pages:
+  stage: test
   image: alpine
-  before_script: echo "overriding before_script..."
   script:
-    - apk update && apk add doxygen graphviz ttf-freefont
-    - doxygen
-    - mv docs/html/ public/
-  artifacts:
-    paths:
-      - public
+    - echo "Add your pages deployment script here"
   only:
-    - issue/20_docs
     - main

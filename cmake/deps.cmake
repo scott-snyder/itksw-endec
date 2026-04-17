@@ -86,20 +86,25 @@ endif()
 set(PACKAGES_YAML "${SCRIPTS_CACHE_DIR}/packages.yaml")
 set(PACKAGES_URL "${PKG_REPO_BASE_URL}packages.yaml")
 
-message(STATUS "Downloading packages.yaml...")
-file(DOWNLOAD
-    "${PACKAGES_URL}"
-    "${PACKAGES_YAML}"
-    STATUS download_status
-    TLS_VERIFY ON
-    TIMEOUT 30
-)
-
-list(GET download_status 0 status_code)
-if(NOT status_code EQUAL 0)
-    list(GET download_status 1 status_message)
-    message(FATAL_ERROR "Failed to download packages.yaml: ${status_message}\nURL: ${PACKAGES_URL}")
+# Only download packages.yaml if it doesn't already exist
+if(NOT EXISTS "${PACKAGES_YAML}")
+    message(STATUS "Downloading packages.yaml...")
+    file(DOWNLOAD
+        "${PACKAGES_URL}"
+        "${PACKAGES_YAML}"
+        STATUS download_status
+        TLS_VERIFY ON
+        TIMEOUT 30
+    )
+    list(GET download_status 0 status_code)
+    if(NOT status_code EQUAL 0)
+        list(GET download_status 1 status_message)
+        message(FATAL_ERROR "Failed to download packages.yaml: ${status_message}\nURL: ${PACKAGES_URL}")
+    endif()
+else()
+    message(STATUS "Using cached packages.yaml (to clear do: rm -rf build/_repo_cache)")
 endif()
+
 
 # --------------------------------------------------------
 # Verify executable works
@@ -108,17 +113,19 @@ endif()
 execute_process(
     COMMAND "${PARSE_DEPS_EXECUTABLE}" --help
     RESULT_VARIABLE exec_test
-    OUTPUT_QUIET
-    ERROR_QUIET
+    OUTPUT_VARIABLE exec_output
+    ERROR_VARIABLE exec_error
 )
 
 if(NOT exec_test EQUAL 0)
     message(FATAL_ERROR
-        "parse_deps executable failed to run. This could be due to:\n"
-        "  - Incompatible platform/architecture\n"
-        "  - Missing system libraries\n"
-        "  - Corrupted download\n"
-        "Try downloading manually from: ${EXEC_URL}"
+        "parse_deps executable failed to run (exit code: ${exec_test})\n"
+        "Executable: ${PARSE_DEPS_EXECUTABLE}\n"
+        "\n"
+        "STDOUT:\n${exec_output}\n"
+        "\n"
+        "STDERR:\n${exec_error}\n"
+        "\n"
     )
 endif()
 
@@ -144,6 +151,7 @@ if(NEEDS_REGEN)
     message(STATUS "Generating dependency script...")
     execute_process(
         COMMAND "${PARSE_DEPS_EXECUTABLE}"
+                --git-repo "${GITLAB_REPO}"
                 --local-deps "${CMAKE_SOURCE_DIR}/deps.yaml"
                 --packages "${PACKAGES_YAML}"
                 --output "${GENERATED_DEPS}"
@@ -153,11 +161,29 @@ if(NEEDS_REGEN)
     )
 
     if(result)
-        message(FATAL_ERROR "Failed to generate dependencies:\n${error}")
+        message(FATAL_ERROR
+            "Failed to generate dependencies (exit code: ${result})\n"
+            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+            "Command: ${PARSE_DEPS_EXECUTABLE}\n"
+            "  --local-deps ${CMAKE_SOURCE_DIR}/deps.yaml\n"
+            "  --packages ${PACKAGES_YAML}\n"
+            "  --output ${GENERATED_DEPS}\n"
+            "\n"
+            "STDOUT:\n${output}\n"
+            "\n"
+            "STDERR:\n${error}\n"
+            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        )
     endif()
 
+    # Show output even on success (might contain warnings)
     if(output)
         message(STATUS "${output}")
+    endif()
+
+    # Show stderr even on success (warnings, debug info, etc.)
+    if(error)
+        message(DEBUG "Messages from parse_deps:\n${error}")
     endif()
 endif()
 
