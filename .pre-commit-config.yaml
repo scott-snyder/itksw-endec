@@ -1,0 +1,81 @@
+# Pre-commit configuration for C++ projects
+# This config ONLY checks and reports - does NOT modify files
+
+exclude: '^(build/|third_party/)'
+
+repos:
+  # General file checks (no modifications)
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: check-xml
+      - id: check-toml
+      - id: check-added-large-files
+        args: ['--maxkb=1000']
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-symlinks
+      - id: detect-private-key
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+
+  # Check for tabs (does not fix them)
+  - repo: https://github.com/Lucas-C/pre-commit-hooks
+    rev: v1.5.4
+    hooks:
+      - id: forbid-tabs
+        exclude: '(Makefile|\.mk$|\.go$)'
+
+  # C++ code formatting check (dry-run only)
+  - repo: https://github.com/pocc/pre-commit-hooks
+    rev: v1.3.5
+    hooks:
+      - id: clang-format
+        args: ['--dry-run', '--Werror']
+        types_or: [c++, c]
+      - id: cppcheck
+        args: ['--error-exitcode=1', '--inline-suppr']
+        types_or: [c++, c]
+      - id: cpplint
+        args: ['--linelength=120']
+        types_or: [c++, c]
+
+  # CMake checks
+  - repo: https://github.com/cheshirekow/cmake-format-precommit
+    rev: v0.6.13
+    hooks:
+      - id: cmake-lint
+        args: ['--disabled-codes=C0113']
+
+  # Spell checking (reports only)
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.2.6
+    hooks:
+      - id: codespell
+        args: ['--ignore-words-list=crate,nd,sav,ths,ba']
+        exclude: '\.(svg|lock|min\.js)$'
+
+  # License compliance check
+  - repo: https://github.com/fsfe/reuse-tool
+    rev: v3.0.1
+    hooks:
+      - id: reuse
+
+  # Custom checks (local hooks)
+  - repo: local
+    hooks:
+      - id: check-license-header
+        name: Check LICENSE file exists
+        entry: bash -c 'test -f LICENSE || (echo "LICENSE file missing" && exit 1)'
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: check-readme
+        name: Check README file exists
+        entry: bash -c 'test -f README.md || (echo "README.md file missing" && exit 1)'
+        language: system
+        pass_filenames: false
+        always_run: true

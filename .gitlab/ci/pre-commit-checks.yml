@@ -1,0 +1,60 @@
+# Project-specific pre-commit configuration
+# Activates only the checks needed for this project
+
+variables:
+  PRE_COMMIT_HOME: ${CI_PROJECT_DIR}/.pre-commit-cache
+
+# Run all checks together
+pre-commit-all:
+  extends: .pre-commit-all
+
+# YAML/JSON/TOML checks
+check-yaml:
+  extends: .check-yaml
+
+check-json:
+  extends: .check-json
+
+check-toml:
+  extends: .check-toml
+
+# File issue checks
+check-large-files:
+  extends: .check-large-files
+
+check-merge-conflicts:
+  extends: .check-merge-conflicts
+
+check-case-conflicts:
+  extends: .check-case-conflicts
+
+detect-private-keys:
+  extends: .detect-private-keys
+
+# Formatting checks
+forbid-tabs:
+  extends: .forbid-tabs
+
+# C++ specific checks
+clang-format-check:
+  extends: .clang-format-check
+
+cppcheck-check:
+  extends: .cppcheck-check
+
+cpplint-check:
+  extends: .cpplint-check
+
+cmake-lint-check:
+  extends: .cmake-lint-check
+
+# Spell checking
+codespell-check:
+  extends: .codespell-check
+
+# Repository conformity checks
+check-license:
+  extends: .check-license
+
+check-readme:
+  extends: .check-readme

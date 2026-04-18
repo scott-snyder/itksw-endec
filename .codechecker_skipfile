@@ -1,0 +1,9 @@
+# Dependencies
+-*/_deps/*
+
+# System headers
+-/usr/*
+-/usr/include/*
+-/usr/include/*
+-/opt/rh/*
+-/opt/rh/*
