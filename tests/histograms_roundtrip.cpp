@@ -7,23 +7,21 @@
 #include "itksw/pix/endec/EncoderOptions.hpp"
 #include "itksw/pix/endec/HitMapGenerator.hpp"
 
-using namespace itksw::pix::endec;
-
 size_t N = 1000;
-std::vector<HitMap> hit_maps;
+std::vector<itksw::pix::endec::HitMap> hit_maps;
 using EncodedStream = std::vector<uint64_t>;
 std::vector<EncodedStream> streams;
 uint32_t seed = 42;
 double occ = 0.2;
-intf::Options opt;
+itksw::pix::endec::intf::Options opt;
 
 void generate() {
   std::cout << "Generate N = " << N << " events\n";
   auto start = std::chrono::high_resolution_clock::now();
-  FixedProbHitGen gen(seed, occ);
+  itksw::pix::endec::FixedProbHitGen gen(seed, occ);
   for (std::size_t i = 0; i < N; ++i) {
-    apply_generator(gen, hit_maps[i]);
-    Encoder encoder(opt, EncoderOptions{});
+    itksw::pix::endec::apply_generator(gen, hit_maps[i]);
+    itksw::pix::endec::Encoder encoder(opt, itksw::pix::endec::EncoderOptions{});
     encoder.initialize();
     encoder.encode(0xff, hit_maps[i]);
     encoder.finalize();
@@ -37,10 +35,7 @@ void generate() {
 void decode() {
   std::cout << "Decode N = " << N << " events into histograms\n";
   auto start = std::chrono::high_resolution_clock::now();
-  // auto mode = itksw::pix::ds::PixelStorageMode::FULL;
-  // auto mode = itksw::pix::ds::PixelStorageMode::HIT_COUNT_AND_STATS;
-  auto mode = itksw::pix::ds::PixelStorageMode::HIT_COUNT;
-  itksw::pix::ds::HistogramCallback cb(mode);
+  itksw::pix::ds::HistogramCallback cb(itksw::pix::ds::PixelStorageMode::HIT_COUNT);
   auto dec_core = cb.make_decoder(opt);
   dec_core->initialize();
   for (std::size_t i = 0; i < N; ++i) {
@@ -77,7 +72,7 @@ int main(int argc, char* argv[]) {
   std::cout << "N : " << N << "\n";
   std::cout << "occupancy : " << occ << "\n";
   std::cout << "seed : " << seed << "\n";
-  hit_maps = std::vector<HitMap>(N);
+  hit_maps = std::vector<itksw::pix::endec::HitMap>(N);
   streams.clear();
   streams.reserve(N);
   generate();

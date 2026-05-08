@@ -65,9 +65,9 @@ TEST_CASE("ChipHistograms accumulates per-pixel and global ToT information", "[D
   REQUIRE(hist.pixel_tot_variance(17, 23) == Catch::Approx(3.0));
   REQUIRE(hist.pixel_tot_stddev(17, 23) == Catch::Approx(1.7320508075688772));
 
-  REQUIRE(hist.global_tot_stats(itksw::pix::ds::TotStatsLayout::kCountChannel, 0) == 3);
-  REQUIRE(hist.global_tot_stats(itksw::pix::ds::TotStatsLayout::kSumChannel, 0) == 15);
-  REQUIRE(hist.global_tot_stats(itksw::pix::ds::TotStatsLayout::kSum2Channel, 0) == 81);
+  REQUIRE(hist.global_tot_stats(itksw::pix::ds::TotStatsLayout::count_channel, 0) == 3);
+  REQUIRE(hist.global_tot_stats(itksw::pix::ds::TotStatsLayout::sum_channel, 0) == 15);
+  REQUIRE(hist.global_tot_stats(itksw::pix::ds::TotStatsLayout::sum2_channel, 0) == 81);
   REQUIRE(hist.tot_dist(4, 0) == 2);
   REQUIRE(hist.tot_dist(7, 0) == 1);
   REQUIRE(hist.global_hit_count() == 3);
