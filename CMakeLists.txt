@@ -25,7 +25,7 @@ if (ENDEC_BUILD_UTILS)
 endif ()
 
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/json_serdes.cpp PROPERTIES COMPILE_FLAGS "-std=c++23")
-add_compile_options(-std=c++20 -g -O3 -Werror)
+add_compile_options(-std=c++20 -g -O2 -Werror)
 
 # Define the library part
 add_library(endec INTERFACE)
@@ -94,6 +94,7 @@ if (ENDEC_BUILD_TESTS)
             tests/test_chip_id.cpp
             tests/test_ds_histogram.cpp
             tests/test_ds_chip_histograms.cpp
+            tests/test_ds_histogram_callback.cpp
     )
     if (ENDEC_BUILD_SERDES)
         list(APPEND TEST_SOURCES tests/test_json.cpp)
