@@ -163,9 +163,14 @@ if (ENDEC_BUILD_PYTHON_BINDINGS)
   find_package(nanobind CONFIG REQUIRED)
 
   nanobind_add_module(_endec src/itksw/pix/endec/endec.cpp)
+  nanobind_add_module(_ds src/itksw/pix/ds/ds.cpp)
   target_link_libraries(_endec PRIVATE endec)
+  target_link_libraries(_ds PRIVATE endec)
 
   set_target_properties(_endec PROPERTIES
       LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/src/itksw/pix/endec
+  )
+  set_target_properties(_ds PROPERTIES
+      LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/src/itksw/pix/ds
   )
 endif ()
