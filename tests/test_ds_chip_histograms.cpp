@@ -6,20 +6,38 @@
 TEST_CASE("PixelHistogramLayout defines the per-pixel channel assignment", "[DS]") {
   using itksw::pix::ds::PixelHistogramLayout;
   using itksw::pix::ds::PixelHistogramValueType;
+  using itksw::pix::ds::PixelStorageMode;
 
-  REQUIRE(PixelHistogramLayout::kHitCountChannel == 0);
-  REQUIRE(PixelHistogramLayout::kTotSumChannel == 1);
-  REQUIRE(PixelHistogramLayout::kTot2SumChannel == 2);
-  REQUIRE(PixelHistogramLayout::kTotDistBaseChannel == 3);
-  REQUIRE(PixelHistogramLayout::kChannelCount == 19);
+  PixelHistogramLayout hit_count_only(PixelStorageMode::HIT_COUNT);
+  REQUIRE(hit_count_only.channel_count() == 1);
+  REQUIRE(hit_count_only.hit_count_channel() == 0);
+  REQUIRE_FALSE(hit_count_only.has_tot_stats());
+  REQUIRE_FALSE(hit_count_only.has_tot_dist());
+  REQUIRE(hit_count_only.value_type(0) == PixelHistogramValueType::HIT_COUNT);
 
-  REQUIRE(PixelHistogramLayout::value_type(0) == PixelHistogramValueType::HIT_COUNT);
-  REQUIRE(PixelHistogramLayout::value_type(1) == PixelHistogramValueType::TOT_SUM);
-  REQUIRE(PixelHistogramLayout::value_type(2) == PixelHistogramValueType::TOT2_SUM);
-  REQUIRE(PixelHistogramLayout::value_type(3) == PixelHistogramValueType::TOT_DIST_BASE);
-  REQUIRE(PixelHistogramLayout::value_type(18) == PixelHistogramValueType::TOT_DIST);
-  REQUIRE(PixelHistogramLayout::tot_dist_channel(0) == 3);
-  REQUIRE(PixelHistogramLayout::tot_dist_channel(15) == 18);
+  PixelHistogramLayout hit_count_and_stats(PixelStorageMode::HIT_COUNT_AND_STATS);
+  REQUIRE(hit_count_and_stats.channel_count() == 3);
+  REQUIRE(hit_count_and_stats.hit_count_channel() == 0);
+  REQUIRE(hit_count_and_stats.tot_sum_channel() == 1);
+  REQUIRE(hit_count_and_stats.tot2_sum_channel() == 2);
+  REQUIRE(hit_count_and_stats.has_tot_stats());
+  REQUIRE_FALSE(hit_count_and_stats.has_tot_dist());
+  REQUIRE(hit_count_and_stats.value_type(0) == PixelHistogramValueType::HIT_COUNT);
+  REQUIRE(hit_count_and_stats.value_type(1) == PixelHistogramValueType::TOT_SUM);
+  REQUIRE(hit_count_and_stats.value_type(2) == PixelHistogramValueType::TOT2_SUM);
+
+  PixelHistogramLayout full(PixelStorageMode::FULL);
+  REQUIRE(full.channel_count() == 19);
+  REQUIRE(full.hit_count_channel() == 0);
+  REQUIRE(full.tot_sum_channel() == 1);
+  REQUIRE(full.tot2_sum_channel() == 2);
+  REQUIRE(full.tot_dist_base_channel() == 3);
+  REQUIRE(full.has_tot_stats());
+  REQUIRE(full.has_tot_dist());
+  REQUIRE(full.value_type(3) == PixelHistogramValueType::TOT_DIST_BASE);
+  REQUIRE(full.value_type(18) == PixelHistogramValueType::TOT_DIST);
+  REQUIRE(full.tot_dist_channel(0) == 3);
+  REQUIRE(full.tot_dist_channel(15) == 18);
 }
 
 TEST_CASE("ChipHistograms accumulates per-pixel and global ToT information", "[DS]") {
@@ -34,12 +52,14 @@ TEST_CASE("ChipHistograms accumulates per-pixel and global ToT information", "[D
   REQUIRE(hist.num_events == 1);
   REQUIRE(hist.cur_tag == 12);
   REQUIRE(hist.tag_dist(12, 0) == 1);
+  REQUIRE(hist.has_pixel_tot_stats());
+  REQUIRE(hist.has_pixel_tot_dist());
 
-  REQUIRE(hist.pixel_hists(itksw::pix::ds::PixelHistogramLayout::kHitCountChannel, 17, 23) == 3);
-  REQUIRE(hist.pixel_hists(itksw::pix::ds::PixelHistogramLayout::kTotSumChannel, 17, 23) == 15);
-  REQUIRE(hist.pixel_hists(itksw::pix::ds::PixelHistogramLayout::kTot2SumChannel, 17, 23) == 81);
-  REQUIRE(hist.pixel_hists(itksw::pix::ds::PixelHistogramLayout::tot_dist_channel(4), 17, 23) == 2);
-  REQUIRE(hist.pixel_hists(itksw::pix::ds::PixelHistogramLayout::tot_dist_channel(7), 17, 23) == 1);
+  REQUIRE(hist.pixel_hists(hist.pixel_layout.hit_count_channel(), 17, 23) == 3);
+  REQUIRE(hist.pixel_hists(hist.pixel_layout.tot_sum_channel(), 17, 23) == 15);
+  REQUIRE(hist.pixel_hists(hist.pixel_layout.tot2_sum_channel(), 17, 23) == 81);
+  REQUIRE(hist.pixel_hists(hist.pixel_layout.tot_dist_channel(4), 17, 23) == 2);
+  REQUIRE(hist.pixel_hists(hist.pixel_layout.tot_dist_channel(7), 17, 23) == 1);
   REQUIRE(hist.pixel_hit_count(17, 23) == 3);
   REQUIRE(hist.pixel_tot_mean(17, 23) == Catch::Approx(5.0));
   REQUIRE(hist.pixel_tot_variance(17, 23) == Catch::Approx(3.0));
@@ -58,4 +78,38 @@ TEST_CASE("ChipHistograms accumulates per-pixel and global ToT information", "[D
   REQUIRE(hist.error_code_dist(static_cast<std::size_t>(itksw::pix::endec::intf::EventError::QROW_RANGE_ERROR), 0) ==
           1);
   REQUIRE(hist.error_per_basetag_dist(3, 0) == 1);
+}
+
+TEST_CASE("ChipHistograms supports hit-count-only pixel storage", "[DS]") {
+  itksw::pix::ds::ChipHistograms hist(itksw::pix::ds::PixelStorageMode::HIT_COUNT);
+
+  hist.record_hit(17, 23, 4);
+  hist.record_hit(17, 23, 7);
+
+  REQUIRE(hist.pixel_layout.channel_count() == 1);
+  REQUIRE_FALSE(hist.has_pixel_tot_stats());
+  REQUIRE_FALSE(hist.has_pixel_tot_dist());
+  REQUIRE(hist.pixel_hists(hist.pixel_layout.hit_count_channel(), 17, 23) == 2);
+  REQUIRE(hist.pixel_hit_count(17, 23) == 2);
+
+  REQUIRE(hist.global_hit_count() == 2);
+  REQUIRE(hist.global_tot_mean() == Catch::Approx(5.5));
+  REQUIRE(hist.tot_dist(4, 0) == 1);
+  REQUIRE(hist.tot_dist(7, 0) == 1);
+}
+
+TEST_CASE("ChipHistograms supports hit-count-plus-stats pixel storage", "[DS]") {
+  itksw::pix::ds::ChipHistograms hist(itksw::pix::ds::PixelStorageMode::HIT_COUNT_AND_STATS);
+
+  hist.record_hit(17, 23, 4);
+  hist.record_hit(17, 23, 7);
+
+  REQUIRE(hist.pixel_layout.channel_count() == 3);
+  REQUIRE(hist.has_pixel_tot_stats());
+  REQUIRE_FALSE(hist.has_pixel_tot_dist());
+  REQUIRE(hist.pixel_hists(hist.pixel_layout.hit_count_channel(), 17, 23) == 2);
+  REQUIRE(hist.pixel_hists(hist.pixel_layout.tot_sum_channel(), 17, 23) == 11);
+  REQUIRE(hist.pixel_hists(hist.pixel_layout.tot2_sum_channel(), 17, 23) == 65);
+  REQUIRE(hist.pixel_hit_count(17, 23) == 2);
+  REQUIRE(hist.pixel_tot_mean(17, 23) == Catch::Approx(5.5));
 }

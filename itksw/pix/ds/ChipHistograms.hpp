@@ -4,12 +4,19 @@
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 
 #include "itksw/pix/ds/Histogram.hpp"
 #include "itksw/pix/endec/ItkChip.hpp"
 #include "itksw/pix/endec/intf/errors.hpp"
 
 namespace itksw::pix::ds {
+
+enum class PixelStorageMode {
+  HIT_COUNT,
+  HIT_COUNT_AND_STATS,
+  FULL,
+};
 
 enum class PixelHistogramValueType {
   HIT_COUNT,
@@ -20,42 +27,75 @@ enum class PixelHistogramValueType {
 };
 
 struct PixelHistogramLayout {
-  static constexpr std::size_t kHitCountChannel = 0;
-  static constexpr std::size_t kTotSumChannel = 1;
-  static constexpr std::size_t kTot2SumChannel = 2;
-  static constexpr std::size_t kTotDistBaseChannel = 3;
   static constexpr std::size_t kTotDistChannels = 16;
-  static constexpr std::size_t kChannelCount = kTotDistBaseChannel + kTotDistChannels;
+  static constexpr std::size_t kMissingChannel = std::numeric_limits<std::size_t>::max();
 
-  static constexpr std::array<PixelHistogramValueType, kChannelCount> channel_types = {
-      PixelHistogramValueType::HIT_COUNT,
-      PixelHistogramValueType::TOT_SUM,
-      PixelHistogramValueType::TOT2_SUM,
-      PixelHistogramValueType::TOT_DIST_BASE,
-      PixelHistogramValueType::TOT_DIST,
-      PixelHistogramValueType::TOT_DIST,
-      PixelHistogramValueType::TOT_DIST,
-      PixelHistogramValueType::TOT_DIST,
-      PixelHistogramValueType::TOT_DIST,
-      PixelHistogramValueType::TOT_DIST,
-      PixelHistogramValueType::TOT_DIST,
-      PixelHistogramValueType::TOT_DIST,
-      PixelHistogramValueType::TOT_DIST,
-      PixelHistogramValueType::TOT_DIST,
-      PixelHistogramValueType::TOT_DIST,
-      PixelHistogramValueType::TOT_DIST,
-      PixelHistogramValueType::TOT_DIST,
-      PixelHistogramValueType::TOT_DIST,
-      PixelHistogramValueType::TOT_DIST,
-  };
+  explicit PixelHistogramLayout(PixelStorageMode mode = PixelStorageMode::FULL) : mode_(mode) {
+    hit_count_channel_ = 0;
 
-  [[nodiscard]] static constexpr std::size_t tot_dist_channel(std::size_t tot) {
-    return kTotDistBaseChannel + tot;
+    if (mode_ != PixelStorageMode::HIT_COUNT) {
+      tot_sum_channel_ = 1;
+      tot2_sum_channel_ = 2;
+      next_channel_ = 3;
+    } else {
+      next_channel_ = 1;
+    }
+
+    if (mode_ == PixelStorageMode::FULL) {
+      tot_dist_base_channel_ = next_channel_;
+      next_channel_ += kTotDistChannels;
+    }
   }
 
-  [[nodiscard]] static constexpr PixelHistogramValueType value_type(std::size_t channel) {
-    return channel_types[channel];
+  [[nodiscard]] constexpr PixelStorageMode mode() const { return mode_; }
+  [[nodiscard]] constexpr bool has_hit_count() const { return true; }
+  [[nodiscard]] constexpr bool has_tot_stats() const { return tot_sum_channel_ != kMissingChannel; }
+  [[nodiscard]] constexpr bool has_tot_dist() const { return tot_dist_base_channel_ != kMissingChannel; }
+  [[nodiscard]] constexpr std::size_t channel_count() const { return next_channel_; }
+
+  [[nodiscard]] constexpr std::size_t hit_count_channel() const { return hit_count_channel_; }
+  [[nodiscard]] constexpr std::size_t tot_sum_channel() const {
+    assert(has_tot_stats());
+    return tot_sum_channel_;
   }
+  [[nodiscard]] constexpr std::size_t tot2_sum_channel() const {
+    assert(has_tot_stats());
+    return tot2_sum_channel_;
+  }
+  [[nodiscard]] constexpr std::size_t tot_dist_base_channel() const {
+    assert(has_tot_dist());
+    return tot_dist_base_channel_;
+  }
+
+  [[nodiscard]] constexpr std::size_t tot_dist_channel(std::size_t tot) const {
+    assert(has_tot_dist());
+    return tot_dist_base_channel_ + tot;
+  }
+
+  [[nodiscard]] constexpr PixelHistogramValueType value_type(std::size_t channel) const {
+    assert(channel < channel_count());
+    if (channel == hit_count_channel_) {
+      return PixelHistogramValueType::HIT_COUNT;
+    }
+    if (has_tot_stats() && channel == tot_sum_channel_) {
+      return PixelHistogramValueType::TOT_SUM;
+    }
+    if (has_tot_stats() && channel == tot2_sum_channel_) {
+      return PixelHistogramValueType::TOT2_SUM;
+    }
+    if (has_tot_dist() && channel == tot_dist_base_channel_) {
+      return PixelHistogramValueType::TOT_DIST_BASE;
+    }
+    return PixelHistogramValueType::TOT_DIST;
+  }
+
+ private:
+  PixelStorageMode mode_;
+  std::size_t hit_count_channel_ = kMissingChannel;
+  std::size_t tot_sum_channel_ = kMissingChannel;
+  std::size_t tot2_sum_channel_ = kMissingChannel;
+  std::size_t tot_dist_base_channel_ = kMissingChannel;
+  std::size_t next_channel_ = 0;
 };
 
 struct TotStatsLayout {
@@ -69,10 +109,7 @@ struct TotStatsLayout {
 struct ChipHistograms {
   using count_type = uint32_t;
   using histogram_type = Histogram;
-  using pixel_layout = PixelHistogramLayout;
   using stats_layout = TotStatsLayout;
-  static constexpr HistogramStatsChannels kPixelTotStatsChannels{
-      pixel_layout::kHitCountChannel, pixel_layout::kTotSumChannel, pixel_layout::kTot2SumChannel};
 
   static constexpr std::size_t kTotBins = 16;
   static constexpr std::size_t kTagBins = 256;
@@ -80,8 +117,12 @@ struct ChipHistograms {
       static_cast<std::size_t>(itksw::pix::endec::intf::EventError::TOT_NOHIT_ERROR) + 1;
   static constexpr std::size_t kBaseTagBins = 64;
 
-  histogram_type pixel_hists{pixel_layout::kChannelCount, itksw::pix::endec::ItkChip::nCol,
-                             itksw::pix::endec::ItkChip::nRow};
+  explicit ChipHistograms(PixelStorageMode pixel_mode = PixelStorageMode::FULL)
+      : pixel_layout(pixel_mode),
+        pixel_hists(pixel_layout.channel_count(), itksw::pix::endec::ItkChip::nCol, itksw::pix::endec::ItkChip::nRow) {}
+
+  PixelHistogramLayout pixel_layout;
+  histogram_type pixel_hists;
   histogram_type global_tot_stats{stats_layout::kChannelCount};
   histogram_type tot_dist{kTotBins};
   histogram_type tag_dist{kTagBins};
@@ -114,10 +155,14 @@ struct ChipHistograms {
     assert(row < itksw::pix::endec::ItkChip::nRow);
     assert(tot < kTotBins);
 
-    pixel_hists.increment(pixel_layout::kHitCountChannel, col, row);
-    pixel_hists.increment(pixel_layout::kTotSumChannel, col, row, tot);
-    pixel_hists.increment(pixel_layout::kTot2SumChannel, col, row, tot * tot);
-    pixel_hists.increment(pixel_layout::tot_dist_channel(tot), col, row);
+    pixel_hists.increment(pixel_layout.hit_count_channel(), col, row);
+    if (pixel_layout.has_tot_stats()) {
+      pixel_hists.increment(pixel_layout.tot_sum_channel(), col, row, tot);
+      pixel_hists.increment(pixel_layout.tot2_sum_channel(), col, row, tot * tot);
+    }
+    if (pixel_layout.has_tot_dist()) {
+      pixel_hists.increment(pixel_layout.tot_dist_channel(tot), col, row);
+    }
 
     global_tot_stats.increment(stats_layout::kCountChannel, 0, 0);
     global_tot_stats.increment(stats_layout::kSumChannel, 0, 0, tot);
@@ -133,20 +178,34 @@ struct ChipHistograms {
     error_per_basetag_dist.increment(cur_tag >> 2, 0);
   }
 
+  [[nodiscard]] inline bool has_pixel_tot_stats() const {
+    return pixel_layout.has_tot_stats();
+  }
+
+  [[nodiscard]] inline bool has_pixel_tot_dist() const {
+    return pixel_layout.has_tot_dist();
+  }
+
   [[nodiscard]] inline double pixel_tot_mean(uint16_t col, uint16_t row) const {
-    return pixel_hists.get_mean(kPixelTotStatsChannels, col, row);
+    assert(has_pixel_tot_stats());
+    return pixel_hists.get_mean(
+        {pixel_layout.hit_count_channel(), pixel_layout.tot_sum_channel(), pixel_layout.tot2_sum_channel()}, col, row);
   }
 
   [[nodiscard]] inline double pixel_tot_variance(uint16_t col, uint16_t row) const {
-    return pixel_hists.get_variance(kPixelTotStatsChannels, col, row);
+    assert(has_pixel_tot_stats());
+    return pixel_hists.get_variance(
+        {pixel_layout.hit_count_channel(), pixel_layout.tot_sum_channel(), pixel_layout.tot2_sum_channel()}, col, row);
   }
 
   [[nodiscard]] inline double pixel_tot_stddev(uint16_t col, uint16_t row) const {
-    return pixel_hists.get_stddev(kPixelTotStatsChannels, col, row);
+    assert(has_pixel_tot_stats());
+    return pixel_hists.get_stddev(
+        {pixel_layout.hit_count_channel(), pixel_layout.tot_sum_channel(), pixel_layout.tot2_sum_channel()}, col, row);
   }
 
   [[nodiscard]] inline count_type pixel_hit_count(uint16_t col, uint16_t row) const {
-    return pixel_hists.get_count(kPixelTotStatsChannels, col, row);
+    return pixel_hists(pixel_layout.hit_count_channel(), col, row);
   }
 
   [[nodiscard]] inline double global_tot_mean() const {
