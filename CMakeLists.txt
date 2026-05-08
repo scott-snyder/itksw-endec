@@ -83,6 +83,7 @@ endif ()
 
 if (ENDEC_BUILD_TESTS)
     add_executable(roundtrip_example tests/roundtrip_example.cpp)
+    add_executable(histograms_roundtrip tests/histograms_roundtrip.cpp)
     set(TEST_SOURCES
             tests/test_DataFmt.cpp
             tests/test_encodeLUT.cpp
@@ -108,6 +109,7 @@ if (ENDEC_BUILD_TESTS)
         target_link_libraries(test_all PRIVATE endec itkpix_serdes)
     endif ()
     target_link_libraries(roundtrip_example PRIVATE endec)
+    target_link_libraries(histograms_roundtrip PRIVATE endec)
     target_link_libraries(test_header_only endec)
 endif ()
 
