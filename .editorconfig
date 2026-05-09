@@ -1,0 +1,4 @@
+root = True
+[*.{cpp,hpp,ipp}]
+indent_style = space
+indent_size = 4
