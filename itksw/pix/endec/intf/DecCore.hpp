@@ -32,10 +32,6 @@ class DecCore {
   /// @brief Finalise decoder core.
   virtual void finalize() = 0;
 
-  /// @brief Decode single 64-bit data frame.
-  /// @param data - single 64-bit data frame
-  virtual void decode(uint64_t data) = 0;
-
   /// @brief Decode data packet as received from FELIX.
   /// When reinterpreting as 64-bit words requires swapping of 32-bit words.
   /// @param buff - 8-bit data buffer (match FELIX data packet)
@@ -49,12 +45,14 @@ class DecCore {
   /// When reinterpreting as 64-bit words requires swapping of 32-bit words.
   /// @param buff - 8-bit data buffer (match FELIX data packet)
   /// @param size - size of buffer in bytes
-  inline void decode(const uint8_t *buff, size_t size) { decode({buff, size}); }
+  void decode(const uint8_t *buff, size_t size) { decode({buff, size}); }
 
   /// @brief Decode data packet.
   /// @param buff - 64-bit data buffer (32-bit words are already swapped)
   /// @param size - size of buffer in 64-bit data frames
-  inline void decode(const uint64_t *buff64, size_t size64) { decode({buff64, size64}); }
+  void decode(const uint64_t *buff64, size_t size64) { decode({buff64, size64}); }
+
+  void decode(uint64_t data) { decode(std::span<uint64_t>(&data, 1)); }
 };
 
 }  // namespace intf

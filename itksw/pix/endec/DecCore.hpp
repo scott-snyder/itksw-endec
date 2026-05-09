@@ -9,6 +9,7 @@
 #include "itksw/pix/endec/ItkChip.hpp"
 #include "itksw/pix/endec/MemStreamProvider.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
+#include "itksw/pix/endec/intf/DecCore.hpp"
 
 namespace itksw::pix::endec {
 
@@ -28,7 +29,7 @@ namespace itksw::pix::endec {
  * @tparam TCallback The type of the callback object, to be known at compile time.
  */
 template <concepts::EventCallback TCallback = intf::EventCallback>  // make generic virtual interface default
-class DecCore {
+class DecCore : public intf::DecCore {
  public:
   using EventCallback = TCallback;
 

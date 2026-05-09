@@ -83,6 +83,7 @@ endif ()
 
 if (ENDEC_BUILD_TESTS)
     add_executable(roundtrip_example tests/roundtrip_example.cpp)
+    add_executable(histograms_roundtrip tests/histograms_roundtrip.cpp)
     set(TEST_SOURCES
             tests/test_DataFmt.cpp
             tests/test_encodeLUT.cpp
@@ -92,6 +93,9 @@ if (ENDEC_BUILD_TESTS)
             tests/test_felix_format.cpp
             tests/test_split.cpp
             tests/test_chip_id.cpp
+            tests/test_ds_histogram.cpp
+            tests/test_ds_chip_histograms.cpp
+            tests/test_ds_histogram_callback.cpp
     )
     if (ENDEC_BUILD_SERDES)
         list(APPEND TEST_SOURCES tests/test_json.cpp)
@@ -105,6 +109,7 @@ if (ENDEC_BUILD_TESTS)
         target_link_libraries(test_all PRIVATE endec itkpix_serdes)
     endif ()
     target_link_libraries(roundtrip_example PRIVATE endec)
+    target_link_libraries(histograms_roundtrip PRIVATE endec)
     target_link_libraries(test_header_only endec)
 endif ()
 
@@ -158,8 +163,14 @@ if (ENDEC_BUILD_PYTHON_BINDINGS)
   find_package(nanobind CONFIG REQUIRED)
 
   nanobind_add_module(_endec src/itksw/pix/endec/endec.cpp)
+  nanobind_add_module(_ds src/itksw/pix/ds/ds.cpp)
+  target_link_libraries(_endec PRIVATE endec)
+  target_link_libraries(_ds PRIVATE endec)
 
   set_target_properties(_endec PROPERTIES
       LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/src/itksw/pix/endec
+  )
+  set_target_properties(_ds PROPERTIES
+      LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/src/itksw/pix/ds
   )
 endif ()
