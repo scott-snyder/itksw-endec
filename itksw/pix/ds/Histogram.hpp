@@ -25,7 +25,6 @@ template <typename T>
 class Histogram {
 public:
     using ValueType = T;
-    using SizeType = std::size_t;
 
     /// \brief Construct an empty histogram.
     Histogram() = default;
@@ -37,18 +36,18 @@ public:
      * \param[in] rows Number of rows in the histogram.
      * \param[in] init Initial value for every stored bin.
      */
-    explicit Histogram(SizeType channels, SizeType columns = 1, SizeType rows = 1,
+    explicit Histogram(std::size_t channels, std::size_t columns = 1, std::size_t rows = 1,
                        ValueType init = ValueType{})
         : columns_(columns), rows_(rows), channels_(channels), values_(columns * rows * channels, init) {}
 
     /// \brief Return the number of columns.
-    [[nodiscard]] inline SizeType columns() const { return columns_; }
+    [[nodiscard]] inline std::size_t columns() const { return columns_; }
     /// \brief Return the number of rows.
-    [[nodiscard]] inline SizeType rows() const { return rows_; }
+    [[nodiscard]] inline std::size_t rows() const { return rows_; }
     /// \brief Return the number of channels per cell.
-    [[nodiscard]] inline SizeType channels() const { return channels_; }
+    [[nodiscard]] inline std::size_t channels() const { return channels_; }
     /// \brief Return the total number of stored values.
-    [[nodiscard]] inline SizeType size() const { return values_.size(); }
+    [[nodiscard]] inline std::size_t size() const { return values_.size(); }
     /// \brief Return whether the histogram storage is empty.
     [[nodiscard]] inline bool empty() const { return values_.empty(); }
 
@@ -59,7 +58,7 @@ public:
      * \param[in] row Row index.
      * \return Const reference to the stored value.
      */
-    [[nodiscard]] inline const ValueType& operator()(SizeType channel, SizeType column, SizeType row = 0) const {
+    [[nodiscard]] inline const ValueType& operator()(std::size_t channel, std::size_t column, std::size_t row = 0) const {
         return values_[flat_index(channel, column, row)];
     }
 
@@ -70,7 +69,7 @@ public:
      * \param[in] row Row index.
      * \return Mutable reference to the stored value.
      */
-    [[nodiscard]] inline ValueType& operator()(SizeType channel, SizeType column, SizeType row = 0) {
+    [[nodiscard]] inline ValueType& operator()(std::size_t channel, std::size_t column, std::size_t row = 0) {
         return values_[flat_index(channel, column, row)];
     }
 
@@ -81,7 +80,7 @@ public:
      * \param[in] row Row index.
      * \return Const reference to the stored value.
      */
-    [[nodiscard]] inline const ValueType& at(SizeType channel, SizeType column, SizeType row = 0) const {
+    [[nodiscard]] inline const ValueType& at(std::size_t channel, std::size_t column, std::size_t row = 0) const {
         return values_.at(flat_index(channel, column, row));
     }
 
@@ -92,7 +91,7 @@ public:
      * \param[in] row Row index.
      * \return Mutable reference to the stored value.
      */
-    [[nodiscard]] inline ValueType& at(SizeType channel, SizeType column, SizeType row = 0) {
+    [[nodiscard]] inline ValueType& at(std::size_t channel, std::size_t column, std::size_t row = 0) {
         return values_.at(flat_index(channel, column, row));
     }
 
@@ -103,7 +102,7 @@ public:
      * \param[in] rows Number of rows in the histogram.
      * \param[in] init Initial value for every stored bin.
      */
-    inline void resize(SizeType channels, SizeType columns = 1, SizeType rows = 1,
+    inline void resize(std::size_t channels, std::size_t columns = 1, std::size_t rows = 1,
                        ValueType init = ValueType{}) {
         columns_ = columns;
         rows_ = rows;
@@ -129,7 +128,7 @@ public:
      * \param[in] row Row index.
      * \param[in] delta Value to add.
      */
-    inline void increment(SizeType channel, SizeType column, SizeType row = 0, ValueType delta = ValueType{1}) {
+    inline void increment(std::size_t channel, std::size_t column, std::size_t row = 0, ValueType delta = ValueType{1}) {
         (*this)(channel, column, row) += delta;
     }
 
@@ -140,8 +139,8 @@ public:
      * \param[in] row Row index.
      * \return Stored count value.
      */
-    [[nodiscard]] inline ValueType get_count(HistogramStatsChannels stats, SizeType column = 0,
-                                             SizeType row = 0) const {
+    [[nodiscard]] inline ValueType get_count(HistogramStatsChannels stats, std::size_t column = 0,
+                                             std::size_t row = 0) const {
         return (*this)(stats.count, column, row);
     }
 
@@ -152,8 +151,8 @@ public:
      * \param[in] row Row index.
      * \return Mean value or zero when the count is zero.
      */
-    [[nodiscard]] inline double get_mean(HistogramStatsChannels stats, SizeType column = 0,
-                                         SizeType row = 0) const {
+    [[nodiscard]] inline double get_mean(HistogramStatsChannels stats, std::size_t column = 0,
+                                         std::size_t row = 0) const {
         const ValueType count = get_count(stats, column, row);
         if (count == 0) {
             return 0.0;
@@ -168,8 +167,8 @@ public:
      * \param[in] row Row index.
      * \return Sample variance, NaN for zero count, or zero for a single sample.
      */
-    [[nodiscard]] inline double get_variance(HistogramStatsChannels stats, SizeType column = 0,
-                                             SizeType row = 0) const {
+    [[nodiscard]] inline double get_variance(HistogramStatsChannels stats, std::size_t column = 0,
+                                             std::size_t row = 0) const {
         const ValueType count = get_count(stats, column, row);
         if (count == 0) {
             return std::numeric_limits<double>::quiet_NaN();
@@ -191,8 +190,8 @@ public:
      * \param[in] row Row index.
      * \return Sample standard deviation.
      */
-    [[nodiscard]] inline double get_stddev(HistogramStatsChannels stats, SizeType column = 0,
-                                           SizeType row = 0) const {
+    [[nodiscard]] inline double get_stddev(HistogramStatsChannels stats, std::size_t column = 0,
+                                           std::size_t row = 0) const {
         return std::sqrt(get_variance(stats, column, row));
     }
 
@@ -202,18 +201,18 @@ public:
     [[nodiscard]] inline std::vector<ValueType>& values() { return values_; }
 
 private:
-    [[nodiscard]] inline SizeType flat_index(SizeType channel, SizeType column, SizeType row) const {
+    [[nodiscard]] inline std::size_t flat_index(std::size_t channel, std::size_t column, std::size_t row) const {
         assert(column < columns_);
         assert(row < rows_);
         assert(channel < channels_);
-        assert(columns_ == 0 || rows_ <= std::numeric_limits<size_type>::max() / columns_);
-        assert(columns_ == 0 || rows_ == 0 || channels_ <= std::numeric_limits<size_type>::max() / (columns_ * rows_));
+        assert(columns_ == 0 || rows_ <= std::numeric_limits<std::size_t>::max() / columns_);
+        assert(columns_ == 0 || rows_ == 0 || channels_ <= std::numeric_limits<std::size_t>::max() / (columns_ * rows_));
         return ((row * columns_) + column) * channels_ + channel;
     }
 
-    SizeType columns_ = 0;
-    SizeType rows_ = 0;
-    SizeType channels_ = 0;
+    std::size_t columns_ = 0;
+    std::size_t rows_ = 0;
+    std::size_t channels_ = 0;
     std::vector<ValueType> values_;
 };
 
