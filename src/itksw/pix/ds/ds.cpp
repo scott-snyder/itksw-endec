@@ -67,7 +67,7 @@ NB_MODULE(_ds, m) {
     nb::enum_<PixelHistogramValueType>(m, "PixelHistogramValueType")
         .value("HIT_COUNT", PixelHistogramValueType::HIT_COUNT)
         .value("TOT_SUM", PixelHistogramValueType::TOT_SUM)
-        .value("TOT2_SUM", PixelHistogramValueType::TOT2_SUM)
+        .value("TOTSQ_SUM", PixelHistogramValueType::TOTSQ_SUM)
         .value("TOT_DIST_BASE", PixelHistogramValueType::TOT_DIST_BASE)
         .value("TOT_DIST", PixelHistogramValueType::TOT_DIST)
         .export_values();
@@ -153,29 +153,29 @@ NB_MODULE(_ds, m) {
         .def("channel_count", &PixelHistogramLayout::channel_count)
         .def("hit_count_channel", &PixelHistogramLayout::hit_count_channel)
         .def("tot_sum_channel", &PixelHistogramLayout::tot_sum_channel)
-        .def("tot2_sum_channel", &PixelHistogramLayout::tot2_sum_channel)
+        .def("totsq_sum_channel", &PixelHistogramLayout::totsq_sum_channel)
         .def("tot_dist_base_channel", &PixelHistogramLayout::tot_dist_base_channel)
         .def("tot_dist_channel", &PixelHistogramLayout::tot_dist_channel)
         .def("value_type", &PixelHistogramLayout::value_type)
         .def_prop_ro_static("tot_dist_channels", [](nb::handle) {
-            return PixelHistogramLayout::ToTDistChannels;
+            return PixelHistogramLayout::TOT_DIST_CHANNELS;
         });
 
     nb::class_<TotStatsLayout>(m, "TotStatsLayout")
         .def_prop_ro_static("count_channel", [](nb::handle) {
-            return TotStatsLayout::count_channel;
+            return TotStatsLayout::COUNT_CHANNEL;
         })
         .def_prop_ro_static("sum_channel", [](nb::handle) {
-            return TotStatsLayout::sum_channel;
+            return TotStatsLayout::SUM_CHANNEL;
         })
         .def_prop_ro_static("sum2_channel", [](nb::handle) {
-            return TotStatsLayout::sum2_channel;
+            return TotStatsLayout::SUMSQ_CHANNEL;
         })
         .def_prop_ro_static("channel_count", [](nb::handle) {
-            return TotStatsLayout::channel_count;
+            return TotStatsLayout::CHANNEL_COUNT;
         })
         .def_prop_ro_static("stats_channels", [](nb::handle) {
-            return TotStatsLayout::stats_channels;
+            return TotStatsLayout::STATS_CHANNELS;
         });
 
     nb::class_<ChipHistograms>(m, "ChipHistograms")

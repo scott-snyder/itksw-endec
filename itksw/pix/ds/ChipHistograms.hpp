@@ -23,7 +23,7 @@ enum class PixelStorageMode {
 enum class PixelHistogramValueType {
     HIT_COUNT,
     TOT_SUM,
-    TOT2_SUM,
+    TOTSQ_SUM,
     TOT_DIST_BASE,
     TOT_DIST,
 };
@@ -35,9 +35,9 @@ enum class PixelHistogramValueType {
  * may exist for a given \ref ChipHistograms instance.
  */
 struct PixelHistogramLayout {
-    static constexpr std::size_t ToTDistChannels = 16;
+    static constexpr std::size_t TOT_DIST_CHANNELS = 16;
     /// \brief value to denote that a channel is not included in the histogram
-    static constexpr std::size_t MissingChannel = std::numeric_limits<std::size_t>::max();
+    static constexpr std::size_t MISSING_CHANNEL = std::numeric_limits<std::size_t>::max();
 
     /**
      * \brief Construct a per-pixel channel layout for a storage mode.
@@ -48,7 +48,7 @@ struct PixelHistogramLayout {
 
         if (mode_ != PixelStorageMode::HIT_COUNT) {
             tot_sum_channel_ = 1;
-            tot2_sum_channel_ = 2;
+            totsq_sum_channel_ = 2;
             next_channel_ = 3;
         } else {
             next_channel_ = 1;
@@ -56,7 +56,7 @@ struct PixelHistogramLayout {
 
         if (mode_ == PixelStorageMode::FULL) {
             tot_dist_base_channel_ = next_channel_;
-            next_channel_ += ToTDistChannels;
+            next_channel_ += TOT_DIST_CHANNELS;
         }
     }
 
@@ -65,9 +65,9 @@ struct PixelHistogramLayout {
     /// \brief Return whether the hit-count channel is present.
     [[nodiscard]] static constexpr bool has_hit_count() { return true; }
     /// \brief Return whether per-pixel ToT statistics channels are present.
-    [[nodiscard]] constexpr bool has_tot_stats() const { return tot_sum_channel_ != MissingChannel; }
+    [[nodiscard]] constexpr bool has_tot_stats() const { return tot_sum_channel_ != MISSING_CHANNEL; }
     /// \brief Return whether per-pixel ToT distribution channels are present.
-    [[nodiscard]] constexpr bool has_tot_dist() const { return tot_dist_base_channel_ != MissingChannel; }
+    [[nodiscard]] constexpr bool has_tot_dist() const { return tot_dist_base_channel_ != MISSING_CHANNEL; }
     /// \brief Return the number of channels allocated per pixel.
     [[nodiscard]] constexpr std::size_t channel_count() const { return next_channel_; }
 
@@ -79,9 +79,9 @@ struct PixelHistogramLayout {
         return tot_sum_channel_;
     }
     /// \brief Return the per-pixel ToT-squared-sum channel index.
-    [[nodiscard]] constexpr std::size_t tot2_sum_channel() const {
+    [[nodiscard]] constexpr std::size_t totsq_sum_channel() const {
         assert(has_tot_stats());
-        return tot2_sum_channel_;
+        return totsq_sum_channel_;
     }
     /// \brief Return the first per-pixel ToT-distribution channel index.
     [[nodiscard]] constexpr std::size_t tot_dist_base_channel() const {
@@ -104,8 +104,8 @@ struct PixelHistogramLayout {
         if (has_tot_stats() && channel == tot_sum_channel_) {
             return PixelHistogramValueType::TOT_SUM;
         }
-        if (has_tot_stats() && channel == tot2_sum_channel_) {
-            return PixelHistogramValueType::TOT2_SUM;
+        if (has_tot_stats() && channel == totsq_sum_channel_) {
+            return PixelHistogramValueType::TOTSQ_SUM;
         }
         if (has_tot_dist() && channel == tot_dist_base_channel_) {
             return PixelHistogramValueType::TOT_DIST_BASE;
@@ -115,20 +115,20 @@ struct PixelHistogramLayout {
 
 private:
     PixelStorageMode mode_;
-    std::size_t hit_count_channel_ = MissingChannel;
-    std::size_t tot_sum_channel_ = MissingChannel;
-    std::size_t tot2_sum_channel_ = MissingChannel;
-    std::size_t tot_dist_base_channel_ = MissingChannel;
+    std::size_t hit_count_channel_ = MISSING_CHANNEL;
+    std::size_t tot_sum_channel_ = MISSING_CHANNEL;
+    std::size_t totsq_sum_channel_ = MISSING_CHANNEL;
+    std::size_t tot_dist_base_channel_ = MISSING_CHANNEL;
     std::size_t next_channel_ = 0;
 };
 
 /// \brief Channel assignment for global ToT statistics.
 struct TotStatsLayout {
-    static constexpr std::size_t count_channel = 0;
-    static constexpr std::size_t sum_channel = 1;
-    static constexpr std::size_t sum2_channel = 2;
-    static constexpr std::size_t channel_count = 3;
-    static constexpr HistogramStatsChannels stats_channels{count_channel, sum_channel, sum2_channel};
+    static constexpr std::size_t COUNT_CHANNEL = 0;
+    static constexpr std::size_t SUM_CHANNEL = 1;
+    static constexpr std::size_t SUMSQ_CHANNEL = 2;
+    static constexpr std::size_t CHANNEL_COUNT = 3;
+    static constexpr HistogramStatsChannels STATS_CHANNELS{COUNT_CHANNEL, SUM_CHANNEL, SUMSQ_CHANNEL};
 };
 
 /**
@@ -158,7 +158,7 @@ struct ChipHistograms {
     /// \brief Per-pixel histogram storage.
     HistogramType pixel_hists;
     /// \brief Global ToT statistics storage.
-    HistogramType global_tot_stats{StatsLayout::channel_count};
+    HistogramType global_tot_stats{StatsLayout::CHANNEL_COUNT};
     /// \brief Global ToT distribution.
     HistogramType tot_dist{tot_bins};
     /// \brief Event-tag distribution.
@@ -211,15 +211,15 @@ struct ChipHistograms {
         pixel_hists.increment(pixel_layout.hit_count_channel(), col, row);
         if (pixel_layout.has_tot_stats()) {
             pixel_hists.increment(pixel_layout.tot_sum_channel(), col, row, tot);
-            pixel_hists.increment(pixel_layout.tot2_sum_channel(), col, row, tot * tot);
+            pixel_hists.increment(pixel_layout.totsq_sum_channel(), col, row, tot * tot);
         }
         if (pixel_layout.has_tot_dist()) {
             pixel_hists.increment(pixel_layout.tot_dist_channel(tot), col, row);
         }
 
-        global_tot_stats.increment(StatsLayout::count_channel, 0, 0);
-        global_tot_stats.increment(StatsLayout::sum_channel, 0, 0, tot);
-        global_tot_stats.increment(StatsLayout::sum2_channel, 0, 0, tot * tot);
+        global_tot_stats.increment(StatsLayout::COUNT_CHANNEL, 0, 0);
+        global_tot_stats.increment(StatsLayout::SUM_CHANNEL, 0, 0, tot);
+        global_tot_stats.increment(StatsLayout::SUMSQ_CHANNEL, 0, 0, tot * tot);
         tot_dist.increment(tot, 0);
     }
 
@@ -249,7 +249,7 @@ struct ChipHistograms {
     [[nodiscard]] inline double pixel_tot_mean(uint16_t col, uint16_t row) const {
         assert(has_pixel_tot_stats());
         return pixel_hists.get_mean(
-                                    {pixel_layout.hit_count_channel(), pixel_layout.tot_sum_channel(), pixel_layout.tot2_sum_channel()}, col, row);
+                                    {pixel_layout.hit_count_channel(), pixel_layout.tot_sum_channel(), pixel_layout.totsq_sum_channel()}, col, row);
     }
 
     /// \brief Calculate the per-pixel sample variance of ToT.
@@ -258,7 +258,7 @@ struct ChipHistograms {
         return pixel_hists.get_variance(
             {pixel_layout.hit_count_channel()
                 , pixel_layout.tot_sum_channel()
-                , pixel_layout.tot2_sum_channel()}, col, row);
+                , pixel_layout.totsq_sum_channel()}, col, row);
     }
 
     /// \brief Calculate the per-pixel sample standard deviation of ToT.
@@ -267,7 +267,7 @@ struct ChipHistograms {
         return pixel_hists.get_stddev(
             {pixel_layout.hit_count_channel()
             , pixel_layout.tot_sum_channel()
-            , pixel_layout.tot2_sum_channel()}, col, row);
+            , pixel_layout.totsq_sum_channel()}, col, row);
     }
 
     /// \brief Return the per-pixel hit count.
@@ -277,22 +277,22 @@ struct ChipHistograms {
 
     /// \brief Calculate the global mean ToT.
     [[nodiscard]] inline double global_tot_mean() const {
-        return global_tot_stats.get_mean(StatsLayout::stats_channels);
+        return global_tot_stats.get_mean(StatsLayout::STATS_CHANNELS);
     }
 
     /// \brief Calculate the global sample variance of ToT.
     [[nodiscard]] inline double global_tot_variance() const {
-        return global_tot_stats.get_variance(StatsLayout::stats_channels);
+        return global_tot_stats.get_variance(StatsLayout::STATS_CHANNELS);
     }
 
     /// \brief Calculate the global sample standard deviation of ToT.
     [[nodiscard]] inline double global_tot_stddev() const {
-        return global_tot_stats.get_stddev(StatsLayout::stats_channels);
+        return global_tot_stats.get_stddev(StatsLayout::STATS_CHANNELS);
     }
 
     /// \brief Return the global hit count.
     [[nodiscard]] inline CountType global_hit_count() const {
-        return global_tot_stats.get_count(StatsLayout::stats_channels);
+        return global_tot_stats.get_count(StatsLayout::STATS_CHANNELS);
     }
 };
 
