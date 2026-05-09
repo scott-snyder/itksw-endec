@@ -158,7 +158,7 @@ NB_MODULE(_ds, m) {
         .def("tot_dist_channel", &PixelHistogramLayout::tot_dist_channel)
         .def("value_type", &PixelHistogramLayout::value_type)
         .def_prop_ro_static("tot_dist_channels", [](nb::handle) {
-            return PixelHistogramLayout::tot_dist_channels;
+            return PixelHistogramLayout::ToTDistChannels;
         });
 
     nb::class_<TotStatsLayout>(m, "TotStatsLayout")

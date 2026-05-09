@@ -35,8 +35,9 @@ enum class PixelHistogramValueType {
  * may exist for a given \ref ChipHistograms instance.
  */
 struct PixelHistogramLayout {
-    static constexpr std::size_t tot_dist_channels = 16;
-    static constexpr std::size_t missing_channel = std::numeric_limits<std::size_t>::max();
+    static constexpr std::size_t ToTDistChannels = 16;
+    /// \brief value to denote that a channel is not included in the histogram
+    static constexpr std::size_t MissingChannel = std::numeric_limits<std::size_t>::max();
 
     /**
      * \brief Construct a per-pixel channel layout for a storage mode.
@@ -55,18 +56,18 @@ struct PixelHistogramLayout {
 
         if (mode_ == PixelStorageMode::FULL) {
             tot_dist_base_channel_ = next_channel_;
-            next_channel_ += tot_dist_channels;
+            next_channel_ += ToTDistChannels;
         }
     }
 
     /// \brief Return the selected storage mode.
     [[nodiscard]] constexpr PixelStorageMode mode() const { return mode_; }
     /// \brief Return whether the hit-count channel is present.
-    [[nodiscard]] constexpr bool has_hit_count() const { return true; }
+    [[nodiscard]] static constexpr bool has_hit_count() { return true; }
     /// \brief Return whether per-pixel ToT statistics channels are present.
-    [[nodiscard]] constexpr bool has_tot_stats() const { return tot_sum_channel_ != missing_channel; }
+    [[nodiscard]] constexpr bool has_tot_stats() const { return tot_sum_channel_ != MissingChannel; }
     /// \brief Return whether per-pixel ToT distribution channels are present.
-    [[nodiscard]] constexpr bool has_tot_dist() const { return tot_dist_base_channel_ != missing_channel; }
+    [[nodiscard]] constexpr bool has_tot_dist() const { return tot_dist_base_channel_ != MissingChannel; }
     /// \brief Return the number of channels allocated per pixel.
     [[nodiscard]] constexpr std::size_t channel_count() const { return next_channel_; }
 
@@ -114,10 +115,10 @@ struct PixelHistogramLayout {
 
 private:
     PixelStorageMode mode_;
-    std::size_t hit_count_channel_ = missing_channel;
-    std::size_t tot_sum_channel_ = missing_channel;
-    std::size_t tot2_sum_channel_ = missing_channel;
-    std::size_t tot_dist_base_channel_ = missing_channel;
+    std::size_t hit_count_channel_ = MissingChannel;
+    std::size_t tot_sum_channel_ = MissingChannel;
+    std::size_t tot2_sum_channel_ = MissingChannel;
+    std::size_t tot_dist_base_channel_ = MissingChannel;
     std::size_t next_channel_ = 0;
 };
 
