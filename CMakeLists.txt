@@ -25,7 +25,7 @@ if (ENDEC_BUILD_UTILS)
 endif ()
 
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/json_serdes.cpp PROPERTIES COMPILE_FLAGS "-std=c++23")
-add_compile_options(-std=c++20 -g -O2 -Werror)
+add_compile_options(-std=c++20 -g -O3 -Werror)
 
 # Define the library part
 add_library(endec INTERFACE)
