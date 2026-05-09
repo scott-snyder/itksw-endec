@@ -7,15 +7,15 @@
 #include "itksw/pix/endec/EncoderOptions.hpp"
 #include "itksw/pix/endec/HitMapGenerator.hpp"
 
-size_t N = 1000;
-std::vector<itksw::pix::endec::HitMap> hit_maps;
+static size_t N = 1000;
+static std::vector<itksw::pix::endec::HitMap> hit_maps;
 using EncodedStream = std::vector<uint64_t>;
-std::vector<EncodedStream> streams;
-uint32_t seed = 42;
-double occ = 0.2;
-itksw::pix::endec::intf::Options opt;
+static std::vector<EncodedStream> streams;
+static uint32_t seed = 42;
+static float occ = 0.2;
+static itksw::pix::endec::intf::Options opt;
 
-void generate() {
+static void generate() {
     std::cout << "Generate N = " << N << " events\n";
     auto start = std::chrono::high_resolution_clock::now();
     itksw::pix::endec::FixedProbHitGen gen(seed, occ);
@@ -32,7 +32,7 @@ void generate() {
     std::cout << "Generation time: " << duration.count() << " ms\n";
 }
 
-void decode() {
+static void decode() {
     std::cout << "Decode N = " << N << " events into histograms\n";
     auto start = std::chrono::high_resolution_clock::now();
     itksw::pix::ds::HistogramCallback cb(itksw::pix::ds::PixelStorageMode::HIT_COUNT);
@@ -50,7 +50,7 @@ void decode() {
     for (std::size_t i = 0; i < N; ++i) {
         n_bits += static_cast<double>(streams[i].size()) * 64;
     }
-    std::cout << "Number of bits: " << n_bits << std::endl;
+    std::cout << "Number of bits: " << n_bits << "\n";
     std::cout << "Decode throughput: " << n_bits / duration.count() / 1'000'000 << " Gbps\n";
 
     std::cout << "Histogram summary:\n";

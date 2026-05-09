@@ -139,11 +139,11 @@ struct ChipHistograms {
     using HistogramType = Histogram;
     using StatsLayout = TotStatsLayout;
 
-    static constexpr std::size_t tot_bins = 16;
-    static constexpr std::size_t tag_bins = 256;
-    static constexpr std::size_t error_code_bins =
+    static constexpr std::size_t TOT_BINS = 16;
+    static constexpr std::size_t TAG_BINS = 256;
+    static constexpr std::size_t ERROR_CODE_BINS =
         static_cast<std::size_t>(itksw::pix::endec::intf::EventError::TOT_NOHIT_ERROR) + 1;
-    static constexpr std::size_t base_tag_bins = 64;
+    static constexpr std::size_t BASE_TAG_BINS = 64;
 
     /**
      * \brief Construct the histogram container.
@@ -160,13 +160,13 @@ struct ChipHistograms {
     /// \brief Global ToT statistics storage.
     HistogramType global_tot_stats{StatsLayout::CHANNEL_COUNT};
     /// \brief Global ToT distribution.
-    HistogramType tot_dist{tot_bins};
+    HistogramType tot_dist{TOT_BINS};
     /// \brief Event-tag distribution.
-    HistogramType tag_dist{tag_bins};
+    HistogramType tag_dist{TAG_BINS};
     /// \brief Decode error-code distribution.
-    HistogramType error_code_dist{error_code_bins};
+    HistogramType error_code_dist{ERROR_CODE_BINS};
     /// \brief Decode error distribution grouped by base tag.
-    HistogramType error_per_basetag_dist{base_tag_bins};
+    HistogramType error_per_basetag_dist{BASE_TAG_BINS};
 
     /// \brief Number of observed events.
     CountType num_events = 0;
@@ -176,7 +176,7 @@ struct ChipHistograms {
     uint64_t uuid = 0;
 
     /// \brief Reset all stored histograms and counters.
-    inline void reset() {
+    void reset() {
         pixel_hists.fill(0);
         global_tot_stats.fill(0);
         tot_dist.fill(0);
@@ -191,7 +191,7 @@ struct ChipHistograms {
      * \brief Record the start of a new event.
      * \param[in] tag Trigger tag of the event.
      */
-    inline void record_event(uint8_t tag) {
+    void record_event(uint8_t tag) {
         ++num_events;
         cur_tag = tag;
         tag_dist.increment(tag, 0);
@@ -203,10 +203,10 @@ struct ChipHistograms {
      * \param[in] row Pixel row.
      * \param[in] tot Pixel ToT.
      */
-    inline void record_hit(uint16_t col, uint16_t row, uint16_t tot) {
+    void record_hit(uint16_t col, uint16_t row, uint16_t tot) {
         assert(col < itksw::pix::endec::ItkChip::nCol);
         assert(row < itksw::pix::endec::ItkChip::nRow);
-        assert(tot < tot_bins);
+        assert(tot < TOT_BINS);
 
         pixel_hists.increment(pixel_layout.hit_count_channel(), col, row);
         if (pixel_layout.has_tot_stats()) {
@@ -227,33 +227,33 @@ struct ChipHistograms {
      * \brief Record a decode error.
      * \param[in] code Error code reported by the decoder.
      */
-    inline void record_error(itksw::pix::endec::intf::EventError::error_t code) {
+    void record_error(itksw::pix::endec::intf::EventError::error_t code) {
         auto error_code = static_cast<std::size_t>(code);
-        assert(error_code < error_code_bins);
+        assert(error_code < ERROR_CODE_BINS);
 
         error_code_dist.increment(error_code, 0);
         error_per_basetag_dist.increment(cur_tag >> 2, 0);
     }
 
     /// \brief Return whether per-pixel ToT statistics are stored.
-    [[nodiscard]] inline bool has_pixel_tot_stats() const {
+    [[nodiscard]] bool has_pixel_tot_stats() const {
         return pixel_layout.has_tot_stats();
     }
 
     /// \brief Return whether per-pixel ToT distributions are stored.
-    [[nodiscard]] inline bool has_pixel_tot_dist() const {
+    [[nodiscard]] bool has_pixel_tot_dist() const {
         return pixel_layout.has_tot_dist();
     }
 
     /// \brief Calculate the per-pixel mean ToT.
-    [[nodiscard]] inline double pixel_tot_mean(uint16_t col, uint16_t row) const {
+    [[nodiscard]] double pixel_tot_mean(uint16_t col, uint16_t row) const {
         assert(has_pixel_tot_stats());
         return pixel_hists.get_mean(
                                     {pixel_layout.hit_count_channel(), pixel_layout.tot_sum_channel(), pixel_layout.totsq_sum_channel()}, col, row);
     }
 
     /// \brief Calculate the per-pixel sample variance of ToT.
-    [[nodiscard]] inline double pixel_tot_variance(uint16_t col, uint16_t row) const {
+    [[nodiscard]] double pixel_tot_variance(uint16_t col, uint16_t row) const {
         assert(has_pixel_tot_stats());
         return pixel_hists.get_variance(
             {pixel_layout.hit_count_channel()
@@ -262,7 +262,7 @@ struct ChipHistograms {
     }
 
     /// \brief Calculate the per-pixel sample standard deviation of ToT.
-    [[nodiscard]] inline double pixel_tot_stddev(uint16_t col, uint16_t row) const {
+    [[nodiscard]] double pixel_tot_stddev(uint16_t col, uint16_t row) const {
         assert(has_pixel_tot_stats());
         return pixel_hists.get_stddev(
             {pixel_layout.hit_count_channel()
@@ -271,27 +271,27 @@ struct ChipHistograms {
     }
 
     /// \brief Return the per-pixel hit count.
-    [[nodiscard]] inline CountType pixel_hit_count(uint16_t col, uint16_t row) const {
+    [[nodiscard]] CountType pixel_hit_count(uint16_t col, uint16_t row) const {
         return pixel_hists(pixel_layout.hit_count_channel(), col, row);
     }
 
     /// \brief Calculate the global mean ToT.
-    [[nodiscard]] inline double global_tot_mean() const {
+    [[nodiscard]] double global_tot_mean() const {
         return global_tot_stats.get_mean(StatsLayout::STATS_CHANNELS);
     }
 
     /// \brief Calculate the global sample variance of ToT.
-    [[nodiscard]] inline double global_tot_variance() const {
+    [[nodiscard]] double global_tot_variance() const {
         return global_tot_stats.get_variance(StatsLayout::STATS_CHANNELS);
     }
 
     /// \brief Calculate the global sample standard deviation of ToT.
-    [[nodiscard]] inline double global_tot_stddev() const {
+    [[nodiscard]] double global_tot_stddev() const {
         return global_tot_stats.get_stddev(StatsLayout::STATS_CHANNELS);
     }
 
     /// \brief Return the global hit count.
-    [[nodiscard]] inline CountType global_hit_count() const {
+    [[nodiscard]] CountType global_hit_count() const {
         return global_tot_stats.get_count(StatsLayout::STATS_CHANNELS);
     }
 };

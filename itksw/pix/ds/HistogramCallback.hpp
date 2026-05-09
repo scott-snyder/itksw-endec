@@ -35,25 +35,25 @@ public:
         itksw::pix::endec::ChipType chip_type = itksw::pix::endec::ChipType::RD53C);
 
     /// \brief Start a new event.
-    inline void evt_init(uint8_t tag) override { histograms.record_event(tag); }
+    void evt_init(uint8_t tag) override { histograms.record_event(tag); }
 
     /// \brief Finish the current event and start the next one.
-    inline void evt_next(uint8_t tag) override { histograms.record_event(tag); }
+    void evt_next(uint8_t tag) override { histograms.record_event(tag); }
 
     /// \brief Finalize the current event.
-    inline void evt_done() override {}
+    void evt_done() override {}
 
     /// \brief Record one decoded hit.
-    inline void add_hit(uint16_t col, uint16_t row, uint16_t tot) override { histograms.record_hit(col, row, tot); }
+    void add_hit(uint16_t col, uint16_t row, uint16_t tot) override { histograms.record_hit(col, row, tot); }
 
     /// \brief Placeholder for raw hitmap callback handling.
-    inline void add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) override {}
+    void add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) override {}
 
     /// \brief Placeholder for qcore callback handling.
-    inline void add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) override {}
+    void add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) override {}
 
     /// \brief Record one decode error and continue decoding.
-    inline uint8_t on_error(itksw::pix::endec::intf::EventError error) override {
+    uint8_t on_error(itksw::pix::endec::intf::EventError error) override {
         histograms.record_error(error.code);
         return 0;
     }
