@@ -150,12 +150,6 @@ pages:
   stage: test
   image: alpine
   script:
-    - apk update && apk add doxygen graphviz ttf-freefont
-    - doxygen
-    - mv docs/html/ public/
-  artifacts:
-    paths:
-      - public
+    - echo "Add your pages deployment script here"
   only:
-    - histo_finalize
     - main
