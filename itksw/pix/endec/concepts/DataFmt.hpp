@@ -68,18 +68,6 @@ concept HitMap = std::constructible_from<T> and std::constructible_from<T, const
                    { self.set_qcore(qcol, qrow, qtot) } -> std::same_as<void>;
                  };
 
-template <typename T>
-concept HitSum =
-    std::constructible_from<T> and std::destructible<T> and requires(T self, uint16_t col, uint16_t row) {
-      { self.add_hit(col, row) } -> std::same_as<void>;
-      { self.get_sum(col, row) } -> std::same_as<typename T::sum_t>;
-    } and requires(T self, uint16_t qcol, uint16_t qrow, uint16_t hitmap) {
-      { self.add_qcore(qcol, qrow, hitmap) } -> std::same_as<void>;
-    } and requires(T self) {
-      { self.clear() } -> std::same_as<void>;
-      { self.get_status() } -> std::same_as<uint32_t>;
-    };
-
 }  // namespace concepts
 
 }  // namespace itksw::pix::endec
