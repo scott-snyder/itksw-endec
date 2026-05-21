@@ -1,0 +1,66 @@
+#pragma once
+
+#include <cassert>
+#include <memory>
+#include <vector>
+
+#include "itksw/pix/endec/intf/outcallback.hpp"
+
+namespace itksw::pix::endec {
+
+/**
+ * @brief A callback that writes output to multiple other callbacks.
+ */
+class MultiOutputCallback : public intf::OutputCallback {
+public:
+    /**
+     * @brief Construct a new MultiOutputCallback object
+     * @param callbacks The callbacks to distribute output to
+     */
+    explicit MultiOutputCallback(std::vector<std::shared_ptr<intf::OutputCallback>> callbacks)
+        : callbacks_(std::move(callbacks)) {}
+
+    /**
+     * @brief Destroy the MultiOutputCallback object
+     */
+    ~MultiOutputCallback() override = default;
+
+    /**
+     * @brief Add a callback to the list of callbacks
+     * @param callback The callback to add
+     */
+    void add_callback(std::shared_ptr<intf::OutputCallback> callback) {
+        callbacks_.push_back(std::move(callback));
+    }
+
+    void out_init() override {
+        for (auto& callback : callbacks_) {
+            callback->out_init();
+        }
+    }
+
+    void out_done() override {
+        for (auto& callback : callbacks_) {
+            callback->out_done();
+        }
+    }
+
+    void out_data(uint64_t data) override {
+        for (auto& callback : callbacks_) {
+            callback->out_data(data);
+        }
+    }
+
+    uint8_t on_error(intf::OutputError error) override {
+        uint8_t result = 0;
+        for (auto& callback : callbacks_) {
+            result |= callback->on_error(error);
+        }
+        return result;
+    }
+
+private:
+    std::vector<std::shared_ptr<intf::OutputCallback>> callbacks_;
+};
+
+}

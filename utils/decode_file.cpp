@@ -3,7 +3,7 @@
 #include <iostream>
 
 #include "itksw/pix/endec/DecCore.hpp"
-#include "itksw/pix/endec/JSONEventCallback.hpp"
+#include "itksw/pix/endec/callbacks/JSONEventCallback.hpp"
 #include "itksw/pix/endec/PrintTokenOutput.hpp"
 #include "itksw/pix/endec/ServiceFrame.hpp"
 #include "itksw/pix/endec/json_serdes.hpp"
