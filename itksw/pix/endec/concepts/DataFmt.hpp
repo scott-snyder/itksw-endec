@@ -45,7 +45,6 @@ concept HitVec = std::constructible_from<T> and std::constructible_from<T, const
                    typename T::hit_t;
                    { self.hits } -> std::same_as<std::vector<typename T::hit_t>&>;
                    { self.clear() } -> std::same_as<void>;
-                   { self.get_status() } -> std::same_as<uint32_t>;
                  } and requires(T self, const typename T::hit_t& hit) {
                    { self.add_hit(hit) } -> std::same_as<void>;
                  } and requires(T self, uint16_t col, uint16_t row, uint16_t tot) {
@@ -59,7 +58,6 @@ concept HitMap = std::constructible_from<T> and std::constructible_from<T, const
                  std::constructible_from<T, const QCoreVec&> and std::destructible<T> and
                  requires(T self, uint16_t col, uint16_t row, uint16_t tot) {
                    { self.clear() } -> std::same_as<void>;
-                   { self.get_status() } -> std::same_as<uint32_t>;
                  } and requires(T self, uint16_t col, uint16_t row, uint16_t tot) {
                    { self.get_hit(col, row) } -> std::same_as<uint16_t>;
                    { self.set_hit(col, row, tot) } -> std::same_as<void>;

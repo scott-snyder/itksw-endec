@@ -153,14 +153,6 @@ struct HitVec {
     inline void clear(){ hits.clear(); }
 
     /**
-     * @brief Don't use this, to be deleted...
-     */
-    inline static uint32_t get_status() {
-        assert(false);  // will be removed in the future
-        return 0;
-    }
-
-    /**
      * @brief Add a hit to the HitVec
      * @param hit The hit to add
      */

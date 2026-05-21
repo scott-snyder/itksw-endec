@@ -201,13 +201,8 @@ struct HitMap final {
         }
     }
 
-    /**
-     * @brief Don't use this, to be deleted...
-     * @return uint32_t
-     */
-    static inline uint32_t get_status() { return 0; }
-
     // Others
+
     /**
      * @brief Apply the hit to the HitMap
      * @param hit The Hit object to set
