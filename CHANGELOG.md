@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [unreleased]
 
+## [v3.0.0] (2026-05-21)
+
 - New chip histogram types + callback
 - Added EventRecordCallback
 - Make service frame encoding/decoding dependent on chip type, because the no auto read K-Word (0xd2) is swapped with the all auto read K-word (0xb4) for RD53B
