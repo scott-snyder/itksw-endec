@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <vector>
+#include <algorithm>
 
 #include "Hit.hpp"
 #include "QCoreHit.hpp"
@@ -22,179 +23,259 @@ namespace itksw::pix::endec {
  * Thus, it is a more compact alternative to HitMap.
  */
 struct HitVec {
-  /**
-   * @brief Define hit type
-   */
-  using hit_t = Hit;
-  /**
-   * @brief The vector of hits, which must be accessible as a member
-   */
-  std::vector<Hit> hits;
+    /**
+     * @brief Define hit type
+     */
+    using hit_t = Hit;
 
-  /**
-   * @brief Default constructor (empty HitVec)
-   */
-  inline HitVec() = default;
-  /**
-   * @brief Construct a new HitVec object from a vector of hits
-   * @param hits
-   */
-  inline explicit HitVec(std::vector<hit_t>&& hits);
-  /**
-   * @brief Construct a new HitVec object from a vector of hits
-   * @param hits
-   */
-  inline explicit HitVec(const std::vector<hit_t>& hits);
-  /**
-   * @brief Construct a new HitVec object from another HitVec
-   * @param hitvec The source HitVec
-   */
-  inline HitVec(const HitVec& hitvec);  // no explicit so that glaze works
-  /**
-   * @brief Construct a new HitVec object from another HitVec
-   * @param hitvec The source HitVec
-   */
-  inline HitVec(HitVec&& hitvec) noexcept;  // no explicit so that glaze works
-  /**
-   * @brief Construct a new HitVec object from a HitMap
-   * @param hmap The source HitMap
-   */
-  template <typename Map>
-  explicit inline HitVec(const Map& hmap) {
-    hmap.iterate_hits([&](Hit hit) { add_hit(hit); });
-  }
-  /**
-   * @brief Construct a new HitVec object from a vector of QCore hits
-   * @param qcore_vec The source vector of QCore hits
-   */
-  inline explicit HitVec(const std::vector<QCoreHit>& qcore_vec);
-  /**
-   * @brief Construct a new HitVec object from the list of hits
-   * @param hits The source list of hits
-   */
-  inline HitVec(std::initializer_list<hit_t> hits);
+    /**
+     * @brief The vector of hits, which must be accessible as a member
+     */
+    std::vector<Hit> hits;
 
-  /**
-   * @brief Are all of the other hits contained in this HitVec by address AND ToT?
-   *
-   * Used to check equality by value.
-   *
-   * @param other The other HitVec to check
-   * @return true if all hits are contained, false otherwise
-   */
-  inline bool contains(const HitVec& other) const;
-  /**
-   * @brief Check equality by value
-   * @param other The other HitVec to check against
-   * @return true if equal, false otherwise
-   */
-  inline bool operator==(const HitVec& other) const;
-  /**
-   * @brief Check inequality by value
-   * @param other The other HitVec to check against
-   * @return true if not equal, false otherwise
-   */
-  inline bool operator!=(const HitVec& other) const;
-  /**
-   * @brief Assignment operator
-   * @param other The other HitVec to assign from
-   * @return HitVec&
-   */
-  inline HitVec& operator=(const HitVec& other) = default;
-  /**
-   * @brief Move assignment operator
-   * @param other The other HitVec to move from
-   * @return HitVec&
-   */
-  inline HitVec& operator=(HitVec&& other) noexcept = default;
+    /**
+     * @brief Default constructor (empty HitVec)
+     */
+    inline HitVec() = default;
 
-  /**
-   * @brief Reorder hits by QCore coordinates.
-   *
-   * This is needed if the hits shall be input to the encoder,
-   * to avoid QROW_OUT_OF_ORDER errors.
-   */
-  inline void reorder_by_qcore();
+    /**
+     * @brief Construct a new HitVec object from a vector of hits
+     * @param hits
+     */
+    inline explicit HitVec(std::vector<hit_t>&& hits) : hits(std::move(hits)) {}
 
-  // HitMap functions
+    /**
+     * @brief Construct a new HitVec object from a vector of hits
+     * @param hits
+     */
+    inline explicit HitVec(const std::vector<hit_t>& hits) : hits(hits) {}
 
-  /**
-   * @brief Clear the HitVec
-   */
-  inline void clear();
-  /**
-   * @brief Don't use this, to be deleted...
-   */
-  inline static uint32_t get_status();
-  /**
-   * @brief Add a hit to the HitVec
-   * @param hit The hit to add
-   */
-  inline void add_hit(const hit_t& hit);
-  /**
-   * @brief Add a hit to the HitVec
-   * @param col The pixel column
-   * @param row The pixel row
-   * @param tot The pixel ToT
-   */
-  inline void add_hit(uint16_t col, uint16_t row, uint16_t tot);
-  /**
-   * @brief Add hits of a QCore
-   *
-   * @param qcol The quarter core column
-   * @param qrow The quarter core row
-   * @param hmap The hitmap (1 bit for each pixel)
-   * @param tots The ToTs (16x4 bits = 64 bit). The ToT of a Pixel is valid if it is non-empty (non-0xf)
-   */
-  inline void add_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot);
+    /**
+     * @brief Construct a new HitVec object from another HitVec
+     * @param hitvec The source HitVec
+     */
+    inline HitVec(const HitVec& hitvec) {
+        hitvec.iterate_hits([&](Hit hit) { hits.emplace_back(hit); });
+    }
 
-  // HitMap interface
+    /**
+     * @brief Construct a new HitVec object from another HitVec
+     * @param hitvec The source HitVec
+     */
+    inline HitVec(HitVec&& hitvec) noexcept
+        : hits(std::move(hitvec.hits)) {}
 
-  /**
-   * @brief Get the ToT value at the specified column and row
-   * @param col The pixel column
-   * @param row The pixel row
-   * @return uint16_t The ToT value
-   */
-  inline uint16_t get_hit(uint16_t col, uint16_t row) const;
-  /**
-   * @brief Set the ToT value at the specified column and row
-   * @param col The pixel column
-   * @param row The pixel row
-   * @param tot The ToT value
-   */
-  inline void set_hit(uint16_t col, uint16_t row, uint16_t tot);
-  /**
-   * @brief Get the qcore ToT value at the specified quarter core column and row
-   * @param qcol The quarter core column
-   * @param qrow The quarter core row
-   * @return uint64_t The qcore ToT value
-   */
-  inline uint64_t get_qcore(uint16_t qcol, uint16_t qrow) const;
-  /**
-   * @brief Set the qcore ToT value at the specified quarter core column and row
-   * @param qcol The quarter core column
-   * @param qrow The quarter core row
-   * @param qtot The qcore ToT value
-   */
-  inline void set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot);
+    /**
+     * @brief Construct a new HitVec object from a HitMap
+     * @param hmap The source HitMap
+     */
+    template <typename Map>
+    explicit inline HitVec(const Map& hmap) {
+        hmap.iterate_hits([&](Hit hit) { add_hit(hit); });
+    }
 
-  /**
-   * @brief Set the hit at the specified position
-   * @param hit
-   */
-  inline void set_hit(Hit& hit);
-  /**
-   * @brief Set the hit at the specified position
-   * @param hit
-   */
-  inline void set_hit(Hit&& hit);
+    /**
+     * @brief Construct a new HitVec object from a vector of QCore hits
+     * @param qcore_vec The source vector of QCore hits
+     */
+    inline explicit HitVec(const std::vector<QCoreHit>& qcore_vec) {
+        for (const auto& qcore : qcore_vec) {
+            add_qcore(qcore.get_qcol(), qcore.get_qrow(), qcore.get_qtot());
+        }
+    }
 
-  /**
-   * @brief Iterate over all hits (non-empty ToT values) in the HitVec
-   * @param fn The function to call for each hit
-   */
-  inline void iterate_hits(std::function<void(Hit hit)> fn) const;  // to match HitMap
+    /**
+     * @brief Construct a new HitVec object from the list of hits
+     * @param hits The source list of hits
+     */
+    inline HitVec(std::initializer_list<hit_t> hits) : hits(hits) {}
+
+    /**
+     * @brief Are all of the other hits contained in this HitVec by address AND ToT?
+     * Used to check equality by value.
+     * @param other The other HitVec to check
+     * @return true if all hits are contained, false otherwise
+     */
+    inline bool contains(const HitVec& other) const {
+        return std::ranges::all_of(other.hits, [&](const auto& other_hit) {
+            return get_hit(other_hit.col, other_hit.row) == other_hit.tot;
+        });
+    }
+
+    /**
+     * @brief Check equality by value
+     * @param other The other HitVec to check against
+     * @return true if equal, false otherwise
+     */
+    inline bool operator==(const HitVec& other) const {
+        // Set-like comparison
+        return contains(other) && other.contains(*this);
+    }
+
+    /**
+     * @brief Check inequality by value
+     * @param other The other HitVec to check against
+     * @return true if not equal, false otherwise
+     */
+    inline bool operator!=(const HitVec& other) const {
+        return !(this->operator==(other));
+    }
+
+    /**
+     * @brief Assignment operator
+     * @param other The other HitVec to assign from
+     * @return HitVec&
+     */
+    inline HitVec& operator=(const HitVec& other) = default;
+
+    /**
+     * @brief Move assignment operator
+     * @param other The other HitVec to move from
+     * @return HitVec&
+     */
+    inline HitVec& operator=(HitVec&& other) noexcept = default;
+
+    /**
+     * @brief Reorder hits by QCore coordinates.
+     * This is needed if the hits shall be input to the encoder,
+     * to avoid QROW_OUT_OF_ORDER errors.
+     */
+    inline void reorder_by_qcore() {
+        std::sort(hits.begin(), hits.end(),
+                  [](const Hit& a, const Hit& b) { return a.get_qcore_index() < b.get_qcore_index(); });
+    }
+
+    // HitMap functions
+
+    /**
+     * @brief Clear the HitVec
+     */
+    inline void clear(){ hits.clear(); }
+
+    /**
+     * @brief Don't use this, to be deleted...
+     */
+    inline static uint32_t get_status() {
+        assert(false);  // will be removed in the future
+        return 0;
+    }
+
+    /**
+     * @brief Add a hit to the HitVec
+     * @param hit The hit to add
+     */
+    inline void add_hit(const hit_t& hit) {
+        if (hit.get_tot() != ZERO_TOT && std::find(hits.begin(), hits.end(), hit) == hits.end()) {
+            hits.push_back(hit);
+        }
+    }
+
+    /**
+     * @brief Add a hit to the HitVec
+     * @param col The pixel column
+     * @param row The pixel row
+     * @param tot The pixel ToT
+     */
+    inline void add_hit(uint16_t col, uint16_t row, uint16_t tot) {
+        add_hit(hit_t(col, row, tot));
+    }
+
+    /**
+     * @brief Add hits of a QCore
+     * @param qcol The quarter core column
+     * @param qrow The quarter core row
+     * @param hmap The hitmap (1 bit for each pixel)
+     * @param tots The ToTs (16x4 bits = 64 bit). The ToT of a Pixel is valid if it is non-empty (non-0xf)
+     */
+    inline void add_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
+        iterate_qtot(qtot, [&](int qcol_off, int qrow_off, uint8_t tot) {
+            add_hit(hit_t(qcol + qcol_off, qrow + qrow_off, tot));
+        });
+    }
+
+    // HitMap interface
+
+    /**
+     * @brief Get the ToT value at the specified column and row
+     * @param col The pixel column
+     * @param row The pixel row
+     * @return uint16_t The ToT value
+     */
+    inline uint16_t get_hit(uint16_t col, uint16_t row) const {
+        auto maybe_hit = std::find_if(hits.begin(), hits.end(), [&col, &row](Hit hit) {
+            return hit.get_col() == col && hit.get_row() == row;
+        });
+        if (maybe_hit == hits.end()) {
+            return ZERO_TOT;
+        } else {
+            return maybe_hit->get_tot();
+        }
+    }
+
+    /**
+     * @brief Set the ToT value at the specified column and row
+     * @param col The pixel column
+     * @param row The pixel row
+     * @param tot The ToT value
+     */
+    inline void set_hit(uint16_t col, uint16_t row, uint16_t tot) {
+        add_hit(col, row, tot);
+    }
+
+    /**
+     * @brief Get the qcore ToT value at the specified quarter core column and row
+     * @param qcol The quarter core column
+     * @param qrow The quarter core row
+     * @return uint64_t The qcore ToT value
+     */
+    inline uint64_t get_qcore(uint16_t qcol, uint16_t qrow) const {
+        uint64_t qtot = QCORE_ZERO_TOT;
+        for (size_t qcol_off = 0; qcol_off < ItkChip::nColInCCol; qcol_off++) {
+            for (size_t qrow_off = 0; qrow_off < ItkChip::nRowInQRow; qrow_off++) {
+                int global_col, global_row;
+                std::tie(global_col, global_row) = qcore_to_global(qcol, qrow, qcol_off, qrow_off);
+                qtot = qtot_set_hit(qtot, qcol_off, qrow_off, get_hit(global_col, global_row));
+            }
+        }
+        return qtot;
+    }
+
+    /**
+     * @brief Set the qcore ToT value at the specified quarter core column and row
+     * @param qcol The quarter core column
+     * @param qrow The quarter core row
+     * @param qtot The qcore ToT value
+     */
+    inline void set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
+        add_qcore(qcol, qrow, qtot);
+    }
+
+    /**
+     * @brief Set the hit at the specified position
+     * @param hit
+     */
+    inline void set_hit(Hit& hit) {
+        set_hit(hit.col, hit.row, hit.tot);
+    }
+
+    /**
+     * @brief Set the hit at the specified position
+     * @param hit
+     */
+    inline void set_hit(Hit&& hit) {
+        set_hit(hit.col, hit.row, hit.tot);
+    }
+
+    /**
+     * @brief Iterate over all hits (non-empty ToT values) in the HitVec
+     * @param fn The function to call for each hit
+     */
+    inline void iterate_hits(std::function<void(Hit hit)> fn) const {
+        for (auto& hit : hits) {
+            fn(hit);
+        }
+    }
+
 };
 
 /**
@@ -205,7 +286,10 @@ struct HitVec {
  * @param hitvec The HitVec to count hits in
  * @return int The number of hits in the HitVec
  */
-inline int count_hits(const HitVec& hitvec);
+inline int count_hits(const HitVec& hitvec) {
+    return hitvec.hits.size();
+}
+
 /**
  * @brief Calculate the occupancy of the HitVec
  *
@@ -214,7 +298,8 @@ inline int count_hits(const HitVec& hitvec);
  * @param hitvec The HitVec to calculate the occupancy for
  * @return double The occupancy of the HitVec
  */
-inline double occupancy(const HitVec& hitvec);
+inline double occupancy(const HitVec& hitvec) {
+    return hitvec.hits.size() / ItkChip::nPixels;
+}
 
 }  // namespace itksw::pix::endec
-#include "HitVec.ipp"
