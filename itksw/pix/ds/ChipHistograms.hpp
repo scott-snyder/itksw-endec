@@ -24,6 +24,7 @@ enum class PixelHistogramValueType {
     HIT_COUNT,
     TOT_SUM,
     TOTSQ_SUM,
+    EMPTY, // padding for memory alignment
     TOT_DIST_BASE,
     TOT_DIST,
 };

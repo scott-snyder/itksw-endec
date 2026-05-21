@@ -103,6 +103,9 @@ NB_MODULE(_ds, m) {
             return "uint32";
         })
         .def("clear", &Histogram::clear)
+        .def("__eq__", &Histogram::operator==)
+        .def("same_dimensions", &Histogram::same_dimensions)
+        .def("merge", &Histogram::merge)
         .def("fill", &Histogram::fill, nb::arg("value"))
         .def("resize", &Histogram::resize,
              nb::arg("channels"),
