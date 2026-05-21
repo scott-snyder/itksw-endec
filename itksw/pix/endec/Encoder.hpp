@@ -12,61 +12,91 @@ namespace itksw::pix::endec {
  * @brief Higher-level encoder to encode from full hitmaps into a 64-bit frame buffer.
  */
 class Encoder : intf::OutputCallback {
- public:
-  /**
-   * @brief Construct a new Encoder object
-   *
-   * @param opt The ITkPix options
-   * @param enc_opt Encoding-specific options
-   */
-  inline Encoder(intf::Options opt, EncoderOptions enc_opt);
-  ~Encoder() override = default;
+public:
+    /**
+     * @brief Construct a new Encoder object
+     *
+     * @param opt The ITkPix options
+     * @param enc_opt Encoding-specific options
+     */
+    inline Encoder(intf::Options opt, EncoderOptions enc_opt)
+        : core_(opt, *this, enc_opt) {}
 
-  /**
-   * @brief Initialize the encoder
-   */
-  inline void initialize();
-  /**
-   * @brief Finalize the encoder (flushing buffers)
-   */
-  inline void finalize();
+    ~Encoder() override = default;
 
-  /**
-   * @brief Encode the given hitmap
-   *
-   * @param tag The tag the event should have
-   * @param hmap The hitmap of the event
-   */
-  inline void encode(uint8_t tag, const HitMap& hmap);
+    /**
+     * @brief Initialize the encoder
+     */
+    inline void initialize() { core_.initialize(); }
+    /**
+     * @brief Finalize the encoder (flushing buffers)
+     */
+    inline void finalize() { core_.finalize(); }
 
-  inline void encode(uint8_t tag, const HitVec& hvec);
+    /**
+     * @brief Encode the given hitmap
+     *
+     * @param tag The tag the event should have
+     * @param hmap The hitmap of the event
+     */
+    inline void encode(uint8_t tag, const HitMap& hmap) {
+        core_.evt_init(tag);
+        ItkChip::iterate_by_q_core([&](int col, int row) {
+            if (hmap(col, row) != ZERO_TOT) {
+                core_.add_hit(col, row, hmap(col, row));
+            }
+        });
+        core_.evt_done();
+    }
 
-  /**
-   * @brief Encode the given hitmap
-   *
-   * @param tag The tag the event should have
-   * @param hvec The hitmap of the event given as only the non-zero hits
-   */
-  inline void encode(uint8_t tag, const std::vector<Hit>& hvec);
-  // virtual void encode(uint8_t tag, const datafmt::QCoreVec &qvec) = 0;
+    inline void encode(uint8_t tag, const HitVec& hvec){
+        encode(tag, hvec.hits);
+    }
 
-  inline const std::vector<uint64_t>& get_data();
-  inline const std::vector<intf::OutputError>& get_errors();
-  inline void clear();
+    /**
+     * @brief Encode the given hitmap
+     *
+     * @param tag The tag the event should have
+     * @param hvec The hitmap of the event given as only the non-zero hits
+     */
+    inline void encode(uint8_t tag, const std::vector<Hit>& hvec) {
+        core_.evt_init(tag);
+        std::vector<Hit> sorted_hvec = hvec;
+        std::sort(sorted_hvec.begin(), sorted_hvec.end(), [](Hit &a, Hit &b) { return a.get_row() < b.get_row(); });
+        for (auto hit : sorted_hvec) {
+            core_.add_hit(hit.get_col(), hit.get_row(), hit.get_tot());
+        }
+        core_.evt_done();
+    }
+    // virtual void encode(uint8_t tag, const datafmt::QCoreVec &qvec) = 0;
 
- private:
-  // Implement output callback interface
-  inline void out_init() override;
-  inline void out_done() override;
-  inline void out_data(uint64_t data) override;
-  inline uint8_t on_error(intf::OutputError error) override;
+    inline const std::vector<uint64_t>& get_data() {
+        return data_;
+    }
+    inline const std::vector<intf::OutputError>& get_errors() {
+        return errors_;
+    }
+    inline void clear() {
+        data_.clear();
+        errors_.clear();
+    }
 
-  EncCore<intf::OutputCallback> core_;
+private:
+    // Implement output callback interface
+    inline void out_init() override {}
+    inline void out_done() override {}
+    inline void out_data(uint64_t data) override {
+        data_.push_back(data);
+    }
+    inline uint8_t on_error(intf::OutputError error) override {
+        errors_.push_back(error);
+        return 0;
+    }
 
-  std::vector<uint64_t> data_;
-  std::vector<intf::OutputError> errors_;
+    EncCore<intf::OutputCallback> core_;
+
+    std::vector<uint64_t> data_;
+    std::vector<intf::OutputError> errors_;
 };  // Encoder
 
 }  // namespace itksw::pix::endec
-
-#include "Encoder.ipp"
