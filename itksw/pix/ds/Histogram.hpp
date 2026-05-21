@@ -133,6 +133,55 @@ public:
     }
 
     /**
+     * \brief Check if dimensions agree with other histogram object
+     */
+    [[nodiscard]] bool same_dimensions(const Histogram& other) const {
+        return other.columns_ == columns_
+            && other.rows_ == rows_
+            && other.channels_ == channels_;
+    }
+
+    /**
+     * \brief Merge data of other histogram
+     * \return Merge succeeded, if false nothing was merged
+     */
+    bool merge(const Histogram& other) {
+        if (!same_dimensions(other)) {
+            return false;
+        }
+
+        for (std::size_t col = 0; col < columns_; col ++) {
+            for (std::size_t row = 0; row < rows_; row ++) {
+                for (std::size_t ch = 0; ch < channels_; ch ++) {
+                    increment(ch, col, row, other(ch, col, row));
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * \brief Check equality
+     * \return The histograms are equal
+     */
+    bool operator==(const Histogram& other) const {
+        if (!same_dimensions(other)) {
+            return false;
+        }
+
+        for (std::size_t col = 0; col < columns_; col ++) {
+            for (std::size_t row = 0; row < rows_; row ++) {
+                for (std::size_t ch = 0; ch < channels_; ch ++) {
+                    if ((*this)(ch, col, row) != other(ch, col, row)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
      * \brief Return the count channel for a derived-statistics view.
      * \param[in] stats Channel assignment for count, sum, and sum of squares.
      * \param[in] column Column index.

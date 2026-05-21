@@ -35,7 +35,7 @@ static void generate() {
 static void decode() {
     std::cout << "Decode N = " << N << " events into histograms\n";
     auto start = std::chrono::high_resolution_clock::now();
-    itksw::pix::ds::HistogramCallback cb(itksw::pix::ds::PixelStorageMode::HIT_COUNT);
+    itksw::pix::ds::HistogramCallback cb(itksw::pix::ds::PixelStorageMode::HIT_COUNT_AND_STATS);
     auto dec_core = cb.make_decoder(opt);
     dec_core->initialize();
     for (std::size_t i = 0; i < N; ++i) {

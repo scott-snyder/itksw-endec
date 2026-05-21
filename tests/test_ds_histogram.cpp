@@ -105,3 +105,67 @@ TEST_CASE("Histogram calculates stats from designated channels", "[DS]") {
     REQUIRE(hist.get_variance(stats, 1, 0) == Catch::Approx(4.0));
     REQUIRE(hist.get_stddev(stats, 1, 0) == Catch::Approx(2.0));
 }
+
+TEST_CASE("Histogram merges matching dimensions and rejects mismatches", "[DS]") {
+    itksw::pix::ds::detail::Histogram<uint64_t> lhs(2, 3, 2);
+    itksw::pix::ds::detail::Histogram<uint64_t> rhs(2, 3, 2);
+    itksw::pix::ds::detail::Histogram<uint64_t> different_columns(2, 4, 2);
+    itksw::pix::ds::detail::Histogram<uint64_t> different_rows(2, 3, 1);
+    itksw::pix::ds::detail::Histogram<uint64_t> different_channels(3, 3, 2);
+
+    lhs(0, 0, 0) = 1;
+    lhs(1, 1, 0) = 2;
+    lhs(0, 2, 1) = 3;
+    lhs(1, 2, 1) = 4;
+
+    rhs(0, 0, 0) = 10;
+    rhs(1, 1, 0) = 20;
+    rhs(0, 2, 1) = 30;
+    rhs(1, 2, 1) = 40;
+
+    REQUIRE(lhs.same_dimensions(rhs));
+    REQUIRE_FALSE(lhs.same_dimensions(different_columns));
+    REQUIRE_FALSE(lhs.same_dimensions(different_rows));
+    REQUIRE_FALSE(lhs.same_dimensions(different_channels));
+
+    REQUIRE(lhs.merge(rhs));
+    REQUIRE(lhs(0, 0, 0) == 11);
+    REQUIRE(lhs(1, 1, 0) == 22);
+    REQUIRE(lhs(0, 2, 1) == 33);
+    REQUIRE(lhs(1, 2, 1) == 44);
+
+    REQUIRE_FALSE(lhs.merge(different_columns));
+    REQUIRE_FALSE(lhs.merge(different_rows));
+    REQUIRE_FALSE(lhs.merge(different_channels));
+    REQUIRE(lhs(0, 0, 0) == 11);
+    REQUIRE(lhs(1, 1, 0) == 22);
+    REQUIRE(lhs(0, 2, 1) == 33);
+    REQUIRE(lhs(1, 2, 1) == 44);
+}
+
+TEST_CASE("Histogram equality compares stored values", "[DS]") {
+    itksw::pix::ds::detail::Histogram<uint64_t> lhs(3, 2, 2);
+    itksw::pix::ds::detail::Histogram<uint64_t> rhs(3, 2, 2);
+    itksw::pix::ds::detail::Histogram<uint64_t> different_shape(3, 2, 1);
+
+    lhs(0, 0, 0) = 1;
+    lhs(1, 0, 0) = 2;
+    lhs(2, 1, 0) = 3;
+    lhs(0, 0, 1) = 4;
+    lhs(1, 1, 1) = 5;
+
+    rhs(0, 0, 0) = 1;
+    rhs(1, 0, 0) = 2;
+    rhs(2, 1, 0) = 3;
+    rhs(0, 0, 1) = 4;
+    rhs(1, 1, 1) = 5;
+
+    REQUIRE(lhs == rhs);
+
+    rhs(2, 1, 1) = 6;
+    REQUIRE_FALSE(lhs == rhs);
+
+    lhs(2, 1, 1) = 6;
+    REQUIRE(lhs == rhs);
+    REQUIRE_FALSE(lhs == different_shape);
+}
