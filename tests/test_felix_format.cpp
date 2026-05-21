@@ -3,7 +3,7 @@
 #include "itksw/pix/endec/Hit.hpp"
 #include "itksw/pix/endec/HitMap.hpp"
 #include "itksw/pix/endec/HitVec.hpp"
-#include "itksw/pix/endec/EventCallbacks.hpp"
+#include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
 #include <vector>
 
 TEST_CASE("FelixData", "[Codec]") {

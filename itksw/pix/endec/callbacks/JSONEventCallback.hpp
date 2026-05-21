@@ -2,7 +2,8 @@
 
 #include <cstdint>
 
-#include "itksw/pix/endec/EventCallbacks.hpp"
+#include "itksw/pix/endec/PrintUtils.hpp"
+#include "itksw/pix/endec/intf/EventCallback.hpp"
 #include "itksw/pix/endec/json_serdes.hpp"
 
 namespace itksw::pix::endec {

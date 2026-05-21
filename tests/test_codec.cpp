@@ -5,7 +5,7 @@
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/Event.hpp"
-#include "itksw/pix/endec/EventCallbacks.hpp"
+#include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
 #include "itksw/pix/endec/HitMap.hpp"
 #include "itksw/pix/endec/utils.hpp"
 
