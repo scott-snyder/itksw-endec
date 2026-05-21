@@ -8,7 +8,6 @@
 #include "itksw/pix/endec/HitMapGenerator.hpp"
 #include "itksw/pix/endec/PrintUtils.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
-#include "itksw/pix/endec/Decoder.hpp"
 #include "itksw/pix/endec/BitFlipper.hpp"
 
 #include <nanobind/nanobind.h>
@@ -186,20 +185,6 @@ NB_MODULE(_endec, m) {
         .def("clear", &Encoder::clear)
         .def("get_data", &Encoder::get_data)
         .def("get_errors", &Encoder::get_errors);
-
-    nb::class_<Decoder>(m, "Decoder")
-        .def(nb::init<intf::Options>())
-        .def(nb::init<intf::Options, ChipType>())
-        .def(nb::init<intf::Options, ChipType, uint8_t>())
-        .def("initialize", &Decoder::initialize)
-        .def("finalize", &Decoder::finalize)
-        .def("decode", nb::overload_cast<uint64_t>(&Decoder::decode))
-        .def("decode", [](Decoder& dec, const std::vector<uint64_t>& vec) {
-                 dec.decode(std::span(vec));
-             })
-        .def("clear", &Decoder::clear)
-        .def("get_hitvecs", &Decoder::get_hitvecs)
-        .def("get_errors", &Decoder::get_errors);
 
     nb::class_<BitFlipper>(m, "BitFlipper")
         .def(nb::init<uint32_t, double>())

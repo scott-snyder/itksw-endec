@@ -5,7 +5,7 @@
 #include "itksw/pix/endec/HitVec.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
-#include "itksw/pix/endec/Decoder.hpp"
+#include "itksw/pix/endec/EventCallbacks.hpp"
 #include "itksw/pix/endec/HitMapGenerator.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 #include <vector>
@@ -51,13 +51,14 @@ void perform_bitflip_test(
   //   std::cout << "[" << i << "] " << std::hex << std::setw(16) << data[i] << std::endl;
   // }
 
-  auto dec = Decoder(opt);
+  HitVecCallback cb;
+  auto dec = itksw::pix::endec::DecCore(opt, cb);
   dec.initialize();
   dec.decode(data);
   dec.finalize();
 
-  std::cout << "Decoded " << dec.get_hitvecs().size() << " events" << std::endl;
-  std::cout << "Found " << dec.get_errors().size() << " errors" << std::endl;
+  std::cout << "Decoded " << cb.get_hitvecs().size() << " events" << std::endl;
+  std::cout << "Found " << cb.get_errors().size() << " errors" << std::endl;
 }
 
 TEST_CASE("Bitflip", "[Codec]") {
