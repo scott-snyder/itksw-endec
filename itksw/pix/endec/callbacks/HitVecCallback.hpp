@@ -3,7 +3,7 @@
 #include <vector>
 #include <cstdint>
 
-#include "itksw/pix/endec/HitVec.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/intf/EventCallback.hpp"
 
 namespace itksw::pix::endec {
@@ -47,7 +47,7 @@ public:
         errs_.clear();
     }
 
-    const std::vector<HitVec>& get_hitvecs() {
+    const std::vector<ds::HitVec>& get_hitvecs() {
         return vecs_;
     }
 
@@ -56,9 +56,9 @@ public:
     }
 
 private:
-    std::vector<HitVec> vecs_;
+    std::vector<ds::HitVec> vecs_;
     std::vector<intf::EventError> errs_;
-    HitVec current_;
+    ds::HitVec current_;
 };
 
 }

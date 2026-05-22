@@ -1,8 +1,8 @@
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
-#include "itksw/pix/endec/Hit.hpp"
-#include "itksw/pix/endec/HitMap.hpp"
-#include "itksw/pix/endec/HitVec.hpp"
+#include "itksw/pix/ds/Hit.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
 #include <vector>
 
@@ -19,7 +19,7 @@ TEST_CASE("FelixData", "[Codec]") {
   // 0x1295d0c3a4bb6b82
   // 0x105e47a8b5521319
   // 0x8c29200000000000
-  std::vector<itksw::pix::endec::Hit> exp_hits = {
+  std::vector<itksw::pix::ds::Hit> exp_hits = {
     {3,111,1},
     {52,70,0},
     {81,317,8},
@@ -31,10 +31,10 @@ TEST_CASE("FelixData", "[Codec]") {
     {371,341,4},
     {385,177,9}
   };
-  itksw::pix::endec::HitVec hit_vec(exp_hits);
-  itksw::pix::endec::HitMap exp_hitmap(hit_vec);
+  itksw::pix::ds::HitVec hit_vec(exp_hits);
+  itksw::pix::ds::HitMap exp_hitmap(hit_vec);
   
-  std::vector<itksw::pix::endec::HitMap> result_hitmaps;
+  std::vector<itksw::pix::ds::HitMap> result_hitmaps;
   itksw::pix::endec::HitMapCallback cb(result_hitmaps);
   itksw::pix::endec::DecCore dec_core(itksw::pix::endec::intf::Options{.en_chip_id=true}, cb);
   dec_core.initialize();
@@ -42,7 +42,7 @@ TEST_CASE("FelixData", "[Codec]") {
   dec_core.finalize();
 
   REQUIRE(result_hitmaps.size() == 1);
-  itksw::pix::endec::HitMap result_hitmap = result_hitmaps.at(0);
+  itksw::pix::ds::HitMap result_hitmap = result_hitmaps.at(0);
   // std::cout << hitmap_to_string(result_hitmap) << std::endl;
   // std::cout << hitmap_to_string(exp_hitmap) << std::endl;
   REQUIRE(result_hitmap == exp_hitmap);

@@ -8,7 +8,7 @@
 #include "itksw/pix/endec/HitMapGenerator.hpp"
 
 static size_t N = 1000;
-static std::vector<itksw::pix::endec::HitMap> hit_maps;
+static std::vector<itksw::pix::ds::HitMap> hit_maps;
 using EncodedStream = std::vector<uint64_t>;
 static std::vector<EncodedStream> streams;
 static uint32_t seed = 42;
@@ -72,7 +72,7 @@ int main(int argc, char* argv[]) {
     std::cout << "N : " << N << "\n";
     std::cout << "occupancy : " << occ << "\n";
     std::cout << "seed : " << seed << "\n";
-    hit_maps = std::vector<itksw::pix::endec::HitMap>(N);
+    hit_maps = std::vector<itksw::pix::ds::HitMap>(N);
     streams.clear();
     streams.reserve(N);
     generate();

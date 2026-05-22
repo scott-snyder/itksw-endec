@@ -5,12 +5,13 @@
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/callbacks/MultiEventCallback.hpp"
 #include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
-#include "itksw/pix/endec/HitMap.hpp"
-#include "itksw/pix/endec/HitVec.hpp"
-#include "itksw/pix/endec/Hit.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
+#include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/endec/utils.hpp"
 
 using namespace itksw::pix::endec;
+using namespace itksw::pix::ds;
 
 void test_case(std::vector<uint64_t>& data, HitMap hmap, ChipType ct, bool split, int reps) {
   std::vector<HitMap> result;

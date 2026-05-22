@@ -1,13 +1,14 @@
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
-#include "itksw/pix/endec/Hit.hpp"
-#include "itksw/pix/endec/HitMap.hpp"
-#include "itksw/pix/endec/HitVec.hpp"
+#include "itksw/pix/ds/Hit.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/PrintUtils.hpp"
 #include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
 #include <vector>
 
 using namespace itksw::pix::endec;
+using namespace itksw::pix::ds;
 
 TEST_CASE("ChipID", "[Codec]") {
   // From FELIG-Pixel...

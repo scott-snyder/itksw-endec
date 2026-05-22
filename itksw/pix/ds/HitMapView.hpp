@@ -9,10 +9,10 @@
 
 #include <memory>
 
-#include "itksw/pix/endec/HitVec.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 
-namespace itksw::pix::endec {
+namespace itksw::pix::ds {
 
 /**
  * @brief Interface for HitMap implementations
@@ -35,7 +35,7 @@ class HitMapInterface {
  * @tparam T The type of the HitMap implementation
  */
 template <typename T>
-  requires concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
+  requires itksw::pix::endec::concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
 class HitMapAdapter : public HitMapInterface {
  public:
   explicit HitMapAdapter(T& ref) : ref_(ref) {}
@@ -56,7 +56,7 @@ class HitMapAdapter : public HitMapInterface {
 class HitMapView {
  public:
   template <typename T>
-    requires concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
+    requires itksw::pix::endec::concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
   explicit HitMapView(T& ref) {
     adapter_ = std::make_unique<HitMapAdapter<T>>(ref);
   }
@@ -69,4 +69,4 @@ class HitMapView {
   std::unique_ptr<HitMapInterface> adapter_;
 };
 
-}  // namespace itksw::pix::endec
+}  // namespace itksw::pix::ds

@@ -3,8 +3,8 @@
 #include <cstdint>
 #include <random>
 
-#include "itksw/pix/endec/HitMap.hpp"
-#include "itksw/pix/endec/HitMapView.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
+#include "itksw/pix/ds/HitMapView.hpp"
 #include "itksw/pix/endec/utils.hpp"
 
 namespace itksw::pix::endec {
@@ -32,7 +32,7 @@ public:
      *
      * @param view The hitmap view (writes to either HitVec or HitMap internally)
      */
-    virtual bool gen_next(HitMapView& view) = 0;
+    virtual bool gen_next(ds::HitMapView& view) = 0;
 
     /**
      * @brief Reset the RNG to the original seed.
@@ -57,8 +57,8 @@ protected:
  * @param vec The HitVec to place the output into
  * @return The return value of HitGen::gen_next(HitMapView&)
  */
-bool apply_generator(HitGen& gen, HitVec& vec) {
-    HitMapView view(vec);
+bool apply_generator(HitGen& gen, ds::HitVec& vec) {
+    ds::HitMapView view(vec);
     return gen.gen_next(view);
 }
 
@@ -69,8 +69,8 @@ bool apply_generator(HitGen& gen, HitVec& vec) {
  * @param map The HitMap to place the output into
  * @return The return value of HitGen::gen_next(HitMapView&)
  */
-bool apply_generator(HitGen& gen, HitMap& map) {
-    HitMapView view(map);
+bool apply_generator(HitGen& gen, ds::HitMap& map) {
+    ds::HitMapView view(map);
     return gen.gen_next(view);
 }
 
@@ -101,13 +101,12 @@ public:
      * @param map_ref The hitmap view (writes to either HitVec or HitMap internally)
      * @return Success?
      */
-    bool gen_next(HitMapView& map_ref) override {
+    bool gen_next(ds::HitMapView& map_ref) override {
         map_ref.clear();
         for (int i = 0; i < occupancy_; i++) {
             uint16_t col = col_dist_(rng_);
             uint16_t row = row_dist_(rng_);
             uint16_t tot = tot_dist_(rng_);
-            Hit candidate(col, row, tot);
             if (map_ref.get_hit(col, row) == ZERO_TOT) {
                 map_ref.set_hit(col, row, tot);
             } else {
@@ -145,7 +144,7 @@ public:
      * @param map_ref The hitmap view (writes to either HitVec or HitMap internally)
      * @return Success?
      */
-    bool gen_next(HitMapView& map_ref) override {
+    bool gen_next(ds::HitMapView& map_ref) override {
         map_ref.clear();
         ItkChip::iterate_by_q_core([this, &map_ref](uint16_t col, uint16_t row) {
             auto hit_prob = hitProb_(rng_);

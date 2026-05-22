@@ -2,9 +2,9 @@
 #include "itksw/pix/endec/intf/errors.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/ItkChip.hpp"
-#include "itksw/pix/endec/Hit.hpp"
-#include "itksw/pix/endec/HitMap.hpp"
-#include "itksw/pix/endec/HitVec.hpp"
+#include "itksw/pix/ds/Hit.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/HitMapGenerator.hpp"
 #include "itksw/pix/endec/PrintUtils.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
@@ -19,6 +19,7 @@ namespace nb = nanobind;
 
 using namespace itksw::pix::endec::intf;
 using namespace itksw::pix::endec;
+using namespace itksw::pix::ds;
 
 NB_MODULE(_endec, m) {
     nb::class_<ItkChip>(m, "ItkChip")

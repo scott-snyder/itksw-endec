@@ -11,6 +11,7 @@
 // #include "itksw/pix/endec/intf/endec.hpp"
 
 using namespace itksw::pix::endec;
+using namespace itksw::pix::ds;
 
 int main(int argc, char** argv) {
     // Read arguments

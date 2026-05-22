@@ -5,7 +5,7 @@
 #include <cstdint>
 
 #include "itksw/pix/endec/ItkChip.hpp"
-#include "itksw/pix/endec/QCoreHitInclusive.hpp"
+#include "itksw/pix/ds/QCoreHitInclusive.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 #include "itksw/pix/endec/intf/outcallback.hpp"
 #include "itksw/pix/endec/BinaryTree.hpp"
@@ -145,8 +145,8 @@ private:
         last_q_row_.fill(-1);
         last_sent_qcol_ = -1;
         buffered_valid_ = false;
-        buffered_qcore_ = QCoreHitInclusive();
-        current_qcore_ = QCoreHitInclusive();
+        buffered_qcore_ = ds::QCoreHitInclusive();
+        current_qcore_ = ds::QCoreHitInclusive();
         current_qcore_valid_ = false;
     }
 
@@ -169,7 +169,7 @@ private:
     // This is more or less a consequence of add_hit
     // being part of the interfaces
     inline void add_hit_internal(uint16_t col, uint16_t row, uint16_t tot) {
-        Hit hit(col, row, tot);
+        ds::Hit hit(col, row, tot);
         int qcol, qrow, qcol_off, qrow_off;
         std::tie(qcol, qrow, qcol_off, qrow_off) = global_to_qcore(col, row);
 
@@ -199,11 +199,11 @@ private:
                 current_qcore_.set_hit(hit);  // accumulate
             } else {
                 flush_current_qcore();
-                current_qcore_ = QCoreHitInclusive(hit);
+                current_qcore_ = ds::QCoreHitInclusive(hit);
                 current_qcore_valid_ = true;
             }
         } else {
-            current_qcore_ = QCoreHitInclusive(hit);
+            current_qcore_ = ds::QCoreHitInclusive(hit);
             current_qcore_valid_ = true;
         }
 
@@ -307,11 +307,11 @@ private:
      * @brief The previous qcore that is buffered while the current one is being processed.
      * We need this two-level buffering to determine the 2 status bits (is_last, is_neighbour)
      */
-    QCoreHitInclusive buffered_qcore_;
+    ds::QCoreHitInclusive buffered_qcore_;
     /**
      * @brief Collect hits of the current QCore.
      */
-    QCoreHitInclusive current_qcore_;
+    ds::QCoreHitInclusive current_qcore_;
     /**
      * @brief Do we have valid data in the current QCore.
      *

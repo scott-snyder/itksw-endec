@@ -8,6 +8,7 @@
 #include "itksw/pix/endec/HitMapGenerator.hpp"
 
 using namespace itksw::pix::endec;
+using namespace itksw::pix::ds;
 
 size_t N = 1000;
 std::vector<HitMap> hit_maps;

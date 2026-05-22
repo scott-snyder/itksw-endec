@@ -10,6 +10,7 @@
 #include "itksw/pix/endec/json_serdes.hpp"
 
 using namespace itksw::pix::endec;
+using namespace itksw::pix::ds;
 
 int main(int argc, char** argv) {
   // Read arguments

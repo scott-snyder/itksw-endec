@@ -2,10 +2,10 @@
 
 #include <cstdint>
 
-#include "itksw/pix/endec/Hit.hpp"
+#include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/endec/utils.hpp"
 
-namespace itksw::pix::endec {
+namespace itksw::pix::ds {
 
 /**
  * @brief Stores the 16 ToT values of a quarter core of the ITkPix.
@@ -20,7 +20,7 @@ struct QCoreHit {
     /**
      * @brief Construct a new QCoreHit object with invalid values
      */
-    inline QCoreHit() : qcol(-1), qrow(-1), qtot(QCORE_ZERO_TOT) {}
+    inline QCoreHit() : qcol(-1), qrow(-1), qtot(itksw::pix::endec::QCORE_ZERO_TOT) {}
 
     /**
      * @brief Construct a new QCoreHit object
@@ -36,10 +36,10 @@ struct QCoreHit {
      */
     inline QCoreHit(Hit& hit) {
         int qcol, qrow, qcol_off, qrow_off;
-        std::tie(qcol, qrow, qcol_off, qrow_off) = global_to_qcore(hit.get_col(), hit.get_row());
+        std::tie(qcol, qrow, qcol_off, qrow_off) = itksw::pix::endec::global_to_qcore(hit.get_col(), hit.get_row());
         this->qcol = qcol;
         this->qrow = qrow;
-        this->qtot = qtot_set_hit(QCORE_ZERO_TOT, qcol_off, qrow_off, hit.get_tot());
+        this->qtot = itksw::pix::endec::qtot_set_hit(itksw::pix::endec::QCORE_ZERO_TOT, qcol_off, qrow_off, hit.get_tot());
     }
 
     /**
@@ -52,7 +52,7 @@ struct QCoreHit {
      */
     inline bool contains(uint16_t col, uint16_t row) const {
         int qcol, qrow, qcol_off, qrow_off;
-        std::tie(qcol, qrow, qcol_off, qrow_off) = global_to_qcore(col, row);
+        std::tie(qcol, qrow, qcol_off, qrow_off) = itksw::pix::endec::global_to_qcore(col, row);
         return qcol == this->qcol && qrow == this->qrow;
     }
 
@@ -77,8 +77,8 @@ struct QCoreHit {
     inline bool set_hit(uint16_t col, uint16_t row, uint8_t tot) {
         if (contains(col, row)) {
             int qcol, qrow, qcol_off, qrow_off;
-            std::tie(qcol, qrow, qcol_off, qrow_off) = global_to_qcore(col, row);
-            this->qtot = qtot_set_hit(this->qtot, qcol_off, qrow_off, tot);
+            std::tie(qcol, qrow, qcol_off, qrow_off) = itksw::pix::endec::global_to_qcore(col, row);
+            this->qtot = itksw::pix::endec::qtot_set_hit(this->qtot, qcol_off, qrow_off, tot);
             return true;
         } else {
             return false;
@@ -108,13 +108,13 @@ struct QCoreHit {
     /**
      * @brief Clear the ToT values of the QCoreHit.
      */
-    inline void clear() { qtot = QCORE_ZERO_TOT; }
+    inline void clear() { qtot = itksw::pix::endec::QCORE_ZERO_TOT; }
 
     /**
      * @brief Check if this QCoreHit has any hits.
      * @return true if the QCoreHit has no hits (all ToT values are 15)
      */
-    inline bool is_empty() const { return qtot == QCORE_ZERO_TOT; }
+    inline bool is_empty() const { return qtot == itksw::pix::endec::QCORE_ZERO_TOT; }
 
     /**
      * @brief Get the quarter core column
@@ -154,7 +154,7 @@ struct QCoreHit {
 
     uint16_t qcol{};
     uint16_t qrow{};
-    uint64_t qtot{QCORE_ZERO_TOT};
+    uint64_t qtot{itksw::pix::endec::QCORE_ZERO_TOT};
 };
-static_assert(concepts::QCoreHit<QCoreHit>);
-}  // namespace itksw::pix::endec
+static_assert(itksw::pix::endec::concepts::QCoreHit<QCoreHit>);
+}  // namespace itksw::pix::ds

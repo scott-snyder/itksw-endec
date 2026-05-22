@@ -5,8 +5,8 @@
 #include <random>
 #include <span>
 
-#include "itksw/pix/endec/HitMap.hpp"
-#include "itksw/pix/endec/HitMapView.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
+#include "itksw/pix/ds/HitMapView.hpp"
 #include "itksw/pix/endec/utils.hpp"
 
 namespace itksw::pix::endec {

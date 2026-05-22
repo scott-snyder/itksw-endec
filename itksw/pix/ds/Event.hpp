@@ -2,9 +2,9 @@
 
 #include <cstdint>
 
-#include "itksw/pix/endec/HitVec.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
 
-namespace itksw::pix::endec {
+namespace itksw::pix::ds {
 
 /**
  * @brief An ITkPix event (tag + hitmap)
@@ -24,4 +24,4 @@ struct Event {
     bool operator==(const Event& other) const = default;
 };
 
-}  // namespace itksw::pix::endec
+}  // namespace itksw::pix::ds

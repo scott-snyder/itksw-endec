@@ -2,7 +2,7 @@
 
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/endec/BitFlipper.hpp"
-#include "itksw/pix/endec/HitVec.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/callbacks/HitVecCallback.hpp"
@@ -13,6 +13,7 @@
 
 using namespace itksw::pix::endec;
 using namespace itksw::pix::endec::intf;
+using namespace itksw::pix::ds;
 
 void perform_bitflip_test(
   int N,

@@ -2,10 +2,11 @@
 #include <fstream>
 #include <iostream>
 
-#include "itksw/pix/endec/Event.hpp"
+#include "itksw/pix/ds/Event.hpp"
 #include "itksw/pix/endec/json_serdes.hpp"
 
 using namespace itksw::pix::endec;
+using namespace itksw::pix::ds;
 
 int main(int argc, char** argv) {
   // Read arguments

@@ -3,7 +3,7 @@
 #include <vector>
 #include <cstdint>
 
-#include "itksw/pix/endec/HitVec.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/intf/EventCallback.hpp"
 
 namespace itksw::pix::endec {
@@ -11,7 +11,7 @@ namespace itksw::pix::endec {
 /// A fully-decoded event: trigger tag, hit data, and per-event decode errors.
 struct EventRecord {
     uint8_t                       tag    = 0;
-    HitVec                        hits;
+    ds::HitVec                    hits;
     std::vector<intf::EventError> errors;
 };
 

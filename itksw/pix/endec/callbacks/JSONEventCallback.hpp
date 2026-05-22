@@ -58,21 +58,21 @@ public:
 
     void evt_init(uint8_t tag) override {
         cur_tag_ = tag;
-        cur_hitmap_ = HitMap();
+        cur_hitmap_ = ds::HitMap();
     }
 
     void evt_next(uint8_t tag) override {
         cur_tag_ = tag;
-        cur_hitmap_ = HitMap();
+        cur_hitmap_ = ds::HitMap();
     }
 
     void evt_done() override {
         if (mode_ == JSONEventCallbackMode::Hitmaps) {
             out_ << cur_hitmap_;
         } else if (mode_ == JSONEventCallbackMode::Events) {
-            out_ << Event{cur_tag_, HitVec(cur_hitmap_)};
+            out_ << ds::Event{cur_tag_, ds::HitVec(cur_hitmap_)};
         } else if (mode_ == JSONEventCallbackMode::ChipEvents) {
-            out_ << ChipEvent::event(Event{cur_tag_, HitVec(cur_hitmap_)});
+            out_ << ChipEvent::event(ds::Event{cur_tag_, ds::HitVec(cur_hitmap_)});
         }
 
         if (out_.has_errors()) {
@@ -116,7 +116,7 @@ public:
 private:
     JSONEventCallbackMode mode_;
     uint8_t cur_tag_;
-    HitMap cur_hitmap_;
+    ds::HitMap cur_hitmap_;
     JSONWriter out_;
     std::ostream& err_stream_;
 };

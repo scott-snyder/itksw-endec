@@ -4,12 +4,13 @@
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
-#include "itksw/pix/endec/Event.hpp"
+#include "itksw/pix/ds/Event.hpp"
 #include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
-#include "itksw/pix/endec/HitMap.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/endec/utils.hpp"
 
 using namespace itksw::pix::endec;
+using namespace itksw::pix::ds;
 
 void print_hmap(HitMap& hmap) {
   std::cout << "HitMap[";

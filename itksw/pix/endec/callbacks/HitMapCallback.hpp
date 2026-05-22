@@ -5,7 +5,7 @@
 #include <iostream>
 
 #include "itksw/pix/endec/PrintUtils.hpp"
-#include "itksw/pix/endec/HitMap.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/endec/intf/EventCallback.hpp"
 
 namespace itksw::pix::endec {
@@ -20,7 +20,7 @@ public:
      * @brief Construct a new HitMapCallback object
      * @param map The HitMap to write hits to
      */
-    explicit HitMapCallback(std::vector<HitMap>& maps_out) : maps_out_(maps_out), has_errors_(false) {}
+    explicit HitMapCallback(std::vector<ds::HitMap>& maps_out) : maps_out_(maps_out), has_errors_(false) {}
 
     /**
      * @brief Destroy the HitMapCallback object
@@ -63,8 +63,8 @@ public:
 
 private:
     bool has_errors_;
-    std::vector<HitMap>& maps_out_;
-    HitMap current_;
+    std::vector<ds::HitMap>& maps_out_;
+    ds::HitMap current_;
 };
 
 }

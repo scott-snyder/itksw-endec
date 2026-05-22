@@ -7,8 +7,8 @@
 #include <format>
 
 #include "itksw/pix/endec/DecStreamDefs.hpp"
-#include "itksw/pix/endec/HitMap.hpp"
-#include "itksw/pix/endec/HitVec.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 #include "itksw/pix/endec/intf/outcallback.hpp"
 
@@ -269,9 +269,9 @@ inline std::string dec_state_to_string(const DecState& state) {
     }
 }
 
-inline std::string hitmap_to_string(const HitMap& hmap) {
+inline std::string hitmap_to_string(const ds::HitMap& hmap) {
     std::string result = "HitMap[";
-    hmap.iterate_hits([&](Hit hit) {
+    hmap.iterate_hits([&](ds::Hit hit) {
         result += std::format("[{},{},{}],", hit.col, hit.row, hit.tot);
     });
     if (!result.empty() && result.back() == ',') {
@@ -281,9 +281,9 @@ inline std::string hitmap_to_string(const HitMap& hmap) {
     return result;
 }
 
-inline std::string hitvec_to_string(const HitVec& hvec) {
+inline std::string hitvec_to_string(const ds::HitVec& hvec) {
     std::string result = "HitVec[";
-    hvec.iterate_hits([&](Hit hit) {
+    hvec.iterate_hits([&](ds::Hit hit) {
         result += std::format("[{},{},{}],", hit.col, hit.row, hit.tot);
     });
     if (!result.empty() && result.back() == ',') {

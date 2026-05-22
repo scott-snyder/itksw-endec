@@ -4,7 +4,7 @@
 #include "itksw/pix/endec/json_serdes.hpp"
 
 using namespace itksw::pix::endec;
-using namespace itksw::pix::endec;  // interface
+using namespace itksw::pix::ds;
 
 TEST_CASE("DataFormat", "[JSON]") {
   DataFormat fmt;

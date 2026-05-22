@@ -1,8 +1,8 @@
 #pragma once
 
 #include "itksw/pix/endec/EncCore.hpp"
-#include "itksw/pix/endec/HitMap.hpp"
-#include "itksw/pix/endec/HitVec.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 #include "itksw/pix/endec/intf/outcallback.hpp"
 
@@ -39,7 +39,7 @@ public:
      * @param tag The tag the event should have
      * @param hmap The hitmap of the event
      */
-    inline void encode(uint8_t tag, const HitMap& hmap) {
+    inline void encode(uint8_t tag, const ds::HitMap& hmap) {
         core_.evt_init(tag);
         ItkChip::iterate_by_q_core([&](int col, int row) {
             if (hmap(col, row) != ZERO_TOT) {
@@ -49,7 +49,7 @@ public:
         core_.evt_done();
     }
 
-    inline void encode(uint8_t tag, const HitVec& hvec){
+    inline void encode(uint8_t tag, const ds::HitVec& hvec){
         encode(tag, hvec.hits);
     }
 
@@ -59,10 +59,10 @@ public:
      * @param tag The tag the event should have
      * @param hvec The hitmap of the event given as only the non-zero hits
      */
-    inline void encode(uint8_t tag, const std::vector<Hit>& hvec) {
+    inline void encode(uint8_t tag, const std::vector<ds::Hit>& hvec) {
         core_.evt_init(tag);
-        std::vector<Hit> sorted_hvec = hvec;
-        std::sort(sorted_hvec.begin(), sorted_hvec.end(), [](Hit &a, Hit &b) { return a.get_row() < b.get_row(); });
+        std::vector<ds::Hit> sorted_hvec = hvec;
+        std::sort(sorted_hvec.begin(), sorted_hvec.end(), [](ds::Hit &a, ds::Hit &b) { return a.get_row() < b.get_row(); });
         for (auto hit : sorted_hvec) {
             core_.add_hit(hit.get_col(), hit.get_row(), hit.get_tot());
         }

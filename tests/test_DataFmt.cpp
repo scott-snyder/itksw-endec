@@ -1,11 +1,11 @@
 #define CATCH_CONFIG_MAIN
 
 #include "catch2/catch_test_macros.hpp"
-#include "itksw/pix/endec/HitMap.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/endec/utils.hpp"
 
+using namespace itksw::pix::ds;
 using namespace itksw::pix::endec;
-using namespace itksw::pix::endec;  // interface
 
 TEST_CASE("Hit operations", "[DataFmt]") {
   Hit hit{1, 2, 3};
