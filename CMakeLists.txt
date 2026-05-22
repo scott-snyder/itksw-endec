@@ -111,6 +111,19 @@ if (ENDEC_BUILD_TESTS)
     target_link_libraries(roundtrip_example PRIVATE endec)
     target_link_libraries(histograms_roundtrip PRIVATE endec)
     target_link_libraries(test_header_only endec)
+
+    # Test dependency layering:
+    # defs should be standalone,
+    # ds only depending on defs,
+    # and endec may depend on both
+    enable_testing()
+    include(CTest)
+    include(Catch)
+    catch_discover_tests(test_all)
+    add_test(
+        NAME layering_check
+        COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_layering.sh ${CMAKE_CURRENT_SOURCE_DIR}
+    )
 endif ()
 
 # Utilities
@@ -132,13 +145,6 @@ if (ENDEC_BUILD_UTILS AND ENDEC_BUILD_SERDES)
     endforeach ()
 
     install(TARGETS ${ENDEC_UTILS})
-endif ()
-
-if (ENDEC_BUILD_TESTS)
-    enable_testing()
-    include(CTest)
-    include(Catch)
-    catch_discover_tests(test_all)
 endif ()
 
 # Bindings

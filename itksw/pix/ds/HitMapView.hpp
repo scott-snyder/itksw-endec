@@ -10,7 +10,6 @@
 #include <memory>
 
 #include "itksw/pix/ds/HitVec.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
 
 namespace itksw::pix::ds {
 

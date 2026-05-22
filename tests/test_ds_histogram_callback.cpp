@@ -1,7 +1,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-#include "itksw/pix/ds/HistogramCallback.hpp"
+#include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
 
 TEST_CASE("HistogramCallback forwards callback events into ChipHistograms", "[DS]") {
     itksw::pix::ds::HistogramCallback cb(itksw::pix::ds::PixelStorageMode::FULL);

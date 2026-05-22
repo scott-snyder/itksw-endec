@@ -5,7 +5,7 @@
 
 #include "itksw/pix/ds/ChipHistograms.hpp"
 #include "itksw/pix/ds/Histogram.hpp"
-#include "itksw/pix/ds/HistogramCallback.hpp"
+#include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
 #include "itksw/pix/endec/intf/DecCore.hpp"
 
 #include <nanobind/nanobind.h>

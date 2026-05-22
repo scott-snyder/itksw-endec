@@ -8,7 +8,6 @@
 
 #include "itksw/pix/ds/Histogram.hpp"
 #include "itksw/pix/defs/ItkChip.hpp"
-#include "itksw/pix/endec/intf/errors.hpp"
 
 namespace itksw::pix::ds {
 
@@ -142,8 +141,7 @@ struct ChipHistograms {
 
     static constexpr std::size_t TOT_BINS = 16;
     static constexpr std::size_t TAG_BINS = 256;
-    static constexpr std::size_t ERROR_CODE_BINS =
-        static_cast<std::size_t>(itksw::pix::endec::intf::EventError::TOT_NOHIT_ERROR) + 1;
+    static constexpr std::size_t ERROR_CODE_BINS = 11;
     static constexpr std::size_t BASE_TAG_BINS = 64;
 
     /**
@@ -226,10 +224,9 @@ struct ChipHistograms {
 
     /**
      * \brief Record a decode error.
-     * \param[in] code Error code reported by the decoder.
+     * \param[in] error_code Error code reported by the decoder.
      */
-    void record_error(itksw::pix::endec::intf::EventError::error_t code) {
-        auto error_code = static_cast<std::size_t>(code);
+    void record_error(size_t error_code) {
         assert(error_code < ERROR_CODE_BINS);
 
         error_code_dist.increment(error_code, 0);

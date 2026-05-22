@@ -2,7 +2,7 @@
 #include <cstdlib>
 #include <iostream>
 
-#include "itksw/pix/ds/HistogramCallback.hpp"
+#include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/EncoderOptions.hpp"
 #include "itksw/pix/endec/HitMapGenerator.hpp"
