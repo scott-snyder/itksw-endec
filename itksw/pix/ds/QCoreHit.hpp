@@ -156,5 +156,5 @@ struct QCoreHit {
     uint16_t qrow{};
     uint64_t qtot{itksw::pix::endec::QCORE_ZERO_TOT};
 };
-static_assert(itksw::pix::endec::concepts::QCoreHit<QCoreHit>);
+static_assert(concepts::QCoreHit<QCoreHit>);
 }  // namespace itksw::pix::ds

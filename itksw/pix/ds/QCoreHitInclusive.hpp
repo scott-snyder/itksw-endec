@@ -108,5 +108,5 @@ struct QCoreHitInclusive {
     uint64_t qtot{itksw::pix::endec::QCORE_ZERO_TOT};
     uint16_t hitmap{};
 };
-static_assert(itksw::pix::endec::concepts::QCoreHit<QCoreHitInclusive>);
+static_assert(concepts::QCoreHit<QCoreHitInclusive>);
 }  // namespace itksw::pix::ds

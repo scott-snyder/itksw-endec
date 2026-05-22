@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "itksw/pix/endec/concepts/DataFmt.hpp"
+#include "itksw/pix/ds/concepts/DataFmt.hpp"
 #include "itksw/pix/endec/utils.hpp"
 
 namespace itksw::pix::ds {
@@ -172,6 +172,6 @@ struct Hit {
     uint16_t tot{};
 };
 
-static_assert(itksw::pix::endec::concepts::Hit<Hit>);
+static_assert(concepts::Hit<Hit>);
 
 }  // namespace itksw::pix::ds
