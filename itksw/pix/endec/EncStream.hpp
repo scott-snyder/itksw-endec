@@ -4,13 +4,13 @@
 #include <cassert>
 #include <cstdint>
 
-#include "itksw/pix/endec/ItkChip.hpp"
+#include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/ds/QCoreHitInclusive.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 #include "itksw/pix/endec/intf/outcallback.hpp"
 #include "itksw/pix/endec/BinaryTree.hpp"
 #include "itksw/pix/endec/intf/EncCore.hpp"
-#include "itksw/pix/endec/utils.hpp"
+#include "itksw/pix/defs/utils.hpp"
 
 namespace itksw::pix::endec {
 
@@ -107,16 +107,16 @@ public:
      * that pixel.
      */
     inline void add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
-        int tot_ptr = hitmap_count_hits(hmap);  // index into 4-bit chunks in ToT
+        int tot_ptr = defs::hitmap_count_hits(hmap);  // index into 4-bit chunks in ToT
         for (int index = 15; index >= 0; index--) {
             int col_off, row_off;
-            std::tie(col_off, row_off) = qcore_index_to_offset(index);
+            std::tie(col_off, row_off) = defs::qcore_index_to_offset(index);
             if (((hmap >> index) & 1) == 1) {
                 uint8_t tot = (tots >> (tot_ptr * 4)) & 0xf;
                 tot_ptr -= 1;
 
                 int col, row;
-                std::tie(col, row) = qcore_to_global(qcol, qrow, col_off, row_off);
+                std::tie(col, row) = defs::qcore_to_global(qcol, qrow, col_off, row_off);
                 add_hit_internal(col, row, tot);
             }
         }
@@ -131,11 +131,11 @@ public:
     inline void add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
         for (int index = 15; index >= 0; index--) {
             int col_off, row_off;
-            std::tie(col_off, row_off) = qcore_index_to_offset(index);
+            std::tie(col_off, row_off) = defs::qcore_index_to_offset(index);
             int col, row;
-            std::tie(col, row) = qcore_to_global(qcol, qrow, col_off, row_off);
+            std::tie(col, row) = defs::qcore_to_global(qcol, qrow, col_off, row_off);
 
-            uint8_t tot = qtot_get_hit(qtot, col_off, row_off);
+            uint8_t tot = defs::qtot_get_hit(qtot, col_off, row_off);
             add_hit_internal(col, row, tot);
         }
     }
@@ -171,24 +171,24 @@ private:
     inline void add_hit_internal(uint16_t col, uint16_t row, uint16_t tot) {
         ds::Hit hit(col, row, tot);
         int qcol, qrow, qcol_off, qrow_off;
-        std::tie(qcol, qrow, qcol_off, qrow_off) = global_to_qcore(col, row);
+        std::tie(qcol, qrow, qcol_off, qrow_off) = defs::global_to_qcore(col, row);
 
         // std::cout << "add_hit_internal(" << col << ", " << row << ", " << tot << ")" << std::endl;
         // std::cout << "\t" << "qcol=" << qcol+1 << " qrow=" << qrow
         //     << " qcol_off=" << qcol_off << " qrow_off=" << qrow_off << std::endl;
 
         // Bound checking
-        if (qcol < 0 || qcol >= ItkChip::nCCol) {
+        if (qcol < 0 || qcol >= defs::ItkChip::nCCol) {
             if (throw_error(qcol, qrow, intf::OutputError::QCOL_RANGE_ERROR)) {
                 return;
             }
         }
-        if (qrow < 0 || qrow >= ItkChip::nQRow) {
+        if (qrow < 0 || qrow >= defs::ItkChip::nQRow) {
             if (throw_error(qcol, qrow, intf::OutputError::QROW_RANGE_ERROR)) {
                 return;
             }
         }
-        if (tot == ZERO_TOT) {
+        if (tot == defs::ZERO_TOT) {
             if (throw_error(qcol, qrow, intf::OutputError::TOT_NOHIT_ERROR)) {
                 return;
             }
@@ -255,12 +255,12 @@ private:
         uint16_t lut_index = 0x0000;
         std::array<uint8_t, 16> tots{};
         int i = 0;
-        for (uint32_t pix_row = 0; pix_row < ItkChip::nRowInQRow; pix_row++) {
-            for (uint32_t pix_col = 0; pix_col < ItkChip::nColInCCol; pix_col++) {
+        for (uint32_t pix_row = 0; pix_row < defs::ItkChip::nRowInQRow; pix_row++) {
+            for (uint32_t pix_col = 0; pix_col < defs::ItkChip::nColInCCol; pix_col++) {
                 uint8_t tot = buffered_qcore_.get_tot(pix_col, pix_row);
                 bool has_hit = buffered_qcore_.has_hit(pix_col, pix_row);
                 if (has_hit) {
-                    lut_index |= (0x1 << qcore_offset_to_index(pix_col, pix_row));
+                    lut_index |= (0x1 << defs::qcore_offset_to_index(pix_col, pix_row));
                     tots[hits++] = tot;
                 }
                 i++;
@@ -294,7 +294,7 @@ private:
      * @brief Memory for keeping track of the last processed QRow for each QCol,
      * as required by ITkPix protocol. (affects the is_neighbour bit)
      */
-    std::array<int, ItkChip::nCCol> last_q_row_{-1};
+    std::array<int, defs::ItkChip::nCCol> last_q_row_{-1};
     /**
      * @brief The QCol that was last sent (affects the is_last bit)
      */

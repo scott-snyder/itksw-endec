@@ -7,7 +7,7 @@
 
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitMapView.hpp"
-#include "itksw/pix/endec/utils.hpp"
+#include "itksw/pix/defs/utils.hpp"
 
 namespace itksw::pix::endec {
 
@@ -18,7 +18,7 @@ private:
         size_t frame_idx = bit_pos >> 6;
         // std::cout << "Frame before: " << std::hex << frames[frame_idx] << std::endl;
         assert(frame_idx < frames.size());
-        frames[frame_idx] = bit_flip(frames[frame_idx], bit_idx);
+        frames[frame_idx] = defs::bit_flip(frames[frame_idx], bit_idx);
         // std::cout << "Frame after: " << std::hex << frames[frame_idx] << std::endl;
         flip_count_ ++;
     }

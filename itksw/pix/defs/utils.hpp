@@ -6,10 +6,9 @@
 #include <optional>
 #include <tuple>
 
-#include "itksw/pix/endec/ItkChip.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
+#include "itksw/pix/defs/ItkChip.hpp"
 
-namespace itksw::pix::endec {
+namespace itksw::pix::defs {
 
 constexpr uint8_t ZERO_TOT = 0xf;
 constexpr uint64_t QCORE_ZERO_TOT = ~0;  // 0xffff....
@@ -94,18 +93,6 @@ inline T bit_flip(T val, size_t idx) {
 }
 
 // Chip format related functions
-
-inline int reserved_bits(intf::Options& options) {
-  int reserved = 1;  // ES/NS
-  if (options.en_chip_id) {
-    reserved += 2;
-  }
-  return reserved;
-}
-
-// Checks if the options are such that the ITkPix inserts a full
-// empty frame if less than 6 bits are left after EOS.
-inline bool is_filler_frame_en(intf::Options& options) { return options.en_eos; }
 
 // Helper to read chip id position in frame
 inline uint8_t read_chip_id(uint64_t frame) {
@@ -248,4 +235,4 @@ inline int hitmap_count_hits(uint16_t hitmap) {
   return cnt;
 }
 
-}  // namespace itksw::pix::endec
+}  // namespace itksw::pix::defs

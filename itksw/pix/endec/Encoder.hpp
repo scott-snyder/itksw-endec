@@ -41,8 +41,8 @@ public:
      */
     inline void encode(uint8_t tag, const ds::HitMap& hmap) {
         core_.evt_init(tag);
-        ItkChip::iterate_by_q_core([&](int col, int row) {
-            if (hmap(col, row) != ZERO_TOT) {
+        defs::ItkChip::iterate_by_q_core([&](int col, int row) {
+            if (hmap(col, row) != defs::ZERO_TOT) {
                 core_.add_hit(col, row, hmap(col, row));
             }
         });

@@ -5,7 +5,7 @@
 
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitMapView.hpp"
-#include "itksw/pix/endec/utils.hpp"
+#include "itksw/pix/defs/utils.hpp"
 
 namespace itksw::pix::endec {
 
@@ -91,7 +91,7 @@ public:
         // Implementation should be reviewed for large occupancies,
         // because discarding Hit candidates when they are already occupied
         // becomes costly at high occupancies
-        assert(occupancy <= ItkChip::nPixels / 2);
+        assert(occupancy <= defs::ItkChip::nPixels / 2);
     }
 
 
@@ -107,7 +107,7 @@ public:
             uint16_t col = col_dist_(rng_);
             uint16_t row = row_dist_(rng_);
             uint16_t tot = tot_dist_(rng_);
-            if (map_ref.get_hit(col, row) == ZERO_TOT) {
+            if (map_ref.get_hit(col, row) == defs::ZERO_TOT) {
                 map_ref.set_hit(col, row, tot);
             } else {
                 i--;  // retry
@@ -118,8 +118,8 @@ public:
 
 private:
     int occupancy_;
-    std::uniform_int_distribution<uint16_t> col_dist_{0, ItkChip::nCol - 1};
-    std::uniform_int_distribution<uint16_t> row_dist_{0, ItkChip::nRow - 1};
+    std::uniform_int_distribution<uint16_t> col_dist_{0, defs::ItkChip::nCol - 1};
+    std::uniform_int_distribution<uint16_t> row_dist_{0, defs::ItkChip::nRow - 1};
     std::uniform_int_distribution<uint16_t> tot_dist_{0, 14};
 };
 
@@ -146,7 +146,7 @@ public:
      */
     bool gen_next(ds::HitMapView& map_ref) override {
         map_ref.clear();
-        ItkChip::iterate_by_q_core([this, &map_ref](uint16_t col, uint16_t row) {
+        defs::ItkChip::iterate_by_q_core([this, &map_ref](uint16_t col, uint16_t row) {
             auto hit_prob = hitProb_(rng_);
             if (hit_prob < occupancy_) {
                 auto tot = totProb_(rng_);

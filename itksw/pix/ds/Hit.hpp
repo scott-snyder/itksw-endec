@@ -4,7 +4,7 @@
 #include <cstdint>
 
 #include "itksw/pix/ds/concepts/DataFmt.hpp"
-#include "itksw/pix/endec/utils.hpp"
+#include "itksw/pix/defs/utils.hpp"
 
 namespace itksw::pix::ds {
 
@@ -83,7 +83,7 @@ struct Hit {
      * @brief Set ToT to that of an empty hit.
      */
     inline void clear() {
-        tot = itksw::pix::endec::ZERO_TOT;
+        tot = itksw::pix::defs::ZERO_TOT;
     }
 
     /**
@@ -118,7 +118,7 @@ struct Hit {
      * @param col The pixel column
      */
     inline void set_col(uint16_t col) {
-        assert(col <= itksw::pix::endec::ItkChip::nCol - 1);
+        assert(col <= itksw::pix::defs::ItkChip::nCol - 1);
         this->col = col;
     }
 
@@ -128,7 +128,7 @@ struct Hit {
      * @param row The pixel row
      */
     inline void set_row(uint16_t row) {
-        assert(row <= itksw::pix::endec::ItkChip::nRow - 1);
+        assert(row <= itksw::pix::defs::ItkChip::nRow - 1);
         this->row = row;
     }
 
@@ -152,10 +152,10 @@ struct Hit {
      */
     inline size_t get_qcore_index() const {
         int qcol, qrow, qcoff, qroff;
-        std::tie(qcol, qrow, qcoff, qroff) = itksw::pix::endec::global_to_qcore(col, row);
+        std::tie(qcol, qrow, qcoff, qroff) = itksw::pix::defs::global_to_qcore(col, row);
         assert(qcol >= 0);
         assert(qrow >= 0);
-        return qcol * itksw::pix::endec::ItkChip::nQRow + qrow;
+        return qcol * itksw::pix::defs::ItkChip::nQRow + qrow;
     }
 
     /**

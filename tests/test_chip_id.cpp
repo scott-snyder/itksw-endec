@@ -8,6 +8,7 @@
 #include <vector>
 
 using namespace itksw::pix::endec;
+using namespace itksw::pix::defs;
 using namespace itksw::pix::ds;
 
 TEST_CASE("ChipID", "[Codec]") {

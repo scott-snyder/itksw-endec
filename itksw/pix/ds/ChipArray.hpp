@@ -6,7 +6,7 @@
 #include <functional>
 #include <memory>
 
-#include "itksw/pix/endec/ItkChip.hpp"
+#include "itksw/pix/defs/ItkChip.hpp"
 
 namespace itksw::pix::ds {
 
@@ -20,7 +20,7 @@ struct ChipArray final {
     /**
      * @brief The underlying Array type allocated for each ChipArray instance
      */
-    using ArrayType = std::array<std::array<T, itksw::pix::endec::ItkChip::nRow>, itksw::pix::endec::ItkChip::nCol>;
+    using ArrayType = std::array<std::array<T, itksw::pix::defs::ItkChip::nRow>, itksw::pix::defs::ItkChip::nCol>;
 
     // Check whether we can copy the values.
     // Needed for copy constructor
@@ -128,8 +128,8 @@ struct ChipArray final {
      * @param fn The function to call
      */
     void iterate_pixels(PixelIterFn fn) const {
-        for (int col = 0; col < itksw::pix::endec::ItkChip::nCol; col++) {
-            for (int row = 0; row < itksw::pix::endec::ItkChip::nRow; row++) {
+        for (int col = 0; col < itksw::pix::defs::ItkChip::nCol; col++) {
+            for (int row = 0; row < itksw::pix::defs::ItkChip::nRow; row++) {
                 fn(col, row, values[col][row]);
             }
         }
@@ -146,8 +146,8 @@ struct ChipArray final {
      * @param fn The function
      */
     void map_pixels(PixelMapFn fn) {
-        for (int col = 0; col < itksw::pix::endec::ItkChip::nCol; col++) {
-            for (int row = 0; row < itksw::pix::endec::ItkChip::nRow; row++) {
+        for (int col = 0; col < itksw::pix::defs::ItkChip::nCol; col++) {
+            for (int row = 0; row < itksw::pix::defs::ItkChip::nRow; row++) {
                 values[col][row] = fn(col, row, values[col][row]);
             }
         }

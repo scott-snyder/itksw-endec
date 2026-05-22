@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "itksw/pix/endec/ItkChip.hpp"
+#include "itksw/pix/defs/ItkChip.hpp"
 
 namespace itksw::pix::endec {
 
@@ -13,7 +13,7 @@ struct EncoderOptions {
     /**
      * @brief Select the chip output format (RD53B vs. RD53C)
      */
-    ChipType chip_type = ChipType::RD53C;
+    defs::ChipType chip_type = defs::ChipType::RD53C;
     /**
      * @brief The chip ID to report in the output frames
      */

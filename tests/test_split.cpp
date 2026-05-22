@@ -8,10 +8,11 @@
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/ds/Hit.hpp"
-#include "itksw/pix/endec/utils.hpp"
+#include "itksw/pix/defs/utils.hpp"
 
 using namespace itksw::pix::endec;
 using namespace itksw::pix::ds;
+using namespace itksw::pix::defs;
 
 void test_case(std::vector<uint64_t>& data, HitMap hmap, ChipType ct, bool split, int reps) {
   std::vector<HitMap> result;

@@ -32,7 +32,7 @@ public:
      */
     [[nodiscard]] std::unique_ptr<itksw::pix::endec::intf::DecCore> make_decoder(
         itksw::pix::endec::intf::Options opt,
-        itksw::pix::endec::ChipType chip_type = itksw::pix::endec::ChipType::RD53C);
+        itksw::pix::defs::ChipType chip_type = itksw::pix::defs::ChipType::RD53C);
 
     /// \brief Start a new event.
     void evt_init(uint8_t tag) override { histograms.record_event(tag); }
@@ -60,7 +60,7 @@ public:
 };
 
 inline std::unique_ptr<itksw::pix::endec::intf::DecCore> HistogramCallback::make_decoder(
-    itksw::pix::endec::intf::Options opt, itksw::pix::endec::ChipType chip_type) {
+    itksw::pix::endec::intf::Options opt, itksw::pix::defs::ChipType chip_type) {
     return std::make_unique<itksw::pix::endec::DecCore<HistogramCallback>>(opt, *this, nullptr, chip_type);
 }
 

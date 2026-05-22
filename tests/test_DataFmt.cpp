@@ -2,10 +2,10 @@
 
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
-#include "itksw/pix/endec/utils.hpp"
+#include "itksw/pix/defs/utils.hpp"
 
 using namespace itksw::pix::ds;
-using namespace itksw::pix::endec;
+using namespace itksw::pix::defs;
 
 TEST_CASE("Hit operations", "[DataFmt]") {
   Hit hit{1, 2, 3};

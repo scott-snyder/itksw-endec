@@ -7,10 +7,11 @@
 #include "itksw/pix/ds/Event.hpp"
 #include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
-#include "itksw/pix/endec/utils.hpp"
+#include "itksw/pix/defs/utils.hpp"
 
 using namespace itksw::pix::endec;
 using namespace itksw::pix::ds;
+using namespace itksw::pix::defs;
 
 void print_hmap(HitMap& hmap) {
   std::cout << "HitMap[";

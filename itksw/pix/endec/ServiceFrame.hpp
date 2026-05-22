@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <variant>
 
-#include "itksw/pix/endec/utils.hpp"
+#include "itksw/pix/defs/utils.hpp"
 
 namespace itksw::pix::endec {
 
@@ -194,22 +194,22 @@ inline AuroraKWord decode_kword_rd53b(uint8_t kword) {
 }
 
 inline IdleFrame decode_idle_frame(uint64_t frame) {
-    bool cc = bit_extract<uint64_t>(frame, 55, 55) == 1;
-    bool cb = bit_extract<uint64_t>(frame, 54, 54) == 1;
-    bool nr = bit_extract<uint64_t>(frame, 53, 53) == 1;
-    bool sa = bit_extract<uint64_t>(frame, 52, 52) == 1;
+    bool cc = defs::bit_extract<uint64_t>(frame, 55, 55) == 1;
+    bool cb = defs::bit_extract<uint64_t>(frame, 54, 54) == 1;
+    bool nr = defs::bit_extract<uint64_t>(frame, 53, 53) == 1;
+    bool sa = defs::bit_extract<uint64_t>(frame, 52, 52) == 1;
     return IdleFrame{.clock_compensation = cc, .channel_bonding = cb, .not_ready = nr, .strict_alignment = sa};
 }
 
 inline RegisterFrame decode_register_frame(AuroraKWord kword, uint64_t frame) {
-    uint64_t id = bit_extract(frame, 55, 54);
+    uint64_t id = defs::bit_extract(frame, 55, 54);
     assert(id >= 0 && id <= 3);
-    bool warn = bit_extract(frame, 53, 53) == 1;
-    bool err = bit_extract(frame, 52, 52) == 1;
-    uint64_t adr1 = bit_extract(frame, 51, 42);
-    uint64_t val1 = bit_extract(frame, 41, 26);
-    uint64_t adr2 = bit_extract(frame, 25, 16);
-    uint64_t val2 = bit_extract(frame, 15, 0);
+    bool warn = defs::bit_extract(frame, 53, 53) == 1;
+    bool err = defs::bit_extract(frame, 52, 52) == 1;
+    uint64_t adr1 = defs::bit_extract(frame, 51, 42);
+    uint64_t val1 = defs::bit_extract(frame, 41, 26);
+    uint64_t adr2 = defs::bit_extract(frame, 25, 16);
+    uint64_t val2 = defs::bit_extract(frame, 15, 0);
     return RegisterFrame{.id = static_cast<uint8_t>(id),
                          .warning = warn,
                          .error = err,
@@ -230,10 +230,10 @@ inline RegisterFrame decode_register_frame(AuroraKWord kword, uint64_t frame) {
  * @param chip RD53C/RD53B use different K-words due to a bug
  * @return ServiceFrame The decoded service frame.
  */
-inline ServiceFrame decode_service_frame(uint64_t frame, ChipType chip) {
-    uint64_t kword = bit_extract(frame, 63, 56);
+inline ServiceFrame decode_service_frame(uint64_t frame, defs::ChipType chip) {
+    uint64_t kword = defs::bit_extract(frame, 63, 56);
     AuroraKWord kword_dec;
-    if (chip == ChipType::RD53B) {
+    if (chip == defs::ChipType::RD53B) {
         kword_dec = decode_kword_rd53b(kword);
     }
     else {
@@ -260,29 +260,29 @@ inline ServiceFrame decode_service_frame(uint64_t frame, ChipType chip) {
 // Encode
 
 inline uint64_t encode_idle_frame(const IdleFrame& idle) {
-    auto val = bit_set<uint64_t>(0UL, 63, 56, KWORD_IDLE);
+    auto val = defs::bit_set<uint64_t>(0UL, 63, 56, KWORD_IDLE);
     if (idle.clock_compensation) {
-        val = bit_set<uint64_t>(val, 55, 55, 1);
+        val = defs::bit_set<uint64_t>(val, 55, 55, 1);
     }
     if (idle.channel_bonding) {
-        val = bit_set<uint64_t>(val, 54, 54, 1);
+        val = defs::bit_set<uint64_t>(val, 54, 54, 1);
     }
     if (idle.not_ready) {
-        val = bit_set<uint64_t>(val, 53, 53, 1);
+        val = defs::bit_set<uint64_t>(val, 53, 53, 1);
     }
     if (idle.strict_alignment) {
-        val = bit_set<uint64_t>(val, 52, 52, 1);
+        val = defs::bit_set<uint64_t>(val, 52, 52, 1);
     }
     return val;
 }
 
-inline uint64_t encode_register_frame(const RegisterFrame& reg, ChipType chip) {
+inline uint64_t encode_register_frame(const RegisterFrame& reg, defs::ChipType chip) {
     uint64_t val = 0;
 
     // set k-word
     uint8_t kword = 0;
     if (reg.read1.auto_read && reg.read2.auto_read) {
-        if (chip == ChipType::RD53B) {
+        if (chip == defs::ChipType::RD53B) {
             kword = KWORD_RD53B_REGBOTHAUTOREAD;
         }
         else {
@@ -293,24 +293,24 @@ inline uint64_t encode_register_frame(const RegisterFrame& reg, ChipType chip) {
     } else if (!reg.read1.auto_read && reg.read2.auto_read) {
         kword = KWORD_REGSECONDAUTOREAD;
     } else {
-        if (chip == ChipType::RD53B) {
+        if (chip == defs::ChipType::RD53B) {
             kword = KWORD_RD53B_REGNOAUTOREAD;
         }
         else {
             kword = KWORD_RD53C_REGNOAUTOREAD;
         }
     }
-    val = bit_set(val, 63, 56, static_cast<uint64_t>(kword));
+    val = defs::bit_set(val, 63, 56, static_cast<uint64_t>(kword));
 
     // set fields
     assert(reg.id >= 0 && reg.id <= 3);
-    val = bit_set(val, 55, 54, static_cast<uint64_t>(reg.id));
-    val = bit_set(val, 53, 53, static_cast<uint64_t>(reg.warning ? 1UL : 0UL));
-    val = bit_set(val, 52, 52, static_cast<uint64_t>(reg.error ? 1UL : 0UL));
-    val = bit_set(val, 51, 42, static_cast<uint64_t>(reg.read1.address));
-    val = bit_set(val, 41, 26, static_cast<uint64_t>(reg.read1.value));
-    val = bit_set(val, 25, 16, static_cast<uint64_t>(reg.read2.address));
-    val = bit_set(val, 15, 0, static_cast<uint64_t>(reg.read2.value));
+    val = defs::bit_set(val, 55, 54, static_cast<uint64_t>(reg.id));
+    val = defs::bit_set(val, 53, 53, static_cast<uint64_t>(reg.warning ? 1UL : 0UL));
+    val = defs::bit_set(val, 52, 52, static_cast<uint64_t>(reg.error ? 1UL : 0UL));
+    val = defs::bit_set(val, 51, 42, static_cast<uint64_t>(reg.read1.address));
+    val = defs::bit_set(val, 41, 26, static_cast<uint64_t>(reg.read1.value));
+    val = defs::bit_set(val, 25, 16, static_cast<uint64_t>(reg.read2.address));
+    val = defs::bit_set(val, 15, 0, static_cast<uint64_t>(reg.read2.value));
 
     return val;
 }
@@ -322,12 +322,12 @@ inline uint64_t encode_register_frame(const RegisterFrame& reg, ChipType chip) {
  * @param chip RD53C/RD53B use different K-words due to a bug
  * @return uint64_t The encoded 64-bit ITkPix frame.
  */
-inline uint64_t encode_service_frame(const ServiceFrame& frame, ChipType chip) {
+inline uint64_t encode_service_frame(const ServiceFrame& frame, defs::ChipType chip) {
     switch (frame.type) {
     case ServiceFrameType::Unknown:
         return 0UL;
     case ServiceFrameType::RegisterFrameError:
-        return bit_set<uint64_t>(0UL, 63, 56, KWORD_REGERROR);
+        return defs::bit_set<uint64_t>(0UL, 63, 56, KWORD_REGERROR);
     case ServiceFrameType::RegisterFrame:
         return encode_register_frame(std::get<RegisterFrame>(frame.frame), chip);
     case ServiceFrameType::IdleFrame:

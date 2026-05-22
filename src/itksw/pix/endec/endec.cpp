@@ -1,7 +1,7 @@
 #include "itksw/pix/endec/intf/options.hpp"
 #include "itksw/pix/endec/intf/errors.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
-#include "itksw/pix/endec/ItkChip.hpp"
+#include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
@@ -19,6 +19,7 @@ namespace nb = nanobind;
 
 using namespace itksw::pix::endec::intf;
 using namespace itksw::pix::endec;
+using namespace itksw::pix::defs;
 using namespace itksw::pix::ds;
 
 NB_MODULE(_endec, m) {

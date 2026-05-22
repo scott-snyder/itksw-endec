@@ -47,7 +47,7 @@ NB_MODULE(_ds, m) {
     using itksw::pix::ds::PixelHistogramValueType;
     using itksw::pix::ds::PixelStorageMode;
     using itksw::pix::ds::TotStatsLayout;
-    using itksw::pix::endec::ChipType;
+    using itksw::pix::defs::ChipType;
     using itksw::pix::endec::intf::DecCore;
 
     nb::class_<DecCore>(m, "DecCore")

@@ -3,7 +3,7 @@
 #include <cstdint>
 
 #include "itksw/pix/ds/Hit.hpp"
-#include "itksw/pix/endec/utils.hpp"
+#include "itksw/pix/defs/utils.hpp"
 
 namespace itksw::pix::ds {
 
@@ -13,26 +13,26 @@ namespace itksw::pix::ds {
  * @brief Stores the 16 ToT values of a quarter core of the ITkPix, allowing for 0xf ToT as hit.
  */
 struct QCoreHitInclusive {
-    inline QCoreHitInclusive() : qcol(-1), qrow(-1), qtot(itksw::pix::endec::QCORE_ZERO_TOT), hitmap(0) {}
+    inline QCoreHitInclusive() : qcol(-1), qrow(-1), qtot(itksw::pix::defs::QCORE_ZERO_TOT), hitmap(0) {}
 
     inline QCoreHitInclusive(uint16_t qcol, uint16_t qrow, uint64_t qtot)
-        : qcol(qcol), qrow(qrow), qtot(qtot), hitmap(itksw::pix::endec::hitmap_from_qtot(qtot)) {}
+        : qcol(qcol), qrow(qrow), qtot(qtot), hitmap(itksw::pix::defs::hitmap_from_qtot(qtot)) {}
 
     inline QCoreHitInclusive(uint16_t qcol, uint16_t qrow, uint64_t qtot, uint16_t hitmap)
         : qcol(qcol), qrow(qrow), qtot(qtot), hitmap(hitmap) {}
 
     inline QCoreHitInclusive(Hit& hit) {
         int qcol, qrow, qcol_off, qrow_off;
-        std::tie(qcol, qrow, qcol_off, qrow_off) = itksw::pix::endec::global_to_qcore(hit.get_col(), hit.get_row());
+        std::tie(qcol, qrow, qcol_off, qrow_off) = itksw::pix::defs::global_to_qcore(hit.get_col(), hit.get_row());
         this->qcol = qcol;
         this->qrow = qrow;
-        this->qtot = itksw::pix::endec::qtot_set_hit(itksw::pix::endec::QCORE_ZERO_TOT, qcol_off, qrow_off, hit.get_tot());
-        this->hitmap = 1 << itksw::pix::endec::qcore_offset_to_index(qcol_off, qrow_off);
+        this->qtot = itksw::pix::defs::qtot_set_hit(itksw::pix::defs::QCORE_ZERO_TOT, qcol_off, qrow_off, hit.get_tot());
+        this->hitmap = 1 << itksw::pix::defs::qcore_offset_to_index(qcol_off, qrow_off);
     }
 
     inline bool contains(uint16_t col, uint16_t row) const {
         int qcol, qrow, qcol_off, qrow_off;
-        std::tie(qcol, qrow, qcol_off, qrow_off) = itksw::pix::endec::global_to_qcore(col, row);
+        std::tie(qcol, qrow, qcol_off, qrow_off) = itksw::pix::defs::global_to_qcore(col, row);
         return qcol == this->qcol && qrow == this->qrow;
     }
 
@@ -41,9 +41,9 @@ struct QCoreHitInclusive {
     inline bool set_hit(uint16_t col, uint16_t row, uint8_t tot) {
         if (contains(col, row)) {
             int qcol, qrow, qcol_off, qrow_off;
-            std::tie(qcol, qrow, qcol_off, qrow_off) = itksw::pix::endec::global_to_qcore(col, row);
-            this->qtot = itksw::pix::endec::qtot_set_hit(this->qtot, qcol_off, qrow_off, tot);
-            this->hitmap = this->hitmap | (1 << itksw::pix::endec::qcore_offset_to_index(qcol_off, qrow_off));
+            std::tie(qcol, qrow, qcol_off, qrow_off) = itksw::pix::defs::global_to_qcore(col, row);
+            this->qtot = itksw::pix::defs::qtot_set_hit(this->qtot, qcol_off, qrow_off, tot);
+            this->hitmap = this->hitmap | (1 << itksw::pix::defs::qcore_offset_to_index(qcol_off, qrow_off));
             return true;
         } else {
             return false;
@@ -55,9 +55,9 @@ struct QCoreHitInclusive {
     inline bool clear_hit(uint16_t col, uint16_t row) {
         if (contains(col, row)) {
             int qcol, qrow, qcol_off, qrow_off;
-            std::tie(qcol, qrow, qcol_off, qrow_off) = itksw::pix::endec::global_to_qcore(col, row);
-            this->qtot = itksw::pix::endec::qtot_set_hit(this->qtot, qcol_off, qrow_off, itksw::pix::endec::ZERO_TOT);
-            this->hitmap = this->hitmap & ~(1 << itksw::pix::endec::qcore_offset_to_index(qcol_off, qrow_off));
+            std::tie(qcol, qrow, qcol_off, qrow_off) = itksw::pix::defs::global_to_qcore(col, row);
+            this->qtot = itksw::pix::defs::qtot_set_hit(this->qtot, qcol_off, qrow_off, itksw::pix::defs::ZERO_TOT);
+            this->hitmap = this->hitmap & ~(1 << itksw::pix::defs::qcore_offset_to_index(qcol_off, qrow_off));
             return true;
         } else {
             return false;
@@ -67,11 +67,11 @@ struct QCoreHitInclusive {
     inline bool clear_hit(Hit& hit) { return clear_hit(hit.get_col(), hit.get_row()); }
 
     inline uint8_t get_tot(uint16_t qcol_off, uint16_t qrow_off) const {
-        return itksw::pix::endec::qtot_get_hit(qtot, qcol_off, qrow_off);
+        return itksw::pix::defs::qtot_get_hit(qtot, qcol_off, qrow_off);
     }
 
     inline bool has_hit(uint16_t qcol_off, uint16_t qrow_off) const {
-        int index = itksw::pix::endec::qcore_offset_to_index(qcol_off, qrow_off);
+        int index = itksw::pix::defs::qcore_offset_to_index(qcol_off, qrow_off);
         return ((hitmap >> index) & 1) == 1;
     }
 
@@ -81,11 +81,11 @@ struct QCoreHitInclusive {
     }
 
     inline void clear() {
-        qtot = itksw::pix::endec::QCORE_ZERO_TOT;
+        qtot = itksw::pix::defs::QCORE_ZERO_TOT;
         hitmap = 0;
     }
 
-    inline bool is_empty() const { return qtot == itksw::pix::endec::QCORE_ZERO_TOT && hitmap == 0; }
+    inline bool is_empty() const { return qtot == itksw::pix::defs::QCORE_ZERO_TOT && hitmap == 0; }
 
     inline uint16_t get_qcol() const { return qcol; }
 
@@ -105,7 +105,7 @@ struct QCoreHitInclusive {
 
     uint16_t qcol{};
     uint16_t qrow{};
-    uint64_t qtot{itksw::pix::endec::QCORE_ZERO_TOT};
+    uint64_t qtot{itksw::pix::defs::QCORE_ZERO_TOT};
     uint16_t hitmap{};
 };
 static_assert(concepts::QCoreHit<QCoreHitInclusive>);

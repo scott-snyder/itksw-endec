@@ -67,7 +67,7 @@ public:
     inline void finalize() {
         enc_stream_.finalize();
         // std::cout << "Remaining buffer: " << std::hex << buf_ << std::dec << std::endl;
-        bool needs_filler = bits_left() < 6 && is_filler_frame_en(opt_);
+        bool needs_filler = bits_left() < 6 && opt_.en_eos;
         flush_buffer();
         // Add filler frame
         if (needs_filler) {
@@ -183,7 +183,7 @@ private:
     inline void flush_buffer() {
         // Build header
         uint64_t header = 0;
-        if (enc_opt_.chip_type == ChipType::RD53B) {  // Use NS, not ES
+        if (enc_opt_.chip_type == defs::ChipType::RD53B) {  // Use NS, not ES
             header |= (ns_ ? 1UL : 0UL) << 63;
         } else {
             header |= (es_ ? 1UL : 0UL) << 63;
@@ -206,10 +206,10 @@ private:
     inline void push_token(uint64_t token, size_t bits) {
         while (bits > bits_left()) {
             int left = bits_left();
-            uint64_t partial = (token & (mask(left) << (bits - left))) >> (bits - left);
+            uint64_t partial = (token & (defs::mask(left) << (bits - left))) >> (bits - left);
             push_partial(partial, left);
             bits -= left;
-            token = token & mask(bits);  // remove sent bits
+            token = token & defs::mask(bits);  // remove sent bits
         }
         push_partial(token, bits);
     }

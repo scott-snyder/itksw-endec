@@ -6,7 +6,7 @@
 #include "itksw/pix/ds/ChipArray.hpp"
 #include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/QCoreHit.hpp"
-#include "itksw/pix/endec/utils.hpp"
+#include "itksw/pix/defs/utils.hpp"
 
 namespace itksw::pix::ds {
 
@@ -136,7 +136,7 @@ struct HitMap final {
      * @brief Clear the HitMap
      */
     inline void clear() {
-        tots.fill_all(itksw::pix::endec::ZERO_TOT);
+        tots.fill_all(itksw::pix::defs::ZERO_TOT);
     }
 
     /**
@@ -174,9 +174,9 @@ struct HitMap final {
             for (int row_off = 0; row_off < 2; row_off++) {
                 int col;
                 int row;
-                std::tie(col, row) = itksw::pix::endec::qcore_to_global(qcol, qrow, col_off, row_off);
+                std::tie(col, row) = itksw::pix::defs::qcore_to_global(qcol, qrow, col_off, row_off);
                 auto tot = get_hit(col, row);
-                qtot = itksw::pix::endec::qtot_set_hit(qtot, col_off, row_off, tot);
+                qtot = itksw::pix::defs::qtot_set_hit(qtot, col_off, row_off, tot);
             }
         }
         return qtot;
@@ -194,8 +194,8 @@ struct HitMap final {
             for (int row_off = 0; row_off < 2; row_off++) {
                 int col;
                 int row;
-                std::tie(col, row) = itksw::pix::endec::qcore_to_global(qcol, qrow, col_off, row_off);
-                auto tot = itksw::pix::endec::qtot_get_hit(qtot, col_off, row_off);
+                std::tie(col, row) = itksw::pix::defs::qcore_to_global(qcol, qrow, col_off, row_off);
+                auto tot = itksw::pix::defs::qtot_get_hit(qtot, col_off, row_off);
                 set_hit(col, row, tot);
             }
         }
@@ -226,10 +226,10 @@ struct HitMap final {
      * @param fn The function to call for each hit
      */
     inline void iterate_hits(const std::function<void(Hit hit)>& fn) const {
-        for (size_t col = 0; col < itksw::pix::endec::ItkChip::nCol; col++) {
-            for (size_t row = 0; row < itksw::pix::endec::ItkChip::nRow; row++) {
+        for (size_t col = 0; col < itksw::pix::defs::ItkChip::nCol; col++) {
+            for (size_t row = 0; row < itksw::pix::defs::ItkChip::nRow; row++) {
                 uint16_t tot = get_hit(col, row);
-                if (tot != itksw::pix::endec::ZERO_TOT) {
+                if (tot != itksw::pix::defs::ZERO_TOT) {
                     fn(Hit(col, row, tot));
                 }
             }
@@ -262,7 +262,7 @@ inline int count_hits(const HitMap& hitmap) {
  * @return double The occupancy as a fraction of hits to total pixels
  */
 inline double occupancy(const HitMap& hitmap) {
-    return static_cast<double>(count_hits(hitmap)) / itksw::pix::endec::ItkChip::nPixels;
+    return static_cast<double>(count_hits(hitmap)) / itksw::pix::defs::ItkChip::nPixels;
 }
 
 }  // namespace itksw::pix::ds

@@ -9,8 +9,8 @@
 
 // ChipType
 template <>
-struct glz::meta<itksw::pix::endec::ChipType> {
-  using enum itksw::pix::endec::ChipType;
+struct glz::meta<itksw::pix::defs::ChipType> {
+  using enum itksw::pix::defs::ChipType;
   static constexpr auto value = enumerate(RD53B, RD53C);
 };
 

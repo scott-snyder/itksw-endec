@@ -7,7 +7,7 @@
 
 #include "itksw/pix/endec/DataFormat.hpp"
 #include "itksw/pix/endec/DecStream.hpp"
-#include "itksw/pix/endec/ItkChip.hpp"
+#include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/endec/MemStreamProvider.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 #include "itksw/pix/endec/intf/DecCore.hpp"
@@ -68,7 +68,7 @@ public:
      * @param chip_type The chip type that created the data (RD53B vs. RD53C)
      */
     inline DecCore(intf::Options opt, TCallback& cb, TokenOutput* token_out = nullptr,
-                   ChipType chip_type = ChipType::RD53C)
+                   defs::ChipType chip_type = defs::ChipType::RD53C)
         : fmt_(DataFormat{.chip_type = chip_type, .options = opt}),
           cb_(cb),
           dec_stream_(opt, cb, nullptr, DecCBType::HIT, token_out) {
@@ -90,9 +90,9 @@ public:
     inline void finalize() {
         if (!buffer_.empty()) {
             // For RD53C we know that the last frame has ES bit set, check for that
-            if (fmt_.chip_type == ChipType::RD53C) {
+            if (fmt_.chip_type == defs::ChipType::RD53C) {
                 auto last_frame = buffer_.back();
-                if (read_header(last_frame) != 1) {
+                if (defs::read_header(last_frame) != 1) {
                     intf::EventError error {
                         .code = intf::EventError::DROPPED_FRAMES,
                         .qcol = 0,
@@ -157,7 +157,7 @@ public:
         // left in the buffer
         if (!buffer_.empty()) {
             // If we observe ES for RD53B we know that the buffered data is fully complete
-            if (fmt_.chip_type == ChipType::RD53B && data_size > 0 && bit_extract(data[0], 63, 63) == 1) {
+            if (fmt_.chip_type == defs::ChipType::RD53B && data_size > 0 && defs::bit_extract(data[0], 63, 63) == 1) {
                 decode_buffer();
                 buffer_.clear();
             }
@@ -177,7 +177,7 @@ public:
 
         // Decode streams that are fully within buff
         while (cur_idx < data_size) {
-            if (data[cur_idx] == 0 && fmt_.chip_type == ChipType::RD53C && is_filler_frame_en(fmt_.options)) {
+            if (data[cur_idx] == 0 && fmt_.chip_type == defs::ChipType::RD53C && fmt_.options.en_eos) {
                 // When streaming data from file for RD53C,
                 // the ES bit before a filler frame might have already
                 // ended the event, so we skip the filler frame in this case.
@@ -234,10 +234,10 @@ private:
      */
     inline std::optional<size_t> find_eos(const uint64_t* buffer, size_t buffer_size, size_t start_index) const{
         switch (fmt_.chip_type) {
-        case ChipType::RD53B:
-            return find_eos_rd53b(buffer, buffer_size, start_index, chip_id_filter_);
-        case ChipType::RD53C:
-            return find_eos_rd53c(buffer, buffer_size, start_index, chip_id_filter_);
+        case defs::ChipType::RD53B:
+            return defs::find_eos_rd53b(buffer, buffer_size, start_index, chip_id_filter_);
+        case defs::ChipType::RD53C:
+            return defs::find_eos_rd53c(buffer, buffer_size, start_index, chip_id_filter_);
         }
         return {};  // should never be reached
     }

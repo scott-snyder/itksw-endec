@@ -1,6 +1,6 @@
 #pragma once
 
-#include "itksw/pix/endec/ItkChip.hpp"
+#include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 
 namespace itksw::pix::endec {
@@ -12,7 +12,7 @@ struct DataFormat {
     /**
      * @brief Specify the chip type (ITkPixV1/RD53B or ITkPixV2/RD53C)
      */
-    ChipType chip_type = ChipType::RD53C;
+    defs::ChipType chip_type = defs::ChipType::RD53C;
     /**
      * @brief The hit data format options
      */

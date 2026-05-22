@@ -1,6 +1,6 @@
 #pragma once
 
-namespace itksw::pix::endec {
+namespace itksw::pix::defs {
 
 /**
  * @brief The ITkPix chip definitions.
@@ -81,4 +81,4 @@ struct ItkChip {
  */
 enum class ChipType { RD53B, RD53C };
 
-}  // namespace itksw::pix::endec
+}  // namespace itksw::pix::defs

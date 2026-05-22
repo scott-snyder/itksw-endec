@@ -6,13 +6,13 @@
 
 #include "itksw/pix/endec/BinaryTree.hpp"
 #include "itksw/pix/endec/DecStreamDefs.hpp"
-#include "itksw/pix/endec/ItkChip.hpp"
+#include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 
 namespace itksw::pix::endec {
 
-static constexpr int MAX_QCOL = ItkChip::nCCol - 1;  // (0-based), TODO review, there are special codes
-static constexpr int MAX_QROW = ItkChip::nQRow - 1;  // (0-based)
+static constexpr int MAX_QCOL = defs::ItkChip::nCCol - 1;  // (0-based), TODO review, there are special codes
+static constexpr int MAX_QROW = defs::ItkChip::nQRow - 1;  // (0-based)
 
 /**
  * @brief Object for decoding the ITkPix bit-stream. Stream refers to the part of the event data which is
@@ -109,7 +109,7 @@ private:
         internal_tag_ = false;
         cur_qcol_ = 0;
         cur_qrow_ = 0;
-        last_q_row_ = std::array<int, ItkChip::nCCol>{-1};
+        last_q_row_ = std::array<int, defs::ItkChip::nCCol>{-1};
         cur_is_last_ = true;
         cur_is_neighbour_ = false;
         cur_hitmap_ = 0;
@@ -163,8 +163,8 @@ private:
             if (cb_behav_ == DecCBType::HIT) {
                 int hit_count = cur_hits_;
                 auto h = BinaryTreeLUT::hit_lut[cur_hitmap_];
-                uint16_t col_base = cur_qcol_ * ItkChip::nColInCCol;
-                uint16_t row_base = cur_qrow_ * ItkChip::nRowInQRow;
+                uint16_t col_base = cur_qcol_ * defs::ItkChip::nColInCCol;
+                uint16_t row_base = cur_qrow_ * defs::ItkChip::nRowInQRow;
                 for (int i = 0; i < cur_hits_; ++i) {
                     uint16_t col = col_base + uint16_t(h[i].first);
                     uint16_t row = row_base + uint16_t(h[i].second);
@@ -238,7 +238,7 @@ private:
      * @brief The last quarter core row location processed, which needs to be kept track of individually for
      * each quarter core column. Or -1 in case the CCol has not been visited yet.
      */
-    std::array<int, ItkChip::nCCol> last_q_row_;
+    std::array<int, defs::ItkChip::nCCol> last_q_row_;
     /**
      * @brief Is the is_last bit set for the current data?
      */
