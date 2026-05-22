@@ -65,7 +65,22 @@ struct HitMap final {
      *
      * @param qcore_vec The vector of QCore hits
      */
-    explicit inline HitMap(const std::vector<QCoreHit>& qcore_vec);
+    explicit inline HitMap(const std::vector<QCoreHit>& qcore_vec) {
+        clear();
+        for (const auto& qcore : qcore_vec) {
+            for (int col_off = 0; col_off < 8; col_off++) {
+                for (int row_off = 0; row_off < 2; row_off++) {
+                    if (!qcore.has_hit(col_off, row_off)) {
+                        continue;
+                    }
+                    int col;
+                    int row;
+                    std::tie(col, row) = itksw::pix::defs::qcore_to_global(qcore.get_qcol(), qcore.get_qrow(), col_off, row_off);
+                    set_hit(col, row, qcore.get_tot(col_off, row_off));
+                }
+            }
+        }
+    }
 
     /**
      * @brief Destroy the HitMap object

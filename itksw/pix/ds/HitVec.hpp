@@ -80,7 +80,17 @@ struct HitVec {
      */
     inline explicit HitVec(const std::vector<QCoreHit>& qcore_vec) {
         for (const auto& qcore : qcore_vec) {
-            add_qcore(qcore.get_qcol(), qcore.get_qrow(), qcore.get_qtot());
+            for (size_t qcol_off = 0; qcol_off < itksw::pix::defs::ItkChip::nColInCCol; qcol_off++) {
+                for (size_t qrow_off = 0; qrow_off < itksw::pix::defs::ItkChip::nRowInQRow; qrow_off++) {
+                    if (!qcore.has_hit(qcol_off, qrow_off)) {
+                        continue;
+                    }
+                    int global_col, global_row;
+                    std::tie(global_col, global_row) =
+                        itksw::pix::defs::qcore_to_global(qcore.get_qcol(), qcore.get_qrow(), qcol_off, qrow_off);
+                    add_hit(hit_t(global_col, global_row, qcore.get_tot(qcol_off, qrow_off)));
+                }
+            }
         }
     }
 
