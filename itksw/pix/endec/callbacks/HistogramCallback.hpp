@@ -8,21 +8,21 @@
 #include "itksw/pix/endec/intf/EventCallback.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 
-namespace itksw::pix::ds {
+namespace itksw::pix::endec {
 
 /**
  * \brief Decoder callback that accumulates decoded hits into \ref ChipHistograms.
  */
-class HistogramCallback : public itksw::pix::endec::intf::EventCallback {
+class HistogramCallback : public intf::EventCallback {
 public:
     /**
      * \brief Construct the histogram callback.
      * \param[in] pixel_mode Requested per-pixel storage mode.
      */
-    explicit HistogramCallback(PixelStorageMode pixel_mode = PixelStorageMode::FULL) : histograms(pixel_mode) {}
+    explicit HistogramCallback(ds::PixelStorageMode pixel_mode = ds::PixelStorageMode::FULL) : histograms(pixel_mode) {}
 
     /// \brief Owned histogram storage updated by the callback methods.
-    ChipHistograms histograms;
+    ds::ChipHistograms histograms;
 
     /**
      * \brief Create a decoder bound to this callback instance.
@@ -31,8 +31,8 @@ public:
      * \return Decoder instance writing into this callback.
      */
     [[nodiscard]] std::unique_ptr<itksw::pix::endec::intf::DecCore> make_decoder(
-        itksw::pix::endec::intf::Options opt,
-        itksw::pix::defs::ChipType chip_type = itksw::pix::defs::ChipType::RD53C);
+        intf::Options opt,
+        defs::ChipType chip_type = defs::ChipType::RD53C);
 
     /// \brief Start a new event.
     void evt_init(uint8_t tag) override { histograms.record_event(tag); }
@@ -53,17 +53,17 @@ public:
     void add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) override {}
 
     /// \brief Record one decode error and continue decoding.
-    uint8_t on_error(itksw::pix::endec::intf::EventError error) override {
+    uint8_t on_error(intf::EventError error) override {
         histograms.record_error(error.code);
         return 0;
     }
 };
 
-inline std::unique_ptr<itksw::pix::endec::intf::DecCore> HistogramCallback::make_decoder(
-    itksw::pix::endec::intf::Options opt, itksw::pix::defs::ChipType chip_type) {
-    return std::make_unique<itksw::pix::endec::DecCore<HistogramCallback>>(opt, *this, nullptr, chip_type);
+inline std::unique_ptr<intf::DecCore> HistogramCallback::make_decoder(
+    intf::Options opt, defs::ChipType chip_type) {
+    return std::make_unique<DecCore<HistogramCallback>>(opt, *this, nullptr, chip_type);
 }
 
-static_assert(itksw::pix::endec::concepts::EventCallback<HistogramCallback>);
+static_assert(concepts::EventCallback<HistogramCallback>);
 
-}  // namespace itksw::pix::ds
+}  // namespace itksw::pix::endec

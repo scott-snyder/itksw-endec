@@ -4,7 +4,7 @@
 #include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
 
 TEST_CASE("HistogramCallback forwards callback events into ChipHistograms", "[DS]") {
-    itksw::pix::ds::HistogramCallback cb(itksw::pix::ds::PixelStorageMode::FULL);
+    itksw::pix::endec::HistogramCallback cb(itksw::pix::ds::PixelStorageMode::FULL);
 
     cb.evt_init(12);
     cb.add_hit(17, 23, 4);
@@ -29,7 +29,7 @@ TEST_CASE("HistogramCallback forwards callback events into ChipHistograms", "[DS
 }
 
 TEST_CASE("HistogramCallback can create a decoder instance", "[DS]") {
-    itksw::pix::ds::HistogramCallback cb(itksw::pix::ds::PixelStorageMode::HIT_COUNT_AND_STATS);
+    itksw::pix::endec::HistogramCallback cb(itksw::pix::ds::PixelStorageMode::HIT_COUNT_AND_STATS);
     auto decoder = cb.make_decoder(itksw::pix::endec::intf::Options{});
 
     REQUIRE(decoder != nullptr);
