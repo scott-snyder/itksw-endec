@@ -1,7 +1,7 @@
 #include "itksw/pix/endec/intf/options.hpp"
 #include "itksw/pix/endec/intf/errors.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
-#include "itksw/pix/defs/ItkChip.hpp"
+#include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
 #include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
@@ -11,6 +11,7 @@
 #include "itksw/pix/endec/BitFlipper.hpp"
 
 #include <nanobind/nanobind.h>
+#include <nanobind/stl/unique_ptr.h>
 #include <nanobind/stl/tuple.h>
 #include <nanobind/stl/vector.h>
 #include <nanobind/stl/optional.h>
@@ -23,26 +24,6 @@ using namespace itksw::pix::defs;
 using namespace itksw::pix::ds;
 
 NB_MODULE(_endec, m) {
-    nb::class_<ItkChip>(m, "ItkChip")
-        .def_prop_ro_static("nCol", [](nb::handle) -> size_t {
-            return ItkChip::nCol;
-        })
-        .def_prop_ro_static("nRow", [](nb::handle) -> size_t {
-            return ItkChip::nRow;
-        })
-        .def_prop_ro_static("nColInCCol", [](nb::handle) -> size_t {
-            return ItkChip::nColInCCol;
-        })
-        .def_prop_ro_static("nRowInQRow", [](nb::handle) -> size_t {
-            return ItkChip::nRowInQRow;
-        })
-        .def_prop_ro_static("nCCol", [](nb::handle) -> size_t {
-            return ItkChip::nCCol;
-        })
-        .def_prop_ro_static("nQRow", [](nb::handle) -> size_t {
-            return ItkChip::nQRow;
-        });
-    
     nb::class_<Options>(m, "Options")
         .def(nb::init<>())
         .def("__repr__", [](Options& opt) {
@@ -56,11 +37,6 @@ NB_MODULE(_endec, m) {
         .def_rw("en_eos", &Options::en_eos)
         .def_rw("drop_tot", &Options::drop_tot)
         .def_rw("raw_hitmap", &Options::raw_hitmap);
-
-    nb::enum_<ChipType>(m, "ChipType")
-        .value("RD53C", ChipType::RD53C)
-        .value("RD53B", ChipType::RD53B)
-        .export_values();
 
     nb::class_<EncoderOptions>(m, "EncoderOptions")
         .def(nb::init<>())
@@ -86,6 +62,14 @@ NB_MODULE(_endec, m) {
         .def_rw("code", &EventError::code)
         .def_rw("qcol", &EventError::qcol)
         .def_rw("qrow", &EventError::qrow);
+
+    nb::class_<intf::DecCore>(m, "DecCore")
+        .def("initialize", &intf::DecCore::initialize)
+        .def("finalize", &intf::DecCore::finalize)
+        .def("decode", nb::overload_cast<uint64_t>(&intf::DecCore::decode))
+        .def("decode", [](intf::DecCore& decoder, const std::vector<uint64_t>& data) {
+            decoder.decode(std::span<const uint64_t>(data.data(), data.size()));
+        });
 
     nb::class_<Hit>(m, "Hit")
         .def(nb::init<>())
@@ -199,6 +183,22 @@ NB_MODULE(_endec, m) {
                  flipper.flip(std::span(frames));
                  return frames;
              });
+
+    nb::class_<HistogramCallback>(m, "HistogramCallback")
+        .def(nb::init<PixelStorageMode>(), nb::arg("pixel_mode") = PixelStorageMode::FULL)
+        .def("evt_init", &HistogramCallback::evt_init)
+        .def("evt_next", &HistogramCallback::evt_next)
+        .def("evt_done", &HistogramCallback::evt_done)
+        .def("add_hit", &HistogramCallback::add_hit)
+        .def("add_hmap", &HistogramCallback::add_hmap)
+        .def("add_qcore", &HistogramCallback::add_qcore)
+        .def("on_error", &HistogramCallback::on_error)
+        .def("make_decoder", &HistogramCallback::make_decoder,
+             nb::arg("opt"),
+             nb::arg("chip_type") = ChipType::RD53C)
+        .def_prop_ro("histograms", [](HistogramCallback& callback) -> ChipHistograms& {
+            return callback.histograms;
+        }, nb::rv_policy::reference_internal);
     
     m.def("count_hits", nb::overload_cast<const HitVec&>(&count_hits));
     m.def("count_hits", nb::overload_cast<const HitMap&>(&count_hits));

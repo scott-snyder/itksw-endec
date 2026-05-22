@@ -10,7 +10,7 @@ test_data = [
     0x8c29200000000000
 ]
 
-h = ds.HistogramCallback(ds.PixelStorageMode.FULL)
+h = e.HistogramCallback(ds.PixelStorageMode.FULL)
 dec = h.make_decoder(e.Options(), e.ChipType.RD53C)
 dec.initialize()
 dec.decode(test_data)

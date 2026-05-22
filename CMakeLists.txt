@@ -168,11 +168,16 @@ if (ENDEC_BUILD_PYTHON_BINDINGS)
       OUTPUT_STRIP_TRAILING_WHITESPACE OUTPUT_VARIABLE nanobind_ROOT)
   find_package(nanobind CONFIG REQUIRED)
 
-  nanobind_add_module(_endec src/itksw/pix/endec/endec.cpp)
+  nanobind_add_module(_defs src/itksw/pix/defs/defs.cpp)
   nanobind_add_module(_ds src/itksw/pix/ds/ds.cpp)
+  nanobind_add_module(_endec src/itksw/pix/endec/endec.cpp)
+  target_link_libraries(_defs PRIVATE endec)
   target_link_libraries(_endec PRIVATE endec)
   target_link_libraries(_ds PRIVATE endec)
 
+  set_target_properties(_defs PROPERTIES
+      LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/src/itksw/pix/defs
+  )
   set_target_properties(_endec PROPERTIES
       LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/src/itksw/pix/endec
   )

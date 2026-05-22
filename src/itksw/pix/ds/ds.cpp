@@ -1,18 +1,12 @@
 #include <cstdint>
-#include <span>
 #include <tuple>
-#include <vector>
 
 #include "itksw/pix/ds/ChipHistograms.hpp"
 #include "itksw/pix/ds/Histogram.hpp"
-#include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
-#include "itksw/pix/endec/intf/DecCore.hpp"
 
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
 #include <nanobind/stl/tuple.h>
-#include <nanobind/stl/unique_ptr.h>
-#include <nanobind/stl/vector.h>
 
 namespace nb = nanobind;
 
@@ -41,22 +35,11 @@ HistogramArray shaped_values_array(itksw::pix::ds::Histogram& histogram) {
 NB_MODULE(_ds, m) {
     using itksw::pix::ds::ChipHistograms;
     using itksw::pix::ds::Histogram;
-    using itksw::pix::ds::HistogramCallback;
     using itksw::pix::ds::HistogramStatsChannels;
     using itksw::pix::ds::PixelHistogramLayout;
     using itksw::pix::ds::PixelHistogramValueType;
     using itksw::pix::ds::PixelStorageMode;
     using itksw::pix::ds::TotStatsLayout;
-    using itksw::pix::defs::ChipType;
-    using itksw::pix::endec::intf::DecCore;
-
-    nb::class_<DecCore>(m, "DecCore")
-        .def("initialize", &DecCore::initialize)
-        .def("finalize", &DecCore::finalize)
-        .def("decode", nb::overload_cast<uint64_t>(&DecCore::decode))
-        .def("decode", [](DecCore& decoder, const std::vector<uint64_t>& data) {
-            decoder.decode(std::span<const uint64_t>(data.data(), data.size()));
-        });
 
     nb::enum_<PixelStorageMode>(m, "PixelStorageMode")
         .value("HIT_COUNT", PixelStorageMode::HIT_COUNT)
@@ -227,20 +210,4 @@ NB_MODULE(_ds, m) {
         .def_prop_ro("pixel_hists_array", [](ChipHistograms& histograms) {
             return shaped_values_array(histograms.pixel_hists);
         });
-
-    nb::class_<HistogramCallback>(m, "HistogramCallback")
-        .def(nb::init<PixelStorageMode>(), nb::arg("pixel_mode") = PixelStorageMode::FULL)
-        .def("evt_init", &HistogramCallback::evt_init)
-        .def("evt_next", &HistogramCallback::evt_next)
-        .def("evt_done", &HistogramCallback::evt_done)
-        .def("add_hit", &HistogramCallback::add_hit)
-        .def("add_hmap", &HistogramCallback::add_hmap)
-        .def("add_qcore", &HistogramCallback::add_qcore)
-        .def("on_error", &HistogramCallback::on_error)
-        .def("make_decoder", &HistogramCallback::make_decoder,
-             nb::arg("opt"),
-             nb::arg("chip_type") = ChipType::RD53C)
-        .def_prop_ro("histograms", [](HistogramCallback& callback) -> ChipHistograms& {
-            return callback.histograms;
-        }, nb::rv_policy::reference_internal);
 }
