@@ -150,7 +150,7 @@ struct ChipHistograms {
      */
     explicit ChipHistograms(PixelStorageMode pixel_mode = PixelStorageMode::FULL)
         : pixel_layout(pixel_mode),
-          pixel_hists(pixel_layout.channel_count(), itksw::pix::defs::ItkChip::nCol, itksw::pix::defs::ItkChip::nRow) {}
+          pixel_hists(pixel_layout.channel_count(), defs::ItkChip::nCol, defs::ItkChip::nRow) {}
 
     /// \brief Runtime layout of the per-pixel channels.
     PixelHistogramLayout pixel_layout;
@@ -203,8 +203,8 @@ struct ChipHistograms {
      * \param[in] tot Pixel ToT.
      */
     void record_hit(uint16_t col, uint16_t row, uint16_t tot) {
-        assert(col < itksw::pix::defs::ItkChip::nCol);
-        assert(row < itksw::pix::defs::ItkChip::nRow);
+        assert(col < defs::ItkChip::nCol);
+        assert(row < defs::ItkChip::nRow);
         assert(tot < TOT_BINS);
 
         pixel_hists.increment(pixel_layout.hit_count_channel(), col, row);

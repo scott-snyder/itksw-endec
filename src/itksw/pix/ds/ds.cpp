@@ -14,14 +14,16 @@ namespace {
 
 using HistogramArray = nb::ndarray<nb::numpy, uint32_t>;
 
-HistogramArray flat_values_array(itksw::pix::ds::Histogram& histogram) {
+using itksw::pix::ds::Histogram;
+
+HistogramArray flat_values_array(Histogram& histogram) {
     return HistogramArray(histogram.values().data(),
                           { histogram.values().size() },
                           nb::find(histogram),
                           { int64_t{1} });
 }
 
-HistogramArray shaped_values_array(itksw::pix::ds::Histogram& histogram) {
+HistogramArray shaped_values_array(Histogram& histogram) {
     return HistogramArray(histogram.values().data(),
                           { histogram.rows(), histogram.columns(), histogram.channels() },
                           nb::find(histogram),

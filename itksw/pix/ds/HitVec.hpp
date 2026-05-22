@@ -80,14 +80,14 @@ struct HitVec {
      */
     inline explicit HitVec(const std::vector<QCoreHit>& qcore_vec) {
         for (const auto& qcore : qcore_vec) {
-            for (size_t qcol_off = 0; qcol_off < itksw::pix::defs::ItkChip::nColInCCol; qcol_off++) {
-                for (size_t qrow_off = 0; qrow_off < itksw::pix::defs::ItkChip::nRowInQRow; qrow_off++) {
+            for (size_t qcol_off = 0; qcol_off < defs::ItkChip::nColInCCol; qcol_off++) {
+                for (size_t qrow_off = 0; qrow_off < defs::ItkChip::nRowInQRow; qrow_off++) {
                     if (!qcore.has_hit(qcol_off, qrow_off)) {
                         continue;
                     }
                     int global_col, global_row;
                     std::tie(global_col, global_row) =
-                        itksw::pix::defs::qcore_to_global(qcore.get_qcol(), qcore.get_qrow(), qcol_off, qrow_off);
+                        defs::qcore_to_global(qcore.get_qcol(), qcore.get_qrow(), qcol_off, qrow_off);
                     add_hit(hit_t(global_col, global_row, qcore.get_tot(qcol_off, qrow_off)));
                 }
             }
@@ -167,7 +167,7 @@ struct HitVec {
      * @param hit The hit to add
      */
     inline void add_hit(const hit_t& hit) {
-        if (hit.get_tot() != itksw::pix::defs::ZERO_TOT && std::find(hits.begin(), hits.end(), hit) == hits.end()) {
+        if (hit.get_tot() != defs::ZERO_TOT && std::find(hits.begin(), hits.end(), hit) == hits.end()) {
             hits.push_back(hit);
         }
     }
@@ -190,7 +190,7 @@ struct HitVec {
      * @param tots The ToTs (16x4 bits = 64 bit). The ToT of a Pixel is valid if it is non-empty (non-0xf)
      */
     inline void add_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
-        itksw::pix::defs::iterate_qtot(qtot, [&](int qcol_off, int qrow_off, uint8_t tot) {
+        defs::iterate_qtot(qtot, [&](int qcol_off, int qrow_off, uint8_t tot) {
             add_hit(hit_t(qcol + qcol_off, qrow + qrow_off, tot));
         });
     }
@@ -208,7 +208,7 @@ struct HitVec {
             return hit.get_col() == col && hit.get_row() == row;
         });
         if (maybe_hit == hits.end()) {
-            return itksw::pix::defs::ZERO_TOT;
+            return defs::ZERO_TOT;
         } else {
             return maybe_hit->get_tot();
         }
@@ -231,12 +231,12 @@ struct HitVec {
      * @return uint64_t The qcore ToT value
      */
     inline uint64_t get_qcore(uint16_t qcol, uint16_t qrow) const {
-        uint64_t qtot = itksw::pix::defs::QCORE_ZERO_TOT;
-        for (size_t qcol_off = 0; qcol_off < itksw::pix::defs::ItkChip::nColInCCol; qcol_off++) {
-            for (size_t qrow_off = 0; qrow_off < itksw::pix::defs::ItkChip::nRowInQRow; qrow_off++) {
+        uint64_t qtot = defs::QCORE_ZERO_TOT;
+        for (size_t qcol_off = 0; qcol_off < defs::ItkChip::nColInCCol; qcol_off++) {
+            for (size_t qrow_off = 0; qrow_off < defs::ItkChip::nRowInQRow; qrow_off++) {
                 int global_col, global_row;
-                std::tie(global_col, global_row) = itksw::pix::defs::qcore_to_global(qcol, qrow, qcol_off, qrow_off);
-                qtot = itksw::pix::defs::qtot_set_hit(qtot, qcol_off, qrow_off, get_hit(global_col, global_row));
+                std::tie(global_col, global_row) = defs::qcore_to_global(qcol, qrow, qcol_off, qrow_off);
+                qtot = defs::qtot_set_hit(qtot, qcol_off, qrow_off, get_hit(global_col, global_row));
             }
         }
         return qtot;
@@ -301,7 +301,7 @@ inline int count_hits(const HitVec& hitvec) {
  * @return double The occupancy of the HitVec
  */
 inline double occupancy(const HitVec& hitvec) {
-    return hitvec.hits.size() / itksw::pix::defs::ItkChip::nPixels;
+    return hitvec.hits.size() / defs::ItkChip::nPixels;
 }
 
 }  // namespace itksw::pix::ds

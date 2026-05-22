@@ -4,12 +4,16 @@
 #include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
 
 TEST_CASE("HistogramCallback forwards callback events into ChipHistograms", "[DS]") {
-    itksw::pix::endec::HistogramCallback cb(itksw::pix::ds::PixelStorageMode::FULL);
+    using itksw::pix::ds::PixelStorageMode;
+    using itksw::pix::endec::HistogramCallback;
+    using itksw::pix::endec::intf::EventError;
+
+    HistogramCallback cb(PixelStorageMode::FULL);
 
     cb.evt_init(12);
     cb.add_hit(17, 23, 4);
     cb.add_hit(17, 23, 7);
-    cb.on_error({.code = itksw::pix::endec::intf::EventError::QROW_RANGE_ERROR, .qcol = 0, .qrow = 0});
+    cb.on_error({.code = EventError::QROW_RANGE_ERROR, .qcol = 0, .qrow = 0});
     cb.evt_next(16);
     cb.add_hit(17, 23, 5);
     cb.evt_done();
@@ -24,13 +28,17 @@ TEST_CASE("HistogramCallback forwards callback events into ChipHistograms", "[DS
     REQUIRE(cb.histograms.tot_dist(5, 0) == 1);
     REQUIRE(cb.histograms.tot_dist(7, 0) == 1);
     REQUIRE(cb.histograms.error_code_dist(
-                                          static_cast<std::size_t>(itksw::pix::endec::intf::EventError::QROW_RANGE_ERROR), 0) == 1);
+                                          static_cast<std::size_t>(EventError::QROW_RANGE_ERROR), 0) == 1);
     REQUIRE(cb.histograms.error_per_basetag_dist(3, 0) == 1);
 }
 
 TEST_CASE("HistogramCallback can create a decoder instance", "[DS]") {
-    itksw::pix::endec::HistogramCallback cb(itksw::pix::ds::PixelStorageMode::HIT_COUNT_AND_STATS);
-    auto decoder = cb.make_decoder(itksw::pix::endec::intf::Options{});
+    using itksw::pix::ds::PixelStorageMode;
+    using itksw::pix::endec::HistogramCallback;
+    using itksw::pix::endec::intf::Options;
+
+    HistogramCallback cb(PixelStorageMode::HIT_COUNT_AND_STATS);
+    auto decoder = cb.make_decoder(Options{});
 
     REQUIRE(decoder != nullptr);
 }

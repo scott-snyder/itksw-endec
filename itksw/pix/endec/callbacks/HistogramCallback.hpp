@@ -30,7 +30,7 @@ public:
      * \param[in] chip_type Chip type of the input stream.
      * \return Decoder instance writing into this callback.
      */
-    [[nodiscard]] std::unique_ptr<itksw::pix::endec::intf::DecCore> make_decoder(
+    [[nodiscard]] std::unique_ptr<intf::DecCore> make_decoder(
         intf::Options opt,
         defs::ChipType chip_type = defs::ChipType::RD53C);
 
