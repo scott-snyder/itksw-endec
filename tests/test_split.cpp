@@ -27,7 +27,7 @@ void test_case(std::vector<uint64_t>& data, HitMap hmap, ChipType ct, bool split
   if (split) {
     for (int i = 0; i < reps; i++) {
       for (auto& d : data) {
-        // std::cout << "Inputting " << HexFmt(d) << std::endl;
+        // std::cout << "Inputting " << defs::HexFmt(d) << std::endl;
         dec_core.decode(d);
       }
     }

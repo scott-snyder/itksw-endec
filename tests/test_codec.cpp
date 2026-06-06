@@ -13,18 +13,6 @@ using namespace itksw::pix::endec;
 using namespace itksw::pix::ds;
 using namespace itksw::pix::defs;
 
-void print_hmap(HitMap& hmap) {
-  std::cout << "HitMap[";
-  for (int col = 0; col < ItkChip::nCol; col++) {
-    for (int row = 0; row < ItkChip::nRow; row++) {
-      if (hmap(col, row) != ZERO_TOT) {
-        std::cout << "(" << col << ", " << row << ", " << hmap(col, row) << ") ";
-      }
-    }
-  }
-  std::cout << "]" << std::endl;
-}
-
 bool test_encode_decode(const std::vector<Hit>& event) {
   HitMap hitmap(HitVec{event});
   // print_hmap(hitmap);
@@ -34,7 +22,7 @@ bool test_encode_decode(const std::vector<Hit>& event) {
   encoder.encode(0, event);
   encoder.finalize();
 
-  // print_buffer(encoder.get_data());
+  // defs::print_buffer(encoder.get_data());
 
   std::vector<HitMap> result_hitmaps;
   HitMapCallback cb(result_hitmaps);
