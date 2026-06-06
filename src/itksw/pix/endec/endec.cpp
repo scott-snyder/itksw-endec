@@ -9,6 +9,7 @@
 #include "itksw/pix/endec/PrintUtils.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/BitFlipper.hpp"
+#include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/unique_ptr.h>
@@ -199,6 +200,43 @@ NB_MODULE(_endec, m) {
         .def_prop_ro("histograms", [](HistogramCallback& callback) -> ChipHistograms& {
             return callback.histograms;
         }, nb::rv_policy::reference_internal);
+
+    nb::class_<EventRecord>(m, "EventRecord")
+        .def(nb::init<>())
+        .def_rw("tag", &EventRecord::tag)
+        .def_rw("hits", &EventRecord::hits)
+        .def_rw("errors", &EventRecord::errors);
+
+    nb::class_<DrainResult>(m, "DrainResult")
+        .def(nb::init<>())
+        .def_rw("records", &DrainResult::records)
+        .def_rw("orphan_errors", &DrainResult::orphan_errors)
+        .def_rw("dropped_count", &DrainResult::dropped_count);
+
+    nb::class_<EventRecordCallback, intf::EventCallback>(m, "EventRecordCallback")
+        .def(nb::init<>())
+        .def("evt_init", &EventRecordCallback::evt_init)
+        .def("evt_next", &EventRecordCallback::evt_next)
+        .def("evt_done", &EventRecordCallback::evt_done)
+        .def("add_hit", &EventRecordCallback::add_hit)
+        .def("add_hmap", &EventRecordCallback::add_hmap)
+        .def("add_qcore", &EventRecordCallback::add_qcore)
+        .def("on_error", &EventRecordCallback::on_error)
+        .def("clear", &EventRecordCallback::clear)
+        .def("reserve", &EventRecordCallback::reserve)
+        .def("take_records", &EventRecordCallback::take_records)
+        .def("take_orphan_errors", &EventRecordCallback::take_orphan_errors)
+        .def("take_dropped_count", &EventRecordCallback::take_dropped_count)
+        .def("dropped_count", &EventRecordCallback::dropped_count)
+        .def("take_all", &EventRecordCallback::take_all)
+        .def_prop_ro("records", [](EventRecordCallback& callback) -> const std::vector<EventRecord>& {
+            return callback.get_records();
+        }, nb::rv_policy::reference_internal)
+        .def_prop_ro("orphan_errors", [](EventRecordCallback& callback) -> const std::vector<intf::EventError>& {
+            return callback.get_orphan_errors();
+        }, nb::rv_policy::reference_internal);
+    
+    
     
     m.def("count_hits", nb::overload_cast<const HitVec&>(&count_hits));
     m.def("count_hits", nb::overload_cast<const HitMap&>(&count_hits));

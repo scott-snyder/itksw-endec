@@ -2,6 +2,7 @@
 
 #include <vector>
 #include <cstdint>
+#include <utility>
 
 #include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/intf/EventCallback.hpp"
@@ -80,6 +81,10 @@ public:
         in_event_      = false;
     }
 
+    void reserve(size_t num_events) {
+        records_.reserve(std::min(num_events, kMaxPendingRecords));
+    }
+
     /// Move all completed EventRecords out (caller holds lock).
     std::vector<EventRecord> take_records() {
         return std::exchange(records_, {});
@@ -126,5 +131,10 @@ private:
     std::vector<intf::EventError> orphan_errors_;
     std::size_t                   dropped_count_ = 0;
 };
+
+inline DecCore<EventRecordCallback> make_decoder
+    (intf::Options opt, defs::ChipType type, EventRecordCallback cb) {
+    return DecCore(opt, cb, nullptr, type);
+}
 
 }
