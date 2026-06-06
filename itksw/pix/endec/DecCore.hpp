@@ -268,7 +268,7 @@ private:
     inline void decode_stream(const uint64_t* buff, size_t size){
         MemStreamProvider prov(buff, size, static_cast<size_t>(64 - reserved_bits(fmt_.options)), chip_id_filter_);
         DecStream2<MemStreamProvider, TCallback, DebugCallback> dec_stream(
-            fmt_.options, cb_, prov, DecCBType::HIT, debug_cb_);
+            fmt_.options, cb_, prov, debug_cb_);
         dec_stream.decode_available();
         dec_stream.end_stream();
     }

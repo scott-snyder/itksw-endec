@@ -23,7 +23,7 @@ static constexpr int DECSTREAM2_MAX_QROW = defs::ItkChip::nQRow - 1;
  */
 template <DecStreamProvider TStreamProvider,
           concepts::EventCallback TCallback,
-          DebugEventCallback TDebugEventCallback = DebugEventVoid>
+          DebugEventCallback TDebugEventCallback>
 class DecStream2 {
 public:
     using EventCallback = TCallback;
@@ -93,7 +93,7 @@ private:
         }
 
         if (cur_qcol_ <= DECSTREAM2_MAX_QCOL && cur_qrow_ <= DECSTREAM2_MAX_QROW) {
-            if (cb_behav_ == DecCBType::HIT) {
+            // if (cb_behav_ == DecCBType::HIT) {
                 int hit_count = cur_hits_;
                 auto h = BinaryTreeLUT::hit_lut[cur_hitmap_];
                 uint16_t col_base = cur_qcol_ * defs::ItkChip::nColInCCol;
@@ -109,11 +109,11 @@ private:
                     }
                     cb_.add_hit(col, row, tot);
                 }
-            } else if (cb_behav_ == DecCBType::HITMAP_TOT) {
-                assert(false);
-            } else if (cb_behav_ == DecCBType::QCORE_TOT) {
-                assert(false);
-            }
+            // } else if (cb_behav_ == DecCBType::HITMAP_TOT) {
+            //     assert(false);
+            // } else if (cb_behav_ == DecCBType::QCORE_TOT) {
+            //     assert(false);
+            // }
         }
 
         return true;
@@ -122,7 +122,6 @@ private:
     intf::Options opt_;
     EventCallback& cb_;
     TStreamProvider& source_;
-    DecCBType cb_behav_;
     DebugCallback& debug_cb_;
 
     bool started_evt_;
@@ -139,9 +138,8 @@ private:
 public:
     ~DecStream2() = default;
 
-    DecStream2(intf::Options opt, EventCallback& cb, TStreamProvider& source, DecCBType cb_behav,
-               DebugCallback& debug_cb)
-        : opt_(opt), cb_(cb), source_(source), cb_behav_(cb_behav), debug_cb_(debug_cb) {
+    DecStream2(intf::Options opt, EventCallback& cb, TStreamProvider& source, DebugCallback& debug_cb)
+        : opt_(opt), cb_(cb), source_(source), debug_cb_(debug_cb) {
         reset_state();
     }
 
