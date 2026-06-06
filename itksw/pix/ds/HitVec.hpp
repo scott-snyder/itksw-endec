@@ -292,30 +292,19 @@ struct HitVec {
         return result;
     }
 
+    /**
+     * @brief Count the number of hits in the HitVec.
+     */
+    inline int count_hits() const {
+        return hits.size();
+    }
+
+    /**
+     * @brief Calculate the occupancy as a fraction of hits to total pixels.
+     */
+    inline double occupancy() const {
+        return static_cast<double>(hits.size()) / defs::ItkChip::nPixels;
+    }
 };
-
-/**
- * @brief Count the number of hits in the HitVec
- *
- * Mirroring the HitMap interface.
- *
- * @param hitvec The HitVec to count hits in
- * @return int The number of hits in the HitVec
- */
-inline int count_hits(const HitVec& hitvec) {
-    return hitvec.hits.size();
-}
-
-/**
- * @brief Calculate the occupancy of the HitVec
- *
- * The occupancy is defined as the number of hits divided by the total number of pixels.
- *
- * @param hitvec The HitVec to calculate the occupancy for
- * @return double The occupancy of the HitVec
- */
-inline double occupancy(const HitVec& hitvec) {
-    return hitvec.hits.size() / defs::ItkChip::nPixels;
-}
 
 }  // namespace itksw::pix::ds

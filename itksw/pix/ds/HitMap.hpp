@@ -264,34 +264,25 @@ struct HitMap final {
         result += "]";
         return result;
     }
+
+    /**
+     * @brief Count the number of hits (non-empty ToT values) in the HitMap.
+     */
+    inline int count_hits() const {
+        int count = 0;
+        iterate_hits([&](Hit hit) {
+            (void)hit;
+            count += 1;
+        });
+        return count;
+    }
+
+    /**
+     * @brief Calculate the occupancy as a fraction of hits to total pixels.
+     */
+    inline double occupancy() const {
+        return static_cast<double>(count_hits()) / defs::ItkChip::nPixels;
+    }
 };
-
-// Helper functions
-
-// Overloaded in HitVec
-/**
- * @brief Count the number of hits (non-empty ToT values) in the HitMap
- *
- * @param hitmap
- * @return int The number of hits
- */
-inline int count_hits(const HitMap& hitmap) {
-    int count = 0;
-    hitmap.iterate_hits([&](Hit hit) {
-        (void)hit;  // declare unused
-        count += 1;
-    });
-    return count;
-}
-
-/**
- * @brief Calculate the occupancy of the HitMap
- *
- * @param hitmap The HitMap to calculate the occupancy for
- * @return double The occupancy as a fraction of hits to total pixels
- */
-inline double occupancy(const HitMap& hitmap) {
-    return static_cast<double>(count_hits(hitmap)) / defs::ItkChip::nPixels;
-}
 
 }  // namespace itksw::pix::ds

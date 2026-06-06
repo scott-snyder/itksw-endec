@@ -2,11 +2,8 @@
 #include "itksw/pix/endec/intf/errors.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
-#include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
-#include "itksw/pix/endec/HitMapGenerator.hpp"
-#include "itksw/pix/defs/PrintUtils.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/BitFlipper.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
@@ -71,96 +68,6 @@ NB_MODULE(_endec, m) {
         .def("decode", [](intf::DecCore& decoder, const std::vector<uint64_t>& data) {
             decoder.decode(std::span<const uint64_t>(data.data(), data.size()));
         });
-
-    nb::class_<Hit>(m, "Hit")
-        .def(nb::init<>())
-        .def(nb::init<uint16_t, uint16_t, uint16_t>())
-        .def(nb::init<Hit>())
-        .def("clear", &Hit::clear)
-        .def("get_col", &Hit::get_col)
-        .def("get_row", &Hit::get_row)
-        .def("get_tot", &Hit::get_tot)
-        .def("set_col", &Hit::set_col)
-        .def("set_row", &Hit::set_row)
-        .def("set_tot", &Hit::set_tot)
-        .def_rw("col", &Hit::col)
-        .def_rw("row", &Hit::row)
-        .def_rw("tot", &Hit::tot);
-
-    nb::class_<HitMap>(m, "HitMap")
-        .def(nb::init<>())
-        .def(nb::init<const HitVec&>())
-        .def(nb::init<const HitMap&>())
-        .def("__getitem__", [](const HitMap &hmap, std::tuple<size_t, size_t> index) {
-                return hmap(std::get<0>(index), std::get<1>(index));
-            }, nb::is_operator())
-        .def("__setitem__", [](HitMap &hmap, std::tuple<size_t, size_t> index, uint16_t value) {
-                hmap(std::get<0>(index), std::get<1>(index)) = value;
-            }, nb::is_operator())
-        .def("__repr__", [](HitMap& hmap) {
-                    auto str = hmap.to_string();
-                    return nb::str(str.c_str());
-                })
-        .def("__eq__", &HitMap::operator==)
-        .def("__ne__", &HitMap::operator!=)
-        .def("set_hit", nb::overload_cast<uint16_t, uint16_t, uint16_t>(&HitMap::set_hit))
-        .def("set_hit", [](HitMap& hmap, Hit&& hit) {
-                hmap.set_hit(std::move(hit));
-            })
-        .def("set_hit", [](HitMap& hmap, Hit& hit) {
-                hmap.set_hit(hit);
-            })
-        .def("get_hit", &HitMap::get_hit)
-        .def("clear", &HitMap::clear);
-
-    nb::class_<HitVec>(m, "HitVec")
-        .def(nb::init<>())
-        .def(nb::init<const HitMap&>())
-        .def(nb::init<const HitVec&>())
-        .def("__getitem__", [](const HitVec& hvec, std::tuple<uint16_t, uint16_t> index) {
-                return hvec.get_hit(std::get<0>(index), std::get<1>(index));
-            }, nb::is_operator())
-        .def("__setitem__", [](HitVec& hvec, std::tuple<uint16_t, uint16_t> index, uint16_t value) {
-                hvec.set_hit(std::get<0>(index), std::get<1>(index), value);
-            }, nb::is_operator())
-        .def("__repr__", [](HitVec& hvec) {
-                    auto str = hvec.to_string();
-                    return nb::str(str.c_str());
-                })
-        .def("__eq__", &HitVec::operator==)
-        .def("__ne__", &HitVec::operator!=)
-        .def("set_hit", nb::overload_cast<uint16_t, uint16_t, uint16_t>(&HitVec::set_hit))
-        .def("set_hit", [](HitVec& hvec, Hit&& hit) {
-                hvec.set_hit(std::move(hit));
-            })
-        .def("set_hit", [](HitVec& hvec, Hit& hit) {
-                hvec.set_hit(hit);
-            })
-        .def("get_hit", &HitVec::get_hit)
-        // .def("get_hit", &HitMap::get_hit)
-        .def("clear", &HitMap::clear);
-
-    nb::class_<FixedOccHitGen>(m, "FixedOccHitGen")
-        .def(nb::init<uint32_t, int>())
-        .def("gen_next", [](FixedOccHitGen& hgen, HitMap& map) {
-                 HitMapView view(map);
-                 hgen.gen_next(view);
-             })
-        .def("gen_next", [](FixedOccHitGen& hgen, HitVec& vec) {
-                 HitMapView view(vec);
-                 hgen.gen_next(view);
-             });
-
-    nb::class_<FixedProbHitGen>(m, "FixedProbHitGen")
-        .def(nb::init<uint32_t, float>())
-        .def("gen_next", [](FixedProbHitGen& hgen, HitMap& map) {
-                 HitMapView view(map);
-                 hgen.gen_next(view);
-             })
-        .def("gen_next", [](FixedProbHitGen& hgen, HitVec& vec) {
-                 HitMapView view(vec);
-                 hgen.gen_next(view);
-             });
 
     nb::class_<Encoder>(m, "Encoder")
         .def(nb::init<intf::Options, EncoderOptions>())
@@ -236,11 +143,4 @@ NB_MODULE(_endec, m) {
         .def_prop_ro("orphan_errors", [](EventRecordCallback& callback) -> const std::vector<intf::EventError>& {
             return callback.get_orphan_errors();
         }, nb::rv_policy::reference_internal);
-    
-    
-    
-    m.def("count_hits", nb::overload_cast<const HitVec&>(&count_hits));
-    m.def("count_hits", nb::overload_cast<const HitMap&>(&count_hits));
-    m.def("occupancy", nb::overload_cast<const HitVec&>(&occupancy));
-    m.def("occupancy", nb::overload_cast<const HitMap&>(&occupancy));
 }

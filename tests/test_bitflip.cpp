@@ -6,7 +6,7 @@
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/callbacks/HitVecCallback.hpp"
-#include "itksw/pix/endec/HitMapGenerator.hpp"
+#include "itksw/pix/ds/FixedOccHitGen.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 #include <vector>
 #include <iostream>

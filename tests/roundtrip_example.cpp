@@ -5,7 +5,7 @@
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/EncoderOptions.hpp"
 #include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
-#include "itksw/pix/endec/HitMapGenerator.hpp"
+#include "itksw/pix/ds/FixedProbHitGen.hpp"
 
 using namespace itksw::pix::endec;
 using namespace itksw::pix::ds;
@@ -25,7 +25,7 @@ void generate() {
   auto start = std::chrono::high_resolution_clock::now();
   FixedProbHitGen gen(seed, occ);
   for (int i = 0; i < N; ++i) {
-    apply_generator(gen, hit_maps[i]);
+    gen.apply(hit_maps[i]);
     Encoder encoder(opt, EncoderOptions{});
     encoder.initialize();
     encoder.encode(0xff, hit_maps[i]);
