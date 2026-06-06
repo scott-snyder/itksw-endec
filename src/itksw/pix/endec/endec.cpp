@@ -213,7 +213,7 @@ NB_MODULE(_endec, m) {
         .def_rw("orphan_errors", &DrainResult::orphan_errors)
         .def_rw("dropped_count", &DrainResult::dropped_count);
 
-    nb::class_<EventRecordCallback, intf::EventCallback>(m, "EventRecordCallback")
+    nb::class_<EventRecordCallback>(m, "EventRecordCallback")
         .def(nb::init<>())
         .def("evt_init", &EventRecordCallback::evt_init)
         .def("evt_next", &EventRecordCallback::evt_next)
@@ -229,6 +229,7 @@ NB_MODULE(_endec, m) {
         .def("take_dropped_count", &EventRecordCallback::take_dropped_count)
         .def("dropped_count", &EventRecordCallback::dropped_count)
         .def("take_all", &EventRecordCallback::take_all)
+        .def("make_decoder", &EventRecordCallback::make_decoder)
         .def_prop_ro("records", [](EventRecordCallback& callback) -> const std::vector<EventRecord>& {
             return callback.get_records();
         }, nb::rv_policy::reference_internal)

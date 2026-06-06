@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "itksw/pix/ds/HitVec.hpp"
+#include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/intf/EventCallback.hpp"
 
 namespace itksw::pix::endec {
@@ -57,7 +58,7 @@ public:
         in_event_ = false;
     }
 
-    inline void add_hit(uint16_t col, uint16_t row, uint16_t tot) override {
+    void add_hit(uint16_t col, uint16_t row, uint16_t tot) override {
         current_.hits.set_hit(col, row, tot);
     }
 
@@ -111,6 +112,8 @@ public:
         };
     }
 
+    std::unique_ptr<intf::DecCore> make_decoder(intf::Options opt, defs::ChipType type);
+
     // ---- Legacy accessors (single-threaded use after finalize()) ----
     const std::vector<EventRecord>&      get_records()       { return records_; }
     const std::vector<intf::EventError>& get_orphan_errors() { return orphan_errors_; }
@@ -132,9 +135,8 @@ private:
     std::size_t                   dropped_count_ = 0;
 };
 
-inline DecCore<EventRecordCallback> make_decoder
-    (intf::Options opt, defs::ChipType type, EventRecordCallback cb) {
-    return DecCore(opt, cb, nullptr, type);
+inline std::unique_ptr<intf::DecCore> EventRecordCallback::make_decoder(intf::Options opt, defs::ChipType type) {
+    return std::make_unique<DecCore<EventRecordCallback>>(opt, (*this), nullptr, type);
 }
 
 }
