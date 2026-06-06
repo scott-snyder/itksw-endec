@@ -126,9 +126,6 @@ class MemStreamProvider {
     assert(*N_bits_ref <= 64);  // Can't output more on uint64_t out
     
     auto check_id_mismatch = [&]() -> bool {
-      if (chip_id_filter_ == 0b1111) {
-        return false; // fast-track this option
-      }
       if (state_ref->index >= data_size_) {
         return true;
       }

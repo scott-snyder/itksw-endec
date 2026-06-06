@@ -29,7 +29,7 @@ static constexpr int MAX_QROW = defs::ItkChip::nQRow - 1;  // (0-based)
  * @tparam TCallback The output callback type, to which the decoded information is given.
  */
 template <DecStreamProvider TStreamProvider,
-          concepts::EventCallback TCallback = intf::EventCallback>  // make generic virtual interface default
+          concepts::EventCallback TCallback>
 class DecStream {
 public:
     using EventCallback = TCallback;

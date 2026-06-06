@@ -6,7 +6,7 @@
 #include <cstring>
 
 #include "itksw/pix/endec/DataFormat.hpp"
-#include "itksw/pix/endec/DecStream.hpp"
+#include "itksw/pix/endec/DecStream2.hpp"
 #include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/endec/MemStreamProvider.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
@@ -47,7 +47,7 @@ public:
      * debugging/information). Safe to set to nullptr
      */
     inline DecCore(DataFormat fmt, TCallback& cb, TokenOutput* token_out = nullptr)
-        : fmt_(fmt), cb_(cb), dec_stream_(fmt.options, cb, nullptr, DecCBType::HIT, token_out) {
+        : fmt_(fmt), cb_(cb), token_out_(token_out) {
         // Check for unimplemented options
         // assert(fmt.includes_tag == true);
         assert(fmt.options.en_l1id == false);
@@ -71,7 +71,7 @@ public:
                    defs::ChipType chip_type = defs::ChipType::RD53C)
         : fmt_(DataFormat{.chip_type = chip_type, .options = opt}),
           cb_(cb),
-          dec_stream_(opt, cb, nullptr, DecCBType::HIT, token_out) {
+          token_out_(token_out) {
         assert(opt.en_l1id == false);
         assert(opt.en_bcid == false);
         assert(opt.en_crc == false);
@@ -257,11 +257,9 @@ private:
      */
     inline void decode_stream(const uint64_t* buff, size_t size){
         MemStreamProvider prov(buff, size, static_cast<size_t>(64 - reserved_bits(fmt_.options)), chip_id_filter_);
-        dec_stream_.initialize();
-        dec_stream_.set_source(&prov);
-        dec_stream_.decode_all();
-        dec_stream_.set_source(nullptr);
-        dec_stream_.finalize();
+        DecStream2<MemStreamProvider, TCallback> dec_stream(fmt_.options, cb_, prov, DecCBType::HIT, token_out_);
+        dec_stream.decode_available();
+        dec_stream.end_stream();
     }
 
     /**
@@ -277,9 +275,9 @@ private:
      */
     uint8_t chip_id_filter_ = 0b1111;
     /**
-     * @brief Object for decoding of the data stream within the ITkPix frames.
+     * @brief Optional callback for decoded token output.
      */
-    DecStream<MemStreamProvider, TCallback> dec_stream_;
+    TokenOutput* token_out_;
 
     /**
      * @brief Storage of data in the case where incomplete events are supplied by the user.

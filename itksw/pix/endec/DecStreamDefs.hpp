@@ -18,10 +18,6 @@ enum class FetchResult {
      */
     Okay,
     /**
-     * @brief Not used anymore...
-     */
-    EndOfStream,
-    /**
      * @brief The fetch operation reached the end of the data, so no read has taken place.
      */
     EndOfData
