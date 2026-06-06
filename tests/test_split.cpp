@@ -4,7 +4,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/callbacks/MultiEventCallback.hpp"
-#include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
+#include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/ds/Hit.hpp"
@@ -15,8 +15,7 @@ using namespace itksw::pix::ds;
 using namespace itksw::pix::defs;
 
 void test_case(std::vector<uint64_t>& data, HitMap hmap, ChipType ct, bool split, int reps) {
-  std::vector<HitMap> result;
-  auto hmap_cb = std::make_shared<HitMapCallback>(result);
+  auto hmap_cb = std::make_shared<HitMapRecordCallback>();
   MultiEventCallback cb({
     // std::make_shared<PrintEventCallback>(),
     hmap_cb
@@ -41,10 +40,11 @@ void test_case(std::vector<uint64_t>& data, HitMap hmap, ChipType ct, bool split
   }
   dec_core.finalize();
 
-  REQUIRE(result.size() == reps);
-  REQUIRE(hmap_cb->has_errors() == false);
+  REQUIRE(hmap_cb->get_records().size() == reps);
+  REQUIRE(hmap_cb->get_orphan_errors().empty());
   for (int i = 0; i < reps; i++) {
-    REQUIRE(result.at(i) == hmap);
+    REQUIRE(hmap_cb->get_records().at(i).errors.empty());
+    REQUIRE(hmap_cb->get_records().at(i).hits == hmap);
   }
 }
 

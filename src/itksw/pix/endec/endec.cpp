@@ -21,6 +21,57 @@ using namespace itksw::pix::endec;
 using namespace itksw::pix::defs;
 using namespace itksw::pix::ds;
 
+namespace {
+
+template <typename TCallback>
+void bind_record_callback_specialization(nb::module_& m,
+                                         const char* record_name,
+                                         const char* drain_result_name,
+                                         const char* callback_name) {
+    using Record = typename TCallback::Record;
+    using Drain = typename TCallback::Drain;
+
+    nb::class_<Record>(m, record_name)
+        .def(nb::init<>())
+        .def_rw("tag", &Record::tag)
+        .def_rw("hits", &Record::hits)
+        .def_rw("errors", &Record::errors);
+
+    nb::class_<Drain>(m, drain_result_name)
+        .def(nb::init<>())
+        .def_rw("records", &Drain::records)
+        .def_rw("orphan_errors", &Drain::orphan_errors)
+        .def_rw("dropped_count", &Drain::dropped_count);
+
+    nb::class_<TCallback>(m, callback_name)
+        .def(nb::init<std::size_t>(), nb::arg("max_pending_records") = TCallback::kDefaultMaxPendingRecords)
+        .def("evt_init", &TCallback::evt_init)
+        .def("evt_next", &TCallback::evt_next)
+        .def("evt_done", &TCallback::evt_done)
+        .def("add_hit", &TCallback::add_hit)
+        .def("add_hmap", &TCallback::add_hmap)
+        .def("add_qcore", &TCallback::add_qcore)
+        .def("on_error", &TCallback::on_error)
+        .def("clear", &TCallback::clear)
+        .def("reserve", &TCallback::reserve)
+        .def("take_records", &TCallback::take_records)
+        .def("take_orphan_errors", &TCallback::take_orphan_errors)
+        .def("take_dropped_count", &TCallback::take_dropped_count)
+        .def("has_decode_errors", &TCallback::has_decode_errors)
+        .def("dropped_count", &TCallback::dropped_count)
+        .def("max_pending_records", &TCallback::max_pending_records)
+        .def("take_all", &TCallback::take_all)
+        .def("make_decoder", &TCallback::make_decoder)
+        .def_prop_ro("records", [](TCallback& callback) -> const std::vector<Record>& {
+            return callback.get_records();
+        }, nb::rv_policy::reference_internal)
+        .def_prop_ro("orphan_errors", [](TCallback& callback) -> const std::vector<intf::EventError>& {
+            return callback.get_orphan_errors();
+        }, nb::rv_policy::reference_internal);
+}
+
+}  // namespace
+
 NB_MODULE(_endec, m) {
     nb::class_<Options>(m, "Options")
         .def(nb::init<>())
@@ -108,39 +159,8 @@ NB_MODULE(_endec, m) {
             return callback.histograms;
         }, nb::rv_policy::reference_internal);
 
-    nb::class_<EventRecord>(m, "EventRecord")
-        .def(nb::init<>())
-        .def_rw("tag", &EventRecord::tag)
-        .def_rw("hits", &EventRecord::hits)
-        .def_rw("errors", &EventRecord::errors);
-
-    nb::class_<DrainResult>(m, "DrainResult")
-        .def(nb::init<>())
-        .def_rw("records", &DrainResult::records)
-        .def_rw("orphan_errors", &DrainResult::orphan_errors)
-        .def_rw("dropped_count", &DrainResult::dropped_count);
-
-    nb::class_<EventRecordCallback>(m, "EventRecordCallback")
-        .def(nb::init<>())
-        .def("evt_init", &EventRecordCallback::evt_init)
-        .def("evt_next", &EventRecordCallback::evt_next)
-        .def("evt_done", &EventRecordCallback::evt_done)
-        .def("add_hit", &EventRecordCallback::add_hit)
-        .def("add_hmap", &EventRecordCallback::add_hmap)
-        .def("add_qcore", &EventRecordCallback::add_qcore)
-        .def("on_error", &EventRecordCallback::on_error)
-        .def("clear", &EventRecordCallback::clear)
-        .def("reserve", &EventRecordCallback::reserve)
-        .def("take_records", &EventRecordCallback::take_records)
-        .def("take_orphan_errors", &EventRecordCallback::take_orphan_errors)
-        .def("take_dropped_count", &EventRecordCallback::take_dropped_count)
-        .def("dropped_count", &EventRecordCallback::dropped_count)
-        .def("take_all", &EventRecordCallback::take_all)
-        .def("make_decoder", &EventRecordCallback::make_decoder)
-        .def_prop_ro("records", [](EventRecordCallback& callback) -> const std::vector<EventRecord>& {
-            return callback.get_records();
-        }, nb::rv_policy::reference_internal)
-        .def_prop_ro("orphan_errors", [](EventRecordCallback& callback) -> const std::vector<intf::EventError>& {
-            return callback.get_orphan_errors();
-        }, nb::rv_policy::reference_internal);
+    bind_record_callback_specialization<HitVecRecordCallback>(
+        m, "HitVecRecord", "HitVecDrainResult", "HitVecRecordCallback");
+    bind_record_callback_specialization<HitMapRecordCallback>(
+        m, "HitMapRecord", "HitMapDrainResult", "HitMapRecordCallback");
 }

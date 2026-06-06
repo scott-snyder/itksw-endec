@@ -4,7 +4,7 @@
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/defs/PrintUtils.hpp"
-#include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
+#include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 #include <vector>
 
 using namespace itksw::pix::endec;
@@ -45,12 +45,10 @@ TEST_CASE("ChipID", "[Codec]") {
   HitMap hm2(hits2);
   HitMap hm3(hits3);
   
-  std::vector<HitMap> result_hitmaps_rd53b;
-  HitMapCallback cb_rd53b(result_hitmaps_rd53b);
+  HitMapRecordCallback cb_rd53b;
   DecCore dec_core_rd53b(intf::Options{.en_chip_id=true}, cb_rd53b, nullptr, ChipType::RD53B);
 
-  std::vector<HitMap> result_hitmaps_rd53c;
-  HitMapCallback cb_rd53c(result_hitmaps_rd53c);
+  HitMapRecordCallback cb_rd53c;
   DecCore dec_core_rd53c(intf::Options{.en_chip_id=true}, cb_rd53c, nullptr, ChipType::RD53C);
 
   std::vector<uint8_t> masks = {
@@ -72,17 +70,17 @@ TEST_CASE("ChipID", "[Codec]") {
   //   std::cout << hmap.to_string() << std::endl;
   // }
 
-  REQUIRE(cb_rd53b.has_errors() == false);
-  REQUIRE(result_hitmaps_rd53b.size() == 4);
-  REQUIRE(result_hitmaps_rd53b[0] == hm0);
-  REQUIRE(result_hitmaps_rd53b[1] == hm1);
-  REQUIRE(result_hitmaps_rd53b[2] == hm2);
-  REQUIRE(result_hitmaps_rd53b[3] == hm3);
+  REQUIRE(cb_rd53b.has_decode_errors() == false);
+  REQUIRE(cb_rd53b.get_records().size() == 4);
+  REQUIRE(cb_rd53b.get_records()[0].hits == hm0);
+  REQUIRE(cb_rd53b.get_records()[1].hits == hm1);
+  REQUIRE(cb_rd53b.get_records()[2].hits == hm2);
+  REQUIRE(cb_rd53b.get_records()[3].hits == hm3);
 
-  REQUIRE(cb_rd53c.has_errors() == false);
-  REQUIRE(result_hitmaps_rd53c.size() == 4);
-  REQUIRE(result_hitmaps_rd53c[0] == hm0);
-  REQUIRE(result_hitmaps_rd53c[1] == hm1);
-  REQUIRE(result_hitmaps_rd53c[2] == hm2);
-  REQUIRE(result_hitmaps_rd53c[3] == hm3);
+  REQUIRE(cb_rd53c.has_decode_errors() == false);
+  REQUIRE(cb_rd53c.get_records().size() == 4);
+  REQUIRE(cb_rd53c.get_records()[0].hits == hm0);
+  REQUIRE(cb_rd53c.get_records()[1].hits == hm1);
+  REQUIRE(cb_rd53c.get_records()[2].hits == hm2);
+  REQUIRE(cb_rd53c.get_records()[3].hits == hm3);
 }

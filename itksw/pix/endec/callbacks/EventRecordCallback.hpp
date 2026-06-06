@@ -1,54 +1,69 @@
 #pragma once
 
-#include <vector>
+#include <algorithm>
+#include <cassert>
 #include <cstdint>
+#include <memory>
 #include <utility>
+#include <vector>
 
+#include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
+#include "itksw/pix/ds/concepts/DataFmt.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/intf/EventCallback.hpp"
 
 namespace itksw::pix::endec {
 
+namespace detail {
+
 /// A fully-decoded event: trigger tag, hit data, and per-event decode errors.
+template <ds::concepts::HitContainer THitContainer>
 struct EventRecord {
     uint8_t                       tag    = 0;
-    ds::HitVec                    hits;
+    THitContainer                 hits;
     std::vector<intf::EventError> errors;
 };
 
 /// Result of a single atomic drain from EventRecordCallback.
 /// All three fields are populated together under one lock by
 /// EndecDecoderAdapter::drain() — they can never be out of sync.
+template <ds::concepts::HitContainer THitContainer>
 struct DrainResult {
-    std::vector<EventRecord>      records;       ///< fully-decoded events (tag+hits+per-event errors)
+    std::vector<EventRecord<THitContainer>> records; ///< fully-decoded events (tag+hits+per-event errors)
     std::vector<intf::EventError> orphan_errors; ///< errors that arrived outside any event
     std::size_t                   dropped_count = 0; ///< events silently replaced due to buffer overflow
 };
 
 /// Callback that accumulates fully-decoded EventRecords.
 ///
-/// Mirror of HitVecCallback but preserves the trigger tag and per-event
-/// errors alongside hits.  Use take_records() to drain.
+/// Accumulates hit data while preserving the trigger tag and per-event
+/// errors alongside hits. Use take_records() to drain.
 ///
 /// Errors arriving outside any event (before evt_init or after evt_done)
 /// collect in a separate orphan list via take_orphan_errors().
+template <ds::concepts::HitContainer THitContainer>
 class EventRecordCallback : public intf::EventCallback {
 public:
-    /// Maximum number of EventRecords buffered before the oldest is dropped.
-    static constexpr std::size_t kMaxPendingRecords = 16384;
+    using HitContainer = THitContainer;
+    using Record = EventRecord<THitContainer>;
+    using Drain = DrainResult<THitContainer>;
 
-    EventRecordCallback() = default;
+    /// Default number of EventRecords buffered before the oldest is dropped.
+    static constexpr std::size_t kDefaultMaxPendingRecords = 16384;
+
+    explicit EventRecordCallback(std::size_t max_pending_records = kDefaultMaxPendingRecords)
+        : max_pending_records_(std::max<std::size_t>(max_pending_records, 1)) {}
     ~EventRecordCallback() override = default;
 
     void evt_init(uint8_t tag) override {
-        current_ = EventRecord{};
+        current_ = Record{};
         current_.tag = tag;
         in_event_ = true;
     }
 
     void evt_next(uint8_t tag) override {
-        current_ = EventRecord{};
+        current_ = Record{};
         current_.tag = tag;
         // in_event_ stays true
     }
@@ -83,11 +98,11 @@ public:
     }
 
     void reserve(size_t num_events) {
-        records_.reserve(std::min(num_events, kMaxPendingRecords));
+        records_.reserve(std::min(num_events, max_pending_records_));
     }
 
     /// Move all completed EventRecords out (caller holds lock).
-    std::vector<EventRecord> take_records() {
+    std::vector<Record> take_records() {
         return std::exchange(records_, {});
     }
 
@@ -100,11 +115,19 @@ public:
         return std::exchange(dropped_count_, 0);
     }
 
+    bool has_decode_errors() const {
+        if (!orphan_errors_.empty()) return true;
+        return std::any_of(records_.begin(), records_.end(), [](const Record& record) {
+            return !record.errors.empty();
+        });
+    }
+
     std::size_t dropped_count() const { return dropped_count_; }
+    std::size_t max_pending_records() const { return max_pending_records_; }
 
     /// Take together records, orphan errors and dropped count in one call.
     /// After this returns, the callback is empty and the dropped counter is 0.
-    DrainResult take_all() {
+    Drain take_all() {
         return {
             std::exchange(records_,       {}),
             std::exchange(orphan_errors_, {}),
@@ -115,12 +138,12 @@ public:
     std::unique_ptr<intf::DecCore> make_decoder(intf::Options opt, defs::ChipType type);
 
     // ---- Legacy accessors (single-threaded use after finalize()) ----
-    const std::vector<EventRecord>&      get_records()       { return records_; }
-    const std::vector<intf::EventError>& get_orphan_errors() { return orphan_errors_; }
+    const std::vector<Record>&           get_records() const       { return records_; }
+    const std::vector<intf::EventError>& get_orphan_errors() const { return orphan_errors_; }
 
 private:
     void push_current() {
-        if (records_.size() >= kMaxPendingRecords) {
+        if (records_.size() >= max_pending_records_) {
             records_.erase(records_.begin());
             ++dropped_count_;
         }
@@ -129,14 +152,27 @@ private:
     }
 
     bool                          in_event_     = false;
-    EventRecord                   current_;
-    std::vector<EventRecord>      records_;
+    Record                        current_;
+    std::vector<Record>           records_;
     std::vector<intf::EventError> orphan_errors_;
     std::size_t                   dropped_count_ = 0;
+    std::size_t                   max_pending_records_;
 };
 
-inline std::unique_ptr<intf::DecCore> EventRecordCallback::make_decoder(intf::Options opt, defs::ChipType type) {
-    return std::make_unique<DecCore<EventRecordCallback>>(opt, (*this), DebugEventVoid{}, type);
+template <ds::concepts::HitContainer THitContainer>
+inline std::unique_ptr<intf::DecCore> EventRecordCallback<THitContainer>::make_decoder(
+    intf::Options opt, defs::ChipType type) {
+    return std::make_unique<DecCore<EventRecordCallback<THitContainer>>>(opt, (*this), DebugEventVoid{}, type);
 }
 
-}
+}  // namespace detail
+
+using HitVecRecord = detail::EventRecord<ds::HitVec>;
+using HitVecDrainResult = detail::DrainResult<ds::HitVec>;
+using HitVecRecordCallback = detail::EventRecordCallback<ds::HitVec>;
+
+using HitMapRecord = detail::EventRecord<ds::HitMap>;
+using HitMapDrainResult = detail::DrainResult<ds::HitMap>;
+using HitMapRecordCallback = detail::EventRecordCallback<ds::HitMap>;
+
+}  // namespace itksw::pix::endec

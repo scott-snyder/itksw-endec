@@ -3,7 +3,7 @@
 #include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
-#include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
+#include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 #include <vector>
 
 TEST_CASE("FelixData", "[Codec]") {
@@ -11,7 +11,7 @@ TEST_CASE("FelixData", "[Codec]") {
   using itksw::pix::ds::HitMap;
   using itksw::pix::ds::HitVec;
   using itksw::pix::endec::DecCore;
-  using itksw::pix::endec::HitMapCallback;
+  using itksw::pix::endec::HitMapRecordCallback;
   using itksw::pix::endec::intf::Options;
 
     std::vector<uint8_t> felix_bytes =
@@ -41,15 +41,14 @@ TEST_CASE("FelixData", "[Codec]") {
   HitVec hit_vec(exp_hits);
   HitMap exp_hitmap(hit_vec);
   
-  std::vector<HitMap> result_hitmaps;
-  HitMapCallback cb(result_hitmaps);
+  HitMapRecordCallback cb;
   DecCore dec_core(Options{.en_chip_id=true}, cb);
   dec_core.initialize();
   dec_core.decode(felix_bytes);
   dec_core.finalize();
 
-  REQUIRE(result_hitmaps.size() == 1);
-  HitMap result_hitmap = result_hitmaps.at(0);
+  REQUIRE(cb.get_records().size() == 1);
+  HitMap result_hitmap = cb.get_records().at(0).hits;
   // std::cout << result_hitmap.to_string() << std::endl;
   // std::cout << exp_hitmap.to_string() << std::endl;
   REQUIRE(result_hitmap == exp_hitmap);

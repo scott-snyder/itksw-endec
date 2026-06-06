@@ -5,7 +5,7 @@
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/ds/Event.hpp"
-#include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
+#include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/defs/ChipUtils.hpp"
 
@@ -24,15 +24,14 @@ bool test_encode_decode(const std::vector<Hit>& event) {
 
   // defs::print_buffer(encoder.get_data());
 
-  std::vector<HitMap> result_hitmaps;
-  HitMapCallback cb(result_hitmaps);
+  HitMapRecordCallback cb;
   DecCore dec_core(intf::Options{}, cb);
   dec_core.initialize();
   dec_core.decode(encoder.get_data());
   dec_core.finalize();
 
-  REQUIRE(result_hitmaps.size() == 1);
-  HitMap result_hitmap = result_hitmaps.at(0);
+  REQUIRE(cb.get_records().size() == 1);
+  HitMap result_hitmap = cb.get_records().at(0).hits;
 
   // print_hmap(result_hitmap);
   // std::cout << "After hits " << result_hitmap.hits() << std::endl;
