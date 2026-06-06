@@ -10,11 +10,15 @@ static inline print<true> printer;
 /**
  * @brief Callback that prints the tokens of an ITkPix stream for debugging.
  */
-class PrintTokenOutput : public TokenOutput {
+class PrintTokenOutput {
 public:
-    inline ~PrintTokenOutput() override = default;
+    bool enabled = true;
 
-    inline void token_out(uint64_t val, size_t N, TokenType tt) override {
+    inline void token_out(uint64_t val, size_t N, TokenType tt) {
+        if (!enabled) {
+            return;
+        }
+
         uint32_t hitmap_decoded;
         uint32_t hitmap_encoded;  // declare for later
         switch (tt) {

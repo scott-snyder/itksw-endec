@@ -136,7 +136,7 @@ private:
 };
 
 inline std::unique_ptr<intf::DecCore> EventRecordCallback::make_decoder(intf::Options opt, defs::ChipType type) {
-    return std::make_unique<DecCore<EventRecordCallback>>(opt, (*this), nullptr, type);
+    return std::make_unique<DecCore<EventRecordCallback>>(opt, (*this), DebugEventVoid{}, type);
 }
 
 }

@@ -41,8 +41,7 @@ int main(int argc, char** argv) {
 
     // Prepare DecCore
     MultiEventCallback cb({});
-    PrintTokenOutput token_printer;
-    TokenOutput* token_out = nullptr;
+    PrintTokenOutput token_printer{.enabled = pretty_print};
     std::shared_ptr<JSONEventCallback> json_cb;
     JSONEventCallbackMode cb_mode;
     if (handle.type == FILETYPE_DATA_FRAMES) {
@@ -52,11 +51,8 @@ int main(int argc, char** argv) {
     }
     json_cb = std::make_shared<JSONEventCallback>(cb_mode, std::cout, std::cerr);
     cb.add_callback(json_cb);
-    if (pretty_print) {
-        token_out = &token_printer;
-    }
     // cb.add_callback(std::make_shared<PrintEventCallback>());
-    DecCore core(format, cb, token_out);
+    DecCore<MultiEventCallback, PrintTokenOutput> core(format, cb, token_printer);
 
     // Decode
 

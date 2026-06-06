@@ -29,10 +29,12 @@ static constexpr int MAX_QROW = defs::ItkChip::nQRow - 1;  // (0-based)
  * @tparam TCallback The output callback type, to which the decoded information is given.
  */
 template <DecStreamProvider TStreamProvider,
-          concepts::EventCallback TCallback>
+          concepts::EventCallback TCallback,
+          DebugEventCallback TDebugEventCallback = DebugEventVoid>
 class DecStream {
 public:
     using EventCallback = TCallback;
+    using DebugCallback = TDebugEventCallback;
 
 private:
     /**
@@ -77,9 +79,7 @@ private:
      * @param tt The type of the token that was decoded
      */
     inline void token_out(uint64_t val, size_t N, TokenType tt) {
-        if (token_out_) {
-            token_out_->token_out(val, N, tt);
-        }
+        debug_cb_.token_out(val, N, tt);
     }
 
     /**
@@ -208,9 +208,9 @@ private:
      */
     DecCBType cb_behav_;
     /**
-     * @brief The token output callback, or nullptr if there is none.
+     * @brief The debug output callback.
      */
-    TokenOutput* token_out_;
+    DebugCallback& debug_cb_;
 
     /**
      * @brief Has evt_next/evt_init been called
@@ -270,13 +270,12 @@ public:
      * @param source The input callback object supplying the data
      * @param cb_behav Selects the function that is called in the output callback. See DecCBType for more
      * information.
-     * @param token_out A callback for retrieving the tokens of the stream for information/debugging. Accepts
-     * nullptr
+     * @param debug_cb A callback for retrieving the decoded tokens.
      */
     DecStream(intf::Options opt, EventCallback& cb, TStreamProvider* source, DecCBType cb_behav,
-              TokenOutput* token_out = nullptr  // null for no output
+              DebugCallback& debug_cb
               )
-        : opt_(opt), cb_(cb), source_(source), cb_behav_(cb_behav), token_out_(token_out) {
+        : opt_(opt), cb_(cb), source_(source), cb_behav_(cb_behav), debug_cb_(debug_cb) {
         reset_state();
     }
 

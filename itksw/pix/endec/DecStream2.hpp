@@ -22,10 +22,12 @@ static constexpr int DECSTREAM2_MAX_QROW = defs::ItkChip::nQRow - 1;
  * and only dispatches on state when entering after a previous short read.
  */
 template <DecStreamProvider TStreamProvider,
-          concepts::EventCallback TCallback>
+          concepts::EventCallback TCallback,
+          DebugEventCallback TDebugEventCallback = DebugEventVoid>
 class DecStream2 {
 public:
     using EventCallback = TCallback;
+    using DebugCallback = TDebugEventCallback;
 
 private:
     inline bool fetch_internal(size_t N_bits, uint64_t* out) {
@@ -38,9 +40,7 @@ private:
     }
 
     inline void token_out(uint64_t val, size_t N, TokenType tt) {
-        // if (token_out_) {
-        //     token_out_->token_out(val, N, tt);
-        // }
+        debug_cb_.token_out(val, N, tt);
     }
 
     inline void throw_error(intf::EventError::error_t code) {
@@ -123,7 +123,7 @@ private:
     EventCallback& cb_;
     TStreamProvider& source_;
     DecCBType cb_behav_;
-    TokenOutput* token_out_;
+    DebugCallback& debug_cb_;
 
     bool started_evt_;
     DecState state_;
@@ -140,8 +140,8 @@ public:
     ~DecStream2() = default;
 
     DecStream2(intf::Options opt, EventCallback& cb, TStreamProvider& source, DecCBType cb_behav,
-               TokenOutput* token_out = nullptr)
-        : opt_(opt), cb_(cb), source_(source), cb_behav_(cb_behav), token_out_(token_out) {
+               DebugCallback& debug_cb)
+        : opt_(opt), cb_(cb), source_(source), cb_behav_(cb_behav), debug_cb_(debug_cb) {
         reset_state();
     }
 

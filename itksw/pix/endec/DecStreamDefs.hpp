@@ -122,22 +122,14 @@ enum class TokenType {
     Ctrl
 };
 
-/**
- * @brief Defines a callback interface for outputting tokens (for e.g. printing/debugging).
- */
-class TokenOutput {
+template <typename T>
+concept DebugEventCallback = requires(T t, uint64_t token, size_t n_bits, TokenType tt) {
+    { t.token_out(token, n_bits, tt) } -> std::same_as<void>;
+};
+
+class DebugEventVoid {
 public:
-    /**
-     * @brief Virtual destructor to allow proper cleanup of derived classes.
-     */
-    inline virtual ~TokenOutput() = default;
-    /**
-     * @brief Output a token of the specified type.
-     * @param token The token.
-     * @param N The number of bits the token has.
-     * @param tt The type of the token.
-     */
-    inline virtual void token_out(uint64_t token, size_t N, TokenType tt) = 0;
+    inline void token_out(uint64_t, size_t, TokenType) {}
 };
 
 }  // namespace itksw::pix::endec

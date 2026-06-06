@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cassert>
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <cstring>
@@ -29,10 +30,12 @@ namespace itksw::pix::endec {
  *
  * @tparam TCallback The type of the callback object, to be known at compile time.
  */
-template <concepts::EventCallback TCallback = intf::EventCallback>  // make generic virtual interface default
+template <concepts::EventCallback TCallback = intf::EventCallback,
+          DebugEventCallback TDebugEventCallback = DebugEventVoid>  // make generic virtual interface default
 class DecCore : public intf::DecCore {
 public:
     using EventCallback = TCallback;
+    using DebugCallback = TDebugEventCallback;
 
     /**
      * @brief Destroy the DecCore object
@@ -43,11 +46,10 @@ public:
      *
      * @param fmt The format the input data is expected to have
      * @param cb The callback, to which the decoding result is given
-     * @param token_out A separate callback for retrieving the tokens within the stream (for
-     * debugging/information). Safe to set to nullptr
+     * @param debug_cb A separate callback for retrieving the tokens within the stream.
      */
-    inline DecCore(DataFormat fmt, TCallback& cb, TokenOutput* token_out = nullptr)
-        : fmt_(fmt), cb_(cb), token_out_(token_out) {
+    inline DecCore(DataFormat fmt, TCallback& cb, DebugCallback debug_cb = {})
+        : fmt_(fmt), cb_(cb), debug_cb_(debug_cb) {
         // Check for unimplemented options
         // assert(fmt.includes_tag == true);
         assert(fmt.options.en_l1id == false);
@@ -56,6 +58,10 @@ public:
         assert(fmt.options.raw_hitmap == false);
     }
 
+    inline DecCore(DataFormat fmt, TCallback& cb, std::nullptr_t)
+        requires std::same_as<DebugCallback, DebugEventVoid>
+        : DecCore(fmt, cb, DebugEventVoid{}) {}
+
     /**
      * @brief Construct a new DecCore object
      *
@@ -63,20 +69,24 @@ public:
      *
      * @param opt The ITkPix format options the data is expected to have
      * @param cb The callback, to which the decoding result is given
-     * @param token_out A separate callback for retrieving the tokens within the stream (for
-     * debugging/information). Safe to set to nullptr
+     * @param debug_cb A separate callback for retrieving the tokens within the stream.
      * @param chip_type The chip type that created the data (RD53B vs. RD53C)
      */
-    inline DecCore(intf::Options opt, TCallback& cb, TokenOutput* token_out = nullptr,
+    inline DecCore(intf::Options opt, TCallback& cb, DebugCallback debug_cb = {},
                    defs::ChipType chip_type = defs::ChipType::RD53C)
         : fmt_(DataFormat{.chip_type = chip_type, .options = opt}),
           cb_(cb),
-          token_out_(token_out) {
+          debug_cb_(debug_cb) {
         assert(opt.en_l1id == false);
         assert(opt.en_bcid == false);
         assert(opt.en_crc == false);
         assert(opt.raw_hitmap == false);
     }
+
+    inline DecCore(intf::Options opt, TCallback& cb, std::nullptr_t,
+                   defs::ChipType chip_type = defs::ChipType::RD53C)
+        requires std::same_as<DebugCallback, DebugEventVoid>
+        : DecCore(opt, cb, DebugEventVoid{}, chip_type) {}
 
     /**
      * @brief Initialize the decoder. Call this before decoding any data!
@@ -257,7 +267,8 @@ private:
      */
     inline void decode_stream(const uint64_t* buff, size_t size){
         MemStreamProvider prov(buff, size, static_cast<size_t>(64 - reserved_bits(fmt_.options)), chip_id_filter_);
-        DecStream2<MemStreamProvider, TCallback> dec_stream(fmt_.options, cb_, prov, DecCBType::HIT, token_out_);
+        DecStream2<MemStreamProvider, TCallback, DebugCallback> dec_stream(
+            fmt_.options, cb_, prov, DecCBType::HIT, debug_cb_);
         dec_stream.decode_available();
         dec_stream.end_stream();
     }
@@ -275,9 +286,9 @@ private:
      */
     uint8_t chip_id_filter_ = 0b1111;
     /**
-     * @brief Optional callback for decoded token output.
+     * @brief Callback for decoded debug output.
      */
-    TokenOutput* token_out_;
+    DebugCallback debug_cb_;
 
     /**
      * @brief Storage of data in the case where incomplete events are supplied by the user.
