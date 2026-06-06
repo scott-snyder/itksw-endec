@@ -15,18 +15,11 @@ set(TEST_SOURCES
         tests/test_ds_histogram_callback.cpp
 )
 
-if (ENDEC_BUILD_SERDES)
-    list(APPEND TEST_SOURCES tests/test_json.cpp)
-endif ()
-
 add_executable(test_all ${TEST_SOURCES})
 target_compile_options(test_all PRIVATE -g)
 add_executable(test_header_only tests/test_header_only.cpp)
 
 target_link_libraries(test_all PRIVATE Catch2::Catch2WithMain itksw::pix_endec)
-if (ENDEC_BUILD_SERDES)
-    target_link_libraries(test_all PRIVATE itkpix_serdes)
-endif ()
 
 target_link_libraries(roundtrip_example PRIVATE itksw::pix_endec)
 target_link_libraries(histograms_roundtrip PRIVATE itksw::pix_endec)
