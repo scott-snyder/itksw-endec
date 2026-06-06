@@ -69,7 +69,7 @@ TEST_CASE("ChipID", "[Codec]") {
   }
 
   // for (auto& hmap : result_hitmaps_rd53b) {
-  //   std::cout << hitmap_to_string(hmap) << std::endl;
+  //   std::cout << hmap.to_string() << std::endl;
   // }
 
   REQUIRE(cb_rd53b.has_errors() == false);

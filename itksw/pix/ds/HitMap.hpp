@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdlib>
+#include <format>
+#include <string>
 #include <vector>
 
 #include "itksw/pix/ds/ChipArray.hpp"
@@ -249,6 +251,18 @@ struct HitMap final {
                 }
             }
         }
+    }
+
+    inline std::string to_string() const {
+        std::string result = "HitMap[";
+        iterate_hits([&](Hit hit) {
+            result += std::format("[{},{},{}],", hit.col, hit.row, hit.tot);
+        });
+        if (!result.empty() && result.back() == ',') {
+            result.pop_back();
+        }
+        result += "]";
+        return result;
     }
 };
 

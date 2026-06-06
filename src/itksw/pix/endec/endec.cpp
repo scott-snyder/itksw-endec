@@ -28,7 +28,7 @@ NB_MODULE(_endec, m) {
     nb::class_<Options>(m, "Options")
         .def(nb::init<>())
         .def("__repr__", [](Options& opt) {
-                 auto str = options_to_string(opt);
+                 auto str = opt.to_string();
                  return nb::str(str.c_str());
              })
         .def_rw("en_chip_id", &Options::en_chip_id)
@@ -47,7 +47,7 @@ NB_MODULE(_endec, m) {
     nb::class_<OutputError>(m, "OutputError")
         .def(nb::init<>())
         .def("__repr__", [](OutputError& err) {
-                    auto str = out_error_to_string(err);
+                    auto str = err.to_string();
                     return nb::str(str.c_str());
                 })
         .def_rw("code", &OutputError::code)
@@ -57,7 +57,7 @@ NB_MODULE(_endec, m) {
     nb::class_<EventError>(m, "EventError")
         .def(nb::init<>())
         .def("__repr__", [](EventError& err) {
-                    auto str = evt_error_to_string(err);
+                    auto str = err.to_string();
                     return nb::str(str.c_str());
                 })
         .def_rw("code", &EventError::code)
@@ -98,7 +98,7 @@ NB_MODULE(_endec, m) {
                 hmap(std::get<0>(index), std::get<1>(index)) = value;
             }, nb::is_operator())
         .def("__repr__", [](HitMap& hmap) {
-                    auto str = hitmap_to_string(hmap);
+                    auto str = hmap.to_string();
                     return nb::str(str.c_str());
                 })
         .def("__eq__", &HitMap::operator==)
@@ -124,7 +124,7 @@ NB_MODULE(_endec, m) {
                 hvec.set_hit(std::get<0>(index), std::get<1>(index), value);
             }, nb::is_operator())
         .def("__repr__", [](HitVec& hvec) {
-                    auto str = hitvec_to_string(hvec);
+                    auto str = hvec.to_string();
                     return nb::str(str.c_str());
                 })
         .def("__eq__", &HitVec::operator==)

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <format>
+#include <string>
 #include <vector>
 #include <algorithm>
 
@@ -276,6 +278,18 @@ struct HitVec {
         for (auto& hit : hits) {
             fn(hit);
         }
+    }
+
+    inline std::string to_string() const {
+        std::string result = "HitVec[";
+        iterate_hits([&](Hit hit) {
+            result += std::format("[{},{},{}],", hit.col, hit.row, hit.tot);
+        });
+        if (!result.empty() && result.back() == ',') {
+            result.pop_back();
+        }
+        result += "]";
+        return result;
     }
 
 };

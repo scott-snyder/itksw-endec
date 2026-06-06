@@ -26,7 +26,7 @@ public:
         std::cout << "out_data(" << HexFmt(data) << ", " << num << ")" << std::endl;
     }
     uint8_t on_error(intf::OutputError error) override {
-        std::cout << "on_error(" << out_error_to_string(error) << ")" << std::endl;
+        std::cout << "on_error(" << error.to_string() << ")" << std::endl;
         return 0;
     }
 };

@@ -468,7 +468,7 @@ public:
             break;
         }
 
-        // std::cout << "New state: " << dec_state_to_string(state_) << std::endl;
+        // std::cout << "New state: " << to_string(state_) << std::endl;
 
         return did_work;
     }

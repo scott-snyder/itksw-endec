@@ -53,7 +53,7 @@ public:
 
     uint8_t on_error(intf::EventError error) override {
         has_errors_ = true;
-        std::cerr << "on_error(" << evt_error_to_string(error) << ")" << std::endl;
+        std::cerr << "on_error(" << error.to_string() << ")" << std::endl;
         return 0;
     }
 

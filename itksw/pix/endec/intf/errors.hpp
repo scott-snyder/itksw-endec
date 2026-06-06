@@ -5,6 +5,7 @@
 
 #pragma once
 #include <cstdint>
+#include <string>
 
 namespace itksw::pix::endec {
 
@@ -28,6 +29,37 @@ struct OutputError {
   error_t code;  ///< error code
   uint8_t qcol;  ///< error qcol
   uint8_t qrow;  ///< error qrow
+
+  inline std::string to_string() const {
+    std::string result = "OutputError{code=";
+    switch (code) {
+    case UNDEFINED:
+      result += "UNDEFINED";
+      break;
+    case QCOL_RANGE_ERROR:
+      result += "QCOL_RANGE_ERROR";
+      break;
+    case QROW_RANGE_ERROR:
+      result += "QROW_RANGE_ERROR";
+      break;
+    case QROW_ORDER_ERROR:
+      result += "QROW_ORDER_ERROR";
+      break;
+    case WRONG_STATE_ERROR:
+      result += "WRONG_STATE_ERROR";
+      break;
+    case TOT_NOHIT_ERROR:
+      result += "TOT_NOHIT_ERROR";
+      break;
+    default:
+      result += "UNKNOWN";
+      break;
+    }
+    result += ",qcol=" + std::to_string(qcol);
+    result += ",qrow=" + std::to_string(qrow);
+    result += "}";
+    return result;
+  }
 };
 
 /**
@@ -53,6 +85,52 @@ struct EventError {
   error_t code;  ///< error code
   uint8_t qcol;  ///< error qcol
   uint8_t qrow;  ///< error qrow
+
+  inline std::string to_string() const {
+    std::string result = "EventError{code=";
+    switch (code) {
+    case UNDEFINED:
+      result += "UNDEFINED";
+      break;
+    case DROPPED_FRAMES:
+      result += "DROPPED_FRAMES";
+      break;
+    case NO_ZERO_CCOL:
+      result += "NO_ZERO_CCOL";
+      break;
+    case TRUNCATED_STREAM:
+      result += "TRUNCATED_STREAM";
+      break;
+    case QCOL_RANGE_ERROR:
+      result += "QCOL_RANGE_ERROR";
+      break;
+    case QROW_RANGE_ERROR:
+      result += "QROW_RANGE_ERROR";
+      break;
+    case QROW_NOT_ASSIGNED:
+      result += "QROW_NOT_ASSIGNED";
+      break;
+    case QROW_ORDER_ERROR:
+      result += "QROW_ORDER_ERROR";
+      break;
+    case WRONG_STATE_ERROR:
+      result += "WRONG_STATE_ERROR";
+      break;
+    case DATA_AFTER_EOS:
+      result += "DATA_AFTER_EOS";
+      break;
+    case TOT_NOHIT_ERROR:
+      result += "TOT_NOHIT_ERROR";
+      break;
+    default:
+      result += "UNKNOWN";
+      break;
+    }
+    result += ",qcol=" + std::to_string(qcol);
+    result += ",qrow=" + std::to_string(qrow);
+    result += "}";
+    return result;
+  }
 };
 
 }  // namespace intf

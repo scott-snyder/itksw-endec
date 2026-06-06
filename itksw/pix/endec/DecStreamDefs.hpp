@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string>
 
 #include "itksw/pix/endec/intf/EventCallback.hpp"
 
@@ -65,6 +66,33 @@ enum class DecState {
     ERROR // when event is aborted
 };
 
+inline std::string to_string(const DecState state) {
+    switch (state) {
+    case DecState::TAG:
+        return "TAG";
+    case DecState::COL1:
+        return "COL1";
+    case DecState::COL2:
+        return "COL2";
+    case DecState::CTRL_BITS:
+        return "CTRL_BITS";
+    case DecState::ROW:
+        return "ROW";
+    case DecState::HMAP:
+        return "HMAP";
+    case DecState::TOTS:
+        return "TOTS";
+    case DecState::EOS:
+        return "EOS";
+    case DecState::DONE:
+        return "DONE";
+    case DecState::ERROR:
+        return "ERROR";
+    default:
+        return "<unknown state>";
+    }
+}
+
 /**
  * @brief The callback type for the ITkPix decoder, which selects which function is called in the output
  * callback.
@@ -121,6 +149,27 @@ enum class TokenType {
      */
     Ctrl
 };
+
+inline std::string to_string(const TokenType tt) {
+    switch (tt) {
+    case TokenType::Tag:
+        return "Tag";
+    case TokenType::IntTag:
+        return "IntTag";
+    case TokenType::CCol:
+        return "CCol";
+    case TokenType::QRow:
+        return "QRow";
+    case TokenType::Hitmap:
+        return "Hitmap";
+    case TokenType::ToT:
+        return "ToT";
+    case TokenType::Ctrl:
+        return "Ctrl";
+    default:
+        return "UNKNOWN";
+    }
+}
 
 template <typename T>
 concept DebugEventCallback = requires(T t, uint64_t token, size_t n_bits, TokenType tt) {

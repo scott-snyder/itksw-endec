@@ -50,7 +50,7 @@ TEST_CASE("FelixData", "[Codec]") {
 
   REQUIRE(result_hitmaps.size() == 1);
   HitMap result_hitmap = result_hitmaps.at(0);
-  // std::cout << hitmap_to_string(result_hitmap) << std::endl;
-  // std::cout << hitmap_to_string(exp_hitmap) << std::endl;
+  // std::cout << result_hitmap.to_string() << std::endl;
+  // std::cout << exp_hitmap.to_string() << std::endl;
   REQUIRE(result_hitmap == exp_hitmap);
 }
