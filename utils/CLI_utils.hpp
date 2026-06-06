@@ -25,9 +25,9 @@ inline std::tuple<std::string, DataFormat> check_and_parse_data_format(std::stri
       first = false;
       // Check for RD53B or RD53C
       if (token == "RD53B") {
-        df.chip_type = ChipType::RD53B;
+        df.chip_type = defs::ChipType::RD53B;
       } else if (token == "RD53C") {
-        df.chip_type = ChipType::RD53C;
+        df.chip_type = defs::ChipType::RD53C;
       } else {
         err = "Expected chip type RD53B or RD53C at the start";
       }

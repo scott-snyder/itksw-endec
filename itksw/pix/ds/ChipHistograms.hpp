@@ -7,8 +7,7 @@
 #include <limits>
 
 #include "itksw/pix/ds/Histogram.hpp"
-#include "itksw/pix/endec/ItkChip.hpp"
-#include "itksw/pix/endec/intf/errors.hpp"
+#include "itksw/pix/defs/ItkChip.hpp"
 
 namespace itksw::pix::ds {
 
@@ -142,8 +141,7 @@ struct ChipHistograms {
 
     static constexpr std::size_t TOT_BINS = 16;
     static constexpr std::size_t TAG_BINS = 256;
-    static constexpr std::size_t ERROR_CODE_BINS =
-        static_cast<std::size_t>(itksw::pix::endec::intf::EventError::TOT_NOHIT_ERROR) + 1;
+    static constexpr std::size_t ERROR_CODE_BINS = 11;
     static constexpr std::size_t BASE_TAG_BINS = 64;
 
     /**
@@ -152,7 +150,7 @@ struct ChipHistograms {
      */
     explicit ChipHistograms(PixelStorageMode pixel_mode = PixelStorageMode::FULL)
         : pixel_layout(pixel_mode),
-          pixel_hists(pixel_layout.channel_count(), itksw::pix::endec::ItkChip::nCol, itksw::pix::endec::ItkChip::nRow) {}
+          pixel_hists(pixel_layout.channel_count(), defs::ItkChip::nCol, defs::ItkChip::nRow) {}
 
     /// \brief Runtime layout of the per-pixel channels.
     PixelHistogramLayout pixel_layout;
@@ -205,8 +203,8 @@ struct ChipHistograms {
      * \param[in] tot Pixel ToT.
      */
     void record_hit(uint16_t col, uint16_t row, uint16_t tot) {
-        assert(col < itksw::pix::endec::ItkChip::nCol);
-        assert(row < itksw::pix::endec::ItkChip::nRow);
+        assert(col < defs::ItkChip::nCol);
+        assert(row < defs::ItkChip::nRow);
         assert(tot < TOT_BINS);
 
         pixel_hists.increment(pixel_layout.hit_count_channel(), col, row);
@@ -226,10 +224,9 @@ struct ChipHistograms {
 
     /**
      * \brief Record a decode error.
-     * \param[in] code Error code reported by the decoder.
+     * \param[in] error_code Error code reported by the decoder.
      */
-    void record_error(itksw::pix::endec::intf::EventError::error_t code) {
-        auto error_code = static_cast<std::size_t>(code);
+    void record_error(size_t error_code) {
         assert(error_code < ERROR_CODE_BINS);
 
         error_code_dist.increment(error_code, 0);

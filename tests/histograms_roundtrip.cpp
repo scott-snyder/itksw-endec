@@ -2,13 +2,21 @@
 #include <cstdlib>
 #include <iostream>
 
-#include "itksw/pix/ds/HistogramCallback.hpp"
+#include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/EncoderOptions.hpp"
 #include "itksw/pix/endec/HitMapGenerator.hpp"
 
 static size_t N = 1000;
-static std::vector<itksw::pix::endec::HitMap> hit_maps;
+using itksw::pix::ds::HitMap;
+using itksw::pix::ds::PixelStorageMode;
+using itksw::pix::endec::Encoder;
+using itksw::pix::endec::EncoderOptions;
+using itksw::pix::endec::FixedProbHitGen;
+using itksw::pix::endec::HistogramCallback;
+using itksw::pix::endec::apply_generator;
+
+static std::vector<HitMap> hit_maps;
 using EncodedStream = std::vector<uint64_t>;
 static std::vector<EncodedStream> streams;
 static uint32_t seed = 42;
@@ -18,10 +26,10 @@ static itksw::pix::endec::intf::Options opt;
 static void generate() {
     std::cout << "Generate N = " << N << " events\n";
     auto start = std::chrono::high_resolution_clock::now();
-    itksw::pix::endec::FixedProbHitGen gen(seed, occ);
+    FixedProbHitGen gen(seed, occ);
     for (std::size_t i = 0; i < N; ++i) {
-        itksw::pix::endec::apply_generator(gen, hit_maps[i]);
-        itksw::pix::endec::Encoder encoder(opt, itksw::pix::endec::EncoderOptions{});
+        apply_generator(gen, hit_maps[i]);
+        Encoder encoder(opt, EncoderOptions{});
         encoder.initialize();
         encoder.encode(0xff, hit_maps[i]);
         encoder.finalize();
@@ -35,7 +43,7 @@ static void generate() {
 static void decode() {
     std::cout << "Decode N = " << N << " events into histograms\n";
     auto start = std::chrono::high_resolution_clock::now();
-    itksw::pix::ds::HistogramCallback cb(itksw::pix::ds::PixelStorageMode::HIT_COUNT_AND_STATS);
+    HistogramCallback cb(PixelStorageMode::HIT_COUNT_AND_STATS);
     auto dec_core = cb.make_decoder(opt);
     dec_core->initialize();
     for (std::size_t i = 0; i < N; ++i) {
@@ -72,7 +80,7 @@ int main(int argc, char* argv[]) {
     std::cout << "N : " << N << "\n";
     std::cout << "occupancy : " << occ << "\n";
     std::cout << "seed : " << seed << "\n";
-    hit_maps = std::vector<itksw::pix::endec::HitMap>(N);
+    hit_maps = std::vector<HitMap>(N);
     streams.clear();
     streams.reserve(N);
     generate();

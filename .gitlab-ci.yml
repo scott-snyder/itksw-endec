@@ -89,6 +89,7 @@ test:alma9:
   needs:
     - job: "build:alma9"
   script:
+    - ctest --test-dir build --output-on-failure -R '^layering_check$'
     - ./build/test_all
     - ./build/roundtrip_example
     - ./build/test_header_only
@@ -103,6 +104,7 @@ test:alma9:debug:
   needs:
     - job: "build:alma9:debug"
   script:
+    - ctest --test-dir build-debug --output-on-failure -R '^layering_check$'
     - ./build-debug/test_all
     - ./build-debug/roundtrip_example
     - ./build-debug/test_header_only
@@ -115,6 +117,7 @@ test:ubuntu22:
   needs:
     - job: "build:ubuntu22"
   script:
+    - ctest --test-dir build --output-on-failure -R '^layering_check$'
     - ./build/test_all
     - ./build/roundtrip_example
     - ./build/test_header_only
@@ -128,6 +131,7 @@ test:ubuntu24:
   needs:
     - job: "build:ubuntu24"
   script:
+    - ctest --test-dir build --output-on-failure -R '^layering_check$'
     - ./build/test_all
     - ./build/roundtrip_example
     - ./build/test_header_only
@@ -141,6 +145,7 @@ test:ubuntu26:
   needs:
     - job: "build:ubuntu26"
   script:
+    - ctest --test-dir build --output-on-failure -R '^layering_check$'
     - ./build/test_all
     - ./build/roundtrip_example
     - ./build/test_header_only

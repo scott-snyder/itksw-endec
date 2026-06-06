@@ -5,11 +5,12 @@
 #include "CLI_utils.hpp"
 #include "itksw/pix/endec/EncCore.hpp"
 #include "itksw/pix/endec/EncoderOptions.hpp"
-#include "itksw/pix/endec/JSONEventCallback.hpp"
-#include "itksw/pix/endec/JSONOutputCallback.hpp"
+#include "itksw/pix/endec/callbacks/JSONEventCallback.hpp"
+#include "itksw/pix/endec/callbacks/JSONOutputCallback.hpp"
 #include "itksw/pix/endec/json_serdes.hpp"
 
 using namespace itksw::pix::endec;
+using namespace itksw::pix::ds;
 
 int main(int argc, char** argv) {
   // Read arguments

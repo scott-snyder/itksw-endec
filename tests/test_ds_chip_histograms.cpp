@@ -2,6 +2,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "itksw/pix/ds/ChipHistograms.hpp"
+#include "itksw/pix/endec/intf/errors.hpp"
 
 TEST_CASE("PixelHistogramLayout defines the per-pixel channel assignment", "[DS]") {
     using itksw::pix::ds::PixelHistogramLayout;
@@ -41,13 +42,17 @@ TEST_CASE("PixelHistogramLayout defines the per-pixel channel assignment", "[DS]
 }
 
 TEST_CASE("ChipHistograms accumulates per-pixel and global ToT information", "[DS]") {
-    itksw::pix::ds::ChipHistograms hist;
+    using itksw::pix::ds::ChipHistograms;
+    using itksw::pix::ds::TotStatsLayout;
+    using itksw::pix::endec::intf::EventError;
+
+    ChipHistograms hist;
 
     hist.record_event(12);
     hist.record_hit(17, 23, 4);
     hist.record_hit(17, 23, 4);
     hist.record_hit(17, 23, 7);
-    hist.record_error(itksw::pix::endec::intf::EventError::QROW_RANGE_ERROR);
+    hist.record_error(EventError::QROW_RANGE_ERROR);
 
     REQUIRE(hist.num_events == 1);
     REQUIRE(hist.cur_tag == 12);
@@ -65,9 +70,9 @@ TEST_CASE("ChipHistograms accumulates per-pixel and global ToT information", "[D
     REQUIRE(hist.pixel_tot_variance(17, 23) == Catch::Approx(3.0));
     REQUIRE(hist.pixel_tot_stddev(17, 23) == Catch::Approx(1.7320508075688772));
 
-    REQUIRE(hist.global_tot_stats(itksw::pix::ds::TotStatsLayout::COUNT_CHANNEL, 0) == 3);
-    REQUIRE(hist.global_tot_stats(itksw::pix::ds::TotStatsLayout::SUM_CHANNEL, 0) == 15);
-    REQUIRE(hist.global_tot_stats(itksw::pix::ds::TotStatsLayout::SUMSQ_CHANNEL, 0) == 81);
+    REQUIRE(hist.global_tot_stats(TotStatsLayout::COUNT_CHANNEL, 0) == 3);
+    REQUIRE(hist.global_tot_stats(TotStatsLayout::SUM_CHANNEL, 0) == 15);
+    REQUIRE(hist.global_tot_stats(TotStatsLayout::SUMSQ_CHANNEL, 0) == 81);
     REQUIRE(hist.tot_dist(4, 0) == 2);
     REQUIRE(hist.tot_dist(7, 0) == 1);
     REQUIRE(hist.global_hit_count() == 3);
@@ -75,12 +80,15 @@ TEST_CASE("ChipHistograms accumulates per-pixel and global ToT information", "[D
     REQUIRE(hist.global_tot_variance() == Catch::Approx(3.0));
     REQUIRE(hist.global_tot_stddev() == Catch::Approx(1.7320508075688772));
 
-    REQUIRE(hist.error_code_dist(static_cast<std::size_t>(itksw::pix::endec::intf::EventError::QROW_RANGE_ERROR), 0) == 1);
+    REQUIRE(hist.error_code_dist(static_cast<std::size_t>(EventError::QROW_RANGE_ERROR), 0) == 1);
     REQUIRE(hist.error_per_basetag_dist(3, 0) == 1);
 }
 
 TEST_CASE("ChipHistograms supports hit-count-only pixel storage", "[DS]") {
-    itksw::pix::ds::ChipHistograms hist(itksw::pix::ds::PixelStorageMode::HIT_COUNT);
+    using itksw::pix::ds::ChipHistograms;
+    using itksw::pix::ds::PixelStorageMode;
+
+    ChipHistograms hist(PixelStorageMode::HIT_COUNT);
 
     hist.record_hit(17, 23, 4);
     hist.record_hit(17, 23, 7);
@@ -98,7 +106,10 @@ TEST_CASE("ChipHistograms supports hit-count-only pixel storage", "[DS]") {
 }
 
 TEST_CASE("ChipHistograms supports hit-count-plus-stats pixel storage", "[DS]") {
-    itksw::pix::ds::ChipHistograms hist(itksw::pix::ds::PixelStorageMode::HIT_COUNT_AND_STATS);
+    using itksw::pix::ds::ChipHistograms;
+    using itksw::pix::ds::PixelStorageMode;
+
+    ChipHistograms hist(PixelStorageMode::HIT_COUNT_AND_STATS);
 
     hist.record_hit(17, 23, 4);
     hist.record_hit(17, 23, 7);

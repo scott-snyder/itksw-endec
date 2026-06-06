@@ -7,9 +7,9 @@
 #include <vector>
 
 #include "itksw/pix/endec/DataFormat.hpp"
-#include "itksw/pix/endec/Event.hpp"
-#include "itksw/pix/endec/HitMap.hpp"
-#include "itksw/pix/endec/HitVec.hpp"
+#include "itksw/pix/ds/Event.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/ServiceFrame.hpp"
 
 namespace itksw::pix::endec {
@@ -78,7 +78,7 @@ struct ChipEvent {  // Event or Service frame
   /**
    * @brief The decoded data
    */
-  std::variant<ServiceFrame, Event> data;
+  std::variant<ServiceFrame, ds::Event> data;
 
   /**
    * @brief Construct a new service event
@@ -96,7 +96,7 @@ struct ChipEvent {  // Event or Service frame
    * @param evt The underlying information (tag + hit data)
    * @return ChipEvent The new service event
    */
-  static ChipEvent event(const Event& evt) { return ChipEvent{.type = ChipEventType::Event, .data = evt}; }
+  static ChipEvent event(const ds::Event& evt) { return ChipEvent{.type = ChipEventType::Event, .data = evt}; }
 };
 
 /**
@@ -208,17 +208,17 @@ class JSONWriter final {
 
   void write_filetype(const JSONFileType& type);
   void write_format(const DataFormat& format);
-  void write_hitvec(const HitVec& hitvec);
-  void write_hitvecs(const std::span<const HitVec>& hitvecs);
-  void write_hitmap(const HitMap& hitmap);
-  void write_hitmaps(const std::span<const HitMap>& hitmaps);
+  void write_hitvec(const ds::HitVec& hitvec);
+  void write_hitvecs(const std::span<const ds::HitVec>& hitvecs);
+  void write_hitmap(const ds::HitMap& hitmap);
+  void write_hitmaps(const std::span<const ds::HitMap>& hitmaps);
   void write_data_frame(uint64_t frame);
   void write_data_frames(const std::span<const uint64_t>& frames);
   void write_chip_frame(const ChipFrame& frame);
   void write_chip_frames(const std::span<const ChipFrame>& frames);
   void write_service_frame(const ServiceFrame& service);
   void write_chip_event(const ChipEvent& evt);
-  void write_event(const Event& evt);
+  void write_event(const ds::Event& evt);
 
   /**
    * @brief Check if errors occured during writing.
@@ -262,18 +262,18 @@ class JSONWriter final {
       write_filetype(value);
     } else if constexpr (std::is_same_v<T, DataFormat>) {
       write_format(value);
-    } else if constexpr (std::is_same_v<T, HitVec>) {
+    } else if constexpr (std::is_same_v<T, ds::HitVec>) {
       write_hitvec(value);
-    } else if constexpr (std::is_same_v<T, std::span<HitVec>>) {
+    } else if constexpr (std::is_same_v<T, std::span<ds::HitVec>>) {
       write_hitvecs(value);
-    } else if constexpr (std::is_same_v<T, std::vector<HitVec>>) {
+    } else if constexpr (std::is_same_v<T, std::vector<ds::HitVec>>) {
       auto span = std::span{value.data(), value.size()};
       write_hitvecs(span);
-    } else if constexpr (std::is_same_v<T, HitMap>) {
+    } else if constexpr (std::is_same_v<T, ds::HitMap>) {
       write_hitmap(value);
-    } else if constexpr (std::is_same_v<T, std::span<HitMap>>) {
+    } else if constexpr (std::is_same_v<T, std::span<ds::HitMap>>) {
       write_hitmaps(value);
-    } else if constexpr (std::is_same_v<T, std::vector<HitMap>>) {
+    } else if constexpr (std::is_same_v<T, std::vector<ds::HitMap>>) {
       auto span = std::span{value.data(), value.size()};
       write_hitmaps(span);
     } else if constexpr (std::is_same_v<T, uint64_t>) {
@@ -294,7 +294,7 @@ class JSONWriter final {
       write_service_frame(value);
     } else if constexpr (std::is_same_v<T, ChipEvent>) {
       write_chip_event(value);
-    } else if constexpr (std::is_same_v<T, Event>) {
+    } else if constexpr (std::is_same_v<T, ds::Event>) {
       write_event(value);
     } else {
       static_assert(always_false<T>::value, "Unsupported type for JSONWriter << operator");
@@ -323,15 +323,15 @@ class JSONReader final {
   // int functions return count
   bool read_filetype(JSONFileType& filetype_out);
   bool read_format(DataFormat& format_out);
-  bool read_hitvec(HitVec& hitvec_out);
-  int read_hitvecs(std::vector<HitVec>& hitvecs_out);
-  bool read_hitmap(HitMap& hitmap_out);
-  int read_hitmaps(std::vector<HitMap>& hitmaps_out);
+  bool read_hitvec(ds::HitVec& hitvec_out);
+  int read_hitvecs(std::vector<ds::HitVec>& hitvecs_out);
+  bool read_hitmap(ds::HitMap& hitmap_out);
+  int read_hitmaps(std::vector<ds::HitMap>& hitmaps_out);
   bool read_data_frame(uint64_t& frame_out);
   int read_data_frames(std::vector<uint64_t>& frames_out);
   bool read_chip_frame(ChipFrame& frame_out);
   int read_chip_frames(std::vector<ChipFrame>& frames_out);
-  bool read_event(Event& evt_out);
+  bool read_event(ds::Event& evt_out);
 
   /**
    * @brief Check if errors occured during reading.
@@ -377,13 +377,13 @@ class JSONReader final {
       bool_result = read_filetype(value);
     } else if constexpr (std::is_same_v<T, DataFormat>) {
       bool_result = read_format(value);
-    } else if constexpr (std::is_same_v<T, HitVec>) {
+    } else if constexpr (std::is_same_v<T, ds::HitVec>) {
       bool_result = read_hitvec(value);
-    } else if constexpr (std::is_same_v<T, std::vector<HitVec>>) {
+    } else if constexpr (std::is_same_v<T, std::vector<ds::HitVec>>) {
       int_result = read_hitvecs(value);
-    } else if constexpr (std::is_same_v<T, HitMap>) {
+    } else if constexpr (std::is_same_v<T, ds::HitMap>) {
       bool_result = read_hitmap(value);
-    } else if constexpr (std::is_same_v<T, std::vector<HitMap>>) {
+    } else if constexpr (std::is_same_v<T, std::vector<ds::HitMap>>) {
       int_result = read_hitmaps(value);
     } else if constexpr (std::is_same_v<T, uint64_t>) {
       bool_result = read_data_frame(value);
@@ -393,7 +393,7 @@ class JSONReader final {
       bool_result = read_chip_frame(value);
     } else if constexpr (std::is_same_v<T, std::vector<ChipFrame>>) {
       int_result = read_chip_frames(value);
-    } else if constexpr (std::is_same_v<T, Event>) {
+    } else if constexpr (std::is_same_v<T, ds::Event>) {
       bool_result = read_event(value);
     } else {
       static_assert(always_false<T>::value, "Unsupported type for JSONReader >> operator");

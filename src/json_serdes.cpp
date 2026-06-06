@@ -89,18 +89,18 @@ void JSONWriter::write_format(const DataFormat& format) {
   process_result(write_object<DataFormat>(out_, format));
 }
 
-void JSONWriter::write_hitvec(const HitVec& hitvec) { process_result(write_object<HitVec>(out_, hitvec)); }
+void JSONWriter::write_hitvec(const ds::HitVec& hitvec) { process_result(write_object<ds::HitVec>(out_, hitvec)); }
 
-void JSONWriter::write_hitvecs(const std::span<const HitVec>& hitvecs) {
+void JSONWriter::write_hitvecs(const std::span<const ds::HitVec>& hitvecs) {
   for (auto& vec : hitvecs) write_hitvec(vec);
 }
 
-void JSONWriter::write_hitmap(const HitMap& hitmap) {
-  HitVec vec(hitmap);
-  process_result(write_object<HitVec>(out_, vec));
+void JSONWriter::write_hitmap(const ds::HitMap& hitmap) {
+  ds::HitVec vec(hitmap);
+  process_result(write_object<ds::HitVec>(out_, vec));
 }
 
-void JSONWriter::write_hitmaps(const std::span<const HitMap>& hitmaps) {
+void JSONWriter::write_hitmaps(const std::span<const ds::HitMap>& hitmaps) {
   for (auto& map : hitmaps) write_hitmap(map);
 }
 
@@ -128,7 +128,7 @@ void JSONWriter::write_chip_event(const ChipEvent& evt) {
   process_result(write_object<ChipEvent>(out_, evt));
 }
 
-void JSONWriter::write_event(const Event& evt) { process_result(write_object<Event>(out_, evt)); }
+void JSONWriter::write_event(const ds::Event& evt) { process_result(write_object<ds::Event>(out_, evt)); }
 
 bool JSONWriter::has_errors() const { return errors_.size() > 0; }
 
@@ -169,12 +169,12 @@ bool JSONReader::read_format(DataFormat& format_out) {
   return process_result(read_object<DataFormat>(in_, format_out));
 }
 
-bool JSONReader::read_hitvec(HitVec& hitvec_out) {
-  return process_result(read_object<HitVec>(in_, hitvec_out));
+bool JSONReader::read_hitvec(ds::HitVec& hitvec_out) {
+  return process_result(read_object<ds::HitVec>(in_, hitvec_out));
 }
 
-int JSONReader::read_hitvecs(std::vector<HitVec>& hitvecs_out) {
-  HitVec vec;
+int JSONReader::read_hitvecs(std::vector<ds::HitVec>& hitvecs_out) {
+  ds::HitVec vec;
   int cnt = 0;
   while (read_hitvec(vec)) {
     hitvecs_out.push_back(vec);
@@ -183,15 +183,15 @@ int JSONReader::read_hitvecs(std::vector<HitVec>& hitvecs_out) {
   return cnt;
 }
 
-bool JSONReader::read_hitmap(HitMap& hitmap_out) {
-  HitVec vec;
-  bool success = process_result(read_object<HitVec>(in_, vec));
-  hitmap_out = HitMap(vec);
+bool JSONReader::read_hitmap(ds::HitMap& hitmap_out) {
+  ds::HitVec vec;
+  bool success = process_result(read_object<ds::HitVec>(in_, vec));
+  hitmap_out = ds::HitMap(vec);
   return success;
 }
 
-int JSONReader::read_hitmaps(std::vector<HitMap>& hitmaps_out) {
-  HitMap map;
+int JSONReader::read_hitmaps(std::vector<ds::HitMap>& hitmaps_out) {
+  ds::HitMap map;
   int cnt = 0;
   while (read_hitmap(map)) {
     hitmaps_out.push_back(map);
@@ -228,7 +228,7 @@ int JSONReader::read_chip_frames(std::vector<ChipFrame>& frames_out) {
   return cnt;
 }
 
-bool JSONReader::read_event(Event& evt_out) { return process_result(read_object<Event>(in_, evt_out)); }
+bool JSONReader::read_event(ds::Event& evt_out) { return process_result(read_object<ds::Event>(in_, evt_out)); }
 
 bool JSONReader::has_errors() const { return errors_.size() > 0; }
 

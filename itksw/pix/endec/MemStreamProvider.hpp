@@ -5,7 +5,7 @@
 #include <cstdint>
 
 #include "itksw/pix/endec/DecStreamDefs.hpp"
-#include "itksw/pix/endec/utils.hpp"
+#include "itksw/pix/defs/utils.hpp"
 
 namespace itksw::pix::endec {
 
@@ -103,12 +103,12 @@ class MemStreamProvider {
    */
   inline std::optional<intf::EventError::error_t> reached_eos() {
     // Check current frame
-    if (bit_extract(data_[state_.index], state_.bit, 0) != 0) {
+    if (defs::bit_extract(data_[state_.index], state_.bit, 0) != 0) {
       return intf::EventError::DATA_AFTER_EOS;
     }
     // Check following frames (matching chip ID)
     for (size_t idx = state_.index + 1; idx < data_size_; idx++) {
-      if (bit_extract(data_[idx], frame_size_ - 1, 0) != 0 && check_chip_id(data_[idx], chip_id_filter_)) {
+      if (defs::bit_extract(data_[idx], frame_size_ - 1, 0) != 0 && defs::check_chip_id(data_[idx], chip_id_filter_)) {
         return intf::EventError::DATA_AFTER_EOS;
       }
     }
@@ -132,7 +132,7 @@ class MemStreamProvider {
       if (state_ref->index >= data_size_) {
         return true;
       }
-      return !check_chip_id(data_[state_ref->index], chip_id_filter_);
+      return !defs::check_chip_id(data_[state_ref->index], chip_id_filter_);
     };
 
     // Now build the output without further checks
@@ -156,7 +156,7 @@ class MemStreamProvider {
       int bits_to_read = std::min(*N_bits_ref, static_cast<int>(state_ref->bit));
       int top_bit = static_cast<int>(state_ref->bit) - 1;  // e.g cur_bits_ = 4, N=4 -> 3 downto 0
       int bot_bit = static_cast<int>(state_ref->bit) - bits_to_read;
-      uint64_t data_from_cur_frame = bit_extract(data_[state_ref->index], top_bit, bot_bit);
+      uint64_t data_from_cur_frame = defs::bit_extract(data_[state_ref->index], top_bit, bot_bit);
       *out = (*out << bits_to_read) | data_from_cur_frame;
       *N_bits_ref -= bits_to_read;
       state_ref->bit -= bits_to_read;

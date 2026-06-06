@@ -3,10 +3,11 @@
 #include <cassert>
 #include <cstdint>
 #include <span>
+#include <cstring>
 
 #include "itksw/pix/endec/DataFormat.hpp"
 #include "itksw/pix/endec/DecStream.hpp"
-#include "itksw/pix/endec/ItkChip.hpp"
+#include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/endec/MemStreamProvider.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 #include "itksw/pix/endec/intf/DecCore.hpp"
@@ -30,141 +31,263 @@ namespace itksw::pix::endec {
  */
 template <concepts::EventCallback TCallback = intf::EventCallback>  // make generic virtual interface default
 class DecCore : public intf::DecCore {
- public:
-  using EventCallback = TCallback;
+public:
+    using EventCallback = TCallback;
 
-  /**
-   * @brief Destroy the DecCore object
-   */
-  ~DecCore() = default;
-  /**
-   * @brief Construct a new DecCore object
-   *
-   * @param fmt The format the input data is expected to have
-   * @param cb The callback, to which the decoding result is given
-   * @param token_out A separate callback for retrieving the tokens within the stream (for
-   * debugging/information). Safe to set to nullptr
-   */
-  DecCore(DataFormat fmt, TCallback& cb, TokenOutput* token_out = nullptr);
-  /**
-   * @brief Construct a new DecCore object
-   *
-   * This is the constructor conforming to the interface definition
-   *
-   * @param opt The ITkPix format options the data is expected to have
-   * @param cb The callback, to which the decoding result is given
-   * @param token_out A separate callback for retrieving the tokens within the stream (for
-   * debugging/information). Safe to set to nullptr
-   * @param chip_type The chip type that created the data (RD53B vs. RD53C)
-   */
-  DecCore(intf::Options opt, TCallback& cb, TokenOutput* token_out = nullptr,
-          ChipType chip_type = ChipType::RD53C);
+    /**
+     * @brief Destroy the DecCore object
+     */
+    ~DecCore() = default;
+    /**
+     * @brief Construct a new DecCore object
+     *
+     * @param fmt The format the input data is expected to have
+     * @param cb The callback, to which the decoding result is given
+     * @param token_out A separate callback for retrieving the tokens within the stream (for
+     * debugging/information). Safe to set to nullptr
+     */
+    inline DecCore(DataFormat fmt, TCallback& cb, TokenOutput* token_out = nullptr)
+        : fmt_(fmt), cb_(cb), dec_stream_(fmt.options, cb, nullptr, DecCBType::HIT, token_out) {
+        // Check for unimplemented options
+        // assert(fmt.includes_tag == true);
+        assert(fmt.options.en_l1id == false);
+        assert(fmt.options.en_bcid == false);
+        assert(fmt.options.en_crc == false);
+        assert(fmt.options.raw_hitmap == false);
+    }
 
-  /**
-   * @brief Initialize the decoder. Call this before decoding any data!
-   */
-  void initialize();
+    /**
+     * @brief Construct a new DecCore object
+     *
+     * This is the constructor conforming to the interface definition
+     *
+     * @param opt The ITkPix format options the data is expected to have
+     * @param cb The callback, to which the decoding result is given
+     * @param token_out A separate callback for retrieving the tokens within the stream (for
+     * debugging/information). Safe to set to nullptr
+     * @param chip_type The chip type that created the data (RD53B vs. RD53C)
+     */
+    inline DecCore(intf::Options opt, TCallback& cb, TokenOutput* token_out = nullptr,
+                   defs::ChipType chip_type = defs::ChipType::RD53C)
+        : fmt_(DataFormat{.chip_type = chip_type, .options = opt}),
+          cb_(cb),
+          dec_stream_(opt, cb, nullptr, DecCBType::HIT, token_out) {
+        assert(opt.en_l1id == false);
+        assert(opt.en_bcid == false);
+        assert(opt.en_crc == false);
+        assert(opt.raw_hitmap == false);
+    }
 
-  /**
-   * @brief Finalize the decoder. Call this after inputting the data to process buffered data!
-   */
-  void finalize();
+    /**
+     * @brief Initialize the decoder. Call this before decoding any data!
+     */
+    inline void initialize() {
+        buffer_.clear();
+    }
+    /**
+     * @brief Finalize the decoder. Call this after inputting the data to process buffered data!
+     */
+    inline void finalize() {
+        if (!buffer_.empty()) {
+            // For RD53C we know that the last frame has ES bit set, check for that
+            if (fmt_.chip_type == defs::ChipType::RD53C) {
+                auto last_frame = buffer_.back();
+                if (defs::read_header(last_frame) != 1) {
+                    intf::EventError error {
+                        .code = intf::EventError::DROPPED_FRAMES,
+                        .qcol = 0,
+                        .qrow = 0
+                    };
+                    if (cb_.on_error(error) == 1) { // 1 is code for dropping event
+                        return;
+                    }
+                }
+            }
 
-  /**
-   * @brief Decode a single ITkPix frame
-   *
-   * @param data The 64 bit ITkPix data frame
-   */
-  void decode(uint64_t data);
+            decode_buffer();
+        }
+    }
 
-  /**
-   * @brief Decode a sequence of bytes storing ITkPix frames in the FELIX output order
-   *
-   * @param buff The FELIX output buffer
-   */
-  void decode(const std::span<const uint8_t> buff);
+    /**
+     * @brief Decode a single ITkPix frame
+     * @param data The 64 bit ITkPix data frame
+     */
+    inline void decode(uint64_t data){
+        decode(std::span<uint64_t>(&data, 1));
+    }
 
-  /**
-   * @brief Decode a sequence of ITkPix frames
-   *
-   * @param buff64 The ITkPix frames
-   */
-  void decode(const std::span<const uint64_t> buff64);
 
-  /**
-   * @brief Decode a sequence of bytes storing ITkPix frames in the FELIX output order
-   *
-   * @param buff Buffer pointer
-   * @param size Buffer size
-   */
-  inline void decode(const uint8_t* buff, size_t size) { decode({buff, size}); }
-  /**
-   * @brief Decode a sequence of ITkPix frames
-   *
-   * @param buff64 Buffer pointer
-   * @param size64 Buffer size
-   */
-  inline void decode(const uint64_t* buff64, size_t size64) { decode({buff64, size64}); }
+    /**
+     * @brief Decode a sequence of bytes storing ITkPix frames in the FELIX output order
+     * @param buff The FELIX output buffer
+     */
+    inline void decode(const std::span<const uint8_t> buff) {
+        // assert(buff.size()%8 == 0);
+        if (buff.size() % 8 != 0) {
+            cb_.on_error(intf::EventError{.code = intf::EventError::TRUNCATED_STREAM, .qcol = 0, .qrow = 0});
+        }
 
-  /**
-   * @brief Filter the data by chip ID
-   *
-   * @param filter Bitmask of which chip ID to enable (bit 0 = enable chip ID 0)
-   */
-  void set_chip_id_filter(uint8_t filter);
+        size_t frames = buff.size() / 8;
+        // It would be nice to have a version of this function in the future
+        // to allow in-place editing of the buffer passed to this function,
+        // to save this allocation
+        std::vector<uint64_t> buff64(frames);
+        std::memcpy(buff64.data(), buff.data(), frames * sizeof(uint64_t));
 
- private:
-  /**
-   * @brief Search the buffer for the end of an event starting from some index.
-   *
-   * The behaviour/implementation depends on the chip type.
-   *
-   * @param buffer The buffer to be searched
-   * @param buffer_size The buffer size
-   * @param start_index  The starting index. Data before this index will be skipped
-   * @return std::optional<size_t> The index of the end of the event, or nothing if it was not found.
-   */
-  std::optional<size_t> find_eos(const uint64_t* buffer, size_t buffer_size, size_t start_index) const;
+        // Need to shuffle bytes around:
+        // 0x33 0x22 0x11 0x00 0x77 0x66 0x55 0x44
+        // -> 0x0011223344556677
+        for (auto &frame : buff64)
+            frame = (frame >> 32) | (frame << 32);
 
-  /**
-   * @brief Decode what is stored in the DecCore buffer, which stores incomplete events.
-   */
-  void decode_buffer();
+        std::span<const uint64_t> vec_span(buff64.data(), buff64.size());
+        decode(vec_span);
+    }
 
-  // Decode the given buffer, which contains exactly one stream
-  /**
-   * @brief Decode exactly the given data, which is expected to contain exactly one stream
-   *
-   * @param buff The data pointer
-   * @param size The data size
-   */
-  void decode_stream(const uint64_t* buff, size_t size);
+    /**
+     * @brief Decode a sequence of ITkPix frames
+     * @param buff64 The ITkPix frames
+     */
+    inline void decode(const std::span<const uint64_t> buff64){
+        size_t cur_idx = 0;
+        const uint64_t* data = buff64.data();
+        size_t data_size = buff64.size();
 
-  /**
-   * @brief The data format the data is expected to have
-   */
-  DataFormat fmt_;
-  /**
-   * @brief Output callback reference
-   */
-  TCallback& cb_;
-  /**
-   * @brief Bitmask of which chip ID to enable (bit 0 = enable chip ID 0)
-   */
-  uint8_t chip_id_filter_ = 0b1111;
-  /**
-   * @brief Object for decoding of the data stream within the ITkPix frames.
-   */
-  DecStream<MemStreamProvider, TCallback> dec_stream_;
+        // First part of the data is dedicated to a potentially unfinished stream
+        // left in the buffer
+        if (!buffer_.empty()) {
+            // If we observe ES for RD53B we know that the buffered data is fully complete
+            if (fmt_.chip_type == defs::ChipType::RD53B && data_size > 0 && defs::bit_extract(data[0], 63, 63) == 1) {
+                decode_buffer();
+                buffer_.clear();
+            }
 
-  /**
-   * @brief Storage of data in the case where incomplete events are supplied by the user.
-   *
-   * Should contain at most one incomplete event.
-   */
-  std::vector<uint64_t> buffer_;
+            std::optional<size_t> buffered_end = find_eos(data, data_size, cur_idx);
+            bool had_value = buffered_end.has_value();
+            size_t end_idx = buffered_end.value_or(data_size - 1);
+            if (data) {
+                buffer_.insert(buffer_.end(), data + cur_idx, data + (end_idx - cur_idx + 1));
+            }
+            if (had_value) {  // can't decode if we still don't have the full stream
+                decode_buffer();
+                buffer_.clear();
+            }
+            cur_idx = end_idx + 1;
+        }
+
+        // Decode streams that are fully within buff
+        while (cur_idx < data_size) {
+            if (data[cur_idx] == 0 && fmt_.chip_type == defs::ChipType::RD53C && fmt_.options.en_eos) {
+                // When streaming data from file for RD53C,
+                // the ES bit before a filler frame might have already
+                // ended the event, so we skip the filler frame in this case.
+                cur_idx += 1;
+            } else {
+                std::optional<size_t> maybe_stream_end = find_eos(data, data_size, cur_idx);
+                if (!maybe_stream_end.has_value()) {
+                    break;
+                }
+
+                size_t stream_end = maybe_stream_end.value();
+                decode_stream(data + cur_idx, stream_end - cur_idx + 1);
+                cur_idx = stream_end + 1;
+            }
+        }
+
+        // place remaining frames in buffer for later decoding
+        if (cur_idx < data_size) {
+            buffer_.insert(buffer_.end(), data + cur_idx, data + data_size);
+        }
+    }
+
+    /**
+     * @brief Decode a sequence of bytes storing ITkPix frames in the FELIX output order
+     * @param buff Buffer pointer
+     * @param size Buffer size
+     */
+    inline void decode(const uint8_t* buff, size_t size) { decode({buff, size}); }
+    /**
+     * @brief Decode a sequence of ITkPix frames
+     * @param buff64 Buffer pointer
+     * @param size64 Buffer size
+     */
+    inline void decode(const uint64_t* buff64, size_t size64) { decode({buff64, size64}); }
+
+    /**
+     * @brief Filter the data by chip ID
+     * @param filter Bitmask of which chip ID to enable (bit 0 = enable chip ID 0)
+     */
+    inline void set_chip_id_filter(uint8_t filter){
+        // Doesn't work if we don't have a chip ID in the frame
+        assert(fmt_.options.en_chip_id);
+        chip_id_filter_ = filter;
+    }
+
+private:
+    /**
+     * @brief Search the buffer for the end of an event starting from some index.
+     * The behaviour/implementation depends on the chip type.
+     * @param buffer The buffer to be searched
+     * @param buffer_size The buffer size
+     * @param start_index  The starting index. Data before this index will be skipped
+     * @return std::optional<size_t> The index of the end of the event, or nothing if it was not found.
+     */
+    inline std::optional<size_t> find_eos(const uint64_t* buffer, size_t buffer_size, size_t start_index) const{
+        switch (fmt_.chip_type) {
+        case defs::ChipType::RD53B:
+            return defs::find_eos_rd53b(buffer, buffer_size, start_index, chip_id_filter_);
+        case defs::ChipType::RD53C:
+            return defs::find_eos_rd53c(buffer, buffer_size, start_index, chip_id_filter_);
+        }
+        return {};  // should never be reached
+    }
+
+    /**
+     * @brief Decode what is stored in the DecCore buffer, which stores incomplete events.
+     */
+    inline void decode_buffer(){
+        decode_stream(buffer_.data(), buffer_.size());
+    }
+
+    // Decode the given buffer, which contains exactly one stream
+    /**
+     * @brief Decode exactly the given data, which is expected to contain exactly one stream
+     * @param buff The data pointer
+     * @param size The data size
+     */
+    inline void decode_stream(const uint64_t* buff, size_t size){
+        MemStreamProvider prov(buff, size, static_cast<size_t>(64 - reserved_bits(fmt_.options)), chip_id_filter_);
+        dec_stream_.initialize();
+        dec_stream_.set_source(&prov);
+        dec_stream_.decode_all();
+        dec_stream_.set_source(nullptr);
+        dec_stream_.finalize();
+    }
+
+    /**
+     * @brief The data format the data is expected to have
+     */
+    DataFormat fmt_;
+    /**
+     * @brief Output callback reference
+     */
+    TCallback& cb_;
+    /**
+     * @brief Bitmask of which chip ID to enable (bit 0 = enable chip ID 0)
+     */
+    uint8_t chip_id_filter_ = 0b1111;
+    /**
+     * @brief Object for decoding of the data stream within the ITkPix frames.
+     */
+    DecStream<MemStreamProvider, TCallback> dec_stream_;
+
+    /**
+     * @brief Storage of data in the case where incomplete events are supplied by the user.
+     * Should contain at most one incomplete event.
+     */
+    std::vector<uint64_t> buffer_;
 };
 
-}  // namespace itksw::pix::endec
+static_assert(concepts::DecCore<DecCore<intf::EventCallback>>);
 
-#include "DecCore.ipp"
+}  // namespace itksw::pix::endec

@@ -3,28 +3,28 @@
 #include <sstream>
 
 #include "glaze/glaze.hpp"
-#include "itksw/pix/endec/HitVec.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/ServiceFrame.hpp"
 #include "itksw/pix/endec/json_serdes.hpp"
 
 // ChipType
 template <>
-struct glz::meta<itksw::pix::endec::ChipType> {
-  using enum itksw::pix::endec::ChipType;
+struct glz::meta<itksw::pix::defs::ChipType> {
+  using enum itksw::pix::defs::ChipType;
   static constexpr auto value = enumerate(RD53B, RD53C);
 };
 
 // Hit
 template <>
-struct glz::meta<itksw::pix::endec::Hit> {
-  using T = itksw::pix::endec::Hit;
+struct glz::meta<itksw::pix::ds::Hit> {
+  using T = itksw::pix::ds::Hit;
   static constexpr auto value = array(&T::col, &T::row, &T::tot);
 };
 
 // HitVec
 template <>
-struct glz::meta<itksw::pix::endec::HitVec> {
-  static constexpr auto value = &itksw::pix::endec::HitVec::hits;
+struct glz::meta<itksw::pix::ds::HitVec> {
+  static constexpr auto value = &itksw::pix::ds::HitVec::hits;
 };
 
 // uint64_t

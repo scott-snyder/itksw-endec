@@ -22,4 +22,12 @@ struct Options {
   bool operator==(const Options& other) const = default;
 };
 
+inline int reserved_bits(Options& options) {
+  int reserved = 1;  // ES/NS
+  if (options.en_chip_id) {
+    reserved += 2;
+  }
+  return reserved;
+}
+
 }  // namespace itksw::pix::endec::intf

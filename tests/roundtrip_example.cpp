@@ -4,10 +4,11 @@
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/EncoderOptions.hpp"
-#include "itksw/pix/endec/EventCallbacks.hpp"
+#include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
 #include "itksw/pix/endec/HitMapGenerator.hpp"
 
 using namespace itksw::pix::endec;
+using namespace itksw::pix::ds;
 
 size_t N = 1000;
 std::vector<HitMap> hit_maps;
