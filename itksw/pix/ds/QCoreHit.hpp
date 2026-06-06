@@ -252,5 +252,4 @@ struct QCoreHit {
     uint64_t qtot{defs::QCORE_ZERO_TOT};
     uint16_t hitmap{};
 };
-static_assert(concepts::QCoreHit<QCoreHit>);
 }  // namespace itksw::pix::ds

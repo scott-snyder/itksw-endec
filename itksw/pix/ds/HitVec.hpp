@@ -2,12 +2,14 @@
 
 #include <cstdint>
 #include <format>
+#include <functional>
 #include <string>
 #include <vector>
 #include <algorithm>
 
-#include "Hit.hpp"
-#include "QCoreHit.hpp"
+#include "itksw/pix/ds/concepts/DataFmt.hpp"
+#include "itksw/pix/ds/Hit.hpp"
+#include "itksw/pix/ds/QCoreHit.hpp"
 
 namespace itksw::pix::ds {
 
@@ -306,5 +308,7 @@ struct HitVec {
         return static_cast<double>(hits.size()) / defs::ItkChip::nPixels;
     }
 };
+
+static_assert(concepts::HitContainer<HitVec>);
 
 }  // namespace itksw::pix::ds

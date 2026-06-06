@@ -2,9 +2,11 @@
 
 #include <cstdlib>
 #include <format>
+#include <functional>
 #include <string>
 #include <vector>
 
+#include "itksw/pix/ds/concepts/DataFmt.hpp"
 #include "itksw/pix/ds/ChipArray.hpp"
 #include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/QCoreHit.hpp"
@@ -284,5 +286,7 @@ struct HitMap final {
         return static_cast<double>(count_hits()) / defs::ItkChip::nPixels;
     }
 };
+
+static_assert(concepts::HitContainer<HitMap>);
 
 }  // namespace itksw::pix::ds
