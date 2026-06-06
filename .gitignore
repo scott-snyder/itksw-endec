@@ -4,7 +4,13 @@ bazel-*
 build
 .vscode
 .cache
-docs
+docs/html/
+docs/xml/
+docs/latex/
+docs/man/
+docs/rtf/
+docs/sphinx/generated/
+docs/sphinx/_build/
 venv
 *.so
 __pycache__

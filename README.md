@@ -88,8 +88,28 @@ Import as `import itksw.pix.endec as endec`.
 
 ## Building the documentation
 
-The code is documented in doxygen format.
-To build the documentation install doxygen and just run the `doxygen` command.
+The C++ code is documented in Doxygen format.
+To build the standalone C++ documentation, install Doxygen and run:
+
+    doxygen
+
+This writes the Doxygen HTML output to `docs/html` and the XML output to `docs/xml`.
+
+Python documentation is built with Sphinx from `docs/sphinx`.
+Install the documentation dependencies:
+
+    pip install -r docs/sphinx/requirements.txt
+
+Build the bindings before generating the Python API documentation, so Sphinx can import the extension modules:
+
+    cmake --build build -j
+
+Then build the unified documentation:
+
+    doxygen
+    sphinx-build -b html docs/sphinx docs/sphinx/_build/html
+
+The Sphinx output includes the Python API and links to the Doxygen C++ reference.
 
 ## clang-tidy
 
