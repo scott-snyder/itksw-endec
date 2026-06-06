@@ -2,7 +2,7 @@
 #include <vector>
 
 #include "itksw/pix/defs/ItkChip.hpp"
-#include "itksw/pix/defs/utils.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/optional.h>

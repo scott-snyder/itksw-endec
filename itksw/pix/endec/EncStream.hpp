@@ -10,7 +10,7 @@
 #include "itksw/pix/endec/intf/outcallback.hpp"
 #include "itksw/pix/endec/BinaryTree.hpp"
 #include "itksw/pix/endec/intf/EncCore.hpp"
-#include "itksw/pix/defs/utils.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 
 namespace itksw::pix::endec {
 

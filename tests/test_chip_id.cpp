@@ -3,7 +3,7 @@
 #include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
-#include "itksw/pix/endec/PrintUtils.hpp"
+#include "itksw/pix/defs/PrintUtils.hpp"
 #include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
 #include <vector>
 

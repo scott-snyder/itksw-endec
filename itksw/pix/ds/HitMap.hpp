@@ -8,7 +8,7 @@
 #include "itksw/pix/ds/ChipArray.hpp"
 #include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/QCoreHit.hpp"
-#include "itksw/pix/defs/utils.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 
 namespace itksw::pix::ds {
 

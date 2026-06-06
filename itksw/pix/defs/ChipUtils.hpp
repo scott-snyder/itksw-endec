@@ -7,7 +7,7 @@
 #include <tuple>
 
 #include "itksw/pix/defs/ItkChip.hpp"
-#include "itksw/pix/defs/bit_utils.hpp"
+#include "itksw/pix/defs/BitUtils.hpp"
 
 namespace itksw::pix::defs {
     

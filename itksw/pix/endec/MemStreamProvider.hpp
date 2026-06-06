@@ -5,7 +5,7 @@
 #include <cstdint>
 
 #include "itksw/pix/endec/DecStreamDefs.hpp"
-#include "itksw/pix/defs/utils.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 
 namespace itksw::pix::endec {
 

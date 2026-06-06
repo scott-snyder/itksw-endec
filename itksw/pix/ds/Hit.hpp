@@ -4,7 +4,7 @@
 #include <cstdint>
 
 #include "itksw/pix/ds/concepts/DataFmt.hpp"
-#include "itksw/pix/defs/utils.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 
 namespace itksw::pix::ds {
 

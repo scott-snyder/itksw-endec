@@ -2,7 +2,7 @@
 
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
-#include "itksw/pix/defs/utils.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 
 using namespace itksw::pix::ds;
 using namespace itksw::pix::defs;

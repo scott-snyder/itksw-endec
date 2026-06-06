@@ -7,7 +7,7 @@
 #include "itksw/pix/ds/Event.hpp"
 #include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
-#include "itksw/pix/defs/utils.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 
 using namespace itksw::pix::endec;
 using namespace itksw::pix::ds;

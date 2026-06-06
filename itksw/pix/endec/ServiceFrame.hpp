@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <variant>
 
-#include "itksw/pix/defs/utils.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 
 namespace itksw::pix::endec {
 

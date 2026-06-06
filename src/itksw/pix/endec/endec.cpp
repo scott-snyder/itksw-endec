@@ -6,7 +6,7 @@
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/HitMapGenerator.hpp"
-#include "itksw/pix/endec/PrintUtils.hpp"
+#include "itksw/pix/defs/PrintUtils.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/BitFlipper.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
