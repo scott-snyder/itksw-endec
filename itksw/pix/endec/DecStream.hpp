@@ -48,11 +48,7 @@ private:
      */
     inline bool fetch_internal(size_t N_bits, uint64_t* out) {
         assert(source_ != nullptr);
-        FetchResult result = source_->fetch(N_bits, out);
-        // std::cout << std::endl << "Fetching " << N_bits << " bits, result " << *out << ", code " << (int)result
-        // << std::endl;
-
-        return result == FetchResult::Okay;
+        return source_->fetch(N_bits, out);
     }
 
     /**
