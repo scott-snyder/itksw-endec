@@ -26,6 +26,8 @@ __all__ = [
     "chip_type_from_string",
     "options_to_dict",
     "options_from_dict",
+    "format_to_string",
+    "format_from_string",
     "format_to_dict",
     "format_from_dict",
     "hit_container_to_list",
@@ -48,6 +50,27 @@ __all__ = [
 
 _EVENT_ERROR_NAMES = {name for name in dir(EventErrorCode) if name.isupper()}
 _OUTPUT_ERROR_NAMES = {name for name in dir(OutputErrorCode) if name.isupper()}
+_FORMAT_FLAG_TOKENS = {
+    "id": "en_chip_id",
+    "chip_id": "en_chip_id",
+    "l1id": "en_l1id",
+    "bcid": "en_bcid",
+    "crc": "en_crc",
+    "eos": "en_eos",
+    "drop_tot": "drop_tot",
+    "droptot": "drop_tot",
+    "raw": "raw_hitmap",
+    "raw_hitmap": "raw_hitmap",
+}
+_FORMAT_FLAG_ORDER = [
+    ("eos", "en_eos"),
+    ("id", "en_chip_id"),
+    ("bcid", "en_bcid"),
+    ("drop_tot", "drop_tot"),
+    ("l1id", "en_l1id"),
+    ("raw", "raw_hitmap"),
+    ("crc", "en_crc"),
+]
 
 
 def _code_name(code: Any) -> str:
@@ -85,6 +108,7 @@ def _check_header(header: Any, kind: str) -> None:
 
 def chip_type_to_string(chip_type: ChipType | str) -> str:
     if isinstance(chip_type, str):
+        chip_type = chip_type.upper()
         if chip_type not in {"RD53B", "RD53C"}:
             raise ValueError(f"Unknown chip type {chip_type!r}")
         return chip_type
@@ -95,6 +119,7 @@ def chip_type_to_string(chip_type: ChipType | str) -> str:
 
 
 def chip_type_from_string(name: str) -> ChipType:
+    name = name.upper()
     if name == "RD53B":
         return ChipType.RD53B
     if name == "RD53C":
@@ -134,6 +159,40 @@ def options_from_dict(data: dict[str, Any]) -> Options:
     options.drop_tot = bool(data["drop_tot"])
     options.raw_hitmap = bool(data["raw_hitmap"])
     return options
+
+
+def format_to_string(chip_type: ChipType | str, options: Options | dict[str, Any]) -> str:
+    option_values = options_to_dict(options)
+    tokens = [chip_type_to_string(chip_type).lower()]
+    tokens.extend(token for token, field in _FORMAT_FLAG_ORDER if option_values[field])
+    return ",".join(tokens)
+
+
+def format_from_string(data: str) -> dict[str, Any]:
+    chip_type = ChipType.RD53C
+    option_values = {
+        "en_chip_id": False,
+        "en_l1id": False,
+        "en_bcid": False,
+        "en_crc": False,
+        "en_eos": False,
+        "drop_tot": False,
+        "raw_hitmap": False,
+    }
+
+    for raw_token in data.split(","):
+        token = raw_token.strip().lower()
+        if not token:
+            continue
+        if token in {"rd53b", "rd53c"}:
+            chip_type = chip_type_from_string(token)
+            continue
+        field = _FORMAT_FLAG_TOKENS.get(token)
+        if field is None:
+            raise ValueError(f"Unknown format token {raw_token!r}")
+        option_values[field] = True
+
+    return {"chip_type": chip_type, "options": options_from_dict(option_values)}
 
 
 def format_to_dict(chip_type: ChipType | str, options: Options | dict[str, Any]) -> dict[str, Any]:

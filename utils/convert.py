@@ -5,15 +5,14 @@ import argparse
 import itksw.pix.endec as e
 
 
-def load_format(path: str | None) -> dict:
+def load_format(path: str | None, default_format: str) -> dict:
     if path is None:
-        options = e.Options()
-        return {"chip_type": e.ChipType.RD53C, "options": options}
+        return e.format_from_string(default_format)
     return e.load_format(path)
 
 
 def hitmaps_to_events(args: argparse.Namespace) -> None:
-    fmt = load_format(args.format)
+    fmt = load_format(args.format, args.default_format)
     hitmaps = e.load_hitmaps(args.input, e.HitVec)
     entries = [
         {"id": args.chip_id, "tag": args.tag + idx, "hits": hits, "errors": []}
@@ -36,6 +35,12 @@ def main() -> None:
     to_events.add_argument("input")
     to_events.add_argument("output")
     to_events.add_argument("--format")
+    to_events.add_argument(
+        "-f",
+        "--default-format",
+        default="rd53c",
+        help="Comma-separated format tokens used when --format is omitted.",
+    )
     to_events.add_argument("--chip-id", type=int, default=0)
     to_events.add_argument("--tag", type=int, default=0)
     to_events.set_defaults(func=hitmaps_to_events)
