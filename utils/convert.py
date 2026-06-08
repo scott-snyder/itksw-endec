@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import sys
 
 import itksw.pix.endec as e
 
@@ -32,8 +33,8 @@ def main() -> None:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     to_events = subparsers.add_parser("hitmaps-to-events")
-    to_events.add_argument("input")
-    to_events.add_argument("output")
+    to_events.add_argument("-i", "--input", type=argparse.FileType("r"), default=sys.stdin)
+    to_events.add_argument("-o", "--output", type=argparse.FileType("w"), default=sys.stdout)
     to_events.add_argument("--format")
     to_events.add_argument(
         "-f",
@@ -46,8 +47,8 @@ def main() -> None:
     to_events.set_defaults(func=hitmaps_to_events)
 
     to_hitmaps = subparsers.add_parser("events-to-hitmaps")
-    to_hitmaps.add_argument("input")
-    to_hitmaps.add_argument("output")
+    to_hitmaps.add_argument("-i", "--input", type=argparse.FileType("r"), default=sys.stdin)
+    to_hitmaps.add_argument("-o", "--output", type=argparse.FileType("w"), default=sys.stdout)
     to_hitmaps.set_defaults(func=events_to_hitmaps)
 
     args = parser.parse_args()

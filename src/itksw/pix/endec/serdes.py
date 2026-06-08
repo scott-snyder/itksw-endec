@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, TextIO
 
 from itksw.pix.defs import ChipType
 from itksw.pix.ds import HitMap, HitVec
@@ -45,6 +45,7 @@ __all__ = [
     "load_events",
     "store_hitdata",
     "load_hitdata",
+    "file_type",
     "load",
 ]
 
@@ -77,20 +78,25 @@ def _code_name(code: Any) -> str:
     return getattr(code, "name", str(code))
 
 
-def _path(path: str | Path) -> Path:
-    return path if isinstance(path, Path) else Path(path)
+JsonSource = str | Path | TextIO
+JsonSink = str | Path | TextIO
 
 
-def _read_json_lines(path: str | Path) -> list[Any]:
-    with _path(path).open("r", encoding="utf-8") as stream:
+def _read_json_lines(source: JsonSource) -> list[Any]:
+    if hasattr(source, "read"):
+        return [json.loads(line) for line in source if line.strip()]
+    with Path(source).open("r", encoding="utf-8") as stream:
         return [json.loads(line) for line in stream if line.strip()]
 
 
-def _write_json_lines(path: str | Path, lines: Iterable[Any]) -> None:
-    with _path(path).open("w", encoding="utf-8") as stream:
+def _write_json_lines(sink: JsonSink, lines: Iterable[Any]) -> None:
+    if hasattr(sink, "write"):
         for line in lines:
-            json.dump(line, stream, separators=(",", ":"))
-            stream.write("\n")
+            json.dump(line, sink, separators=(",", ":"))
+            sink.write("\n")
+        return
+    with Path(sink).open("w", encoding="utf-8") as stream:
+        _write_json_lines(stream, lines)
 
 
 def _header(kind: str) -> dict[str, Any]:
@@ -273,32 +279,38 @@ def event_record_from_dict(data: dict[str, Any], container_type: type = HitVec) 
     }
 
 
-def store_hitmaps(path: str | Path, hitmaps: Iterable[HitMap | HitVec | Iterable[Iterable[int]]]) -> None:
-    _write_json_lines(path, [_header("Hitmaps"), *(hit_container_to_list(hits) for hits in hitmaps)])
-
-
-def load_hitmaps(path: str | Path, container_type: type = HitVec) -> list[HitMap | HitVec]:
-    lines = _read_json_lines(path)
+def _load_hitmaps_from_lines(lines: list[Any], container_type: type = HitVec) -> list[HitMap | HitVec]:
     if not lines:
         raise ValueError("Empty file")
     _check_header(lines[0], "Hitmaps")
     return [hit_container_from_list(line, container_type) for line in lines[1:]]
 
 
-def store_format(path: str | Path, chip_type: ChipType | str, options: Options | dict[str, Any]) -> None:
-    _write_json_lines(path, [_header("Format"), format_to_dict(chip_type, options)])
+def store_hitmaps(sink: JsonSink, hitmaps: Iterable[HitMap | HitVec | Iterable[Iterable[int]]]) -> None:
+    _write_json_lines(sink, [_header("Hitmaps"), *(hit_container_to_list(hits) for hits in hitmaps)])
 
 
-def load_format(path: str | Path) -> dict[str, Any]:
-    lines = _read_json_lines(path)
+def load_hitmaps(source: JsonSource, container_type: type = HitVec) -> list[HitMap | HitVec]:
+    return _load_hitmaps_from_lines(_read_json_lines(source), container_type)
+
+
+def _load_format_from_lines(lines: list[Any]) -> dict[str, Any]:
     if len(lines) != 2:
         raise ValueError("Format files must contain exactly a header and one format object")
     _check_header(lines[0], "Format")
     return format_from_dict(lines[1])
 
 
+def store_format(sink: JsonSink, chip_type: ChipType | str, options: Options | dict[str, Any]) -> None:
+    _write_json_lines(sink, [_header("Format"), format_to_dict(chip_type, options)])
+
+
+def load_format(source: JsonSource) -> dict[str, Any]:
+    return _load_format_from_lines(_read_json_lines(source))
+
+
 def store_events(
-    path: str | Path,
+    sink: JsonSink,
     chip_type: ChipType | str,
     options: Options | dict[str, Any],
     entries: Iterable[HitMapRecord | HitVecRecord | dict[str, Any]],
@@ -309,11 +321,10 @@ def store_events(
             lines.append({"error": error_to_dict(entry["error"])})
         else:
             lines.append(event_record_to_dict(entry))
-    _write_json_lines(path, lines)
+    _write_json_lines(sink, lines)
 
 
-def load_events(path: str | Path, container_type: type = HitVec) -> dict[str, Any]:
-    lines = _read_json_lines(path)
+def _load_events_from_lines(lines: list[Any], container_type: type = HitVec) -> dict[str, Any]:
     if len(lines) < 2:
         raise ValueError("Events files must contain a header and format object")
     _check_header(lines[0], "Events")
@@ -326,8 +337,12 @@ def load_events(path: str | Path, container_type: type = HitVec) -> dict[str, An
     return {"format": format_from_dict(lines[1]), "entries": entries}
 
 
+def load_events(source: JsonSource, container_type: type = HitVec) -> dict[str, Any]:
+    return _load_events_from_lines(_read_json_lines(source), container_type)
+
+
 def store_hitdata(
-    path: str | Path,
+    sink: JsonSink,
     chip_type: ChipType | str,
     options: Options | dict[str, Any],
     entries: Iterable[Iterable[int | str] | dict[str, Any]],
@@ -338,11 +353,10 @@ def store_hitdata(
             lines.append({"error": error_to_dict(entry["error"])})
         else:
             lines.append([f"{int(word):016x}" for word in entry])
-    _write_json_lines(path, lines)
+    _write_json_lines(sink, lines)
 
 
-def load_hitdata(path: str | Path) -> dict[str, Any]:
-    lines = _read_json_lines(path)
+def _load_hitdata_from_lines(lines: list[Any]) -> dict[str, Any]:
     if len(lines) < 2:
         raise ValueError("Hitdata files must contain a header and format object")
     _check_header(lines[0], "Hitdata")
@@ -355,17 +369,31 @@ def load_hitdata(path: str | Path) -> dict[str, Any]:
     return {"format": format_from_dict(lines[1]), "entries": entries}
 
 
-def load(path: str | Path, container_type: type = HitVec) -> Any:
-    lines = _read_json_lines(path)
+def load_hitdata(source: JsonSource) -> dict[str, Any]:
+    return _load_hitdata_from_lines(_read_json_lines(source))
+
+
+def file_type(source: JsonSource) -> str:
+    lines = _read_json_lines(source)
+    if not lines:
+        raise ValueError("Empty file")
+    kind = lines[0].get("type") if isinstance(lines[0], dict) else None
+    if kind not in {"Hitmaps", "Format", "Events", "Hitdata"}:
+        raise ValueError(f"Unknown endec file type {kind!r}")
+    return kind
+
+
+def load(source: JsonSource, container_type: type = HitVec) -> Any:
+    lines = _read_json_lines(source)
     if not lines:
         raise ValueError("Empty file")
     kind = lines[0].get("type") if isinstance(lines[0], dict) else None
     if kind == "Hitmaps":
-        return load_hitmaps(path, container_type)
+        return _load_hitmaps_from_lines(lines, container_type)
     if kind == "Format":
-        return load_format(path)
+        return _load_format_from_lines(lines)
     if kind == "Events":
-        return load_events(path, container_type)
+        return _load_events_from_lines(lines, container_type)
     if kind == "Hitdata":
-        return load_hitdata(path)
+        return _load_hitdata_from_lines(lines)
     raise ValueError(f"Unknown endec file type {kind!r}")

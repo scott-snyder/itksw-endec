@@ -33,6 +33,7 @@ void bind_record_callback_specialization(nb::module_& m,
 
     nb::class_<Record>(m, record_name)
         .def(nb::init<>())
+        .def_rw("id", &Record::id)
         .def_rw("tag", &Record::tag)
         .def_rw("hits", &Record::hits)
         .def_rw("errors", &Record::errors);
@@ -136,6 +137,10 @@ NB_MODULE(_endec, m) {
     nb::class_<intf::DecCore>(m, "DecCore")
         .def("initialize", &intf::DecCore::initialize)
         .def("finalize", &intf::DecCore::finalize)
+        .def("set_chip_id_filter", &intf::DecCore::set_chip_id_filter)
+        .def("set_chip_id", [](intf::DecCore& decoder, uint8_t chip_id) {
+            decoder.set_chip_id_filter(static_cast<uint8_t>(1U << chip_id));
+        })
         .def("decode", nb::overload_cast<uint64_t>(&intf::DecCore::decode))
         .def("decode", [](intf::DecCore& decoder, const std::vector<uint64_t>& data) {
             decoder.decode(std::span<const uint64_t>(data.data(), data.size()));

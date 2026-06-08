@@ -53,6 +53,9 @@ class DecCore {
   void decode(const uint64_t *buff64, size_t size64) { decode({buff64, size64}); }
 
   void decode(uint64_t data) { decode(std::span<uint64_t>(&data, 1)); }
+
+  /// @brief Filter data by chip ID bitmask. Bit N enables chip ID N.
+  virtual void set_chip_id_filter(uint8_t filter) = 0;
 };
 
 }  // namespace intf

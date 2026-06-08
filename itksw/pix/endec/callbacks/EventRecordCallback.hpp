@@ -20,6 +20,7 @@ namespace detail {
 /// A fully-decoded event: trigger tag, hit data, and per-event decode errors.
 template <ds::concepts::HitContainer THitContainer>
 struct EventRecord {
+    uint8_t                       id     = 0;
     uint8_t                       tag    = 0;
     THitContainer                 hits;
     std::vector<intf::EventError> errors;

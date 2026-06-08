@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 
 import argparse
+import sys
 
 import itksw.pix.endec as e
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate hitmaps using the bound hit generators.")
-    parser.add_argument("output")
+    parser.add_argument("-o", "--output", type=argparse.FileType("w"), default=sys.stdout)
     parser.add_argument("-n", "--events", type=int, default=1)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--container", choices=["hitmap", "hitvec"], default="hitmap")

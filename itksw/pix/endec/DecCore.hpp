@@ -228,7 +228,7 @@ public:
      * @brief Filter the data by chip ID
      * @param filter Bitmask of which chip ID to enable (bit 0 = enable chip ID 0)
      */
-    inline void set_chip_id_filter(uint8_t filter){
+    inline void set_chip_id_filter(uint8_t filter) override {
         // Doesn't work if we don't have a chip ID in the frame
         assert(fmt_.options.en_chip_id);
         chip_id_filter_ = filter;

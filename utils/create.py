@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 
 import argparse
+import sys
 
 import itksw.pix.endec as e
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Create template endec JSON-lines files.")
-    parser.add_argument("output")
     parser.add_argument("type", choices=["format", "hitmaps", "events", "hitdata"])
+    parser.add_argument("-o", "--output", type=argparse.FileType("w"), default=sys.stdout)
     parser.add_argument(
         "-f",
         "--format",
