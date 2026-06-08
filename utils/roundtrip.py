@@ -19,13 +19,13 @@ options.drop_tot = False
 print(options)
 
 map = e.HitMap()
-print(e.count_hits(map))
+print(map.count_hits())
 gen = e.FixedOccHitGen(0, 10)
 gen.gen_next(map)
-print(e.count_hits(map))
+print(map.count_hits())
 print(map)
 
-records = e.EventRecordCallback()
+records = e.HitMapRecordCallback()
 
 enc_opt = e.EncoderOptions()
 enc_opt.chip_type = e.ChipType.RD53C
@@ -43,10 +43,17 @@ decoder.initialize()
 decoder.decode(encoder.get_data())
 decoder.finalize()
 
-print(f"Decoder result: {records.records}")
-# print(f"Decoder errors: {decoder.get_errors()}")
+print()
+print(f"First record:")
+print(f"Decoder result: {records.records[0].hits}")
+print(f"Equal? {records.records[0].hits == map}")
 
-print(f"{e.count_hits(records.records[0].hits)}")
+print()
+print(f"Going through records:")
+for i in range(len(records.records)):
+    print(f"Hitmap {i}:")
+    print(f"Hits: {records.records[i].hits.count_hits()}")
+    print(f"Errors: {len(records.records[i].errors)}")
 
 # vec = e.HitVec(map)
 # assert(len(decoder.get_hitvecs()) == 1)

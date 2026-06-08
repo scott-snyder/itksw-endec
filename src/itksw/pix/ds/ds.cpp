@@ -12,6 +12,7 @@
 
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
+#include <nanobind/stl/string.h>
 #include <nanobind/stl/tuple.h>
 #include <nanobind/stl/vector.h>
 #include <nanobind/operators.h>
@@ -97,7 +98,8 @@ NB_MODULE(_ds, m) {
         .def("get_hit", &HitMap::get_hit)
         .def("count_hits", &HitMap::count_hits)
         .def("occupancy", &HitMap::occupancy)
-        .def("clear", &HitMap::clear);
+        .def("clear", &HitMap::clear)
+        .def("to_string", &HitMap::to_string);
 
     nb::class_<HitVec>(m, "HitVec")
         .def(nb::init<>())
@@ -125,7 +127,8 @@ NB_MODULE(_ds, m) {
         .def("get_hit", &HitVec::get_hit)
         .def("count_hits", &HitVec::count_hits)
         .def("occupancy", &HitVec::occupancy)
-        .def("clear", &HitVec::clear);
+        .def("clear", &HitVec::clear)
+        .def("to_string", &HitVec::to_string);
 
     nb::enum_<PixelStorageMode>(m, "PixelStorageMode")
         .value("HIT_COUNT", PixelStorageMode::HIT_COUNT)
