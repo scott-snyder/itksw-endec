@@ -1,8 +1,10 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <cstdint>
+#include <optional>
 
 #include "itksw/pix/endec/BinaryTree.hpp"
 #include "itksw/pix/endec/DecStreamDefs.hpp"
@@ -13,6 +15,306 @@ namespace itksw::pix::endec {
 
 static constexpr int DECSTREAM2_MAX_QCOL = defs::ItkChip::nCCol - 1;
 static constexpr int DECSTREAM2_MAX_QROW = defs::ItkChip::nQRow - 1;
+
+struct DecStream2State {
+    bool started_evt = false;
+    DecState state = DecState::TAG;
+    bool internal_tag = false;
+    int cur_qcol = 0;
+    int cur_qrow = 0;
+    std::array<int, defs::ItkChip::nCCol> last_q_row{};
+    bool cur_is_last = true;
+    bool cur_is_neighbour = false;
+    uint32_t cur_hitmap = 0;
+    int cur_hits = 0;
+};
+
+inline void reset_state(DecStream2State& state) {
+    state.started_evt = false;
+    state.state = DecState::TAG;
+    state.internal_tag = false;
+    state.cur_qcol = 0;
+    state.cur_qrow = 0;
+    state.last_q_row.fill(-1);
+    state.cur_is_last = true;
+    state.cur_is_neighbour = false;
+    state.cur_hitmap = 0;
+    state.cur_hits = 0;
+}
+
+template <DecStreamProvider TStreamProvider>
+inline bool fetch_internal(TStreamProvider& source, size_t N_bits, uint64_t* out) {
+    FetchResult result = source.fetch(N_bits, out);
+    return result == FetchResult::Okay;
+}
+
+template <DecStreamProvider TStreamProvider>
+inline bool peek_internal(TStreamProvider& source, size_t N_bits, uint64_t* out, bool pad = false) {
+    return source.peek(N_bits, out, pad);
+}
+
+template <DebugEventCallback TDebugEventCallback>
+inline void token_out(TDebugEventCallback& debug_cb, uint64_t val, size_t N, TokenType tt) {
+    debug_cb.token_out(val, N, tt);
+}
+
+template <concepts::EventCallback TCallback>
+inline void throw_error(DecStream2State& state, TCallback& cb, intf::EventError::error_t code) {
+    intf::EventError error{.code = code, .qcol = (uint8_t)state.cur_qcol, .qrow = (uint8_t)state.cur_qrow};
+    int retval = cb.on_error(error);
+    if (retval == 1) {
+        if (state.started_evt) {
+            cb.evt_done();
+            state.started_evt = false;
+        }
+        state.state = DecState::ERROR;
+    }
+}
+
+template <DecStreamProvider TStreamProvider, DebugEventCallback TDebugEventCallback>
+inline bool decode_hitmap(DecStream2State& state, TStreamProvider& source, TDebugEventCallback& debug_cb) {
+    uint64_t out;
+    if (!peek_internal(source, 30, &out, true)) return false;
+
+    auto len = BinaryTreeLUT::decode(out, state.cur_hitmap);
+    if (!fetch_internal(source, len, &out)) {
+        return false;
+    }
+    token_out(debug_cb, out, len, TokenType::Hitmap);
+    state.cur_hits = BinaryTreeLUT::hit_lut_length[state.cur_hitmap];
+
+    return true;
+}
+
+template <concepts::EventCallback TCallback,
+          DecStreamProvider TStreamProvider,
+          DebugEventCallback TDebugEventCallback>
+inline bool decode_tots(DecStream2State& state,
+                        TCallback& cb,
+                        TStreamProvider& source,
+                        TDebugEventCallback& debug_cb,
+                        bool hitmap_only) {
+    uint64_t out = 0;
+
+    if (!hitmap_only) {
+        if (!fetch_internal(source, state.cur_hits * 4, &out)) {
+            return false;
+        }
+        token_out(debug_cb, out, 4 * state.cur_hits, TokenType::ToT);
+    }
+
+    if (state.cur_qcol <= DECSTREAM2_MAX_QCOL && state.cur_qrow <= DECSTREAM2_MAX_QROW) {
+        int hit_count = state.cur_hits;
+        auto h = BinaryTreeLUT::hit_lut[state.cur_hitmap];
+        uint16_t col_base = state.cur_qcol * defs::ItkChip::nColInCCol;
+        uint16_t row_base = state.cur_qrow * defs::ItkChip::nRowInQRow;
+        for (int i = 0; i < state.cur_hits; ++i) {
+            uint16_t col = col_base + uint16_t(h[i].first);
+            uint16_t row = row_base + uint16_t(h[i].second);
+            hit_count--;
+
+            uint16_t tot = 0;
+            if (!hitmap_only) {
+                tot = ((out >> (hit_count * 4)) & 0xf);
+            }
+            cb.add_hit(col, row, tot);
+        }
+    }
+
+    return true;
+}
+
+template <DecStreamProvider TStreamProvider,
+          concepts::EventCallback TCallback,
+          DebugEventCallback TDebugEventCallback>
+inline void decstream2_end_stream(const intf::Options& opt,
+                                  TCallback& cb,
+                                  TStreamProvider&,
+                                  TDebugEventCallback&,
+                                  DecStream2State& state) {
+    if (state.started_evt) {
+        bool valid_end_state = false;
+        if (opt.en_eos) {
+            valid_end_state = (state.state == DecState::EOS || state.state == DecState::DONE);
+        }
+        else {
+            valid_end_state =
+                (state.state == DecState::EOS
+                 || state.state == DecState::DONE
+                 || state.state == DecState::COL1
+                 || state.state == DecState::COL2);
+        }
+        if (!valid_end_state) {
+            throw_error(state, cb, intf::EventError::TRUNCATED_STREAM);
+        }
+
+        cb.evt_done();
+    }
+
+    state.started_evt = false;
+}
+
+/**
+ * @brief Decode until the input blocks or the stream reaches a terminal state.
+ *
+ * @return true if at least one token/action was decoded, false otherwise.
+ */
+template <DecStreamProvider TStreamProvider,
+          concepts::EventCallback TCallback,
+          DebugEventCallback TDebugEventCallback>
+inline void decstream2_decode_available(const intf::Options& opt,
+                                        TCallback& cb,
+                                        TStreamProvider& source,
+                                        TDebugEventCallback& debug_cb,
+                                        DecStream2State& state) {
+    uint64_t out = 0;
+
+    switch (state.state) {
+    case DecState::TAG:
+        goto read_tag;
+    case DecState::COL1:
+        goto read_col1;
+    case DecState::COL2:
+        goto read_col2;
+    case DecState::CTRL_BITS:
+        goto read_ctrl_bits;
+    case DecState::ROW:
+        goto read_row;
+    case DecState::HMAP:
+        goto read_hitmap;
+    case DecState::TOTS:
+        goto read_tots;
+    case DecState::EOS:
+        goto finish_eos;
+    case DecState::DONE:
+    case DecState::ERROR:
+        return;
+    }
+
+read_tag:
+    if (!fetch_internal(source, 8, &out)) {
+        state.state = DecState::TAG;
+        return;
+    }
+    if (state.internal_tag) {
+        cb.evt_next(out & 0xff);
+        state.started_evt = true;
+        token_out(debug_cb, 0b111 << 8 | out, 11, TokenType::IntTag);
+    } else {
+        cb.evt_init(out & 0xff);
+        state.started_evt = true;
+        token_out(debug_cb, out, 8, TokenType::Tag);
+    }
+
+read_col1:
+    if (!state.cur_is_last) {
+        goto read_ctrl_bits;
+    }
+
+    if (!fetch_internal(source, 3, &out)) {
+        state.state = DecState::COL1;
+        return;
+    }
+
+    if (out == 0b111) {
+        reset_state(state);
+        state.internal_tag = true;
+        cb.evt_done();
+        state.started_evt = false;
+        goto read_tag;
+    }
+
+    state.cur_qcol = out << 3;
+
+read_col2:
+    if (!fetch_internal(source, 3, &out)) {
+        state.state = DecState::COL2;
+        return;
+    }
+
+    state.cur_qcol |= out;
+    if (state.cur_qcol == 0) {
+        goto finish_eos;
+    }
+
+    state.cur_qcol--;
+    token_out(debug_cb, state.cur_qcol, 6, TokenType::CCol);
+    if (state.cur_qcol > DECSTREAM2_MAX_QCOL) {
+        throw_error(state, cb, intf::EventError::QCOL_RANGE_ERROR);
+        if (state.state == DecState::ERROR) return;
+        state.cur_qcol = 0;
+    }
+
+read_ctrl_bits:
+    if (!fetch_internal(source, 2, &out)) {
+        state.state = DecState::CTRL_BITS;
+        return;
+    }
+
+    token_out(debug_cb, out, 2, TokenType::Ctrl);
+    state.cur_is_last = (out & 0b10) != 0;
+    state.cur_is_neighbour = (out & 0b01) != 0;
+
+read_row:
+    if (state.cur_is_neighbour) {
+        int last = state.last_q_row[state.cur_qcol];
+        if (last < 0) {
+            throw_error(state, cb, intf::EventError::QROW_ORDER_ERROR);
+            if (state.state == DecState::ERROR) return;
+            last = 0;
+        }
+        state.cur_qrow = last + 1;
+        state.last_q_row[state.cur_qcol]++;
+    } else {
+        if (!fetch_internal(source, 8, &out)) {
+            state.state = DecState::ROW;
+            return;
+        }
+
+        if (out > DECSTREAM2_MAX_QROW) {
+            throw_error(state, cb, intf::EventError::QROW_RANGE_ERROR);
+            if (state.state == DecState::ERROR) return;
+        }
+        token_out(debug_cb, out, 8, TokenType::QRow);
+        state.cur_qrow = out;
+        state.last_q_row[state.cur_qcol] = state.cur_qrow;
+    }
+
+read_hitmap:
+    if (!decode_hitmap(state, source, debug_cb)) {
+        state.state = DecState::HMAP;
+        return;
+    }
+
+    if (opt.drop_tot) {
+        bool tot_success = decode_tots(state, cb, source, debug_cb, true);
+        assert(tot_success);
+        if (state.state == DecState::ERROR) return;
+    } else {
+read_tots:
+        if (!decode_tots(state, cb, source, debug_cb, false)) {
+            state.state = DecState::TOTS;
+            return;
+        }
+        if (state.state == DecState::ERROR) return;
+    }
+
+    if (state.cur_is_last) {
+        goto read_col1;
+    }
+    goto read_ctrl_bits;
+
+finish_eos:
+    state.state = DecState::EOS;
+    std::optional<intf::EventError::error_t> maybe_error = source.reached_eos();
+    if (maybe_error.has_value()) {
+        throw_error(state, cb, maybe_error.value());
+        if (state.state == DecState::ERROR) return;
+    }
+    cb.evt_done();
+    state.started_evt = false;
+    state.state = DecState::DONE;
+}
 
 /**
  * @brief Resumable ITkPix bit-stream decoder using continuation labels.
@@ -28,308 +330,32 @@ class DecStream2 {
 public:
     using EventCallback = TCallback;
     using DebugCallback = TDebugEventCallback;
+    using State = DecStream2State;
 
-private:
-    inline bool fetch_internal(size_t N_bits, uint64_t* out) {
-        FetchResult result = source_.fetch(N_bits, out);
-        return result == FetchResult::Okay;
-    }
-
-    inline bool peek_internal(size_t N_bits, uint64_t* out, bool pad = false) {
-        return source_.peek(N_bits, out, pad);
-    }
-
-    inline void token_out(uint64_t val, size_t N, TokenType tt) {
-        debug_cb_.token_out(val, N, tt);
-    }
-
-    inline void throw_error(intf::EventError::error_t code) {
-        intf::EventError error{.code = code, .qcol = (uint8_t)cur_qcol_, .qrow = (uint8_t)cur_qrow_};
-        int retval = cb_.on_error(error);
-        if (retval == 1) {
-            if (started_evt_) {
-                cb_.evt_done();
-                started_evt_ = false;
-            }
-            state_ = DecState::ERROR;
-        }
-    }
-
-    inline void reset_state() {
-        state_ = DecState::TAG;
-        internal_tag_ = false;
-        cur_qcol_ = 0;
-        cur_qrow_ = 0;
-        last_q_row_ = std::array<int, defs::ItkChip::nCCol>{-1};
-        cur_is_last_ = true;
-        cur_is_neighbour_ = false;
-        cur_hitmap_ = 0;
-        cur_hits_ = 0;
-        started_evt_ = false;
-    }
-
-    inline bool decode_hitmap() {
-        uint64_t out;
-        if (!peek_internal(30, &out, true)) return false;
-
-        auto len = BinaryTreeLUT::decode(out, cur_hitmap_);
-        if (!fetch_internal(len, &out)) {
-            return false;
-        }
-        token_out(out, len, TokenType::Hitmap);
-        cur_hits_ = BinaryTreeLUT::hit_lut_length[cur_hitmap_];
-
-        return true;
-    }
-
-    inline bool decode_tots(bool hitmap_only) {
-        uint64_t out = 0;
-
-        if (!hitmap_only) {
-            if (!fetch_internal(cur_hits_ * 4, &out)) {
-                return false;
-            }
-            token_out(out, 4 * cur_hits_, TokenType::ToT);
-        }
-
-        if (cur_qcol_ <= DECSTREAM2_MAX_QCOL && cur_qrow_ <= DECSTREAM2_MAX_QROW) {
-            // if (cb_behav_ == DecCBType::HIT) {
-                int hit_count = cur_hits_;
-                auto h = BinaryTreeLUT::hit_lut[cur_hitmap_];
-                uint16_t col_base = cur_qcol_ * defs::ItkChip::nColInCCol;
-                uint16_t row_base = cur_qrow_ * defs::ItkChip::nRowInQRow;
-                for (int i = 0; i < cur_hits_; ++i) {
-                    uint16_t col = col_base + uint16_t(h[i].first);
-                    uint16_t row = row_base + uint16_t(h[i].second);
-                    hit_count--;
-
-                    uint16_t tot = 0;
-                    if (!hitmap_only) {
-                        tot = ((out >> (hit_count * 4)) & 0xf);
-                    }
-                    cb_.add_hit(col, row, tot);
-                }
-            // } else if (cb_behav_ == DecCBType::HITMAP_TOT) {
-            //     assert(false);
-            // } else if (cb_behav_ == DecCBType::QCORE_TOT) {
-            //     assert(false);
-            // }
-        }
-
-        return true;
-    }
-
-    intf::Options opt_;
-    EventCallback& cb_;
-    TStreamProvider& source_;
-    DebugCallback& debug_cb_;
-
-    bool started_evt_;
-    DecState state_;
-    bool internal_tag_;
-    int cur_qcol_;
-    int cur_qrow_;
-    std::array<int, defs::ItkChip::nCCol> last_q_row_;
-    bool cur_is_last_;
-    bool cur_is_neighbour_;
-    uint32_t cur_hitmap_;
-    int cur_hits_;
-
-public:
     ~DecStream2() = default;
 
     DecStream2(intf::Options opt, EventCallback& cb, TStreamProvider& source, DebugCallback& debug_cb)
         : opt_(opt), cb_(cb), source_(source), debug_cb_(debug_cb) {
-        reset_state();
+        reset_state(state_);
     }
 
     void end_stream() {
-        if (started_evt_) {
-            bool valid_end_state = false;
-            if (opt_.en_eos) {
-                valid_end_state = (state_ == DecState::EOS || state_ == DecState::DONE);
-            }
-            else {
-                valid_end_state =
-                    (state_ == DecState::EOS
-                     || state_ == DecState::DONE
-                     || state_ == DecState::COL1
-                     || state_ == DecState::COL2);
-            }
-            if (!valid_end_state) {
-                throw_error(intf::EventError::TRUNCATED_STREAM);
-            }
-
-            cb_.evt_done();
-        }
-
-        started_evt_ = false;
+        decstream2_end_stream(opt_, cb_, source_, debug_cb_, state_);
     }
 
-    /**
-     * @brief Decode until the input blocks or the stream reaches a terminal state.
-     *
-     * @return true if at least one token/action was decoded, false otherwise.
-     */
-    inline bool decode_available() {
-        bool did_work = false;
-        uint64_t out = 0;
-
-        switch (state_) {
-        case DecState::TAG:
-            goto read_tag;
-        case DecState::COL1:
-            goto read_col1;
-        case DecState::COL2:
-            goto read_col2;
-        case DecState::CTRL_BITS:
-            goto read_ctrl_bits;
-        case DecState::ROW:
-            goto read_row;
-        case DecState::HMAP:
-            goto read_hitmap;
-        case DecState::TOTS:
-            goto read_tots;
-        case DecState::EOS:
-            goto finish_eos;
-        case DecState::DONE:
-        case DecState::ERROR:
-            return false;
-        }
-
-read_tag:
-        if (!fetch_internal(8, &out)) {
-            state_ = DecState::TAG;
-            return did_work;
-        }
-        did_work = true;
-        if (internal_tag_) {
-            cb_.evt_next(out & 0xff);
-            started_evt_ = true;
-            token_out(0b111 << 8 | out, 11, TokenType::IntTag);
-        } else {
-            cb_.evt_init(out & 0xff);
-            started_evt_ = true;
-            token_out(out, 8, TokenType::Tag);
-        }
-
-read_col1:
-        if (!cur_is_last_) {
-            goto read_ctrl_bits;
-        }
-
-        if (!fetch_internal(3, &out)) {
-            state_ = DecState::COL1;
-            return did_work;
-        }
-        did_work = true;
-
-        if (out == 0b111) {
-            reset_state();
-            internal_tag_ = true;
-            cb_.evt_done();
-            started_evt_ = false;
-            goto read_tag;
-        }
-
-        cur_qcol_ = out << 3;
-
-read_col2:
-        if (!fetch_internal(3, &out)) {
-            state_ = DecState::COL2;
-            return did_work;
-        }
-        did_work = true;
-
-        cur_qcol_ |= out;
-        if (cur_qcol_ == 0) {
-            goto finish_eos;
-        }
-
-        cur_qcol_--;
-        token_out(cur_qcol_, 6, TokenType::CCol);
-        if (cur_qcol_ > DECSTREAM2_MAX_QCOL) {
-            throw_error(intf::EventError::QCOL_RANGE_ERROR);
-            if (state_ == DecState::ERROR) return did_work;
-            cur_qcol_ = 0;
-        }
-
-read_ctrl_bits:
-        if (!fetch_internal(2, &out)) {
-            state_ = DecState::CTRL_BITS;
-            return did_work;
-        }
-        did_work = true;
-
-        token_out(out, 2, TokenType::Ctrl);
-        cur_is_last_ = (out & 0b10) != 0;
-        cur_is_neighbour_ = (out & 0b01) != 0;
-
-read_row:
-        if (cur_is_neighbour_) {
-            int last = last_q_row_[cur_qcol_];
-            if (last < 0) {
-                throw_error(intf::EventError::QROW_ORDER_ERROR);
-                if (state_ == DecState::ERROR) return did_work;
-                last = 0;
-            }
-            cur_qrow_ = last + 1;
-            last_q_row_[cur_qcol_]++;
-            did_work = true;
-        } else {
-            if (!fetch_internal(8, &out)) {
-                state_ = DecState::ROW;
-                return did_work;
-            }
-            did_work = true;
-
-            if (out > DECSTREAM2_MAX_QROW) {
-                throw_error(intf::EventError::QROW_RANGE_ERROR);
-                if (state_ == DecState::ERROR) return did_work;
-            }
-            token_out(out, 8, TokenType::QRow);
-            cur_qrow_ = out;
-            last_q_row_[cur_qcol_] = cur_qrow_;
-        }
-
-read_hitmap:
-        if (!decode_hitmap()) {
-            state_ = DecState::HMAP;
-            return did_work;
-        }
-        did_work = true;
-
-        if (opt_.drop_tot) {
-            bool tot_success = decode_tots(true);
-            assert(tot_success);
-            if (state_ == DecState::ERROR) return did_work;
-        } else {
-read_tots:
-            if (!decode_tots(false)) {
-                state_ = DecState::TOTS;
-                return did_work;
-            }
-            did_work = true;
-            if (state_ == DecState::ERROR) return did_work;
-        }
-
-        if (cur_is_last_) {
-            goto read_col1;
-        }
-        goto read_ctrl_bits;
-
-finish_eos:
-        state_ = DecState::EOS;
-        std::optional<intf::EventError::error_t> maybe_error = source_.reached_eos();
-        if (maybe_error.has_value()) {
-            throw_error(maybe_error.value());
-            if (state_ == DecState::ERROR) return did_work;
-        }
-        cb_.evt_done();
-        started_evt_ = false;
-        state_ = DecState::DONE;
-        return did_work;
+    inline void decode_available() {
+        decstream2_decode_available(opt_, cb_, source_, debug_cb_, state_);
     }
+
+    State& state() { return state_; }
+    const State& state() const { return state_; }
+
+private:
+    intf::Options opt_;
+    EventCallback& cb_;
+    TStreamProvider& source_;
+    DebugCallback& debug_cb_;
+    State state_;
 };
 
 }  // namespace itksw::pix::endec
