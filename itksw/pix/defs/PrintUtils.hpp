@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <format>
+#include <string>
 #include <iomanip>
 #include <iostream>
 #include <span>
@@ -9,14 +10,14 @@
 namespace itksw::pix::defs {
 
 struct Colors {
-    static constexpr const char* RED = "\033[31m";
-    static constexpr const char* GREEN = "\033[32m";
-    static constexpr const char* YELLOW = "\033[33m";
-    static constexpr const char* BLUE = "\033[34m";
-    static constexpr const char* MAGENTA = "\033[35m";
-    static constexpr const char* CYAN = "\033[36m";
-    static constexpr const char* ORANGE = "\033[38;5;214m";
-    static constexpr const char* RESET = "\033[0m";
+    static constexpr const std::string RED = "\033[31m";
+    static constexpr const std::string GREEN = "\033[32m";
+    static constexpr const std::string YELLOW = "\033[33m";
+    static constexpr const std::string BLUE = "\033[34m";
+    static constexpr const std::string MAGENTA = "\033[35m";
+    static constexpr const std::string CYAN = "\033[36m";
+    static constexpr const std::string ORANGE = "\033[38;5;214m";
+    static constexpr const std::string RESET = "\033[0m";
 };
 
 /**
