@@ -92,6 +92,14 @@ NB_MODULE(_endec, m) {
         .def_rw("chip_type", &EncoderOptions::chip_type)
         .def_rw("chip_id", &EncoderOptions::chip_id);
 
+    nb::enum_<OutputError::error_t>(m, "OutputErrorCode")
+        .value("UNDEFINED", OutputError::UNDEFINED)
+        .value("QCOL_RANGE_ERROR", OutputError::QCOL_RANGE_ERROR)
+        .value("QROW_RANGE_ERROR", OutputError::QROW_RANGE_ERROR)
+        .value("QROW_ORDER_ERROR", OutputError::QROW_ORDER_ERROR)
+        .value("WRONG_STATE_ERROR", OutputError::WRONG_STATE_ERROR)
+        .value("TOT_NOHIT_ERROR", OutputError::TOT_NOHIT_ERROR);
+
     nb::class_<OutputError>(m, "OutputError")
         .def(nb::init<>())
         .def("__repr__", [](OutputError& err) {
@@ -101,6 +109,19 @@ NB_MODULE(_endec, m) {
         .def_rw("code", &OutputError::code)
         .def_rw("qcol", &OutputError::qcol)
         .def_rw("qrow", &OutputError::qrow);
+
+    nb::enum_<EventError::error_t>(m, "EventErrorCode")
+        .value("UNDEFINED", EventError::UNDEFINED)
+        .value("DROPPED_FRAMES", EventError::DROPPED_FRAMES)
+        .value("NO_ZERO_CCOL", EventError::NO_ZERO_CCOL)
+        .value("TRUNCATED_STREAM", EventError::TRUNCATED_STREAM)
+        .value("QCOL_RANGE_ERROR", EventError::QCOL_RANGE_ERROR)
+        .value("QROW_RANGE_ERROR", EventError::QROW_RANGE_ERROR)
+        .value("QROW_NOT_ASSIGNED", EventError::QROW_NOT_ASSIGNED)
+        .value("QROW_ORDER_ERROR", EventError::QROW_ORDER_ERROR)
+        .value("WRONG_STATE_ERROR", EventError::WRONG_STATE_ERROR)
+        .value("DATA_AFTER_EOS", EventError::DATA_AFTER_EOS)
+        .value("TOT_NOHIT_ERROR", EventError::TOT_NOHIT_ERROR);
 
     nb::class_<EventError>(m, "EventError")
         .def(nb::init<>())

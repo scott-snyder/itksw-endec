@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -11,10 +10,12 @@ from itksw.pix.defs import ZERO_TOT, ChipType, ItkChip
 from itksw.pix.ds import HitMap, HitVec
 from itksw.pix.endec._endec import (
     EventError,
+    EventErrorCode,
     HitMapRecord,
     HitVecRecord,
     Options,
     OutputError,
+    OutputErrorCode,
 )
 
 VERSION = 4
@@ -45,30 +46,12 @@ __all__ = [
     "load",
 ]
 
-_EVENT_ERROR_NAMES = {
-    "UNDEFINED",
-    "DROPPED_FRAMES",
-    "NO_ZERO_CCOL",
-    "TRUNCATED_STREAM",
-    "QCOL_RANGE_ERROR",
-    "QROW_RANGE_ERROR",
-    "QROW_NOT_ASSIGNED",
-    "QROW_ORDER_ERROR",
-    "WRONG_STATE_ERROR",
-    "DATA_AFTER_EOS",
-    "TOT_NOHIT_ERROR",
-}
+_EVENT_ERROR_NAMES = {name for name in dir(EventErrorCode) if name.isupper()}
+_OUTPUT_ERROR_NAMES = {name for name in dir(OutputErrorCode) if name.isupper()}
 
-_OUTPUT_ERROR_NAMES = {
-    "UNDEFINED",
-    "QCOL_RANGE_ERROR",
-    "QROW_RANGE_ERROR",
-    "QROW_ORDER_ERROR",
-    "WRONG_STATE_ERROR",
-    "TOT_NOHIT_ERROR",
-}
 
-_ERROR_RE = re.compile(r"^(?:EventError|OutputError)\{code=([^,]+),qcol=(\d+),qrow=(\d+)\}$")
+def _code_name(code: Any) -> str:
+    return getattr(code, "name", str(code))
 
 
 def _path(path: str | Path) -> Path:
@@ -185,27 +168,31 @@ def hit_container_from_list(data: Iterable[Iterable[int]], container_type: type 
 
 def error_to_dict(error: EventError | OutputError | dict[str, Any]) -> dict[str, Any]:
     if isinstance(error, dict):
-        return {"code": str(error["code"]), "qcol": int(error["qcol"]), "qrow": int(error["qrow"])}
+        return {"code": _code_name(error["code"]), "qcol": int(error["qcol"]), "qrow": int(error["qrow"])}
 
-    match = _ERROR_RE.match(repr(error))
-    if match is None:
-        raise ValueError(f"Cannot serialize error object {error!r}")
-    code, qcol, qrow = match.groups()
-    return {"code": code, "qcol": int(qcol), "qrow": int(qrow)}
+    return {"code": error.code.name, "qcol": int(error.qcol), "qrow": int(error.qrow)}
 
 
-def event_error_from_dict(data: dict[str, Any]) -> dict[str, Any]:
+def event_error_from_dict(data: dict[str, Any]) -> EventError:
     code = str(data["code"])
     if code not in _EVENT_ERROR_NAMES:
         raise ValueError(f"Unknown event error code {code!r}")
-    return {"code": code, "qcol": int(data["qcol"]), "qrow": int(data["qrow"])}
+    error = EventError()
+    error.code = getattr(EventErrorCode, code)
+    error.qcol = int(data["qcol"])
+    error.qrow = int(data["qrow"])
+    return error
 
 
-def output_error_from_dict(data: dict[str, Any]) -> dict[str, Any]:
+def output_error_from_dict(data: dict[str, Any]) -> OutputError:
     code = str(data["code"])
     if code not in _OUTPUT_ERROR_NAMES:
         raise ValueError(f"Unknown output error code {code!r}")
-    return {"code": code, "qcol": int(data["qcol"]), "qrow": int(data["qrow"])}
+    error = OutputError()
+    error.code = getattr(OutputErrorCode, code)
+    error.qcol = int(data["qcol"])
+    error.qrow = int(data["qrow"])
+    return error
 
 
 def event_record_to_dict(record: HitMapRecord | HitVecRecord | dict[str, Any]) -> dict[str, Any]:
