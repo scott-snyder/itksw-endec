@@ -1,4 +1,5 @@
 #include <cstdint>
+#include <new>
 #include <tuple>
 
 #include "itksw/pix/ds/ChipHistograms.hpp"
@@ -22,6 +23,7 @@ namespace nb = nanobind;
 namespace {
 
 using HistogramArray = nb::ndarray<nb::numpy, uint32_t>;
+using HitTuple = std::tuple<uint16_t, uint16_t, uint16_t>;
 
 using itksw::pix::ds::Histogram;
 
@@ -52,6 +54,15 @@ nb::list hits_to_list(const THits& hits) {
         data.append(item);
     });
     return data;
+}
+
+std::vector<itksw::pix::ds::Hit> hits_from_tuples(const std::vector<HitTuple>& data) {
+    std::vector<itksw::pix::ds::Hit> hits;
+    hits.reserve(data.size());
+    for (const auto& [col, row, tot] : data) {
+        hits.emplace_back(col, row, tot);
+    }
+    return hits;
 }
 
 }  // namespace
@@ -87,6 +98,9 @@ NB_MODULE(_ds, m) {
 
     nb::class_<HitMap>(m, "HitMap")
         .def(nb::init<>())
+        .def("__init__", [](HitMap* self, const std::vector<HitTuple>& hits) {
+            new (self) HitMap(hits_from_tuples(hits));
+        })
         .def(nb::init<const HitVec&>())
         .def(nb::init<const HitMap&>())
         .def("__getitem__", [](const HitMap& hmap, std::tuple<size_t, size_t> index) {
@@ -122,6 +136,9 @@ NB_MODULE(_ds, m) {
 
     nb::class_<HitVec>(m, "HitVec")
         .def(nb::init<>())
+        .def("__init__", [](HitVec* self, const std::vector<HitTuple>& hits) {
+            new (self) HitVec(hits_from_tuples(hits));
+        })
         .def(nb::init<const HitMap&>())
         .def(nb::init<const HitVec&>())
         .def("__getitem__", [](const HitVec& hvec, std::tuple<uint16_t, uint16_t> index) {

@@ -3,7 +3,9 @@
 #include <cstdint>
 #include <format>
 #include <functional>
+#include <initializer_list>
 #include <string>
+#include <type_traits>
 #include <vector>
 #include <algorithm>
 
@@ -46,36 +48,41 @@ struct HitVec {
      * @brief Construct a new HitVec object from a vector of hits
      * @param hits
      */
-    inline explicit HitVec(std::vector<hit_t>&& hits) : hits(std::move(hits)) {}
+    inline explicit HitVec(std::vector<hit_t>&& hits) {
+        add_hits(hits);
+    }
 
     /**
      * @brief Construct a new HitVec object from a vector of hits
      * @param hits
      */
-    inline explicit HitVec(const std::vector<hit_t>& hits) : hits(hits) {}
-
-    /**
-     * @brief Construct a new HitVec object from another HitVec
-     * @param hitvec The source HitVec
-     */
-    inline HitVec(const HitVec& hitvec) {
-        hitvec.iterate_hits([&](Hit hit) { hits.emplace_back(hit); });
+    inline explicit HitVec(const std::vector<hit_t>& hits) {
+        add_hits(hits);
     }
 
     /**
      * @brief Construct a new HitVec object from another HitVec
      * @param hitvec The source HitVec
      */
-    inline HitVec(HitVec&& hitvec) noexcept
-        : hits(std::move(hitvec.hits)) {}
+    inline HitVec(const HitVec& hitvec) = default;
 
     /**
-     * @brief Construct a new HitVec object from a HitMap
-     * @param hmap The source HitMap
+     * @brief Construct a new HitVec object from another HitVec
+     * @param hitvec The source HitVec
      */
-    template <typename Map>
-    explicit inline HitVec(const Map& hmap) {
-        hmap.iterate_hits([&](Hit hit) { add_hit(hit); });
+    inline HitVec(HitVec&& hitvec) noexcept = default;
+
+    /**
+     * @brief Construct a new HitVec object from another hit container
+     * @param hit_container The source hit container
+     */
+    template <typename Container>
+        requires(!std::same_as<std::remove_cvref_t<Container>, HitVec> &&
+                 requires(const Container& hits, const std::function<void(Hit)>& fn) {
+                     hits.iterate_hits(fn);
+                 })
+    explicit inline HitVec(const Container& hit_container) {
+        add_hits(hit_container);
     }
 
     /**
@@ -102,7 +109,9 @@ struct HitVec {
      * @brief Construct a new HitVec object from the list of hits
      * @param hits The source list of hits
      */
-    inline HitVec(std::initializer_list<hit_t> hits) : hits(hits) {}
+    inline HitVec(std::initializer_list<hit_t> hits) {
+        add_hits(hits);
+    }
 
     /**
      * @brief Are all of the other hits contained in this HitVec by address AND ToT?
@@ -184,6 +193,31 @@ struct HitVec {
      */
     inline void add_hit(uint16_t col, uint16_t row, uint16_t tot) {
         add_hit(hit_t(col, row, tot));
+    }
+
+    /**
+     * @brief Add hits from an iterable of Hit objects.
+     *
+     * @param hits The source hits
+     */
+    template <typename Hits>
+    inline void add_hits(const Hits& hits) {
+        for (auto hit : hits) {
+            add_hit(hit);
+        }
+    }
+
+    /**
+     * @brief Add hits from another hit container.
+     *
+     * @param hits The source hit container
+     */
+    template <typename Container>
+        requires requires(const Container& hits, const std::function<void(Hit)>& fn) {
+            hits.iterate_hits(fn);
+        }
+    inline void add_hits(const Container& hits) {
+        hits.iterate_hits([&](Hit hit) { add_hit(hit); });
     }
 
     /**
