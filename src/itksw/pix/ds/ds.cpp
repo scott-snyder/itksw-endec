@@ -41,6 +41,19 @@ HistogramArray shaped_values_array(Histogram& histogram) {
                             int64_t{1} });
 }
 
+template <typename THits>
+nb::list hits_to_list(const THits& hits) {
+    nb::list data;
+    hits.iterate_hits([&](itksw::pix::ds::Hit hit) {
+        nb::list item;
+        item.append(hit.col);
+        item.append(hit.row);
+        item.append(hit.tot);
+        data.append(item);
+    });
+    return data;
+}
+
 }  // namespace
 
 NB_MODULE(_ds, m) {
@@ -96,6 +109,12 @@ NB_MODULE(_ds, m) {
             hmap.set_hit(hit);
         })
         .def("get_hit", &HitMap::get_hit)
+        .def("iterate_hits", [](const HitMap& hmap, nb::callable fn) {
+            hmap.iterate_hits([&](Hit hit) {
+                fn(hit);
+            });
+        })
+        .def("to_list", &hits_to_list<HitMap>)
         .def("count_hits", &HitMap::count_hits)
         .def("occupancy", &HitMap::occupancy)
         .def("clear", &HitMap::clear)
@@ -125,6 +144,12 @@ NB_MODULE(_ds, m) {
             hvec.set_hit(hit);
         })
         .def("get_hit", &HitVec::get_hit)
+        .def("iterate_hits", [](const HitVec& hvec, nb::callable fn) {
+            hvec.iterate_hits([&](Hit hit) {
+                fn(hit);
+            });
+        })
+        .def("to_list", &hits_to_list<HitVec>)
         .def("count_hits", &HitVec::count_hits)
         .def("occupancy", &HitVec::occupancy)
         .def("clear", &HitVec::clear)

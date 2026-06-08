@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any, Iterable
 
-from itksw.pix.defs import ZERO_TOT, ChipType, ItkChip
+from itksw.pix.defs import ChipType
 from itksw.pix.ds import HitMap, HitVec
 from itksw.pix.endec._endec import (
     EventError,
@@ -149,13 +149,7 @@ def format_from_dict(data: dict[str, Any]) -> dict[str, Any]:
 
 def hit_container_to_list(hits: HitMap | HitVec | Iterable[Iterable[int]]) -> list[list[int]]:
     if isinstance(hits, (HitMap, HitVec)):
-        out = []
-        for col in range(ItkChip.nCol):
-            for row in range(ItkChip.nRow):
-                tot = int(hits.get_hit(col, row))
-                if tot != ZERO_TOT:
-                    out.append([col, row, tot])
-        return out
+        return hits.to_list()
     return [[int(col), int(row), int(tot)] for col, row, tot in hits]
 
 
