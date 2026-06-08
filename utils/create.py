@@ -21,13 +21,13 @@ def main() -> None:
     fmt = e.format_from_string(args.format)
 
     if args.type == "format":
-        e.store_format(args.output, fmt["chip_type"], fmt["options"])
+        e.store_format(args.output, fmt)
     elif args.type == "hitmaps":
         e.store_hitmaps(args.output, [])
     elif args.type == "events":
-        e.store_events(args.output, fmt["chip_type"], fmt["options"], [])
+        e.store_events(args.output, fmt, [])
     elif args.type == "hitdata":
-        e.store_hitdata(args.output, fmt["chip_type"], fmt["options"], [])
+        e.store_hitdata(args.output, fmt, [])
     else:
         raise AssertionError("unreachable")
 

@@ -6,12 +6,12 @@ import sys
 import itksw.pix.endec as e
 
 
-def encode_hits(options: e.Options, chip_type: e.ChipType, chip_id: int, tag: int, hits) -> dict:
+def encode_hits(fmt: e.DataFormat, chip_id: int, tag: int, hits) -> dict:
     encoder_options = e.EncoderOptions()
-    encoder_options.chip_type = chip_type
+    encoder_options.chip_type = fmt.chip_type
     encoder_options.chip_id = chip_id
 
-    encoder = e.Encoder(options, encoder_options)
+    encoder = e.Encoder(fmt.options, encoder_options)
     encoder.initialize()
     encoder.encode(tag, hits)
     encoder.finalize()
@@ -54,11 +54,11 @@ def main() -> None:
             continue
         chip_id = int(entry.get("id", args.id))
         tag = int(entry.get("tag", args.tag + idx))
-        result = encode_hits(fmt["options"], fmt["chip_type"], chip_id, tag, entry["hits"])
+        result = encode_hits(fmt, chip_id, tag, entry["hits"])
         entries.append(result["data"])
         entries.extend({"error": error} for error in result["errors"])
 
-    e.store_hitdata(args.output, fmt["chip_type"], fmt["options"], entries)
+    e.store_hitdata(args.output, fmt, entries)
 
 
 if __name__ == "__main__":

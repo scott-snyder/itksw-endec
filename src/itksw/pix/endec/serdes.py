@@ -9,6 +9,7 @@ from typing import Any, Iterable, TextIO
 from itksw.pix.defs import ChipType
 from itksw.pix.ds import HitMap, HitVec
 from itksw.pix.endec._endec import (
+    DataFormat,
     EventError,
     EventErrorCode,
     HitMapRecord,
@@ -28,6 +29,8 @@ __all__ = [
     "options_from_dict",
     "format_to_string",
     "format_from_string",
+    "format_chip_type",
+    "format_options",
     "format_to_dict",
     "format_from_dict",
     "hit_container_to_list",
@@ -80,6 +83,7 @@ def _code_name(code: Any) -> str:
 
 JsonSource = str | Path | TextIO
 JsonSink = str | Path | TextIO
+FormatLike = DataFormat | dict[str, Any]
 
 
 def _read_json_lines(source: JsonSource) -> list[Any]:
@@ -167,14 +171,26 @@ def options_from_dict(data: dict[str, Any]) -> Options:
     return options
 
 
-def format_to_string(chip_type: ChipType | str, options: Options | dict[str, Any]) -> str:
-    option_values = options_to_dict(options)
-    tokens = [chip_type_to_string(chip_type).lower()]
+def format_chip_type(fmt: FormatLike) -> ChipType:
+    if isinstance(fmt, dict):
+        return chip_type_from_string(chip_type_to_string(fmt["chip_type"]))
+    return fmt.chip_type
+
+
+def format_options(fmt: FormatLike) -> Options:
+    if isinstance(fmt, dict):
+        return options_from_dict(options_to_dict(fmt["options"]))
+    return fmt.options
+
+
+def format_to_string(fmt: FormatLike) -> str:
+    option_values = options_to_dict(format_options(fmt))
+    tokens = [chip_type_to_string(format_chip_type(fmt)).lower()]
     tokens.extend(token for token, field in _FORMAT_FLAG_ORDER if option_values[field])
     return ",".join(tokens)
 
 
-def format_from_string(data: str) -> dict[str, Any]:
+def format_from_string(data: str) -> DataFormat:
     chip_type = ChipType.RD53C
     option_values = {
         "en_chip_id": False,
@@ -198,18 +214,15 @@ def format_from_string(data: str) -> dict[str, Any]:
             raise ValueError(f"Unknown format token {raw_token!r}")
         option_values[field] = True
 
-    return {"chip_type": chip_type, "options": options_from_dict(option_values)}
+    return DataFormat(chip_type, options_from_dict(option_values))
 
 
-def format_to_dict(chip_type: ChipType | str, options: Options | dict[str, Any]) -> dict[str, Any]:
-    return {"chip_type": chip_type_to_string(chip_type), "options": options_to_dict(options)}
+def format_to_dict(fmt: FormatLike) -> dict[str, Any]:
+    return {"chip_type": chip_type_to_string(format_chip_type(fmt)), "options": options_to_dict(format_options(fmt))}
 
 
-def format_from_dict(data: dict[str, Any]) -> dict[str, Any]:
-    return {
-        "chip_type": chip_type_from_string(data["chip_type"]),
-        "options": options_from_dict(data["options"]),
-    }
+def format_from_dict(data: dict[str, Any]) -> DataFormat:
+    return DataFormat(chip_type_from_string(data["chip_type"]), options_from_dict(data["options"]))
 
 
 def hit_container_to_list(hits: HitMap | HitVec | Iterable[Iterable[int]]) -> list[list[int]]:
@@ -294,28 +307,27 @@ def load_hitmaps(source: JsonSource, container_type: type = HitVec) -> list[HitM
     return _load_hitmaps_from_lines(_read_json_lines(source), container_type)
 
 
-def _load_format_from_lines(lines: list[Any]) -> dict[str, Any]:
+def _load_format_from_lines(lines: list[Any]) -> DataFormat:
     if len(lines) != 2:
         raise ValueError("Format files must contain exactly a header and one format object")
     _check_header(lines[0], "Format")
     return format_from_dict(lines[1])
 
 
-def store_format(sink: JsonSink, chip_type: ChipType | str, options: Options | dict[str, Any]) -> None:
-    _write_json_lines(sink, [_header("Format"), format_to_dict(chip_type, options)])
+def store_format(sink: JsonSink, fmt: FormatLike) -> None:
+    _write_json_lines(sink, [_header("Format"), format_to_dict(fmt)])
 
 
-def load_format(source: JsonSource) -> dict[str, Any]:
+def load_format(source: JsonSource) -> DataFormat:
     return _load_format_from_lines(_read_json_lines(source))
 
 
 def store_events(
     sink: JsonSink,
-    chip_type: ChipType | str,
-    options: Options | dict[str, Any],
+    fmt: FormatLike,
     entries: Iterable[HitMapRecord | HitVecRecord | dict[str, Any]],
 ) -> None:
-    lines: list[Any] = [_header("Events"), format_to_dict(chip_type, options)]
+    lines: list[Any] = [_header("Events"), format_to_dict(fmt)]
     for entry in entries:
         if isinstance(entry, dict) and "error" in entry:
             lines.append({"error": error_to_dict(entry["error"])})
@@ -343,11 +355,10 @@ def load_events(source: JsonSource, container_type: type = HitVec) -> dict[str, 
 
 def store_hitdata(
     sink: JsonSink,
-    chip_type: ChipType | str,
-    options: Options | dict[str, Any],
+    fmt: FormatLike,
     entries: Iterable[Iterable[int | str] | dict[str, Any]],
 ) -> None:
-    lines: list[Any] = [_header("Hitdata"), format_to_dict(chip_type, options)]
+    lines: list[Any] = [_header("Hitdata"), format_to_dict(fmt)]
     for entry in entries:
         if isinstance(entry, dict) and "error" in entry:
             lines.append({"error": error_to_dict(entry["error"])})

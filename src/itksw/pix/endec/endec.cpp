@@ -1,5 +1,6 @@
 #include "itksw/pix/endec/intf/options.hpp"
 #include "itksw/pix/endec/intf/errors.hpp"
+#include "itksw/pix/endec/DataFormat.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
@@ -14,6 +15,7 @@
 #include <nanobind/stl/vector.h>
 #include <nanobind/stl/optional.h>
 #include <nanobind/operators.h>
+#include <new>
 namespace nb = nanobind;
 
 using namespace itksw::pix::endec::intf;
@@ -63,6 +65,9 @@ void bind_record_callback_specialization(nb::module_& m,
         .def("max_pending_records", &TCallback::max_pending_records)
         .def("take_all", &TCallback::take_all)
         .def("make_decoder", &TCallback::make_decoder)
+        .def("make_decoder", [](TCallback& callback, DataFormat fmt) {
+            return callback.make_decoder(fmt.options, fmt.chip_type);
+        })
         .def_prop_ro("records", [](TCallback& callback) -> const std::vector<Record>& {
             return callback.get_records();
         }, nb::rv_policy::reference_internal)
@@ -87,6 +92,22 @@ NB_MODULE(_endec, m) {
         .def_rw("en_eos", &Options::en_eos)
         .def_rw("drop_tot", &Options::drop_tot)
         .def_rw("raw_hitmap", &Options::raw_hitmap);
+
+    nb::class_<DataFormat>(m, "DataFormat")
+        .def(nb::init<>())
+        .def("__init__", [](DataFormat* self, ChipType chip_type, Options options) {
+            new (self) DataFormat{.chip_type = chip_type, .options = options};
+        }, nb::arg("chip_type"), nb::arg("options"))
+        .def("__repr__", [](DataFormat& fmt) {
+            const char* chip_type = fmt.chip_type == ChipType::RD53B ? "RD53B" : "RD53C";
+            return nb::str("DataFormat(chip_type=") + nb::str(chip_type) + nb::str(")");
+        })
+        .def("__eq__", &DataFormat::operator==)
+        .def("__ne__", [](const DataFormat& self, const DataFormat& other) {
+            return !(self == other);
+        })
+        .def_rw("chip_type", &DataFormat::chip_type)
+        .def_rw("options", &DataFormat::options);
 
     nb::class_<EncoderOptions>(m, "EncoderOptions")
         .def(nb::init<>())
@@ -181,6 +202,9 @@ NB_MODULE(_endec, m) {
         .def("make_decoder", &HistogramCallback::make_decoder,
              nb::arg("opt"),
              nb::arg("chip_type") = ChipType::RD53C)
+        .def("make_decoder", [](HistogramCallback& callback, DataFormat fmt) {
+            return callback.make_decoder(fmt.options, fmt.chip_type);
+        })
         .def_prop_ro("histograms", [](HistogramCallback& callback) -> ChipHistograms& {
             return callback.histograms;
         }, nb::rv_policy::reference_internal);

@@ -6,7 +6,7 @@ import sys
 import itksw.pix.endec as e
 
 
-def load_format(path: str | None, default_format: str) -> dict:
+def load_format(path: str | None, default_format: str) -> e.DataFormat:
     if path is None:
         return e.format_from_string(default_format)
     return e.load_format(path)
@@ -19,7 +19,7 @@ def hitmaps_to_events(args: argparse.Namespace) -> None:
         {"id": args.chip_id, "tag": args.tag + idx, "hits": hits, "errors": []}
         for idx, hits in enumerate(hitmaps)
     ]
-    e.store_events(args.output, fmt["chip_type"], fmt["options"], entries)
+    e.store_events(args.output, fmt, entries)
 
 
 def events_to_hitmaps(args: argparse.Namespace) -> None:

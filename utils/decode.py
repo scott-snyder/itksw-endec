@@ -10,8 +10,8 @@ def make_callback(container: str):
     return e.HitMapRecordCallback() if container == "hitmap" else e.HitVecRecordCallback()
 
 
-def decode_entries(entries, fmt: dict, callback, chip_id: int | None = None) -> None:
-    decoder = callback.make_decoder(fmt["options"], fmt["chip_type"])
+def decode_entries(entries, fmt: e.DataFormat, callback, chip_id: int | None = None) -> None:
+    decoder = callback.make_decoder(fmt)
     if chip_id is not None:
         decoder.set_chip_id(chip_id)
     decoder.initialize()
@@ -43,7 +43,7 @@ def main() -> None:
     fmt = hitdata["format"]
 
     entries = []
-    if fmt["options"].en_chip_id:
+    if fmt.options.en_chip_id:
         for chip_id in range(4):
             callback = make_callback(args.container)
             decode_entries(hitdata["entries"], fmt, callback, chip_id)
@@ -53,7 +53,7 @@ def main() -> None:
         decode_entries(hitdata["entries"], fmt, callback)
         entries.extend(collect_entries(callback))
 
-    e.store_events(args.output, fmt["chip_type"], fmt["options"], entries)
+    e.store_events(args.output, fmt, entries)
 
 
 if __name__ == "__main__":
