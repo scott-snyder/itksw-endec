@@ -31,7 +31,7 @@ Performance:
 
 - Rename the TokenOutput to DebugEventCallback
 - In the decoder, the debug output is changed from a pointer to a templated type. If one does not want debug output, there is DebugEventVoid, which should optimize away. This speeds up the decoding because the nullptr checks are gone.
-- Make DecStream2 as an alternative to DecStream. It decodes in a single pass, without the state machine (so like the original version). The tricky part is how to resume the decoding state when coming back to incomplete data. This is done with gotos right now. Not sure if this is working/a good idea, but right now we can still go back easily to the regular DecStream.
+- Make DecStream2 as an alternative to DecStream. It decodes in a single pass, without the state machine (so like the original version).
 - Removed "fast-track" in MemStreamProvider, which actually slows down decoding
 
 Serialization/move to Python:
@@ -43,7 +43,7 @@ Serialization/move to Python:
 - Changes to the event format, as written in docs/fileformat.md
     - Encoded data reflects call structure to decode function
     - Decoded events have chip id, and match the EventRecord type
-Include errors
+    - Include errors
 - Can generate documentation of the Python bindings
 
 ## [v3.0.0] (2026-05-21)
