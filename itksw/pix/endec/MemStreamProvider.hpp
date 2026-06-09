@@ -5,7 +5,7 @@
 #include <cstdint>
 
 #include "itksw/pix/endec/DecStreamDefs.hpp"
-#include "itksw/pix/defs/utils.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 
 namespace itksw::pix::endec {
 
@@ -58,7 +58,7 @@ class MemStreamProvider {
    * @param out The output buffer to read the bits into
    * @return FetchResult The result of the fetch operation
    */
-  inline FetchResult fetch(size_t N_bits, uint64_t* out) {
+  inline bool fetch(size_t N_bits, uint64_t* out) {
     assert(N_bits <= 64);
     int N_bits_int = static_cast<int>(N_bits);
     MemStreamState copy_state = state_;
@@ -66,7 +66,7 @@ class MemStreamProvider {
     if (res == FetchResult::Okay) {
       state_ = copy_state;
     }
-    return res;
+    return res == FetchResult::Okay;
   }
 
   /**
@@ -126,9 +126,6 @@ class MemStreamProvider {
     assert(*N_bits_ref <= 64);  // Can't output more on uint64_t out
     
     auto check_id_mismatch = [&]() -> bool {
-      if (chip_id_filter_ == 0b1111) {
-        return false; // fast-track this option
-      }
       if (state_ref->index >= data_size_) {
         return true;
       }

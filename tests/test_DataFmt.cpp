@@ -2,7 +2,8 @@
 
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
-#include "itksw/pix/defs/utils.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 
 using namespace itksw::pix::ds;
 using namespace itksw::pix::defs;
@@ -29,6 +30,33 @@ TEST_CASE("Hit operations", "[DataFmt]") {
 }
 
 TEST_CASE("HitVec basic operations", "[DataFmt]") {}
+
+TEST_CASE("Hit containers can be constructed from hits", "[DataFmt]") {
+  HitMap single_map({{0, 0, 0}});
+  REQUIRE(single_map.get_hit(0, 0) == 0);
+
+  HitMap map({{1, 2, 3}, {4, 5, 6}});
+  REQUIRE(map.get_hit(1, 2) == 3);
+  REQUIRE(map.get_hit(4, 5) == 6);
+  REQUIRE(map.count_hits() == 2);
+
+  std::vector<Hit> hits{{7, 8, 9}, {10, 11, 12}};
+  HitMap vector_map(hits);
+  REQUIRE(vector_map.get_hit(7, 8) == 9);
+  REQUIRE(vector_map.get_hit(10, 11) == 12);
+
+  HitVec single_vec({{0, 0, 0}});
+  REQUIRE(single_vec.get_hit(0, 0) == 0);
+
+  HitVec vec({{1, 2, 3}, {4, 5, 6}});
+  REQUIRE(vec.get_hit(1, 2) == 3);
+  REQUIRE(vec.get_hit(4, 5) == 6);
+  REQUIRE(vec.count_hits() == 2);
+
+  HitVec vector_vec(hits);
+  REQUIRE(vector_vec.get_hit(7, 8) == 9);
+  REQUIRE(vector_vec.get_hit(10, 11) == 12);
+}
 
 TEST_CASE("HitMap basic operations", "[DataFmt]") {
   HitMap hitmap;

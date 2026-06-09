@@ -3,8 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "itksw/pix/ds/concepts/DataFmt.hpp"
-#include "itksw/pix/defs/utils.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 
 namespace itksw::pix::ds {
 
@@ -171,7 +170,5 @@ struct Hit {
      */
     uint16_t tot{};
 };
-
-static_assert(concepts::Hit<Hit>);
 
 }  // namespace itksw::pix::ds

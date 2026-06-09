@@ -61,7 +61,7 @@ public:
 
 inline std::unique_ptr<intf::DecCore> HistogramCallback::make_decoder(
     intf::Options opt, defs::ChipType chip_type) {
-    return std::make_unique<DecCore<HistogramCallback>>(opt, *this, nullptr, chip_type);
+    return std::make_unique<DecCore<HistogramCallback>>(opt, *this, DebugEventVoid{}, chip_type);
 }
 
 static_assert(concepts::EventCallback<HistogramCallback>);

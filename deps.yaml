@@ -1,18 +1,8 @@
 dependencies:
-  # Conditional - only when ENDEC_BUILD_SERDES=ON
-  glaze:
-    version: "default"
-    condition: "ENDEC_BUILD_SERDES"
-
   # Conditional - only when ENDEC_BUILD_TESTS=ON
   Catch2:
     version: "default"
     condition: "ENDEC_BUILD_TESTS"
- 
-  # Conditional - only when ENDEC_BUILD_UTILS=ON
-  CLI11:
-    version: "default"
-    condition: "ENDEC_BUILD_UTILS"
 
 # Base URL where to fetch package definitions and scripts
 package_repo: "https://gitlab.cern.ch/itksw/packages/-/raw/main/"

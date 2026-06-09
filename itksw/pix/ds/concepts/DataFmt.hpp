@@ -3,69 +3,51 @@
 
 #pragma once
 
+#include "itksw/pix/ds/Hit.hpp"
+
 #include <concepts>
 #include <cstdint>
-#include <vector>
+#include <functional>
+#include <string>
+#include <utility>
 
 namespace itksw::pix::ds {
 
 namespace concepts {
 
+/**
+ * @brief Common interface implemented by hit containers such as HitMap and HitVec.
+ */
 template <typename T>
-concept Hit = std::constructible_from<T> and
-              std::constructible_from<T, uint16_t, uint16_t, uint16_t> and  // (col, row, tot)
-              std::destructible<T> and requires(T a, T b) { a == b; } and requires(T self) {
-                { self.clear() } -> std::same_as<void>;
-                { self.get_col() } -> std::same_as<uint16_t>;
-                { self.get_row() } -> std::same_as<uint16_t>;
-                { self.get_tot() } -> std::same_as<uint16_t>;
-              } and requires(T self, uint16_t col, uint16_t row, uint16_t tot) {
-                { self.set_col(col) } -> std::same_as<void>;
-                { self.set_row(row) } -> std::same_as<void>;
-                { self.set_tot(row) } -> std::same_as<void>;
-              };
+concept HitContainer =
+    std::default_initializable<T> &&
+    std::copy_constructible<T> &&
+    std::move_constructible<T> &&
+    std::destructible<T> &&
+    requires(const T a, const T b) {
+        { a == b } -> std::convertible_to<bool>;
+        { a != b } -> std::convertible_to<bool>;
+    } &&
+    requires(T self, const T const_self, uint16_t col, uint16_t row, uint16_t tot,
+             uint16_t qcol, uint16_t qrow, uint64_t qtot, itksw::pix::ds::Hit& hit,
+             std::function<void(itksw::pix::ds::Hit)> fn) {
+        { self.clear() } -> std::same_as<void>;
 
-template <typename T>
-concept QCoreHit = std::constructible_from<T> and
-                   std::constructible_from<T, uint16_t, uint16_t, uint64_t> and  // (qcol, qrow, qtot)
-                   std::destructible<T> and requires(T a, T b) { a == b; } and requires(T self) {
-                     { self.clear() } -> std::same_as<void>;
-                     { self.get_qcol() } -> std::same_as<uint16_t>;
-                     { self.get_qrow() } -> std::same_as<uint16_t>;
-                     { self.get_qtot() } -> std::same_as<uint64_t>;
-                   } and requires(T self, uint16_t qcol, uint16_t qrow, uint64_t qtot) {
-                     { self.set_qcol(qcol) } -> std::same_as<void>;
-                     { self.set_qrow(qrow) } -> std::same_as<void>;
-                     { self.set_qtot(qrow) } -> std::same_as<void>;
-                   };
+        { const_self.get_hit(col, row) } -> std::same_as<uint16_t>;
+        { self.set_hit(col, row, tot) } -> std::same_as<void>;
+        { self.set_hit(hit) } -> std::same_as<void>;
+        { self.set_hit(std::move(hit)) } -> std::same_as<void>;
 
-template <typename T, typename HitMap>
-concept HitVec = std::constructible_from<T> and std::constructible_from<T, const HitMap&> and
-                 std::destructible<T> and requires(T self) {
-                   typename T::hit_t;
-                   { self.hits } -> std::same_as<std::vector<typename T::hit_t>&>;
-                   { self.clear() } -> std::same_as<void>;
-                 } and requires(T self, const typename T::hit_t& hit) {
-                   { self.add_hit(hit) } -> std::same_as<void>;
-                 } and requires(T self, uint16_t col, uint16_t row, uint16_t tot) {
-                   { self.add_hit(col, row, tot) } -> std::same_as<void>;
-                 } and requires(T self, uint16_t qcol, uint16_t qrow, uint64_t qtot) {
-                   { self.add_qcore(qcol, qrow, qtot) } -> std::same_as<void>;
-                 };
+        { const_self.get_qcore(qcol, qrow) } -> std::same_as<uint64_t>;
+        { self.set_qcore(qcol, qrow, qtot) } -> std::same_as<void>;
 
-template <typename T, typename PixVec, typename QCoreVec>
-concept HitMap = std::constructible_from<T> and std::constructible_from<T, const PixVec&> and
-                 std::constructible_from<T, const QCoreVec&> and std::destructible<T> and
-                 requires(T self, uint16_t col, uint16_t row, uint16_t tot) {
-                   { self.clear() } -> std::same_as<void>;
-                 } and requires(T self, uint16_t col, uint16_t row, uint16_t tot) {
-                   { self.get_hit(col, row) } -> std::same_as<uint16_t>;
-                   { self.set_hit(col, row, tot) } -> std::same_as<void>;
-                 } and requires(T self, uint16_t qcol, uint16_t qrow, uint64_t qtot) {
-                   { self.get_qcore(qcol, qrow) } -> std::same_as<uint64_t>;
-                   { self.set_qcore(qcol, qrow, qtot) } -> std::same_as<void>;
-                 };
+        { const_self.iterate_hits(fn) } -> std::same_as<void>;
+
+        { const_self.to_string() } -> std::same_as<std::string>;
+        { const_self.count_hits() } -> std::same_as<int>;
+        { const_self.occupancy() } -> std::same_as<double>;
+    };
 
 }  // namespace concepts
 
-}  // namespace itksw::pix::endec
+}  // namespace itksw::pix::ds

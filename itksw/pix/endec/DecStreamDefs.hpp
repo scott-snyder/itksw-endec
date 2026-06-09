@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string>
 
 #include "itksw/pix/endec/intf/EventCallback.hpp"
 
@@ -17,10 +18,6 @@ enum class FetchResult {
      * @brief The fetch operation was successful and the read pointer was advanced.
      */
     Okay,
-    /**
-     * @brief Not used anymore...
-     */
-    EndOfStream,
     /**
      * @brief The fetch operation reached the end of the data, so no read has taken place.
      */
@@ -46,7 +43,7 @@ concept DecStreamProvider = requires(T t, size_t n_bits, uint64_t* out, bool pad
      * Only if FetchResult is Okay the read pointer will be advanced.
      * If FetchResult is not Okay, the result should not be used.
      */
-    { t.fetch(n_bits, out) } -> std::same_as<FetchResult>;
+    { t.fetch(n_bits, out) } -> std::same_as<bool>;
     /**
      * @brief Signal EOS to bit source, to e.g. skip the remaining 0's of the frame
      */
@@ -68,6 +65,33 @@ enum class DecState {
     DONE,
     ERROR // when event is aborted
 };
+
+inline std::string to_string(const DecState state) {
+    switch (state) {
+    case DecState::TAG:
+        return "TAG";
+    case DecState::COL1:
+        return "COL1";
+    case DecState::COL2:
+        return "COL2";
+    case DecState::CTRL_BITS:
+        return "CTRL_BITS";
+    case DecState::ROW:
+        return "ROW";
+    case DecState::HMAP:
+        return "HMAP";
+    case DecState::TOTS:
+        return "TOTS";
+    case DecState::EOS:
+        return "EOS";
+    case DecState::DONE:
+        return "DONE";
+    case DecState::ERROR:
+        return "ERROR";
+    default:
+        return "<unknown state>";
+    }
+}
 
 /**
  * @brief The callback type for the ITkPix decoder, which selects which function is called in the output
@@ -126,22 +150,35 @@ enum class TokenType {
     Ctrl
 };
 
-/**
- * @brief Defines a callback interface for outputting tokens (for e.g. printing/debugging).
- */
-class TokenOutput {
+inline std::string to_string(const TokenType tt) {
+    switch (tt) {
+    case TokenType::Tag:
+        return "Tag";
+    case TokenType::IntTag:
+        return "IntTag";
+    case TokenType::CCol:
+        return "CCol";
+    case TokenType::QRow:
+        return "QRow";
+    case TokenType::Hitmap:
+        return "Hitmap";
+    case TokenType::ToT:
+        return "ToT";
+    case TokenType::Ctrl:
+        return "Ctrl";
+    default:
+        return "UNKNOWN";
+    }
+}
+
+template <typename T>
+concept DebugEventCallback = requires(T t, uint64_t token, size_t n_bits, TokenType tt) {
+    { t.token_out(token, n_bits, tt) } -> std::same_as<void>;
+};
+
+class DebugEventVoid {
 public:
-    /**
-     * @brief Virtual destructor to allow proper cleanup of derived classes.
-     */
-    inline virtual ~TokenOutput() = default;
-    /**
-     * @brief Output a token of the specified type.
-     * @param token The token.
-     * @param N The number of bits the token has.
-     * @param tt The type of the token.
-     */
-    inline virtual void token_out(uint64_t token, size_t N, TokenType tt) = 0;
+    inline void token_out(uint64_t, size_t, TokenType) {}
 };
 
 }  // namespace itksw::pix::endec

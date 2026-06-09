@@ -1,14 +1,13 @@
 #include "itksw/pix/endec/intf/options.hpp"
 #include "itksw/pix/endec/intf/errors.hpp"
+#include "itksw/pix/endec/DataFormat.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
-#include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
-#include "itksw/pix/endec/HitMapGenerator.hpp"
-#include "itksw/pix/endec/PrintUtils.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/BitFlipper.hpp"
+#include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/unique_ptr.h>
@@ -16,6 +15,7 @@
 #include <nanobind/stl/vector.h>
 #include <nanobind/stl/optional.h>
 #include <nanobind/operators.h>
+#include <new>
 namespace nb = nanobind;
 
 using namespace itksw::pix::endec::intf;
@@ -23,11 +23,66 @@ using namespace itksw::pix::endec;
 using namespace itksw::pix::defs;
 using namespace itksw::pix::ds;
 
+namespace {
+
+template <typename TCallback>
+void bind_record_callback_specialization(nb::module_& m,
+                                         const char* record_name,
+                                         const char* drain_result_name,
+                                         const char* callback_name) {
+    using Record = typename TCallback::Record;
+    using Drain = typename TCallback::Drain;
+
+    nb::class_<Record>(m, record_name)
+        .def(nb::init<>())
+        .def_rw("id", &Record::id)
+        .def_rw("tag", &Record::tag)
+        .def_rw("hits", &Record::hits)
+        .def_rw("errors", &Record::errors);
+
+    nb::class_<Drain>(m, drain_result_name)
+        .def(nb::init<>())
+        .def_rw("records", &Drain::records)
+        .def_rw("orphan_errors", &Drain::orphan_errors)
+        .def_rw("dropped_count", &Drain::dropped_count);
+
+    nb::class_<TCallback>(m, callback_name)
+        .def(nb::init<std::size_t>(), nb::arg("max_pending_records") = TCallback::kDefaultMaxPendingRecords)
+        .def("evt_init", &TCallback::evt_init)
+        .def("evt_next", &TCallback::evt_next)
+        .def("evt_done", &TCallback::evt_done)
+        .def("add_hit", &TCallback::add_hit)
+        .def("add_hmap", &TCallback::add_hmap)
+        .def("add_qcore", &TCallback::add_qcore)
+        .def("on_error", &TCallback::on_error)
+        .def("clear", &TCallback::clear)
+        .def("reserve", &TCallback::reserve)
+        .def("take_records", &TCallback::take_records)
+        .def("take_orphan_errors", &TCallback::take_orphan_errors)
+        .def("take_dropped_count", &TCallback::take_dropped_count)
+        .def("has_decode_errors", &TCallback::has_decode_errors)
+        .def("dropped_count", &TCallback::dropped_count)
+        .def("max_pending_records", &TCallback::max_pending_records)
+        .def("take_all", &TCallback::take_all)
+        .def("make_decoder", &TCallback::make_decoder)
+        .def("make_decoder", [](TCallback& callback, DataFormat fmt) {
+            return callback.make_decoder(fmt.options, fmt.chip_type);
+        })
+        .def_prop_ro("records", [](TCallback& callback) -> const std::vector<Record>& {
+            return callback.get_records();
+        }, nb::rv_policy::reference_internal)
+        .def_prop_ro("orphan_errors", [](TCallback& callback) -> const std::vector<intf::EventError>& {
+            return callback.get_orphan_errors();
+        }, nb::rv_policy::reference_internal);
+}
+
+}  // namespace
+
 NB_MODULE(_endec, m) {
     nb::class_<Options>(m, "Options")
         .def(nb::init<>())
         .def("__repr__", [](Options& opt) {
-                 auto str = options_to_string(opt);
+                 auto str = opt.to_string();
                  return nb::str(str.c_str());
              })
         .def_rw("en_chip_id", &Options::en_chip_id)
@@ -38,25 +93,62 @@ NB_MODULE(_endec, m) {
         .def_rw("drop_tot", &Options::drop_tot)
         .def_rw("raw_hitmap", &Options::raw_hitmap);
 
+    nb::class_<DataFormat>(m, "DataFormat")
+        .def(nb::init<>())
+        .def("__init__", [](DataFormat* self, ChipType chip_type, Options options) {
+            new (self) DataFormat{.chip_type = chip_type, .options = options};
+        }, nb::arg("chip_type"), nb::arg("options"))
+        .def("__repr__", [](DataFormat& fmt) {
+            const char* chip_type = fmt.chip_type == ChipType::RD53B ? "RD53B" : "RD53C";
+            return nb::str("DataFormat(chip_type=") + nb::str(chip_type) + nb::str(")");
+        })
+        .def("__eq__", &DataFormat::operator==)
+        .def("__ne__", [](const DataFormat& self, const DataFormat& other) {
+            return !(self == other);
+        })
+        .def_rw("chip_type", &DataFormat::chip_type)
+        .def_rw("options", &DataFormat::options);
+
     nb::class_<EncoderOptions>(m, "EncoderOptions")
         .def(nb::init<>())
         .def_rw("chip_type", &EncoderOptions::chip_type)
         .def_rw("chip_id", &EncoderOptions::chip_id);
 
+    nb::enum_<OutputError::error_t>(m, "OutputErrorCode")
+        .value("UNDEFINED", OutputError::UNDEFINED)
+        .value("QCOL_RANGE_ERROR", OutputError::QCOL_RANGE_ERROR)
+        .value("QROW_RANGE_ERROR", OutputError::QROW_RANGE_ERROR)
+        .value("QROW_ORDER_ERROR", OutputError::QROW_ORDER_ERROR)
+        .value("WRONG_STATE_ERROR", OutputError::WRONG_STATE_ERROR)
+        .value("TOT_NOHIT_ERROR", OutputError::TOT_NOHIT_ERROR);
+
     nb::class_<OutputError>(m, "OutputError")
         .def(nb::init<>())
         .def("__repr__", [](OutputError& err) {
-                    auto str = out_error_to_string(err);
+                    auto str = err.to_string();
                     return nb::str(str.c_str());
                 })
         .def_rw("code", &OutputError::code)
         .def_rw("qcol", &OutputError::qcol)
         .def_rw("qrow", &OutputError::qrow);
 
+    nb::enum_<EventError::error_t>(m, "EventErrorCode")
+        .value("UNDEFINED", EventError::UNDEFINED)
+        .value("DROPPED_FRAMES", EventError::DROPPED_FRAMES)
+        .value("NO_ZERO_CCOL", EventError::NO_ZERO_CCOL)
+        .value("TRUNCATED_STREAM", EventError::TRUNCATED_STREAM)
+        .value("QCOL_RANGE_ERROR", EventError::QCOL_RANGE_ERROR)
+        .value("QROW_RANGE_ERROR", EventError::QROW_RANGE_ERROR)
+        .value("QROW_NOT_ASSIGNED", EventError::QROW_NOT_ASSIGNED)
+        .value("QROW_ORDER_ERROR", EventError::QROW_ORDER_ERROR)
+        .value("WRONG_STATE_ERROR", EventError::WRONG_STATE_ERROR)
+        .value("DATA_AFTER_EOS", EventError::DATA_AFTER_EOS)
+        .value("TOT_NOHIT_ERROR", EventError::TOT_NOHIT_ERROR);
+
     nb::class_<EventError>(m, "EventError")
         .def(nb::init<>())
         .def("__repr__", [](EventError& err) {
-                    auto str = evt_error_to_string(err);
+                    auto str = err.to_string();
                     return nb::str(str.c_str());
                 })
         .def_rw("code", &EventError::code)
@@ -66,100 +158,14 @@ NB_MODULE(_endec, m) {
     nb::class_<intf::DecCore>(m, "DecCore")
         .def("initialize", &intf::DecCore::initialize)
         .def("finalize", &intf::DecCore::finalize)
+        .def("set_chip_id_filter", &intf::DecCore::set_chip_id_filter)
+        .def("set_chip_id", [](intf::DecCore& decoder, uint8_t chip_id) {
+            decoder.set_chip_id_filter(static_cast<uint8_t>(1U << chip_id));
+        })
         .def("decode", nb::overload_cast<uint64_t>(&intf::DecCore::decode))
         .def("decode", [](intf::DecCore& decoder, const std::vector<uint64_t>& data) {
             decoder.decode(std::span<const uint64_t>(data.data(), data.size()));
         });
-
-    nb::class_<Hit>(m, "Hit")
-        .def(nb::init<>())
-        .def(nb::init<uint16_t, uint16_t, uint16_t>())
-        .def(nb::init<Hit>())
-        .def("clear", &Hit::clear)
-        .def("get_col", &Hit::get_col)
-        .def("get_row", &Hit::get_row)
-        .def("get_tot", &Hit::get_tot)
-        .def("set_col", &Hit::set_col)
-        .def("set_row", &Hit::set_row)
-        .def("set_tot", &Hit::set_tot)
-        .def_rw("col", &Hit::col)
-        .def_rw("row", &Hit::row)
-        .def_rw("tot", &Hit::tot);
-
-    nb::class_<HitMap>(m, "HitMap")
-        .def(nb::init<>())
-        .def(nb::init<const HitVec&>())
-        .def(nb::init<const HitMap&>())
-        .def("__getitem__", [](const HitMap &hmap, std::tuple<size_t, size_t> index) {
-                return hmap(std::get<0>(index), std::get<1>(index));
-            }, nb::is_operator())
-        .def("__setitem__", [](HitMap &hmap, std::tuple<size_t, size_t> index, uint16_t value) {
-                hmap(std::get<0>(index), std::get<1>(index)) = value;
-            }, nb::is_operator())
-        .def("__repr__", [](HitMap& hmap) {
-                    auto str = hitmap_to_string(hmap);
-                    return nb::str(str.c_str());
-                })
-        .def("__eq__", &HitMap::operator==)
-        .def("__ne__", &HitMap::operator!=)
-        .def("set_hit", nb::overload_cast<uint16_t, uint16_t, uint16_t>(&HitMap::set_hit))
-        .def("set_hit", [](HitMap& hmap, Hit&& hit) {
-                hmap.set_hit(std::move(hit));
-            })
-        .def("set_hit", [](HitMap& hmap, Hit& hit) {
-                hmap.set_hit(hit);
-            })
-        .def("get_hit", &HitMap::get_hit)
-        .def("clear", &HitMap::clear);
-
-    nb::class_<HitVec>(m, "HitVec")
-        .def(nb::init<>())
-        .def(nb::init<const HitMap&>())
-        .def(nb::init<const HitVec&>())
-        .def("__getitem__", [](const HitVec& hvec, std::tuple<uint16_t, uint16_t> index) {
-                return hvec.get_hit(std::get<0>(index), std::get<1>(index));
-            }, nb::is_operator())
-        .def("__setitem__", [](HitVec& hvec, std::tuple<uint16_t, uint16_t> index, uint16_t value) {
-                hvec.set_hit(std::get<0>(index), std::get<1>(index), value);
-            }, nb::is_operator())
-        .def("__repr__", [](HitVec& hvec) {
-                    auto str = hitvec_to_string(hvec);
-                    return nb::str(str.c_str());
-                })
-        .def("__eq__", &HitVec::operator==)
-        .def("__ne__", &HitVec::operator!=)
-        .def("set_hit", nb::overload_cast<uint16_t, uint16_t, uint16_t>(&HitVec::set_hit))
-        .def("set_hit", [](HitVec& hvec, Hit&& hit) {
-                hvec.set_hit(std::move(hit));
-            })
-        .def("set_hit", [](HitVec& hvec, Hit& hit) {
-                hvec.set_hit(hit);
-            })
-        .def("get_hit", &HitVec::get_hit)
-        // .def("get_hit", &HitMap::get_hit)
-        .def("clear", &HitMap::clear);
-
-    nb::class_<FixedOccHitGen>(m, "FixedOccHitGen")
-        .def(nb::init<uint32_t, int>())
-        .def("gen_next", [](FixedOccHitGen& hgen, HitMap& map) {
-                 HitMapView view(map);
-                 hgen.gen_next(view);
-             })
-        .def("gen_next", [](FixedOccHitGen& hgen, HitVec& vec) {
-                 HitMapView view(vec);
-                 hgen.gen_next(view);
-             });
-
-    nb::class_<FixedProbHitGen>(m, "FixedProbHitGen")
-        .def(nb::init<uint32_t, float>())
-        .def("gen_next", [](FixedProbHitGen& hgen, HitMap& map) {
-                 HitMapView view(map);
-                 hgen.gen_next(view);
-             })
-        .def("gen_next", [](FixedProbHitGen& hgen, HitVec& vec) {
-                 HitMapView view(vec);
-                 hgen.gen_next(view);
-             });
 
     nb::class_<Encoder>(m, "Encoder")
         .def(nb::init<intf::Options, EncoderOptions>())
@@ -196,12 +202,15 @@ NB_MODULE(_endec, m) {
         .def("make_decoder", &HistogramCallback::make_decoder,
              nb::arg("opt"),
              nb::arg("chip_type") = ChipType::RD53C)
+        .def("make_decoder", [](HistogramCallback& callback, DataFormat fmt) {
+            return callback.make_decoder(fmt.options, fmt.chip_type);
+        })
         .def_prop_ro("histograms", [](HistogramCallback& callback) -> ChipHistograms& {
             return callback.histograms;
         }, nb::rv_policy::reference_internal);
-    
-    m.def("count_hits", nb::overload_cast<const HitVec&>(&count_hits));
-    m.def("count_hits", nb::overload_cast<const HitMap&>(&count_hits));
-    m.def("occupancy", nb::overload_cast<const HitVec&>(&occupancy));
-    m.def("occupancy", nb::overload_cast<const HitMap&>(&occupancy));
+
+    bind_record_callback_specialization<HitVecRecordCallback>(
+        m, "HitVecRecord", "HitVecDrainResult", "HitVecRecordCallback");
+    bind_record_callback_specialization<HitMapRecordCallback>(
+        m, "HitMapRecord", "HitMapDrainResult", "HitMapRecordCallback");
 }

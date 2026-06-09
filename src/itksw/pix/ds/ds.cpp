@@ -1,18 +1,29 @@
 #include <cstdint>
+#include <new>
 #include <tuple>
 
 #include "itksw/pix/ds/ChipHistograms.hpp"
+#include "itksw/pix/ds/FixedOccHitGen.hpp"
+#include "itksw/pix/ds/FixedProbHitGen.hpp"
 #include "itksw/pix/ds/Histogram.hpp"
+#include "itksw/pix/ds/Hit.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
+#include "itksw/pix/ds/HitMapView.hpp"
+#include "itksw/pix/ds/HitVec.hpp"
 
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
+#include <nanobind/stl/string.h>
 #include <nanobind/stl/tuple.h>
+#include <nanobind/stl/vector.h>
+#include <nanobind/operators.h>
 
 namespace nb = nanobind;
 
 namespace {
 
 using HistogramArray = nb::ndarray<nb::numpy, uint32_t>;
+using HitTuple = std::tuple<uint16_t, uint16_t, uint16_t>;
 
 using itksw::pix::ds::Histogram;
 
@@ -32,16 +43,134 @@ HistogramArray shaped_values_array(Histogram& histogram) {
                             int64_t{1} });
 }
 
+template <typename THits>
+nb::list hits_to_list(const THits& hits) {
+    nb::list data;
+    hits.iterate_hits([&](itksw::pix::ds::Hit hit) {
+        nb::list item;
+        item.append(hit.col);
+        item.append(hit.row);
+        item.append(hit.tot);
+        data.append(item);
+    });
+    return data;
+}
+
+std::vector<itksw::pix::ds::Hit> hits_from_tuples(const std::vector<HitTuple>& data) {
+    std::vector<itksw::pix::ds::Hit> hits;
+    hits.reserve(data.size());
+    for (const auto& [col, row, tot] : data) {
+        hits.emplace_back(col, row, tot);
+    }
+    return hits;
+}
+
 }  // namespace
 
 NB_MODULE(_ds, m) {
     using itksw::pix::ds::ChipHistograms;
+    using itksw::pix::ds::FixedOccHitGen;
+    using itksw::pix::ds::FixedProbHitGen;
     using itksw::pix::ds::Histogram;
     using itksw::pix::ds::HistogramStatsChannels;
+    using itksw::pix::ds::Hit;
+    using itksw::pix::ds::HitMap;
+    using itksw::pix::ds::HitMapView;
+    using itksw::pix::ds::HitVec;
     using itksw::pix::ds::PixelHistogramLayout;
     using itksw::pix::ds::PixelHistogramValueType;
     using itksw::pix::ds::PixelStorageMode;
     using itksw::pix::ds::TotStatsLayout;
+    nb::class_<Hit>(m, "Hit")
+        .def(nb::init<>())
+        .def(nb::init<uint16_t, uint16_t, uint16_t>())
+        .def(nb::init<Hit>())
+        .def("clear", &Hit::clear)
+        .def("get_col", &Hit::get_col)
+        .def("get_row", &Hit::get_row)
+        .def("get_tot", &Hit::get_tot)
+        .def("set_col", &Hit::set_col)
+        .def("set_row", &Hit::set_row)
+        .def("set_tot", &Hit::set_tot)
+        .def_rw("col", &Hit::col)
+        .def_rw("row", &Hit::row)
+        .def_rw("tot", &Hit::tot);
+
+    nb::class_<HitMap>(m, "HitMap")
+        .def(nb::init<>())
+        .def("__init__", [](HitMap* self, const std::vector<HitTuple>& hits) {
+            new (self) HitMap(hits_from_tuples(hits));
+        })
+        .def(nb::init<const HitVec&>())
+        .def(nb::init<const HitMap&>())
+        .def("__getitem__", [](const HitMap& hmap, std::tuple<size_t, size_t> index) {
+            return hmap(std::get<0>(index), std::get<1>(index));
+        }, nb::is_operator())
+        .def("__setitem__", [](HitMap& hmap, std::tuple<size_t, size_t> index, uint16_t value) {
+            hmap(std::get<0>(index), std::get<1>(index)) = value;
+        }, nb::is_operator())
+        .def("__repr__", [](HitMap& hmap) {
+            auto str = hmap.to_string();
+            return nb::str(str.c_str());
+        })
+        .def("__eq__", &HitMap::operator==)
+        .def("__ne__", &HitMap::operator!=)
+        .def("set_hit", nb::overload_cast<uint16_t, uint16_t, uint16_t>(&HitMap::set_hit))
+        .def("set_hit", [](HitMap& hmap, Hit&& hit) {
+            hmap.set_hit(std::move(hit));
+        })
+        .def("set_hit", [](HitMap& hmap, Hit& hit) {
+            hmap.set_hit(hit);
+        })
+        .def("get_hit", &HitMap::get_hit)
+        .def("iterate_hits", [](const HitMap& hmap, nb::callable fn) {
+            hmap.iterate_hits([&](Hit hit) {
+                fn(hit);
+            });
+        })
+        .def("to_list", &hits_to_list<HitMap>)
+        .def("count_hits", &HitMap::count_hits)
+        .def("occupancy", &HitMap::occupancy)
+        .def("clear", &HitMap::clear)
+        .def("to_string", &HitMap::to_string);
+
+    nb::class_<HitVec>(m, "HitVec")
+        .def(nb::init<>())
+        .def("__init__", [](HitVec* self, const std::vector<HitTuple>& hits) {
+            new (self) HitVec(hits_from_tuples(hits));
+        })
+        .def(nb::init<const HitMap&>())
+        .def(nb::init<const HitVec&>())
+        .def("__getitem__", [](const HitVec& hvec, std::tuple<uint16_t, uint16_t> index) {
+            return hvec.get_hit(std::get<0>(index), std::get<1>(index));
+        }, nb::is_operator())
+        .def("__setitem__", [](HitVec& hvec, std::tuple<uint16_t, uint16_t> index, uint16_t value) {
+            hvec.set_hit(std::get<0>(index), std::get<1>(index), value);
+        }, nb::is_operator())
+        .def("__repr__", [](HitVec& hvec) {
+            auto str = hvec.to_string();
+            return nb::str(str.c_str());
+        })
+        .def("__eq__", &HitVec::operator==)
+        .def("__ne__", &HitVec::operator!=)
+        .def("set_hit", nb::overload_cast<uint16_t, uint16_t, uint16_t>(&HitVec::set_hit))
+        .def("set_hit", [](HitVec& hvec, Hit&& hit) {
+            hvec.set_hit(std::move(hit));
+        })
+        .def("set_hit", [](HitVec& hvec, Hit& hit) {
+            hvec.set_hit(hit);
+        })
+        .def("get_hit", &HitVec::get_hit)
+        .def("iterate_hits", [](const HitVec& hvec, nb::callable fn) {
+            hvec.iterate_hits([&](Hit hit) {
+                fn(hit);
+            });
+        })
+        .def("to_list", &hits_to_list<HitVec>)
+        .def("count_hits", &HitVec::count_hits)
+        .def("occupancy", &HitVec::occupancy)
+        .def("clear", &HitVec::clear)
+        .def("to_string", &HitVec::to_string);
 
     nb::enum_<PixelStorageMode>(m, "PixelStorageMode")
         .value("HIT_COUNT", PixelStorageMode::HIT_COUNT)
@@ -212,4 +341,32 @@ NB_MODULE(_ds, m) {
         .def_prop_ro("pixel_hists_array", [](ChipHistograms& histograms) {
             return shaped_values_array(histograms.pixel_hists);
         });
+
+    nb::class_<FixedOccHitGen>(m, "FixedOccHitGen")
+        .def(nb::init<uint32_t, int>())
+        .def("reset", &FixedOccHitGen::reset)
+        .def("gen_next", [](FixedOccHitGen& hgen, HitMap& map) {
+            HitMapView view(map);
+            return hgen.gen_next(view);
+        })
+        .def("gen_next", [](FixedOccHitGen& hgen, HitVec& vec) {
+            HitMapView view(vec);
+            return hgen.gen_next(view);
+        })
+        .def("apply", nb::overload_cast<HitMap&>(&FixedOccHitGen::apply))
+        .def("apply", nb::overload_cast<HitVec&>(&FixedOccHitGen::apply));
+
+    nb::class_<FixedProbHitGen>(m, "FixedProbHitGen")
+        .def(nb::init<uint32_t, float>())
+        .def("reset", &FixedProbHitGen::reset)
+        .def("gen_next", [](FixedProbHitGen& hgen, HitMap& map) {
+            HitMapView view(map);
+            return hgen.gen_next(view);
+        })
+        .def("gen_next", [](FixedProbHitGen& hgen, HitVec& vec) {
+            HitMapView view(vec);
+            return hgen.gen_next(view);
+        })
+        .def("apply", nb::overload_cast<HitMap&>(&FixedProbHitGen::apply))
+        .def("apply", nb::overload_cast<HitVec&>(&FixedProbHitGen::apply));
 }

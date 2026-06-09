@@ -6,8 +6,6 @@ project(itksw_endec)
 include(CMakePackageConfigHelpers)
 
 option(ENDEC_BUILD_TESTS "Build tests" ON)
-option(ENDEC_BUILD_UTILS "Build utils" ON)
-option(ENDEC_BUILD_SERDES "Build serdes" ON)
 option(ENDEC_BUILD_PYTHON_BINDINGS "Build Python bindings" Off)
 
 include(cmake/deps.cmake)
@@ -16,16 +14,7 @@ if (ENDEC_BUILD_TESTS)
     find_package(Catch2 REQUIRED)
 endif ()
 
-if (ENDEC_BUILD_SERDES)
-    find_package(glaze REQUIRED)
-endif ()
-
-if (ENDEC_BUILD_UTILS)
-    find_package(CLI11 REQUIRED)
-endif ()
-
-set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/json_serdes.cpp PROPERTIES COMPILE_FLAGS "-std=c++23")
-add_compile_options(-std=c++20 -g -O3 -Werror)
+add_compile_options(-std=c++20 -O3 -Werror)
 
 include(cmake/defs.cmake)
 include(cmake/ds.cmake)
@@ -70,16 +59,8 @@ install(
         DESTINATION lib/cmake/itksw_endec
 )
 
-if (ENDEC_BUILD_SERDES)
-    include(cmake/serdes.cmake)
-endif ()
-
 if (ENDEC_BUILD_TESTS)
     include(cmake/tests.cmake)
-endif ()
-
-if (ENDEC_BUILD_UTILS AND ENDEC_BUILD_SERDES)
-    include(cmake/utils.cmake)
 endif ()
 
 if (ENDEC_BUILD_PYTHON_BINDINGS)

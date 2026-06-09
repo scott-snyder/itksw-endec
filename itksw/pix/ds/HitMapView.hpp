@@ -34,7 +34,7 @@ class HitMapInterface {
  * @tparam T The type of the HitMap implementation
  */
 template <typename T>
-  requires concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
+  requires concepts::HitContainer<T>
 class HitMapAdapter : public HitMapInterface {
  public:
   explicit HitMapAdapter(T& ref) : ref_(ref) {}
@@ -55,7 +55,7 @@ class HitMapAdapter : public HitMapInterface {
 class HitMapView {
  public:
   template <typename T>
-    requires concepts::HitMap<T, HitVec, std::vector<QCoreHit>>
+    requires concepts::HitContainer<T>
   explicit HitMapView(T& ref) {
     adapter_ = std::make_unique<HitMapAdapter<T>>(ref);
   }

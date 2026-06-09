@@ -1,46 +1,95 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+#include <iostream>
+
+#include "itksw/pix/defs/PrintUtils.hpp"
+#include "itksw/pix/endec/BinaryTree.hpp"
 #include "itksw/pix/endec/DecStreamDefs.hpp"
-#include "itksw/pix/endec/PrintUtils.hpp"
 
 namespace itksw::pix::endec {
-
-static inline print<true> printer;
 
 /**
  * @brief Callback that prints the tokens of an ITkPix stream for debugging.
  */
-class PrintTokenOutput : public TokenOutput {
+class PrintTokenOutput {
 public:
-    inline ~PrintTokenOutput() override = default;
+    bool enabled = true;
 
-    inline void token_out(uint64_t val, size_t N, TokenType tt) override {
+    inline void token_out(uint64_t val, size_t N, TokenType tt) {
+        if (!enabled) {
+            return;
+        }
+
         uint32_t hitmap_decoded;
         uint32_t hitmap_encoded;  // declare for later
         switch (tt) {
         case TokenType::Tag:
-            printer.tag(val);
+            print_token(val, 8, defs::Colors::BLUE);
             break;
         case TokenType::IntTag:
-            printer.internal_tag(val);
+            print_token(val, 11, defs::Colors::BLUE);
             break;
         case TokenType::CCol:
-            printer.ccol(val);
+            print_token(val, 6, defs::Colors::YELLOW);
             break;
         case TokenType::QRow:
-            printer.qrow(val);
+            print_token(val, 8, defs::Colors::GREEN);
             break;
         case TokenType::Hitmap:
             hitmap_encoded = val << (30 - N);  // needs to be padded to 30
             BinaryTreeLUT::decode(hitmap_encoded, hitmap_decoded);
-            printer.hitmap(val, N, hitmap_decoded);
+            print_hitmap(val, N, hitmap_decoded);
             break;
         case TokenType::ToT:
-            printer.tot(val, N / 4);
+            print_tot(val, N / 4);
             break;
         case TokenType::Ctrl:
-            printer.ctrl(val);
+            print_ctrl(val);
             break;
+        }
+    }
+
+private:
+    static inline void print_token(uint64_t value, size_t length, const char* color) {
+        std::cout << color;
+        print_bits(value, length);
+        std::cout << "(" << value << ")" << defs::Colors::RESET;
+    }
+
+    static inline void print_hitmap(uint64_t value, size_t length, uint64_t decoded) {
+        std::cout << defs::Colors::RED;
+        print_bits(value, length);
+        std::cout << "(";
+        print_bits(decoded, 16);
+        std::cout << ")" << defs::Colors::RESET;
+    }
+
+    static inline void print_tot(uint64_t value, size_t length) {
+        std::cout << defs::Colors::ORANGE;
+        print_bits(value, length * 4);
+        std::cout << "(";
+        for (size_t i = 0; i < length; i++) {
+            std::cout << ((value >> (i * 4)) & 0xf);
+            if (i != length - 1) {
+                std::cout << ",";
+            }
+        }
+        std::cout << ")" << defs::Colors::RESET;
+    }
+
+    static inline void print_ctrl(uint64_t value) {
+        std::cout << defs::Colors::CYAN;
+        print_bits(value >> 1, 1);
+        std::cout << defs::Colors::MAGENTA;
+        print_bits(value & 1, 1);
+        std::cout << defs::Colors::RESET;
+    }
+
+    static inline void print_bits(uint64_t value, size_t length) {
+        for (int i = static_cast<int>(length) - 1; i >= 0; --i) {
+            std::cout << ((value >> i) & 1);
         }
     }
 };

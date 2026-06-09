@@ -4,15 +4,15 @@
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/EncoderOptions.hpp"
-#include "itksw/pix/endec/callbacks/HitMapCallback.hpp"
-#include "itksw/pix/endec/HitMapGenerator.hpp"
+#include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
+#include "itksw/pix/ds/FixedProbHitGen.hpp"
 
 using namespace itksw::pix::endec;
 using namespace itksw::pix::ds;
 
 size_t N = 1000;
 std::vector<HitMap> hit_maps;
-std::vector<HitMap> output;
+HitMapRecordCallback callback;
 using EncodedStream = std::vector<uint64_t>;
 std::vector<EncodedStream> streams;
 uint32_t seed = 42;
@@ -25,7 +25,7 @@ void generate() {
   auto start = std::chrono::high_resolution_clock::now();
   FixedProbHitGen gen(seed, occ);
   for (int i = 0; i < N; ++i) {
-    apply_generator(gen, hit_maps[i]);
+    gen.apply(hit_maps[i]);
     Encoder encoder(opt, EncoderOptions{});
     encoder.initialize();
     encoder.encode(0xff, hit_maps[i]);
@@ -41,8 +41,8 @@ void generate() {
 void decode() {
   std::cout << "Decode N = " << N << " events\n";
   auto start = std::chrono::high_resolution_clock::now();
-  HitMapCallback cb(output);
-  DecCore dec_core(opt, cb);
+  callback.clear();
+  DecCore dec_core(opt, callback);
   dec_core.initialize();
   for (int i = 0; i < N; ++i) {
     dec_core.decode(streams[i]);
@@ -65,6 +65,7 @@ bool validate() {
   auto start = std::chrono::high_resolution_clock::now();
   bool success = true;
   
+  const auto& output = callback.get_records();
   if (output.size() != hit_maps.size()) {
     std::cout << "Decoded " << output.size() << " hitmaps, expected " << hit_maps.size() << std::endl;
     return false;
@@ -79,7 +80,7 @@ bool validate() {
     //     }
     //   }
     // }
-    if (output[i] != hit_maps[i]) {
+    if (output[i].hits != hit_maps[i]) {
       // save_hitmap_calls(hit_maps[i], "failed.txt");
       std::cout << "Validation failed for hit map #" << i << "\n";
       return false;
@@ -106,8 +107,7 @@ int main(int argc, char *argv[]) {
   std::cout << "occupancy : " << occ << "\n";
   std::cout << "seed : " << seed << "\n";
   hit_maps = std::vector<HitMap>(N);
-  // output = std::vector<HitMap>(N);
-  output.reserve(N);
+  callback.reserve(N);
   generate();
   decode();
   bool success = validate();

@@ -13,13 +13,13 @@ TEST_CASE("MemStreamProvider_1", "[MemStreamProvider]") {
   // Header of 1 bit -> 63 bits of data
   auto prov = MemStreamProvider(data.data(), data.size(), 63);
   for (int i = 0; i < 60 / 4; i++) {
-    REQUIRE(prov.fetch(4, &out) == FetchResult::Okay);
+    REQUIRE(prov.fetch(4, &out));
     REQUIRE(out == 5);
   }
-  REQUIRE(prov.fetch(4, &out) == FetchResult::EndOfData);  // should not advance ptr
-  REQUIRE(prov.fetch(3, &out) == FetchResult::Okay);
+  REQUIRE(prov.fetch(4, &out) == false);  // should not advance ptr
+  REQUIRE(prov.fetch(3, &out));
   REQUIRE(out == 0b010);
-  REQUIRE(prov.fetch(1, &out) == FetchResult::EndOfData);
+  REQUIRE(prov.fetch(1, &out) == false);
 }
 
 TEST_CASE("MemStreamProvider_2", "[MemStreamProvider]") {
@@ -30,13 +30,13 @@ TEST_CASE("MemStreamProvider_2", "[MemStreamProvider]") {
   // Header of 1 bit -> 63*2=126 bits of data
   auto prov = MemStreamProvider(data.data(), data.size(), 63);
   for (int i = 0; i < 124 / 4; i++) {
-    REQUIRE(prov.fetch(4, &out) == FetchResult::Okay);
+    REQUIRE(prov.fetch(4, &out));
     REQUIRE(out == 5);
   }
-  REQUIRE(prov.fetch(4, &out) == FetchResult::EndOfData);  // should not advance ptr
-  REQUIRE(prov.fetch(2, &out) == FetchResult::Okay);
+  REQUIRE(prov.fetch(4, &out) == false);  // should not advance ptr
+  REQUIRE(prov.fetch(2, &out));
   REQUIRE(out == 0b01);
-  REQUIRE(prov.fetch(1, &out) == FetchResult::EndOfData);
+  REQUIRE(prov.fetch(1, &out) == false);
 }
 
 TEST_CASE("RealExample", "[MemStreamProvider]") {
@@ -51,28 +51,28 @@ TEST_CASE("RealExample", "[MemStreamProvider]") {
   auto prov = MemStreamProvider(data.data(), data.size(), 63);
   uint64_t out;
 
-  REQUIRE(prov.fetch(8, &out) == FetchResult::Okay);
+  REQUIRE(prov.fetch(8, &out));
   REQUIRE(out == 0xf);
-  REQUIRE(prov.fetch(6, &out) == FetchResult::Okay);
+  REQUIRE(prov.fetch(6, &out));
   REQUIRE(out == 0b010001);
-  REQUIRE(prov.fetch(10, &out) == FetchResult::Okay);
+  REQUIRE(prov.fetch(10, &out));
   REQUIRE(out == 0b1000011110);
-  REQUIRE(prov.fetch(7, &out) == FetchResult::Okay);
+  REQUIRE(prov.fetch(7, &out));
   REQUIRE(out == 0b1001010);
-  REQUIRE(prov.fetch(4, &out) == FetchResult::Okay);
+  REQUIRE(prov.fetch(4, &out));
   REQUIRE(out == 0b1110);
-  REQUIRE(prov.fetch(6, &out) == FetchResult::Okay);
+  REQUIRE(prov.fetch(6, &out));
   REQUIRE(out == 0b010101);
-  REQUIRE(prov.fetch(10, &out) == FetchResult::Okay);
+  REQUIRE(prov.fetch(10, &out));
   REQUIRE(out == 0b1001100000);
-  REQUIRE(prov.fetch(7, &out) == FetchResult::Okay);
+  REQUIRE(prov.fetch(7, &out));
   REQUIRE(out == 0b1010010);
-  REQUIRE(prov.fetch(4, &out) == FetchResult::Okay);
+  REQUIRE(prov.fetch(4, &out));
   REQUIRE(out == 0b1101);
-  REQUIRE(prov.fetch(6, &out) == FetchResult::Okay);
+  REQUIRE(prov.fetch(6, &out));
   REQUIRE(out == 0b010111);
-  REQUIRE(prov.fetch(8, &out) == FetchResult::Okay);
+  REQUIRE(prov.fetch(8, &out));
   REQUIRE(out == 0b10100101);
-  REQUIRE(prov.fetch(8, &out) == FetchResult::Okay);
+  REQUIRE(prov.fetch(8, &out));
   REQUIRE(out == 0b10010101);
 }

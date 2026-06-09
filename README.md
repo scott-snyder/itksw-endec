@@ -60,7 +60,7 @@ These are essentially just an interface around the library part.
 
 ## Installation
 
-Build the command-line utilities and tests with
+Build the library and tests with
 
     cmake -B build -S .
     cmake --build build
@@ -70,12 +70,12 @@ Execute tests with
     ./build/test_all
     ./build/roundtrip_example
 
-The inclusion of the tests, utilities and serialization is controlled via the CMake flags `ENDEC_BUILD_TESTS`, `ENDEC_BUILD_UTILS`, `ENDEC_BUILD_SERDES` and `ENDEC_BUILD_PYTHON_BINDINGS`.
+The inclusion of the tests and Python bindings is controlled via the CMake flags `ENDEC_BUILD_TESTS` and `ENDEC_BUILD_PYTHON_BINDINGS`.
 So one could do a minimal build with
 
-    cmake -B build -S . -DENDEC_BUILD_TESTS=Off -DENDEC_BUILD_UTILS=Off -DENDEC_BUILD_SERDES=Off -DENDEC_BUILD_PYTHON_BINDINGS=Off
+    cmake -B build -S . -DENDEC_BUILD_TESTS=Off -DENDEC_BUILD_PYTHON_BINDINGS=Off
 
-which may be desired because serdes, utils and tests depend on external libraries (Catch2, glaze and CLI11).
+which may be desired because tests depend on the external Catch2 library.
 
 ## Python bindings
 
@@ -88,8 +88,28 @@ Import as `import itksw.pix.endec as endec`.
 
 ## Building the documentation
 
-The code is documented in doxygen format.
-To build the documentation install doxygen and just run the `doxygen` command.
+The C++ code is documented in Doxygen format.
+To build the standalone C++ documentation, install Doxygen and run:
+
+    doxygen
+
+This writes the Doxygen HTML output to `docs/html` and the XML output to `docs/xml`.
+
+Python documentation is built with Sphinx from `docs/sphinx`.
+Install the documentation dependencies:
+
+    pip install -r docs/sphinx/requirements.txt
+
+Build the bindings before generating the Python API documentation, so Sphinx can import the extension modules:
+
+    cmake --build build -j
+
+Then build the unified documentation:
+
+    doxygen
+    sphinx-build -b html docs/sphinx docs/sphinx/_build/html
+
+The Sphinx output includes the Python API and links to the Doxygen C++ reference.
 
 ## clang-tidy
 

@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 
+#include "itksw/pix/defs/PrintUtils.hpp"
 #include "itksw/pix/endec/intf/outcallback.hpp"
 
 namespace itksw::pix::endec {
@@ -23,10 +24,10 @@ public:
         std::cout << "stream_done()" << std::endl;
     }
     void stream_bits(uint64_t data, uint8_t num) override {
-        std::cout << "out_data(" << HexFmt(data) << ", " << num << ")" << std::endl;
+        std::cout << "out_data(" << defs::HexFmt(data) << ", " << num << ")" << std::endl;
     }
     uint8_t on_error(intf::OutputError error) override {
-        std::cout << "on_error(" << out_error_to_string(error) << ")" << std::endl;
+        std::cout << "on_error(" << error.to_string() << ")" << std::endl;
         return 0;
     }
 };

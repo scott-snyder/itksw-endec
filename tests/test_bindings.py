@@ -19,10 +19,10 @@ options.drop_tot = False
 print(options)
 
 map = e.HitMap()
-print(e.count_hits(map))
+print(map.count_hits())
 gen = e.FixedOccHitGen(0, 10)
 gen.gen_next(map)
-print(e.count_hits(map))
+print(map.count_hits())
 print(map)
 
 enc_opt = e.EncoderOptions()

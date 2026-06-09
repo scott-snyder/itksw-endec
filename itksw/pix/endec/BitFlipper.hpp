@@ -7,7 +7,7 @@
 
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitMapView.hpp"
-#include "itksw/pix/defs/utils.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 
 namespace itksw::pix::endec {
 

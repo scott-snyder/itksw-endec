@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 
+#include "itksw/pix/defs/PrintUtils.hpp"
 #include "itksw/pix/endec/intf/outcallback.hpp"
 
 namespace itksw::pix::endec {
@@ -39,14 +40,14 @@ public:
 
     void out_data(uint64_t data) override {
         if (data_only_) {
-            std::cout << HexFmt(data) << std::endl;
+            std::cout << defs::HexFmt(data) << std::endl;
         } else {
-            std::cout << "out_data(" << HexFmt(data) << ")" << std::endl;
+            std::cout << "out_data(" << defs::HexFmt(data) << ")" << std::endl;
         }
     }
 
     uint8_t on_error(intf::OutputError error) override {
-        std::cerr << "on_error(" << out_error_to_string(error) << ")" << std::endl;
+        std::cerr << "on_error(" << error.to_string() << ")" << std::endl;
         return 0;
     }
 

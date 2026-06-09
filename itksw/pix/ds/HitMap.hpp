@@ -1,12 +1,18 @@
 #pragma once
 
 #include <cstdlib>
+#include <format>
+#include <functional>
+#include <initializer_list>
+#include <string>
+#include <type_traits>
 #include <vector>
 
+#include "itksw/pix/ds/concepts/DataFmt.hpp"
 #include "itksw/pix/ds/ChipArray.hpp"
 #include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/QCoreHit.hpp"
-#include "itksw/pix/defs/utils.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 
 namespace itksw::pix::ds {
 
@@ -49,15 +55,46 @@ struct HitMap final {
     /**
      * @brief Construct a new HitMap object from a vector of hits
      *
-     * @tparam Vec The vector type, which must have a hits member
-     * @param hit_vec The vector of hits
+     * @param hits The source hits
      */
-    template <typename Vec>
-    explicit inline HitMap(const Vec& hit_vec) {
+    explicit inline HitMap(const std::vector<Hit>& hits) {
         clear();
-        for (auto hit : hit_vec.hits) {
-            set_hit(hit);
-        }
+        add_hits(hits);
+    }
+
+    /**
+     * @brief Construct a new HitMap object from a vector of hits
+     *
+     * @param hits The source hits
+     */
+    explicit inline HitMap(std::vector<Hit>&& hits) {
+        clear();
+        add_hits(hits);
+    }
+
+    /**
+     * @brief Construct a new HitMap object from a list of hits
+     *
+     * @param hits The source hits
+     */
+    inline HitMap(std::initializer_list<Hit> hits) {
+        clear();
+        add_hits(hits);
+    }
+
+    /**
+     * @brief Construct a new HitMap object from another hit container
+     *
+     * @param hits The source hit container
+     */
+    template <typename Container>
+        requires(!std::same_as<std::remove_cvref_t<Container>, HitMap> &&
+                 requires(const Container& hits, const std::function<void(Hit)>& fn) {
+                     hits.iterate_hits(fn);
+                 })
+    explicit inline HitMap(const Container& hits) {
+        clear();
+        add_hits(hits);
     }
 
     /**
@@ -234,6 +271,33 @@ struct HitMap final {
         tots(hit.col, hit.row) = hit.tot;
     }
 
+    /**
+     * @brief Add hits from an iterable of Hit objects.
+     *
+     * @param hits The source hits
+     */
+    template <typename Hits>
+    inline void add_hits(const Hits& hits) {
+        for (auto hit : hits) {
+            set_hit(hit);
+        }
+    }
+
+    /**
+     * @brief Add hits from another hit container.
+     *
+     * @param hits The source hit container
+     */
+    template <typename Container>
+        requires requires(const Container& hits, const std::function<void(Hit)>& fn) {
+            hits.iterate_hits(fn);
+        }
+    inline void add_hits(const Container& hits) {
+        hits.iterate_hits([&](Hit hit) {
+            set_hit(hit);
+        });
+    }
+
     // Iterating
 
     /**
@@ -250,34 +314,39 @@ struct HitMap final {
             }
         }
     }
+
+    inline std::string to_string() const {
+        std::string result = "HitMap[";
+        iterate_hits([&](Hit hit) {
+            result += std::format("[{},{},{}],", hit.col, hit.row, hit.tot);
+        });
+        if (!result.empty() && result.back() == ',') {
+            result.pop_back();
+        }
+        result += "]";
+        return result;
+    }
+
+    /**
+     * @brief Count the number of hits (non-empty ToT values) in the HitMap.
+     */
+    inline int count_hits() const {
+        int count = 0;
+        iterate_hits([&](Hit hit) {
+            (void)hit;
+            count += 1;
+        });
+        return count;
+    }
+
+    /**
+     * @brief Calculate the occupancy as a fraction of hits to total pixels.
+     */
+    inline double occupancy() const {
+        return static_cast<double>(count_hits()) / defs::ItkChip::nPixels;
+    }
 };
 
-// Helper functions
-
-// Overloaded in HitVec
-/**
- * @brief Count the number of hits (non-empty ToT values) in the HitMap
- *
- * @param hitmap
- * @return int The number of hits
- */
-inline int count_hits(const HitMap& hitmap) {
-    int count = 0;
-    hitmap.iterate_hits([&](Hit hit) {
-        (void)hit;  // declare unused
-        count += 1;
-    });
-    return count;
-}
-
-/**
- * @brief Calculate the occupancy of the HitMap
- *
- * @param hitmap The HitMap to calculate the occupancy for
- * @return double The occupancy as a fraction of hits to total pixels
- */
-inline double occupancy(const HitMap& hitmap) {
-    return static_cast<double>(count_hits(hitmap)) / defs::ItkChip::nPixels;
-}
+static_assert(concepts::HitContainer<HitMap>);
 
 }  // namespace itksw::pix::ds

@@ -93,7 +93,6 @@ test:alma9:
     - ./build/test_all
     - ./build/roundtrip_example
     - ./build/test_header_only
-    - ./build/gen_hits 100 fixed_occ 10 | ./build/encode_file -f RD53C,eos,id --id 0 | ./build/decode_file | ./build/events_to_hitmaps | ./build/gen_hits --check fixed_occ 10
 
 test:alma9:debug:
   extends:
@@ -121,7 +120,6 @@ test:ubuntu22:
     - ./build/test_all
     - ./build/roundtrip_example
     - ./build/test_header_only
-    - ./build/gen_hits 100 fixed_occ 10 | ./build/encode_file -f RD53C,eos,id --id 0 | ./build/decode_file | ./build/events_to_hitmaps | ./build/gen_hits --check fixed_occ 10
 
 test:ubuntu24:
   extends:
@@ -135,7 +133,6 @@ test:ubuntu24:
     - ./build/test_all
     - ./build/roundtrip_example
     - ./build/test_header_only
-    - ./build/gen_hits 100 fixed_occ 10 | ./build/encode_file -f RD53C,eos,id --id 0 | ./build/decode_file | ./build/events_to_hitmaps | ./build/gen_hits --check fixed_occ 10
 
 test:ubuntu26:
   extends:
@@ -149,7 +146,6 @@ test:ubuntu26:
     - ./build/test_all
     - ./build/roundtrip_example
     - ./build/test_header_only
-    - ./build/gen_hits 100 fixed_occ 10 | ./build/encode_file -f RD53C,eos,id --id 0 | ./build/decode_file | ./build/events_to_hitmaps | ./build/gen_hits --check fixed_occ 10
 
 pages:
   stage: test

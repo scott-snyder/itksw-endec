@@ -5,16 +5,15 @@
 #include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/EncoderOptions.hpp"
-#include "itksw/pix/endec/HitMapGenerator.hpp"
+#include "itksw/pix/ds/FixedProbHitGen.hpp"
 
 static size_t N = 1000;
 using itksw::pix::ds::HitMap;
 using itksw::pix::ds::PixelStorageMode;
 using itksw::pix::endec::Encoder;
 using itksw::pix::endec::EncoderOptions;
-using itksw::pix::endec::FixedProbHitGen;
+using itksw::pix::ds::FixedProbHitGen;
 using itksw::pix::endec::HistogramCallback;
-using itksw::pix::endec::apply_generator;
 
 static std::vector<HitMap> hit_maps;
 using EncodedStream = std::vector<uint64_t>;
@@ -28,7 +27,7 @@ static void generate() {
     auto start = std::chrono::high_resolution_clock::now();
     FixedProbHitGen gen(seed, occ);
     for (std::size_t i = 0; i < N; ++i) {
-        apply_generator(gen, hit_maps[i]);
+        gen.apply(hit_maps[i]);
         Encoder encoder(opt, EncoderOptions{});
         encoder.initialize();
         encoder.encode(0xff, hit_maps[i]);

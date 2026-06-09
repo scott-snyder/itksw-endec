@@ -1,11 +1,17 @@
 #pragma once
 
 #include <cstdint>
+#include <format>
+#include <functional>
+#include <initializer_list>
+#include <string>
+#include <type_traits>
 #include <vector>
 #include <algorithm>
 
-#include "Hit.hpp"
-#include "QCoreHit.hpp"
+#include "itksw/pix/ds/concepts/DataFmt.hpp"
+#include "itksw/pix/ds/Hit.hpp"
+#include "itksw/pix/ds/QCoreHit.hpp"
 
 namespace itksw::pix::ds {
 
@@ -42,36 +48,41 @@ struct HitVec {
      * @brief Construct a new HitVec object from a vector of hits
      * @param hits
      */
-    inline explicit HitVec(std::vector<hit_t>&& hits) : hits(std::move(hits)) {}
+    inline explicit HitVec(std::vector<hit_t>&& hits) {
+        add_hits(hits);
+    }
 
     /**
      * @brief Construct a new HitVec object from a vector of hits
      * @param hits
      */
-    inline explicit HitVec(const std::vector<hit_t>& hits) : hits(hits) {}
-
-    /**
-     * @brief Construct a new HitVec object from another HitVec
-     * @param hitvec The source HitVec
-     */
-    inline HitVec(const HitVec& hitvec) {
-        hitvec.iterate_hits([&](Hit hit) { hits.emplace_back(hit); });
+    inline explicit HitVec(const std::vector<hit_t>& hits) {
+        add_hits(hits);
     }
 
     /**
      * @brief Construct a new HitVec object from another HitVec
      * @param hitvec The source HitVec
      */
-    inline HitVec(HitVec&& hitvec) noexcept
-        : hits(std::move(hitvec.hits)) {}
+    inline HitVec(const HitVec& hitvec) = default;
 
     /**
-     * @brief Construct a new HitVec object from a HitMap
-     * @param hmap The source HitMap
+     * @brief Construct a new HitVec object from another HitVec
+     * @param hitvec The source HitVec
      */
-    template <typename Map>
-    explicit inline HitVec(const Map& hmap) {
-        hmap.iterate_hits([&](Hit hit) { add_hit(hit); });
+    inline HitVec(HitVec&& hitvec) noexcept = default;
+
+    /**
+     * @brief Construct a new HitVec object from another hit container
+     * @param hit_container The source hit container
+     */
+    template <typename Container>
+        requires(!std::same_as<std::remove_cvref_t<Container>, HitVec> &&
+                 requires(const Container& hits, const std::function<void(Hit)>& fn) {
+                     hits.iterate_hits(fn);
+                 })
+    explicit inline HitVec(const Container& hit_container) {
+        add_hits(hit_container);
     }
 
     /**
@@ -98,7 +109,9 @@ struct HitVec {
      * @brief Construct a new HitVec object from the list of hits
      * @param hits The source list of hits
      */
-    inline HitVec(std::initializer_list<hit_t> hits) : hits(hits) {}
+    inline HitVec(std::initializer_list<hit_t> hits) {
+        add_hits(hits);
+    }
 
     /**
      * @brief Are all of the other hits contained in this HitVec by address AND ToT?
@@ -180,6 +193,31 @@ struct HitVec {
      */
     inline void add_hit(uint16_t col, uint16_t row, uint16_t tot) {
         add_hit(hit_t(col, row, tot));
+    }
+
+    /**
+     * @brief Add hits from an iterable of Hit objects.
+     *
+     * @param hits The source hits
+     */
+    template <typename Hits>
+    inline void add_hits(const Hits& hits) {
+        for (auto hit : hits) {
+            add_hit(hit);
+        }
+    }
+
+    /**
+     * @brief Add hits from another hit container.
+     *
+     * @param hits The source hit container
+     */
+    template <typename Container>
+        requires requires(const Container& hits, const std::function<void(Hit)>& fn) {
+            hits.iterate_hits(fn);
+        }
+    inline void add_hits(const Container& hits) {
+        hits.iterate_hits([&](Hit hit) { add_hit(hit); });
     }
 
     /**
@@ -278,30 +316,33 @@ struct HitVec {
         }
     }
 
+    inline std::string to_string() const {
+        std::string result = "HitVec[";
+        iterate_hits([&](Hit hit) {
+            result += std::format("[{},{},{}],", hit.col, hit.row, hit.tot);
+        });
+        if (!result.empty() && result.back() == ',') {
+            result.pop_back();
+        }
+        result += "]";
+        return result;
+    }
+
+    /**
+     * @brief Count the number of hits in the HitVec.
+     */
+    inline int count_hits() const {
+        return hits.size();
+    }
+
+    /**
+     * @brief Calculate the occupancy as a fraction of hits to total pixels.
+     */
+    inline double occupancy() const {
+        return static_cast<double>(hits.size()) / defs::ItkChip::nPixels;
+    }
 };
 
-/**
- * @brief Count the number of hits in the HitVec
- *
- * Mirroring the HitMap interface.
- *
- * @param hitvec The HitVec to count hits in
- * @return int The number of hits in the HitVec
- */
-inline int count_hits(const HitVec& hitvec) {
-    return hitvec.hits.size();
-}
-
-/**
- * @brief Calculate the occupancy of the HitVec
- *
- * The occupancy is defined as the number of hits divided by the total number of pixels.
- *
- * @param hitvec The HitVec to calculate the occupancy for
- * @return double The occupancy of the HitVec
- */
-inline double occupancy(const HitVec& hitvec) {
-    return hitvec.hits.size() / defs::ItkChip::nPixels;
-}
+static_assert(concepts::HitContainer<HitVec>);
 
 }  // namespace itksw::pix::ds
