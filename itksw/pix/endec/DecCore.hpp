@@ -168,7 +168,8 @@ public:
         // left in the buffer
         if (!buffer_.empty()) {
             // If we observe ES for RD53B we know that the buffered data is fully complete
-            if (fmt_.chip_type == defs::ChipType::RD53B && data_size > 0 && defs::bit_extract(data[0], 63, 63) == 1) {
+            if (fmt_.chip_type == ChipType::RD53B && data_size > 0 && bit_extract(data[0], 63, 63) == 1
+                && (!fmt_.options.en_chip_id || check_chip_id(data[0], chip_id_filter_))) {
                 decode_buffer();
                 buffer_.clear();
             }
