@@ -28,7 +28,7 @@ class TestEventCallback {
   }
 
   static inline uint8_t on_error(intf::EventError error) {
-    std::cout << "on_error(" << error.code << ")" << std::endl;
+    std::cout << "on_error(" << static_cast<int>(error.code) << ")" << std::endl;
     return 0;
   }
 };

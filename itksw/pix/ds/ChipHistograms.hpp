@@ -8,6 +8,7 @@
 
 #include "itksw/pix/ds/Histogram.hpp"
 #include "itksw/pix/defs/ItkChip.hpp"
+#include "itksw/pix/endec/intf/errors.hpp"
 
 namespace itksw::pix::ds {
 
@@ -141,7 +142,7 @@ struct ChipHistograms {
 
     static constexpr std::size_t TOT_BINS = 16;
     static constexpr std::size_t TAG_BINS = 256;
-    static constexpr std::size_t ERROR_CODE_BINS = 11;
+    static constexpr std::size_t ERROR_CODE_BINS = endec::intf::EVENT_ERROR_COUNT;
     static constexpr std::size_t BASE_TAG_BINS = 64;
 
     /**

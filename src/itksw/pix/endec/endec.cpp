@@ -116,13 +116,14 @@ NB_MODULE(_endec, m) {
         .def_rw("chip_type", &EncoderOptions::chip_type)
         .def_rw("chip_id", &EncoderOptions::chip_id);
 
-    nb::enum_<OutputError::error_t>(m, "OutputErrorCode")
-        .value("UNDEFINED", OutputError::UNDEFINED)
-        .value("QCOL_RANGE_ERROR", OutputError::QCOL_RANGE_ERROR)
-        .value("QROW_RANGE_ERROR", OutputError::QROW_RANGE_ERROR)
-        .value("QROW_ORDER_ERROR", OutputError::QROW_ORDER_ERROR)
-        .value("WRONG_STATE_ERROR", OutputError::WRONG_STATE_ERROR)
-        .value("TOT_NOHIT_ERROR", OutputError::TOT_NOHIT_ERROR);
+    nb::enum_<OutputErrorCode>(m, "OutputErrorCode")
+        .value("UNDEFINED", OutputErrorCode::UNDEFINED)
+        .value("QCOL_RANGE_ERROR", OutputErrorCode::QCOL_RANGE_ERROR)
+        .value("QROW_RANGE_ERROR", OutputErrorCode::QROW_RANGE_ERROR)
+        .value("QROW_ORDER_ERROR", OutputErrorCode::QROW_ORDER_ERROR)
+        .value("WRONG_STATE_ERROR", OutputErrorCode::WRONG_STATE_ERROR)
+        .value("TOT_NOHIT_ERROR", OutputErrorCode::TOT_NOHIT_ERROR);
+    m.attr("OUTPUT_ERROR_COUNT") = nb::int_(OUTPUT_ERROR_COUNT);
 
     nb::class_<OutputError>(m, "OutputError")
         .def(nb::init<>(), "Create an empty output error.")
@@ -134,18 +135,19 @@ NB_MODULE(_endec, m) {
         .def_rw("qcol", &OutputError::qcol)
         .def_rw("qrow", &OutputError::qrow);
 
-    nb::enum_<EventError::error_t>(m, "EventErrorCode")
-        .value("UNDEFINED", EventError::UNDEFINED)
-        .value("DROPPED_FRAMES", EventError::DROPPED_FRAMES)
-        .value("NO_ZERO_CCOL", EventError::NO_ZERO_CCOL)
-        .value("TRUNCATED_STREAM", EventError::TRUNCATED_STREAM)
-        .value("QCOL_RANGE_ERROR", EventError::QCOL_RANGE_ERROR)
-        .value("QROW_RANGE_ERROR", EventError::QROW_RANGE_ERROR)
-        .value("QROW_NOT_ASSIGNED", EventError::QROW_NOT_ASSIGNED)
-        .value("QROW_ORDER_ERROR", EventError::QROW_ORDER_ERROR)
-        .value("WRONG_STATE_ERROR", EventError::WRONG_STATE_ERROR)
-        .value("DATA_AFTER_EOS", EventError::DATA_AFTER_EOS)
-        .value("TOT_NOHIT_ERROR", EventError::TOT_NOHIT_ERROR);
+    nb::enum_<EventErrorCode>(m, "EventErrorCode")
+        .value("UNDEFINED", EventErrorCode::UNDEFINED)
+        .value("DROPPED_FRAMES", EventErrorCode::DROPPED_FRAMES)
+        .value("NO_ZERO_CCOL", EventErrorCode::NO_ZERO_CCOL)
+        .value("TRUNCATED_STREAM", EventErrorCode::TRUNCATED_STREAM)
+        .value("QCOL_RANGE_ERROR", EventErrorCode::QCOL_RANGE_ERROR)
+        .value("QROW_RANGE_ERROR", EventErrorCode::QROW_RANGE_ERROR)
+        .value("QROW_NOT_ASSIGNED", EventErrorCode::QROW_NOT_ASSIGNED)
+        .value("QROW_ORDER_ERROR", EventErrorCode::QROW_ORDER_ERROR)
+        .value("WRONG_STATE_ERROR", EventErrorCode::WRONG_STATE_ERROR)
+        .value("DATA_AFTER_EOS", EventErrorCode::DATA_AFTER_EOS)
+        .value("TOT_NOHIT_ERROR", EventErrorCode::TOT_NOHIT_ERROR);
+    m.attr("EVENT_ERROR_COUNT") = nb::int_(EVENT_ERROR_COUNT);
 
     nb::class_<EventError>(m, "EventError")
         .def(nb::init<>(), "Create an empty event error.")

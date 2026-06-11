@@ -44,7 +44,7 @@ TEST_CASE("PixelHistogramLayout defines the per-pixel channel assignment", "[DS]
 TEST_CASE("ChipHistograms accumulates per-pixel and global ToT information", "[DS]") {
     using itksw::pix::ds::ChipHistograms;
     using itksw::pix::ds::TotStatsLayout;
-    using itksw::pix::endec::intf::EventError;
+    using itksw::pix::endec::intf::EventErrorCode;
 
     ChipHistograms hist;
 
@@ -52,7 +52,7 @@ TEST_CASE("ChipHistograms accumulates per-pixel and global ToT information", "[D
     hist.record_hit(17, 23, 4);
     hist.record_hit(17, 23, 4);
     hist.record_hit(17, 23, 7);
-    hist.record_error(EventError::QROW_RANGE_ERROR);
+    hist.record_error(static_cast<std::size_t>(EventErrorCode::QROW_RANGE_ERROR));
 
     REQUIRE(hist.num_events == 1);
     REQUIRE(hist.cur_tag == 12);
@@ -80,7 +80,7 @@ TEST_CASE("ChipHistograms accumulates per-pixel and global ToT information", "[D
     REQUIRE(hist.global_tot_variance() == Catch::Approx(3.0));
     REQUIRE(hist.global_tot_stddev() == Catch::Approx(1.7320508075688772));
 
-    REQUIRE(hist.error_code_dist(static_cast<std::size_t>(EventError::QROW_RANGE_ERROR), 0) == 1);
+    REQUIRE(hist.error_code_dist(static_cast<std::size_t>(EventErrorCode::QROW_RANGE_ERROR), 0) == 1);
     REQUIRE(hist.error_per_basetag_dist(3, 0) == 1);
 }
 

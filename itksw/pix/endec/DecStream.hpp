@@ -83,7 +83,7 @@ private:
      *
      * @param code Code of the error that has happened.
      */
-    inline void throw_error(intf::EventError::error_t code){
+    inline void throw_error(intf::EventErrorCode code){
         intf::EventError error{.code = code, .qcol = (uint8_t)cur_qcol_, .qrow = (uint8_t)cur_qrow_};
         int retval = cb_.on_error(error);
         if (retval == 1) {
@@ -304,7 +304,7 @@ public:
                      || state_ == DecState::COL2);
             }
             if (!valid_end_state) {
-                throw_error(intf::EventError::TRUNCATED_STREAM);
+                throw_error(intf::EventErrorCode::TRUNCATED_STREAM);
             }
 
             cb_.evt_done();
@@ -322,7 +322,7 @@ public:
      */
     inline bool decode_next() {
         bool did_work = true;
-        std::optional<intf::EventError::error_t> maybe_error; // for EOS
+        std::optional<intf::EventErrorCode> maybe_error; // for EOS
         uint64_t out;  // output variable
 
         switch (state_) {
@@ -374,7 +374,7 @@ public:
                     cur_qcol_--;  // move to 0-based
                     token_out(cur_qcol_, 6, TokenType::CCol);
                     if (cur_qcol_ > MAX_QCOL) {
-                        throw_error(intf::EventError::QCOL_RANGE_ERROR);
+                        throw_error(intf::EventErrorCode::QCOL_RANGE_ERROR);
                         // we might continue decoding
                         // to not get nasty out of bound bugs we need to make sure
                         // to put this to a good value, but which one to take?
@@ -400,7 +400,7 @@ public:
             if (cur_is_neighbour_) {
                 int last = last_q_row_[cur_qcol_];
                 if (last < 0) {
-                    throw_error(intf::EventError::QROW_ORDER_ERROR);
+                    throw_error(intf::EventErrorCode::QROW_ORDER_ERROR);
                     last = 0;  // try with 0
                 }
                 cur_qrow_ = last + 1;
@@ -411,7 +411,7 @@ public:
                 did_work = fetch_internal(8, &out);
                 if (did_work) {
                     if (out > MAX_QROW) {
-                        throw_error(intf::EventError::QROW_RANGE_ERROR);
+                        throw_error(intf::EventErrorCode::QROW_RANGE_ERROR);
                     }
                     token_out(out, 8, TokenType::QRow);
                     cur_qrow_ = out;
@@ -533,7 +533,7 @@ public:
     //             if (cur_is_neighbour_) { // Skip reading row
     //                 int last = last_q_row_[cur_qcol_];
     //                 if (last < 0) {
-    //                     throw_error(intf::EventError::QROW_ORDER_ERROR);
+    //                     throw_error(intf::EventErrorCode::QROW_ORDER_ERROR);
     //                     last = 0; // try with 0
     //                 }
     //                 cur_qrow_ = last + 1;
@@ -542,7 +542,7 @@ public:
     //             else { // Read row
     //                 if (!fetch_internal(8, &out)) return false;
     //                 if (out > MAX_QROW) {
-    //                     throw_error(intf::EventError::QROW_RANGE_ERROR);
+    //                     throw_error(intf::EventErrorCode::QROW_RANGE_ERROR);
     //                 }
     //                 token_out(out, 8, TokenType::QRow);
     //                 cur_qrow_ = out;

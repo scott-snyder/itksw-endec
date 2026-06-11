@@ -153,7 +153,7 @@ private:
     /**
      * @return ABORT
      */
-    inline bool throw_error(uint8_t qcol, uint8_t qrow, intf::OutputError::error_t code) {
+    inline bool throw_error(uint8_t qcol, uint8_t qrow, intf::OutputErrorCode code) {
         intf::OutputError err{.code = code, .qcol = qcol, .qrow = qrow};
         int ret = cb_.on_error(err);
         if (ret == 1) {  // Drop rest
@@ -179,17 +179,17 @@ private:
 
         // Bound checking
         if (qcol < 0 || qcol >= defs::ItkChip::nCCol) {
-            if (throw_error(qcol, qrow, intf::OutputError::QCOL_RANGE_ERROR)) {
+            if (throw_error(qcol, qrow, intf::OutputErrorCode::QCOL_RANGE_ERROR)) {
                 return;
             }
         }
         if (qrow < 0 || qrow >= defs::ItkChip::nQRow) {
-            if (throw_error(qcol, qrow, intf::OutputError::QROW_RANGE_ERROR)) {
+            if (throw_error(qcol, qrow, intf::OutputErrorCode::QROW_RANGE_ERROR)) {
                 return;
             }
         }
         if (tot == defs::ZERO_TOT) {
-            if (throw_error(qcol, qrow, intf::OutputError::TOT_NOHIT_ERROR)) {
+            if (throw_error(qcol, qrow, intf::OutputErrorCode::TOT_NOHIT_ERROR)) {
                 return;
             }
         }
@@ -236,7 +236,7 @@ private:
         if (last_qrow >= 0 && last_qrow == buffered_qrow - 1) {
             is_neighbour = true;
         } else if (last_qrow > buffered_qrow) {
-            if (throw_error(buffered_qcol, buffered_qrow, intf::OutputError::QROW_ORDER_ERROR)) {
+            if (throw_error(buffered_qcol, buffered_qrow, intf::OutputErrorCode::QROW_ORDER_ERROR)) {
                 return false;
             }
         }
