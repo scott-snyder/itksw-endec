@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "endec"
-version = "2.0.0"
+version = "4.0.0"
 
 [tool.scikit-build]
 build-dir = "build/{wheel_tag}"

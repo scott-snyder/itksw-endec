@@ -8,7 +8,9 @@ include(CMakePackageConfigHelpers)
 option(ENDEC_BUILD_TESTS "Build tests" ON)
 option(ENDEC_BUILD_PYTHON_BINDINGS "Build Python bindings" Off)
 
-include(cmake/deps.cmake)
+if(ENDEC_BUILD_TESTS OR ENDEC_BUILD_PYTHON_BINDINGS)
+    include(cmake/deps.cmake)
+endif()
 
 if (ENDEC_BUILD_TESTS)
     find_package(Catch2 REQUIRED)
