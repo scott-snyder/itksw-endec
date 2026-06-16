@@ -92,13 +92,13 @@ public:
     /**
      * @brief Initialize the decoder. Call this before decoding any data!
      */
-    inline void initialize() {
+    inline void initialize() final {
         buffer_.clear();
     }
     /**
      * @brief Finalize the decoder. Call this after inputting the data to process buffered data!
      */
-    inline void finalize() {
+    inline void finalize() final {
         if (!buffer_.empty()) {
             // For RD53C we know that the last frame has ES bit set, check for that
             if (fmt_.chip_type == defs::ChipType::RD53C) {
@@ -132,7 +132,7 @@ public:
      * @brief Decode a sequence of bytes storing ITkPix frames in the FELIX output order
      * @param buff The FELIX output buffer
      */
-    inline void decode(const std::span<const uint8_t> buff) {
+    inline void decode(const std::span<const uint8_t> buff) final {
         // assert(buff.size()%8 == 0);
         if (buff.size() % 8 != 0) {
             cb_.on_error(intf::EventError{.code = intf::EventError::TRUNCATED_STREAM, .qcol = 0, .qrow = 0});
@@ -159,7 +159,7 @@ public:
      * @brief Decode a sequence of ITkPix frames
      * @param buff64 The ITkPix frames
      */
-    inline void decode(const std::span<const uint64_t> buff64){
+    inline void decode(const std::span<const uint64_t> buff64) final {
         size_t cur_idx = 0;
         const uint64_t* data = buff64.data();
         size_t data_size = buff64.size();
