@@ -3,7 +3,7 @@
 This is a library for encoding and decoding the ITkPixV1 and ITkPixV2 output data format.
 It also provides some command-line tools to deal with such data.
 
-[View Documentation](https://itksw-endec.docs.cern.ch/)
+## [View Documentation](https://itksw-endec.docs.cern.ch/)
 
 ## Overview
 
@@ -94,6 +94,7 @@ To build the standalone C++ documentation, install Doxygen and run:
     doxygen
 
 This writes the Doxygen HTML output to `docs/html` and the XML output to `docs/xml`.
+Sphinx uses the XML output to render the C++ reference inside the unified documentation.
 
 Python documentation is built with Sphinx from `docs/sphinx`.
 Install the documentation dependencies:
@@ -107,9 +108,7 @@ Build the bindings before generating the Python API documentation, so Sphinx can
 Then build the unified documentation:
 
     doxygen
-    sphinx-build -b html docs/sphinx docs/sphinx/_build/html
-
-The Sphinx output includes the Python API and links to the Doxygen C++ reference.
+    sphinx-build -b html docs/sphinx/ docs/html
 
 ## clang-tidy
 

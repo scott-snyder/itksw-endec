@@ -82,9 +82,15 @@ NB_MODULE(_ds, m) {
     using itksw::pix::ds::PixelStorageMode;
     using itksw::pix::ds::TotStatsLayout;
     nb::class_<Hit>(m, "Hit")
-        .def(nb::init<>())
-        .def(nb::init<uint16_t, uint16_t, uint16_t>())
-        .def(nb::init<Hit>())
+        .def(nb::init<>(), "Create an empty hit.")
+        .def(nb::init<uint16_t, uint16_t, uint16_t>(),
+             nb::arg("col"),
+             nb::arg("row"),
+             nb::arg("tot"),
+             "Create a hit from column, row, and ToT.")
+        .def(nb::init<Hit>(),
+             nb::arg("hit"),
+             "Copy a hit.")
         .def("clear", &Hit::clear)
         .def("get_col", &Hit::get_col)
         .def("get_row", &Hit::get_row)
@@ -97,12 +103,16 @@ NB_MODULE(_ds, m) {
         .def_rw("tot", &Hit::tot);
 
     nb::class_<HitMap>(m, "HitMap")
-        .def(nb::init<>())
+        .def(nb::init<>(), "Create an empty hit map.")
         .def("__init__", [](HitMap* self, const std::vector<HitTuple>& hits) {
             new (self) HitMap(hits_from_tuples(hits));
-        })
-        .def(nb::init<const HitVec&>())
-        .def(nb::init<const HitMap&>())
+        }, nb::arg("hits"), "Create a hit map from ``(col, row, tot)`` tuples.")
+        .def(nb::init<const HitVec&>(),
+             nb::arg("hits"),
+             "Create a hit map from a hit vector.")
+        .def(nb::init<const HitMap&>(),
+             nb::arg("hits"),
+             "Copy a hit map.")
         .def("__getitem__", [](const HitMap& hmap, std::tuple<size_t, size_t> index) {
             return hmap(std::get<0>(index), std::get<1>(index));
         }, nb::is_operator())
@@ -135,12 +145,16 @@ NB_MODULE(_ds, m) {
         .def("to_string", &HitMap::to_string);
 
     nb::class_<HitVec>(m, "HitVec")
-        .def(nb::init<>())
+        .def(nb::init<>(), "Create an empty hit vector.")
         .def("__init__", [](HitVec* self, const std::vector<HitTuple>& hits) {
             new (self) HitVec(hits_from_tuples(hits));
-        })
-        .def(nb::init<const HitMap&>())
-        .def(nb::init<const HitVec&>())
+        }, nb::arg("hits"), "Create a hit vector from ``(col, row, tot)`` tuples.")
+        .def(nb::init<const HitMap&>(),
+             nb::arg("hits"),
+             "Create a hit vector from a hit map.")
+        .def(nb::init<const HitVec&>(),
+             nb::arg("hits"),
+             "Copy a hit vector.")
         .def("__getitem__", [](const HitVec& hvec, std::tuple<uint16_t, uint16_t> index) {
             return hvec.get_hit(std::get<0>(index), std::get<1>(index));
         }, nb::is_operator())
@@ -187,11 +201,12 @@ NB_MODULE(_ds, m) {
         .export_values();
 
     nb::class_<HistogramStatsChannels>(m, "HistogramStatsChannels")
-        .def(nb::init<>())
+        .def(nb::init<>(), "Create an empty stats channel layout.")
         .def(nb::init<std::size_t, std::size_t, std::size_t>(),
              nb::arg("count"),
              nb::arg("sum"),
-             nb::arg("sum2"))
+             nb::arg("sum2"),
+             "Create a stats channel layout.")
         .def_rw("count", &HistogramStatsChannels::count)
         .def_rw("sum", &HistogramStatsChannels::sum)
         .def_rw("sum2", &HistogramStatsChannels::sum2);
@@ -201,7 +216,8 @@ NB_MODULE(_ds, m) {
              nb::arg("channels"),
              nb::arg("columns") = 1,
              nb::arg("rows") = 1,
-             nb::arg("init") = 0)
+             nb::arg("init") = 0,
+             "Create a histogram.")
         .def("columns", &Histogram::columns)
         .def("rows", &Histogram::rows)
         .def("channels", &Histogram::channels)
@@ -262,7 +278,9 @@ NB_MODULE(_ds, m) {
         });
 
     nb::class_<PixelHistogramLayout>(m, "PixelHistogramLayout")
-        .def(nb::init<PixelStorageMode>(), nb::arg("mode") = PixelStorageMode::FULL)
+        .def(nb::init<PixelStorageMode>(),
+             nb::arg("mode") = PixelStorageMode::FULL,
+             "Create a pixel histogram layout.")
         .def("mode", &PixelHistogramLayout::mode)
         .def("has_hit_count", &PixelHistogramLayout::has_hit_count)
         .def("has_tot_stats", &PixelHistogramLayout::has_tot_stats)
@@ -296,7 +314,9 @@ NB_MODULE(_ds, m) {
         });
 
     nb::class_<ChipHistograms>(m, "ChipHistograms")
-        .def(nb::init<PixelStorageMode>(), nb::arg("pixel_mode") = PixelStorageMode::FULL)
+        .def(nb::init<PixelStorageMode>(),
+             nb::arg("pixel_mode") = PixelStorageMode::FULL,
+             "Create chip histogram storage.")
         .def("reset", &ChipHistograms::reset)
         .def("record_event", &ChipHistograms::record_event)
         .def("record_hit", &ChipHistograms::record_hit)
@@ -343,7 +363,10 @@ NB_MODULE(_ds, m) {
         });
 
     nb::class_<FixedOccHitGen>(m, "FixedOccHitGen")
-        .def(nb::init<uint32_t, int>())
+        .def(nb::init<uint32_t, int>(),
+             nb::arg("seed"),
+             nb::arg("occupancy"),
+             "Create a fixed-occupancy hit generator.")
         .def("reset", &FixedOccHitGen::reset)
         .def("gen_next", [](FixedOccHitGen& hgen, HitMap& map) {
             HitMapView view(map);
@@ -357,7 +380,10 @@ NB_MODULE(_ds, m) {
         .def("apply", nb::overload_cast<HitVec&>(&FixedOccHitGen::apply));
 
     nb::class_<FixedProbHitGen>(m, "FixedProbHitGen")
-        .def(nb::init<uint32_t, float>())
+        .def(nb::init<uint32_t, float>(),
+             nb::arg("seed"),
+             nb::arg("occupancy"),
+             "Create a fixed-probability hit generator.")
         .def("reset", &FixedProbHitGen::reset)
         .def("gen_next", [](FixedProbHitGen& hgen, HitMap& map) {
             HitMapView view(map);
