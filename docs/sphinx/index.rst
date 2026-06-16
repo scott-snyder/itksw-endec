@@ -16,5 +16,12 @@
    itksw::pix::ds <cpp/ds>
    itksw::pix::endec <cpp/endec>
 
+.. toctree::
+   :maxdepth: 2
+   :caption: Documentation
+   :hidden:
+
+   File formats <md/fileformat>
+
 .. include:: ../../README.md
    :parser: myst_parser.sphinx_
