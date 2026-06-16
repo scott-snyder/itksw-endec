@@ -34,20 +34,22 @@ void bind_record_callback_specialization(nb::module_& m,
     using Drain = typename TCallback::Drain;
 
     nb::class_<Record>(m, record_name)
-        .def(nb::init<>())
+        .def(nb::init<>(), "Create an empty event record.")
         .def_rw("id", &Record::id)
         .def_rw("tag", &Record::tag)
         .def_rw("hits", &Record::hits)
         .def_rw("errors", &Record::errors);
 
     nb::class_<Drain>(m, drain_result_name)
-        .def(nb::init<>())
+        .def(nb::init<>(), "Create an empty drain result.")
         .def_rw("records", &Drain::records)
         .def_rw("orphan_errors", &Drain::orphan_errors)
         .def_rw("dropped_count", &Drain::dropped_count);
 
     nb::class_<TCallback>(m, callback_name)
-        .def(nb::init<std::size_t>(), nb::arg("max_pending_records") = TCallback::kDefaultMaxPendingRecords)
+        .def(nb::init<std::size_t>(),
+             nb::arg("max_pending_records") = TCallback::kDefaultMaxPendingRecords,
+             "Create an event record callback.")
         .def("evt_init", &TCallback::evt_init)
         .def("evt_next", &TCallback::evt_next)
         .def("evt_done", &TCallback::evt_done)
@@ -80,7 +82,7 @@ void bind_record_callback_specialization(nb::module_& m,
 
 NB_MODULE(_endec, m) {
     nb::class_<Options>(m, "Options")
-        .def(nb::init<>())
+        .def(nb::init<>(), "Create default decoder options.")
         .def("__repr__", [](Options& opt) {
                  auto str = opt.to_string();
                  return nb::str(str.c_str());
@@ -94,10 +96,10 @@ NB_MODULE(_endec, m) {
         .def_rw("raw_hitmap", &Options::raw_hitmap);
 
     nb::class_<DataFormat>(m, "DataFormat")
-        .def(nb::init<>())
+        .def(nb::init<>(), "Create a default data format.")
         .def("__init__", [](DataFormat* self, ChipType chip_type, Options options) {
             new (self) DataFormat{.chip_type = chip_type, .options = options};
-        }, nb::arg("chip_type"), nb::arg("options"))
+        }, nb::arg("chip_type"), nb::arg("options"), "Create a data format.")
         .def("__repr__", [](DataFormat& fmt) {
             const char* chip_type = fmt.chip_type == ChipType::RD53B ? "RD53B" : "RD53C";
             return nb::str("DataFormat(chip_type=") + nb::str(chip_type) + nb::str(")");
@@ -110,7 +112,7 @@ NB_MODULE(_endec, m) {
         .def_rw("options", &DataFormat::options);
 
     nb::class_<EncoderOptions>(m, "EncoderOptions")
-        .def(nb::init<>())
+        .def(nb::init<>(), "Create default encoder options.")
         .def_rw("chip_type", &EncoderOptions::chip_type)
         .def_rw("chip_id", &EncoderOptions::chip_id);
 
@@ -123,7 +125,7 @@ NB_MODULE(_endec, m) {
         .value("TOT_NOHIT_ERROR", OutputError::TOT_NOHIT_ERROR);
 
     nb::class_<OutputError>(m, "OutputError")
-        .def(nb::init<>())
+        .def(nb::init<>(), "Create an empty output error.")
         .def("__repr__", [](OutputError& err) {
                     auto str = err.to_string();
                     return nb::str(str.c_str());
@@ -146,7 +148,7 @@ NB_MODULE(_endec, m) {
         .value("TOT_NOHIT_ERROR", EventError::TOT_NOHIT_ERROR);
 
     nb::class_<EventError>(m, "EventError")
-        .def(nb::init<>())
+        .def(nb::init<>(), "Create an empty event error.")
         .def("__repr__", [](EventError& err) {
                     auto str = err.to_string();
                     return nb::str(str.c_str());
@@ -168,7 +170,10 @@ NB_MODULE(_endec, m) {
         });
 
     nb::class_<Encoder>(m, "Encoder")
-        .def(nb::init<intf::Options, EncoderOptions>())
+        .def(nb::init<intf::Options, EncoderOptions>(),
+             nb::arg("options"),
+             nb::arg("encoder_options"),
+             "Create an encoder.")
         .def("initialize", &Encoder::initialize)
         .def("finalize", &Encoder::finalize)
         .def("encode", nb::overload_cast<uint8_t, const HitMap&>(&Encoder::encode))
@@ -179,7 +184,10 @@ NB_MODULE(_endec, m) {
         .def("get_errors", &Encoder::get_errors);
 
     nb::class_<BitFlipper>(m, "BitFlipper")
-        .def(nb::init<uint32_t, double>())
+        .def(nb::init<uint32_t, double>(),
+             nb::arg("seed"),
+             nb::arg("bit_error_rate"),
+             "Create a bit flipper.")
         .def("set_ber", &BitFlipper::set_ber)
         .def("get_flip_count", &BitFlipper::get_flip_count)
         .def("get_bit_count", &BitFlipper::get_bit_count)
@@ -191,7 +199,9 @@ NB_MODULE(_endec, m) {
              });
 
     nb::class_<HistogramCallback>(m, "HistogramCallback")
-        .def(nb::init<PixelStorageMode>(), nb::arg("pixel_mode") = PixelStorageMode::FULL)
+        .def(nb::init<PixelStorageMode>(),
+             nb::arg("pixel_mode") = PixelStorageMode::FULL,
+             "Create a histogram callback.")
         .def("evt_init", &HistogramCallback::evt_init)
         .def("evt_next", &HistogramCallback::evt_next)
         .def("evt_done", &HistogramCallback::evt_done)

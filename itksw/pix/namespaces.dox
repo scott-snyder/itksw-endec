@@ -1,0 +1,24 @@
+/**
+ * @namespace itksw
+ * @brief Top-level namespace for ITk software components.
+ */
+
+/**
+ * @namespace itksw::pix
+ * @brief ITk pixel detector software.
+ */
+
+/**
+ * @namespace itksw::pix::defs
+ * @brief Definitions relating to the ITkPix and ITk-Pixel.
+ */
+
+/**
+ * @namespace itksw::pix::ds
+ * @brief Data structures for storing hits/events.
+ */
+
+/**
+ * @namespace itksw::pix::endec
+ * @brief Encoding/decoding algorithms.
+ */
