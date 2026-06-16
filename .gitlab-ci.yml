@@ -153,7 +153,7 @@ pages:
   pages:
     publish: docs/html
   script:
-    - apk update && apk add cmake doxygen g++ graphviz make py3-pip py3-virtualenv python3 python3-dev ttf-freefont bash
+    - apk update && apk add cmake doxygen g++ graphviz make py3-pip py3-virtualenv python3 python3-dev ttf-freefont bash git
     - python3 -m virtualenv venv
     - source venv/bin/activate
     - pip install -r docs/sphinx/requirements.txt nanobind
