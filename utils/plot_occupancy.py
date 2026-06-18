@@ -43,7 +43,7 @@ def main() -> None:
         chip_label = f"Chip ID {chip_id}" if chip_id is not None else "All chips"
         print(f"{chip_label} events: {callback.histograms.num_events}")
         print(f"{chip_label} hits: {callback.histograms.global_hit_count()}")
-        print(f"{chip_label} errors: {callback.histograms.error_code_dist.array}")
+        print(f"{chip_label} errors: {callback.histograms.error_dist.array}")
         print(f"{chip_label} occupancy shape: {np.shape(callback.histograms.pixel_hists_array)}")
 
     if len(callbacks) == 4:

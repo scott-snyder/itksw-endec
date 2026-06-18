@@ -142,6 +142,10 @@ struct ChipHistograms {
     static constexpr std::size_t TOT_BINS = 16;
     static constexpr std::size_t TAG_BINS = 256;
     static constexpr std::size_t ERROR_CODE_BINS = 11;
+    static constexpr std::size_t ERROR_QCOL_BINS = defs::ItkChip::nCCol + 1;
+    static constexpr std::size_t ERROR_QROW_BINS = defs::ItkChip::nQRow + 1;
+    static constexpr std::size_t ERROR_QCOL_OVERFLOW_BIN = ERROR_QCOL_BINS - 1;
+    static constexpr std::size_t ERROR_QROW_OVERFLOW_BIN = ERROR_QROW_BINS - 1;
     static constexpr std::size_t BASE_TAG_BINS = 64;
 
     /**
@@ -162,8 +166,8 @@ struct ChipHistograms {
     HistogramType tot_dist{TOT_BINS};
     /// \brief Event-tag distribution.
     HistogramType tag_dist{TAG_BINS};
-    /// \brief Decode error-code distribution.
-    HistogramType error_code_dist{ERROR_CODE_BINS};
+    /// \brief Decode error distribution (code x qcol x qrow), with one overflow bin per position axis.
+    HistogramType error_dist{ERROR_CODE_BINS, ERROR_QCOL_BINS, ERROR_QROW_BINS};
     /// \brief Decode error distribution grouped by base tag.
     HistogramType error_per_basetag_dist{BASE_TAG_BINS};
 
@@ -180,7 +184,7 @@ struct ChipHistograms {
         global_tot_stats.fill(0);
         tot_dist.fill(0);
         tag_dist.fill(0);
-        error_code_dist.fill(0);
+        error_dist.fill(0);
         error_per_basetag_dist.fill(0);
         num_events = 0;
         cur_tag = 0;
@@ -225,11 +229,15 @@ struct ChipHistograms {
     /**
      * \brief Record a decode error.
      * \param[in] error_code Error code reported by the decoder.
+     * \param[in] qcol Quarter-core column where the error was reported.
+     * \param[in] qrow Quarter-core row where the error was reported.
      */
-    void record_error(size_t error_code) {
+    void record_error(size_t error_code, size_t qcol, size_t qrow) {
         assert(error_code < ERROR_CODE_BINS);
 
-        error_code_dist.increment(error_code, 0);
+        const std::size_t qcol_bin = qcol < defs::ItkChip::nCCol ? qcol : ERROR_QCOL_OVERFLOW_BIN;
+        const std::size_t qrow_bin = qrow < defs::ItkChip::nQRow ? qrow : ERROR_QROW_OVERFLOW_BIN;
+        error_dist.increment(error_code, qcol_bin, qrow_bin);
         error_per_basetag_dist.increment(cur_tag >> 2, 0);
     }
 

@@ -13,7 +13,7 @@ TEST_CASE("HistogramCallback forwards callback events into ChipHistograms", "[DS
     cb.evt_init(12);
     cb.add_hit(17, 23, 4);
     cb.add_hit(17, 23, 7);
-    cb.on_error({.code = EventErrorCode::QROW_RANGE_ERROR, .qcol = 0, .qrow = 0});
+    cb.on_error({.code = EventErrorCode::QROW_RANGE_ERROR, .qcol = 2, .qrow = 5});
     cb.evt_next(16);
     cb.add_hit(17, 23, 5);
     cb.evt_done();
@@ -27,8 +27,8 @@ TEST_CASE("HistogramCallback forwards callback events into ChipHistograms", "[DS
     REQUIRE(cb.histograms.tot_dist(4, 0) == 1);
     REQUIRE(cb.histograms.tot_dist(5, 0) == 1);
     REQUIRE(cb.histograms.tot_dist(7, 0) == 1);
-    REQUIRE(cb.histograms.error_code_dist(
-                                          static_cast<std::size_t>(EventErrorCode::QROW_RANGE_ERROR), 0) == 1);
+    REQUIRE(cb.histograms.error_dist(
+                                          static_cast<std::size_t>(EventErrorCode::QROW_RANGE_ERROR), 2, 5) == 1);
     REQUIRE(cb.histograms.error_per_basetag_dist(3, 0) == 1);
 }
 

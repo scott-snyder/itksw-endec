@@ -123,6 +123,9 @@ NB_MODULE(_endec, m) {
         .value("QROW_ORDER_ERROR", OutputErrorCode::QROW_ORDER_ERROR)
         .value("WRONG_STATE_ERROR", OutputErrorCode::WRONG_STATE_ERROR)
         .value("TOT_NOHIT_ERROR", OutputErrorCode::TOT_NOHIT_ERROR);
+    m.def("output_error_code_to_int", [](OutputErrorCode code) {
+        return static_cast<int>(code);
+    }, nb::arg("code"), "Return the integer value of an output error code.");
     m.attr("OUTPUT_ERROR_COUNT") = nb::int_(OUTPUT_ERROR_COUNT);
 
     nb::class_<OutputError>(m, "OutputError")
@@ -147,6 +150,9 @@ NB_MODULE(_endec, m) {
         .value("WRONG_STATE_ERROR", EventErrorCode::WRONG_STATE_ERROR)
         .value("DATA_AFTER_EOS", EventErrorCode::DATA_AFTER_EOS)
         .value("TOT_NOHIT_ERROR", EventErrorCode::TOT_NOHIT_ERROR);
+    m.def("event_error_code_to_int", [](EventErrorCode code) {
+        return static_cast<int>(code);
+    }, nb::arg("code"), "Return the integer value of an event error code.");
     m.attr("EVENT_ERROR_COUNT") = nb::int_(EVENT_ERROR_COUNT);
 
     nb::class_<EventError>(m, "EventError")
