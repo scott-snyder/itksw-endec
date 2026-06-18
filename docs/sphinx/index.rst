@@ -6,6 +6,7 @@
    itksw.pix.defs <python/defs>
    itksw.pix.ds <python/ds>
    itksw.pix.endec <python/endec>
+   itksw.pix.endec.serdes <python/serdes>
 
 .. toctree::
    :maxdepth: 2

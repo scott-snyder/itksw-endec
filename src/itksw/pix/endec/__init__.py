@@ -1,8 +1,19 @@
 from ..defs import *
 from ..ds import *
 from . import _endec
+from . import serdes
 from ._endec import *
 from .serdes import *
+
+
+def event_error_code_to_int(code):
+    """Return the integer value of an :class:`EventErrorCode`."""
+    return _endec.event_error_code_to_int(code)
+
+
+def output_error_code_to_int(code):
+    """Return the integer value of an :class:`OutputErrorCode`."""
+    return _endec.output_error_code_to_int(code)
 
 for _name in dir(_endec):
     if _name.startswith("_"):
