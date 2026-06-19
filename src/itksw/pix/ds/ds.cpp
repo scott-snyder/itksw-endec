@@ -115,10 +115,10 @@ NB_MODULE(_ds, m) {
              "Copy a hit map.")
         .def("__getitem__", [](const HitMap& hmap, std::tuple<size_t, size_t> index) {
             return hmap(std::get<0>(index), std::get<1>(index));
-        }, nb::is_operator())
+        })
         .def("__setitem__", [](HitMap& hmap, std::tuple<size_t, size_t> index, uint16_t value) {
             hmap(std::get<0>(index), std::get<1>(index)) = value;
-        }, nb::is_operator())
+        })
         .def("__repr__", [](HitMap& hmap) {
             auto str = hmap.to_string();
             return nb::str(str.c_str());
@@ -157,10 +157,10 @@ NB_MODULE(_ds, m) {
              "Copy a hit vector.")
         .def("__getitem__", [](const HitVec& hvec, std::tuple<uint16_t, uint16_t> index) {
             return hvec.get_hit(std::get<0>(index), std::get<1>(index));
-        }, nb::is_operator())
+        })
         .def("__setitem__", [](HitVec& hvec, std::tuple<uint16_t, uint16_t> index, uint16_t value) {
             hvec.set_hit(std::get<0>(index), std::get<1>(index), value);
-        }, nb::is_operator())
+        })
         .def("__repr__", [](HitVec& hvec) {
             auto str = hvec.to_string();
             return nb::str(str.c_str());
