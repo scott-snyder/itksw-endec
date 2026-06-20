@@ -1,0 +1,85 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "lldb-dap",
+            "request": "launch",
+            "name": "C++ Debug: roundtrip_example",
+            "program": "${workspaceFolder}/build/debug/roundtrip_example",
+            "args": [],
+            "env": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: build Debug"
+        },
+        {
+            "type": "lldb-dap",
+            "request": "launch",
+            "name": "C++ Debug: histograms_roundtrip",
+            "program": "${workspaceFolder}/build/debug/histograms_roundtrip",
+            "args": [],
+            "env": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: build Debug"
+        },
+        {
+            "type": "lldb-dap",
+            "request": "launch",
+            "name": "C++ Debug: test_all",
+            "program": "${workspaceFolder}/build/debug/test_all",
+            "args": [],
+            "env": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: build Debug"
+        },
+        {
+            "type": "lldb-dap",
+            "request": "launch",
+            "name": "C++ Debug: test_header_only",
+            "program": "${workspaceFolder}/build/debug/test_header_only",
+            "args": [],
+            "env": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: build Debug"
+        },
+        {
+            "type": "lldb-dap",
+            "request": "launch",
+            "name": "C++ Release: roundtrip_example",
+            "program": "${workspaceFolder}/build/release/roundtrip_example",
+            "args": [],
+            "env": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: build Release"
+        },
+        {
+            "type": "lldb-dap",
+            "request": "launch",
+            "name": "C++ Release: histograms_roundtrip",
+            "program": "${workspaceFolder}/build/release/histograms_roundtrip",
+            "args": [],
+            "env": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: build Release"
+        },
+        {
+            "type": "lldb-dap",
+            "request": "launch",
+            "name": "C++ Release: test_all",
+            "program": "${workspaceFolder}/build/release/test_all",
+            "args": [],
+            "env": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: build Release"
+        },
+        {
+            "type": "lldb-dap",
+            "request": "launch",
+            "name": "C++ Release: test_header_only",
+            "program": "${workspaceFolder}/build/release/test_header_only",
+            "args": [],
+            "env": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: build Release"
+        }
+    ]
+}

@@ -2,7 +2,6 @@ cmake-*
 bazel-*
 .idea
 build
-.vscode
 .cache
 docs/html/
 docs/xml/

@@ -16,7 +16,7 @@ if (ENDEC_BUILD_TESTS)
     find_package(Catch2 REQUIRED)
 endif ()
 
-add_compile_options(-std=c++20 -O3 -Werror)
+add_compile_options(-Werror)
 
 include(cmake/defs.cmake)
 include(cmake/ds.cmake)
