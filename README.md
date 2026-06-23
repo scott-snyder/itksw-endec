@@ -124,12 +124,6 @@ Install these VSCode extensions (for example in a new editor profile for this pr
 - Python (Microsoft)
 - CMake Tools (Microsoft)
 
-With this you can:
-- Display names of arguments, go to definition etc.
-- Selectable build type (debug/release) and binary on the bottom
-- Build and run tests in editor
-- In-editor debugging (setting breakpoints, inspecting variables etc.)
-
 ## clang-tidy
 
 You can run clang-tidy manually like so:
