@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 import itksw.pix.endec as e
+from itksw.pix.endec import serdes
 
 def decode_entries(entries, fmt: e.DataFormat, callback, chip_id: int | None = None) -> None:
     decoder = callback.make_decoder(fmt)
@@ -23,7 +24,7 @@ def main() -> None:
     # parser.add_argument("--container", choices=["hitvec", "hitmap"], default="hitvec")
     args = parser.parse_args()
 
-    hitdata = e.load_hitdata(args.input)
+    hitdata = serdes.load_hitdata(args.input)
     fmt = hitdata["format"]
 
     callbacks = []

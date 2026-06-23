@@ -4,28 +4,29 @@ import argparse
 import sys
 
 import itksw.pix.endec as e
+from itksw.pix.endec import serdes
 
 
 def load_format(path: str | None, default_format: str) -> e.DataFormat:
     if path is None:
-        return e.format_from_string(default_format)
-    return e.load_format(path)
+        return serdes.format_from_string(default_format)
+    return serdes.load_format(path)
 
 
 def hitmaps_to_events(args: argparse.Namespace) -> None:
     fmt = load_format(args.format, args.default_format)
-    hitmaps = e.load_hitmaps(args.input, e.HitVec)
+    hitmaps = serdes.load_hitmaps(args.input, e.HitVec)
     entries = [
         {"id": args.chip_id, "tag": args.tag + idx, "hits": hits, "errors": []}
         for idx, hits in enumerate(hitmaps)
     ]
-    e.store_events(args.output, fmt, entries)
+    serdes.store_events(args.output, fmt, entries)
 
 
 def events_to_hitmaps(args: argparse.Namespace) -> None:
-    events = e.load_events(args.input, e.HitVec)
+    events = serdes.load_events(args.input, e.HitVec)
     hitmaps = [entry["hits"] for entry in events["entries"] if "hits" in entry]
-    e.store_hitmaps(args.output, hitmaps)
+    serdes.store_hitmaps(args.output, hitmaps)
 
 
 def main() -> None:

@@ -4,6 +4,7 @@ import argparse
 import sys
 
 import itksw.pix.endec as e
+from itksw.pix.endec import serdes
 
 
 def main() -> None:
@@ -34,7 +35,7 @@ def main() -> None:
         generator.apply(hits)
         hitmaps.append(hits)
 
-    e.store_hitmaps(args.output, hitmaps)
+    serdes.store_hitmaps(args.output, hitmaps)
 
 
 if __name__ == "__main__":

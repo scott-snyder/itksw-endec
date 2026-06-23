@@ -4,6 +4,7 @@ import argparse
 import sys
 
 import itksw.pix.endec as e
+from itksw.pix.endec import serdes
 
 
 def encode_hits(fmt: e.DataFormat, chip_id: int, tag: int, hits) -> dict:
@@ -22,7 +23,7 @@ def encode_hits(fmt: e.DataFormat, chip_id: int, tag: int, hits) -> dict:
 
 
 def load_input(stream):
-    loaded = e.load(stream, e.HitVec)
+    loaded = serdes.load(stream, e.HitVec)
     if isinstance(loaded, list):
         return {"format": None, "entries": [{"hits": hits} for hits in loaded]}
     return loaded
@@ -44,7 +45,7 @@ def main() -> None:
 
     loaded = load_input(args.input)
     if loaded["format"] is None:
-        fmt = e.format_from_string(args.format)
+        fmt = serdes.format_from_string(args.format)
     else:
         fmt = loaded["format"]
 
@@ -58,7 +59,7 @@ def main() -> None:
         entries.append(result["data"])
         entries.extend({"error": error} for error in result["errors"])
 
-    e.store_hitdata(args.output, fmt, entries)
+    serdes.store_hitdata(args.output, fmt, entries)
 
 
 if __name__ == "__main__":

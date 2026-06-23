@@ -1,6 +1,7 @@
 from io import StringIO
 
 import itksw.pix.endec as e
+from itksw.pix.endec import serdes
 
 
 class RecordingHits:
@@ -14,7 +15,7 @@ class RecordingHits:
 def test_hit_container_from_list_streams_into_container():
     data = ([value, value + 1, value + 2] for value in range(0, 6, 3))
 
-    hits = e.hit_container_from_list(data, RecordingHits)
+    hits = serdes.hit_container_from_list(data, RecordingHits)
 
     assert hits.hits == [(0, 1, 2), (3, 4, 5)]
 
@@ -30,10 +31,10 @@ def test_hit_containers_accept_python_hit_lists():
 
 
 def test_format_from_string_is_case_insensitive_and_defaults_false():
-    fmt = e.format_from_string("RD53C,EoS,ID,drop_tot,L1ID,raw,CRC")
+    fmt = serdes.format_from_string("RD53C,EoS,ID,drop_tot,L1ID,raw,CRC")
 
     assert isinstance(fmt, e.DataFormat)
-    assert e.chip_type_to_string(fmt.chip_type) == "RD53C"
+    assert serdes.chip_type_to_string(fmt.chip_type) == "RD53C"
     assert fmt.options.en_eos is True
     assert fmt.options.en_chip_id is True
     assert fmt.options.drop_tot is True
@@ -44,23 +45,23 @@ def test_format_from_string_is_case_insensitive_and_defaults_false():
 
 
 def test_format_string_defaults_to_rd53c_with_no_flags():
-    fmt = e.format_from_string("")
+    fmt = serdes.format_from_string("")
 
-    assert e.chip_type_to_string(fmt.chip_type) == "RD53C"
-    assert e.format_to_string(fmt) == "rd53c"
+    assert serdes.chip_type_to_string(fmt.chip_type) == "RD53C"
+    assert serdes.format_to_string(fmt) == "rd53c"
 
 
 def test_format_to_string_uses_stable_token_order():
-    fmt = e.format_from_string("crc,raw,rd53b,id,eos")
+    fmt = serdes.format_from_string("crc,raw,rd53b,id,eos")
 
-    assert e.format_to_string(fmt) == "rd53b,eos,id,raw,crc"
+    assert serdes.format_to_string(fmt) == "rd53b,eos,id,raw,crc"
 
 
 def test_store_and_load_support_text_streams():
     output = StringIO()
-    e.store_hitmaps(output, [e.HitVec([[1, 2, 3]])])
+    serdes.store_hitmaps(output, [e.HitVec([[1, 2, 3]])])
 
-    loaded = e.load(StringIO(output.getvalue()), e.HitVec)
+    loaded = serdes.load(StringIO(output.getvalue()), e.HitVec)
 
     assert len(loaded) == 1
     assert loaded[0].get_hit(1, 2) == 3
@@ -69,4 +70,4 @@ def test_store_and_load_support_text_streams():
 def test_file_type_reads_text_stream_header():
     stream = StringIO('{"version":4,"type":"Events"}\n{"chip_type":"RD53C","options":{}}\n')
 
-    assert e.file_type(stream) == "Events"
+    assert serdes.file_type(stream) == "Events"
