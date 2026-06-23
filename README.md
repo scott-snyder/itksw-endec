@@ -110,6 +110,20 @@ Then build the unified documentation:
     doxygen
     sphinx-build -b html docs/sphinx/ docs/html
 
+## Editor integration
+
+### VSCode
+
+Install the following packages on your system:
+- clangd
+- lldb
+
+Install these VSCode extensions (for example in a new editor profile for this project)
+- clangd (LLVM)
+- LLDB DAP (LLVM)
+- Python (Microsoft)
+- CMake Tools (Microsoft)
+
 ## clang-tidy
 
 You can run clang-tidy manually like so:

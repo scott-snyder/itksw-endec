@@ -105,7 +105,7 @@ public:
                 auto last_frame = buffer_.back();
                 if (defs::read_header(last_frame) != 1) {
                     intf::EventError error {
-                        .code = intf::EventError::DROPPED_FRAMES,
+                        .code = intf::EventErrorCode::DROPPED_FRAMES,
                         .qcol = 0,
                         .qrow = 0
                     };
@@ -135,7 +135,7 @@ public:
     inline void decode(const std::span<const uint8_t> buff) final {
         // assert(buff.size()%8 == 0);
         if (buff.size() % 8 != 0) {
-            cb_.on_error(intf::EventError{.code = intf::EventError::TRUNCATED_STREAM, .qcol = 0, .qrow = 0});
+            cb_.on_error(intf::EventError{.code = intf::EventErrorCode::TRUNCATED_STREAM, .qcol = 0, .qrow = 0});
         }
 
         size_t frames = buff.size() / 8;
@@ -168,7 +168,8 @@ public:
         // left in the buffer
         if (!buffer_.empty()) {
             // If we observe ES for RD53B we know that the buffered data is fully complete
-            if (fmt_.chip_type == defs::ChipType::RD53B && data_size > 0 && defs::bit_extract(data[0], 63, 63) == 1) {
+            if (fmt_.chip_type == defs::ChipType::RD53B && data_size > 0 && defs::bit_extract(data[0], 63, 63) == 1
+                && (!fmt_.options.en_chip_id || defs::check_chip_id(data[0], chip_id_filter_))) {
                 decode_buffer();
                 buffer_.clear();
             }

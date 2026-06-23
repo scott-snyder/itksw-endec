@@ -99,17 +99,17 @@ class MemStreamProvider {
   /**
    * @brief Callback from the decoder to notify that the end of stream has been reached based on the internal
    * state machine.
-   * @return std::optional<itk::pix::endec::EventError::error_t> The errors this callback has detected.
+   * @return std::optional<itk::pix::endec::EventErrorCode> The errors this callback has detected.
    */
-  inline std::optional<intf::EventError::error_t> reached_eos() {
+  inline std::optional<intf::EventErrorCode> reached_eos() {
     // Check current frame
     if (defs::bit_extract(data_[state_.index], state_.bit, 0) != 0) {
-      return intf::EventError::DATA_AFTER_EOS;
+      return intf::EventErrorCode::DATA_AFTER_EOS;
     }
     // Check following frames (matching chip ID)
     for (size_t idx = state_.index + 1; idx < data_size_; idx++) {
       if (defs::bit_extract(data_[idx], frame_size_ - 1, 0) != 0 && defs::check_chip_id(data_[idx], chip_id_filter_)) {
-        return intf::EventError::DATA_AFTER_EOS;
+        return intf::EventErrorCode::DATA_AFTER_EOS;
       }
     }
     return {};

@@ -4,6 +4,7 @@ import argparse
 import sys
 
 import itksw.pix.endec as e
+from itksw.pix.endec import serdes
 
 
 def main() -> None:
@@ -18,16 +19,16 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    fmt = e.format_from_string(args.format)
+    fmt = serdes.format_from_string(args.format)
 
     if args.type == "format":
-        e.store_format(args.output, fmt)
+        serdes.store_format(args.output, fmt)
     elif args.type == "hitmaps":
-        e.store_hitmaps(args.output, [])
+        serdes.store_hitmaps(args.output, [])
     elif args.type == "events":
-        e.store_events(args.output, fmt, [])
+        serdes.store_events(args.output, fmt, [])
     elif args.type == "hitdata":
-        e.store_hitdata(args.output, fmt, [])
+        serdes.store_hitdata(args.output, fmt, [])
     else:
         raise AssertionError("unreachable")
 

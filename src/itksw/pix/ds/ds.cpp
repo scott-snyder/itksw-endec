@@ -349,8 +349,8 @@ NB_MODULE(_ds, m) {
         .def_prop_ro("tag_dist", [](ChipHistograms& histograms) -> Histogram& {
             return histograms.tag_dist;
         }, nb::rv_policy::reference_internal)
-        .def_prop_ro("error_code_dist", [](ChipHistograms& histograms) -> Histogram& {
-            return histograms.error_code_dist;
+        .def_prop_ro("error_dist", [](ChipHistograms& histograms) -> Histogram& {
+            return histograms.error_dist;
         }, nb::rv_policy::reference_internal)
         .def_prop_ro("error_per_basetag_dist", [](ChipHistograms& histograms) -> Histogram& {
             return histograms.error_per_basetag_dist;

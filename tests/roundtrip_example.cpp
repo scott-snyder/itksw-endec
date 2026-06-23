@@ -1,4 +1,5 @@
 #include <chrono>
+#include <cstdint>
 #include <iostream>
 
 #include "itksw/pix/endec/DecCore.hpp"
@@ -45,6 +46,9 @@ void decode() {
   DecCore dec_core(opt, callback);
   dec_core.initialize();
   for (int i = 0; i < N; ++i) {
+    // uint8_t* data = reinterpret_cast<uint8_t*>(streams[i].data());
+    // size_t size = streams[i].size()*8;
+    // dec_core.decode(data, size);
     dec_core.decode(streams[i]);
   }
   dec_core.finalize();
@@ -109,6 +113,11 @@ int main(int argc, char *argv[]) {
   hit_maps = std::vector<HitMap>(N);
   callback.reserve(N);
   generate();
+  // for (auto& stream : streams) {
+  //   for (int i = 0; i < stream.size(); i++) {
+  //     stream[i] = (stream[i] >> 32) | (stream[i] << 32);
+  //   }
+  // }
   decode();
   bool success = validate();
   return success ? 0 : 255;

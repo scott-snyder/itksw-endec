@@ -4,6 +4,7 @@ import argparse
 import sys
 
 import itksw.pix.endec as e
+from itksw.pix.endec import serdes
 
 
 def make_callback(container: str):
@@ -39,7 +40,7 @@ def main() -> None:
     parser.add_argument("--container", choices=["hitvec", "hitmap"], default="hitvec")
     args = parser.parse_args()
 
-    hitdata = e.load_hitdata(args.input)
+    hitdata = serdes.load_hitdata(args.input)
     fmt = hitdata["format"]
 
     entries = []
@@ -53,7 +54,7 @@ def main() -> None:
         decode_entries(hitdata["entries"], fmt, callback)
         entries.extend(collect_entries(callback))
 
-    e.store_events(args.output, fmt, entries)
+    serdes.store_events(args.output, fmt, entries)
 
 
 if __name__ == "__main__":

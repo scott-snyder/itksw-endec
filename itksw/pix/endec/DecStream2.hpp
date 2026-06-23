@@ -41,7 +41,7 @@ struct DecStreamState {
 };
 
 template <concepts::EventCallback TCallback>
-inline void throw_error(DecStreamState& state, TCallback& cb, intf::EventError::error_t code) {
+inline void throw_error(DecStreamState& state, TCallback& cb, intf::EventErrorCode code) {
     intf::EventError error{.code = code, .qcol = (uint8_t)state.cur_qcol, .qrow = (uint8_t)state.cur_qrow};
     int retval = cb.on_error(error);
     if (retval == 1) {
@@ -127,7 +127,7 @@ inline void decode_stream_end(const intf::Options& opt,
                  || state.state == DecState::COL2);
         }
         if (!valid_end_state) {
-            throw_error(state, cb, intf::EventError::TRUNCATED_STREAM);
+            throw_error(state, cb, intf::EventErrorCode::TRUNCATED_STREAM);
         }
 
         cb.evt_done();
@@ -222,7 +222,7 @@ read_col2:
     state.cur_qcol--;
     debug_cb.token_out(state.cur_qcol, 6, TokenType::CCol);
     if (state.cur_qcol > MAX_QCOL) {
-        throw_error(state, cb, intf::EventError::QCOL_RANGE_ERROR);
+        throw_error(state, cb, intf::EventErrorCode::QCOL_RANGE_ERROR);
         if (state.state == DecState::ERROR) return;
         state.cur_qcol = 0;
     }
@@ -241,7 +241,7 @@ read_row:
     if (state.cur_is_neighbour) {
         int last = state.last_q_row[state.cur_qcol];
         if (last < 0) {
-            throw_error(state, cb, intf::EventError::QROW_ORDER_ERROR);
+            throw_error(state, cb, intf::EventErrorCode::QROW_ORDER_ERROR);
             if (state.state == DecState::ERROR) return;
             last = 0;
         }
@@ -254,7 +254,7 @@ read_row:
         }
 
         if (out > MAX_QROW) {
-            throw_error(state, cb, intf::EventError::QROW_RANGE_ERROR);
+            throw_error(state, cb, intf::EventErrorCode::QROW_RANGE_ERROR);
             if (state.state == DecState::ERROR) return;
         }
         debug_cb.token_out(out, 8, TokenType::QRow);
@@ -288,7 +288,7 @@ read_tots:
 
 finish_eos:
     state.state = DecState::EOS;
-    std::optional<intf::EventError::error_t> maybe_error = source.reached_eos();
+    std::optional<intf::EventErrorCode> maybe_error = source.reached_eos();
     if (maybe_error.has_value()) {
         throw_error(state, cb, maybe_error.value());
         if (state.state == DecState::ERROR) return;

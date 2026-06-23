@@ -24,6 +24,7 @@ print(f"Global hit count: {hist.global_hit_count()}")
 print(f"Global ToT mean: {hist.global_tot_mean()}")
 print(f"Global ToT dist shape: {hist.tot_dist.array.shape}")
 print(f"Global tag dist shape: {hist.tag_dist.array.shape}")
+print(f"Error dist shape: {hist.error_dist.array.shape}")
 print(f"Number of events: {hist.num_events}")
 print(f"Pixel histogram shape: {pixel_array.shape}")
 print(f"Histogram convenience shape: {hist.pixel_hists.shape}")
@@ -55,6 +56,9 @@ assert pixel_values.shape == (e.ItkChip.nRow * e.ItkChip.nCol * hist.pixel_layou
 assert hist.pixel_hists.shape == (e.ItkChip.nRow, e.ItkChip.nCol, hist.pixel_layout.channel_count())
 assert hist.pixel_hists.ndim == 3
 assert hist.pixel_hists.dtype == "uint32"
+assert hist.error_dist.array.shape == (e.ItkChip.nQRow + 1, e.ItkChip.nCCol + 1, e.EVENT_ERROR_COUNT)
 assert hist.num_events == 1
 assert hist.global_hit_count() > 0
 assert hist.tot_dist.array.sum() == hist.global_hit_count()
+assert e.event_error_code_to_int(e.EventErrorCode.QROW_RANGE_ERROR) == 5
+assert e.output_error_code_to_int(e.OutputErrorCode.QROW_RANGE_ERROR) == 2
