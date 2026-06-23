@@ -1,26 +1,100 @@
 from ..defs import *
 from ..ds import *
-from . import _endec
-from . import serdes
-from ._endec import *
-from .serdes import *
+from ._endec import (
+    Options,
+    DataFormat,
+    EncoderOptions,
+    OutputErrorCode,
+    OutputError,
+    EventErrorCode,
+    EventError,
+    DecCore,
+    Encoder,
+    BitFlipper,
+    HistogramCallback,
+    HitVecRecord,
+    HitVecDrainResult,
+    HitVecRecordCallback,
+    HitMapRecord,
+    HitMapDrainResult,
+    HitMapRecordCallback,
+)
 
+from .serdes import (
+    VERSION,
+    chip_type_to_string,
+    chip_type_from_string,
+    options_to_dict,
+    options_from_dict,
+    format_to_string,
+    format_from_string,
+    format_chip_type,
+    format_options,
+    format_to_dict,
+    format_from_dict,
+    hit_container_to_list,
+    hit_container_from_list,
+    error_to_dict,
+    event_error_from_dict,
+    output_error_from_dict,
+    event_record_to_dict,
+    event_record_from_dict,
+    store_hitmaps,
+    load_hitmaps,
+    store_format,
+    load_format,
+    store_events,
+    load_events,
+    store_hitdata,
+    load_hitdata,
+    file_type,
+    load,
+)
 
-def event_error_code_to_int(code):
-    """Return the integer value of an :class:`EventErrorCode`."""
-    return _endec.event_error_code_to_int(code)
-
-
-def output_error_code_to_int(code):
-    """Return the integer value of an :class:`OutputErrorCode`."""
-    return _endec.output_error_code_to_int(code)
-
-for _name in dir(_endec):
-    if _name.startswith("_"):
-        continue
-    _obj = getattr(_endec, _name)
-    if getattr(_obj, "__module__", None) == _endec.__name__:
-        try:
-            _obj.__module__ = __name__
-        except AttributeError:
-            pass
+__all__ = [
+    "Options",
+    "DataFormat",
+    "EncoderOptions",
+    "OutputErrorCode",
+    "OutputError",
+    "EventErrorCode",
+    "EventError",
+    "DecCore",
+    "Encoder",
+    "BitFlipper",
+    "HistogramCallback",
+    "HitVecRecord",
+    "HitVecDrainResult",
+    "HitVecRecordCallback",
+    "HitMapRecord",
+    "HitMapDrainResult",
+    "HitMapRecordCallback",
+    "VERSION",
+    "chip_type_to_string",
+    "chip_type_from_string",
+    "options_to_dict",
+    "options_from_dict",
+    "format_to_string",
+    "format_from_string",
+    "format_chip_type",
+    "format_options",
+    "format_to_dict",
+    "format_from_dict",
+    "hit_container_to_list",
+    "hit_container_from_list",
+    "error_to_dict",
+    "event_error_from_dict",
+    "output_error_from_dict",
+    "event_record_to_dict",
+    "event_record_from_dict",
+    "store_hitmaps",
+    "load_hitmaps",
+    "store_format",
+    "load_format",
+    "store_events",
+    "load_events",
+    "store_hitdata",
+    "load_hitdata",
+    "file_type",
+    "load",
+]

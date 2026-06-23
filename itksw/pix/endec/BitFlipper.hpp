@@ -5,9 +5,7 @@
 #include <random>
 #include <span>
 
-#include "itksw/pix/ds/HitMap.hpp"
-#include "itksw/pix/ds/HitMapView.hpp"
-#include "itksw/pix/defs/ChipUtils.hpp"
+#include "itksw/pix/defs/BitUtils.hpp"
 
 namespace itksw::pix::endec {
 

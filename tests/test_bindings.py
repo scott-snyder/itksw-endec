@@ -37,15 +37,17 @@ print(f"Data: {encoder.get_data()}")
 print(f"Errors: {encoder.get_errors()}")
 
 
-decoder = e.Decoder(options)
+callback = e.HitVecRecordCallback()
+decoder = callback.make_decoder(options, e.ChipType.RD53C)
 decoder.initialize()
 decoder.decode(encoder.get_data())
 decoder.finalize()
 
-print(f"Decoder result: {decoder.get_hitvecs()}")
-print(f"Decoder errors: {decoder.get_errors()}")
+result = callback.take_all()
+print(f"Decoder result: {result.records}")
+print(f"Decoder errors: {result.orphan_errors}")
 
 vec = e.HitVec(map)
-assert(len(decoder.get_hitvecs()) == 1)
-assert(len(decoder.get_errors()) == 0)
-assert(decoder.get_hitvecs()[0] == vec)
+assert(len(result.records) == 1)
+assert(len(result.orphan_errors) == 0)
+assert(result.records[0].hits == vec)

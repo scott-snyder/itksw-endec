@@ -3,10 +3,19 @@ requires = ["nanobind>=1.6", "scikit-build-core"]
 build-backend = "scikit_build_core.build"
 
 [project]
-name = "endec"
+name = "itksw-pix-endec"
 version = "4.0.0"
 
-[tool.scikit-build]
+[tool.scikit-build-core]
+cmake-source-dir = "."
 build-dir = "build/{wheel_tag}"
-wheel.packages = ["src/itksw"]
 build.verbose = true
+wheel.packages = ["itksw"]
+wheel.src-dir = "src"
+
+[tool.scikit-build]
+cmake.args = [
+  "-DENDEC_BUILD_PYTHON_BINDINGS=ON",
+  "-DENDEC_BUILD_TESTS=OFF",
+  "-DCMAKE_BUILD_TYPE=Release",
+]

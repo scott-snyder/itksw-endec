@@ -31,10 +31,12 @@ print(f"(Expected {len(data)*64*ber}/{len(data)*64})")
 # for dat in data:
 #     print("%016x" % dat)
 
-decoder = e.Decoder(options)
+callback = e.HitVecRecordCallback()
+decoder = callback.make_decoder(options, e.ChipType.RD53C)
 decoder.initialize()
 decoder.decode(data)
 decoder.finalize()
 
-print(f"Decoded events: {len(decoder.get_hitvecs())}")
-print(f"Decoder errors: {len(decoder.get_errors())}")
+result = callback.take_all()
+print(f"Decoded events: {len(result.records)}")
+print(f"Decoder errors: {len(result.orphan_errors)}")

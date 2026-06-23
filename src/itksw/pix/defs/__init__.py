@@ -1,12 +1,57 @@
-from . import _defs
-from ._defs import *
+from ._defs import (
+    ItkChip,
+    ChipType,
+    ZERO_TOT,
+    QCORE_ZERO_TOT,
+    mask,
+    align_msb,
+    lsb_head,
+    insert_lsb_in_msb,
+    bit_extract,
+    bit_set,
+    bit_flip,
+    read_chip_id,
+    check_chip_id,
+    read_header,
+    find_eos_rd53b,
+    find_eos_rd53c,
+    global_to_qcore,
+    qcore_to_global,
+    qcore_offset_to_index,
+    qcore_index_to_offset,
+    qtot_set_hit,
+    qtot_get_hit,
+    hitmap_from_qtot,
+    iterate_hitmap,
+    iterate_qtot,
+    hitmap_count_hits,
+)
 
-for _name in dir(_defs):
-    if _name.startswith("_"):
-        continue
-    _obj = getattr(_defs, _name)
-    if getattr(_obj, "__module__", None) == _defs.__name__:
-        try:
-            _obj.__module__ = __name__
-        except AttributeError:
-            pass
+__all__ = [
+    "ItkChip",
+    "ChipType",
+    "ZERO_TOT",
+    "QCORE_ZERO_TOT",
+    "mask",
+    "align_msb",
+    "lsb_head",
+    "insert_lsb_in_msb",
+    "bit_extract",
+    "bit_set",
+    "bit_flip",
+    "read_chip_id",
+    "check_chip_id",
+    "read_header",
+    "find_eos_rd53b",
+    "find_eos_rd53c",
+    "global_to_qcore",
+    "qcore_to_global",
+    "qcore_offset_to_index",
+    "qcore_index_to_offset",
+    "qtot_set_hit",
+    "qtot_get_hit",
+    "hitmap_from_qtot",
+    "iterate_hitmap",
+    "iterate_qtot",
+    "hitmap_count_hits",
+]
