@@ -77,7 +77,9 @@ enum class EventErrorCode {
   QROW_ORDER_ERROR = 7,   ///< incorrect order of qrow
   WRONG_STATE_ERROR = 8,  ///< wrong state
   DATA_AFTER_EOS = 9,     ///< dropping data after EOS
-  TOT_NOHIT_ERROR = 10    ///< appeared "no hit" ToT = 0xF, which should never appear
+  TOT_NOHIT_ERROR = 10,   ///< appeared "no hit" ToT = 0xF, which should never appear
+  NON_64_BIT_ROUND_PACKET = 11,
+  INVALID_CHIP_ID = 12
 };
 
 inline constexpr std::size_t EVENT_ERROR_COUNT = 11;

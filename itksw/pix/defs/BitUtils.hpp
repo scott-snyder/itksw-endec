@@ -61,6 +61,13 @@ inline T bit_extract(T val, size_t from, size_t downto) {
     return (val >> downto) & static_cast<T>(mask(from - downto + 1));
 }
 
+// Check if a specific bit is high
+template <typename T>
+inline bool bit_check(T val, size_t bit) {
+    assert(bit <= N_bits<T>());
+    return ((val >> bit) & 1) == 1;
+}
+
 // Sets bits from:downto to value new_val_lsb[N:0], with N of the
 // appropriate size to be inserted
 template <typename T>
