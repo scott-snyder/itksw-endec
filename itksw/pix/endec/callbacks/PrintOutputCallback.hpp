@@ -13,13 +13,13 @@ namespace itksw::pix::endec {
  * @brief A callback that prints the output to the console.
  */
 class PrintOutputCallback : public intf::OutputCallback {
-public:
+   public:
     /**
      * @brief Construct a new PrintOutputCallback object
      * @param data_only If true, the output will only contain the data, not the init/done messages
      */
-    explicit PrintOutputCallback(bool data_only = false)
-        : data_only_(data_only) {}
+    explicit PrintOutputCallback(bool data_only = false) : data_only_(data_only) {
+    }
 
     /**
      * @brief Destroy the PrintOutputCallback object
@@ -51,8 +51,8 @@ public:
         return 0;
     }
 
-private:
+   private:
     bool data_only_;
 };
 
-}
+}  // namespace itksw::pix::endec

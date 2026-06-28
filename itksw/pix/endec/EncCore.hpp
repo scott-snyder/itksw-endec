@@ -25,10 +25,9 @@ namespace itksw::pix::endec {
  *
  * @tparam TOutputCallback The output callback to which the encoded frames are passed.
  */
-template <concepts::OutputCallback TOutputCallback =
-          intf::OutputCallback>  // make generic virtual interface default
+template <concepts::OutputCallback TOutputCallback = intf::OutputCallback>  // make generic virtual interface default
 class EncCore : intf::StreamCallback {
-public:
+   public:
     using OutputCallback = TOutputCallback;
 
     /**
@@ -53,7 +52,7 @@ public:
     /**
      * @brief Initialize the encoder
      */
-    inline void initialize(){
+    inline void initialize() {
         es_ = false;
         ns_ = false;
         clear_buffer();
@@ -132,7 +131,7 @@ public:
         enc_stream_.add_qcore(qcol, qrow, qtot);
     }
 
-private:
+   private:
     // StreamCallback overrides
 
     /**
@@ -145,7 +144,7 @@ private:
     /**
      * @brief End callback of the internal EncStream.
      */
-    inline void stream_done() override{
+    inline void stream_done() override {
         es_ = true;  // cleared when next frame is finished
     }
 
@@ -233,7 +232,9 @@ private:
     /**
      * @brief The number of bits left in buffer
      */
-    inline int bits_left() { return 64 - buf_used_; }
+    inline int bits_left() {
+        return 64 - buf_used_;
+    }
 
     /**
      * @brief The ITkPix options used for encoding.

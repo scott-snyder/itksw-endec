@@ -23,7 +23,7 @@ namespace detail {
 
 template <typename T>
 class Histogram {
-public:
+   public:
     using ValueType = T;
 
     /// \brief Construct an empty histogram.
@@ -38,18 +38,29 @@ public:
      */
     explicit Histogram(std::size_t channels, std::size_t columns = 1, std::size_t rows = 1,
                        ValueType init = ValueType{})
-        : columns_(columns), rows_(rows), channels_(channels), values_(columns * rows * channels, init) {}
+        : columns_(columns), rows_(rows), channels_(channels), values_(columns * rows * channels, init) {
+    }
 
     /// \brief Return the number of columns.
-    [[nodiscard]] std::size_t columns() const { return columns_; }
+    [[nodiscard]] std::size_t columns() const {
+        return columns_;
+    }
     /// \brief Return the number of rows.
-    [[nodiscard]] std::size_t rows() const { return rows_; }
+    [[nodiscard]] std::size_t rows() const {
+        return rows_;
+    }
     /// \brief Return the number of channels per cell.
-    [[nodiscard]] std::size_t channels() const { return channels_; }
+    [[nodiscard]] std::size_t channels() const {
+        return channels_;
+    }
     /// \brief Return the total number of stored values.
-    [[nodiscard]] std::size_t size() const { return values_.size(); }
+    [[nodiscard]] std::size_t size() const {
+        return values_.size();
+    }
     /// \brief Return whether the histogram storage is empty.
-    [[nodiscard]] bool empty() const { return values_.empty(); }
+    [[nodiscard]] bool empty() const {
+        return values_.empty();
+    }
 
     /**
      * \brief Access one histogram value without bounds checking.
@@ -102,8 +113,7 @@ public:
      * \param[in] rows Number of rows in the histogram.
      * \param[in] init Initial value for every stored bin.
      */
-    void resize(std::size_t channels, std::size_t columns = 1, std::size_t rows = 1,
-                       ValueType init = ValueType{}) {
+    void resize(std::size_t channels, std::size_t columns = 1, std::size_t rows = 1, ValueType init = ValueType{}) {
         columns_ = columns;
         rows_ = rows;
         channels_ = channels;
@@ -119,7 +129,9 @@ public:
     }
 
     /// \brief Fill every stored value with the same constant.
-    void fill(ValueType value) { std::fill(values_.begin(), values_.end(), value); }
+    void fill(ValueType value) {
+        std::fill(values_.begin(), values_.end(), value);
+    }
 
     /**
      * \brief Increment one histogram value by a delta.
@@ -136,9 +148,7 @@ public:
      * \brief Check if dimensions agree with other histogram object
      */
     [[nodiscard]] bool same_dimensions(const Histogram& other) const {
-        return other.columns_ == columns_
-            && other.rows_ == rows_
-            && other.channels_ == channels_;
+        return other.columns_ == columns_ && other.rows_ == rows_ && other.channels_ == channels_;
     }
 
     /**
@@ -150,9 +160,9 @@ public:
             return false;
         }
 
-        for (std::size_t col = 0; col < columns_; col ++) {
-            for (std::size_t row = 0; row < rows_; row ++) {
-                for (std::size_t ch = 0; ch < channels_; ch ++) {
+        for (std::size_t col = 0; col < columns_; col++) {
+            for (std::size_t row = 0; row < rows_; row++) {
+                for (std::size_t ch = 0; ch < channels_; ch++) {
                     increment(ch, col, row, other(ch, col, row));
                 }
             }
@@ -169,9 +179,9 @@ public:
             return false;
         }
 
-        for (std::size_t col = 0; col < columns_; col ++) {
-            for (std::size_t row = 0; row < rows_; row ++) {
-                for (std::size_t ch = 0; ch < channels_; ch ++) {
+        for (std::size_t col = 0; col < columns_; col++) {
+            for (std::size_t row = 0; row < rows_; row++) {
+                for (std::size_t ch = 0; ch < channels_; ch++) {
                     if ((*this)(ch, col, row) != other(ch, col, row)) {
                         return false;
                     }
@@ -188,8 +198,7 @@ public:
      * \param[in] row Row index.
      * \return Stored count value.
      */
-    [[nodiscard]] ValueType get_count(HistogramStatsChannels stats, std::size_t column = 0,
-                                             std::size_t row = 0) const {
+    [[nodiscard]] ValueType get_count(HistogramStatsChannels stats, std::size_t column = 0, std::size_t row = 0) const {
         return (*this)(stats.count, column, row);
     }
 
@@ -200,8 +209,7 @@ public:
      * \param[in] row Row index.
      * \return Mean value or zero when the count is zero.
      */
-    [[nodiscard]] double get_mean(HistogramStatsChannels stats, std::size_t column = 0,
-                                         std::size_t row = 0) const {
+    [[nodiscard]] double get_mean(HistogramStatsChannels stats, std::size_t column = 0, std::size_t row = 0) const {
         const ValueType count = get_count(stats, column, row);
         if (count == 0) {
             return 0.0;
@@ -216,8 +224,7 @@ public:
      * \param[in] row Row index.
      * \return Sample variance, NaN for zero count, or zero for a single sample.
      */
-    [[nodiscard]] double get_variance(HistogramStatsChannels stats, std::size_t column = 0,
-                                             std::size_t row = 0) const {
+    [[nodiscard]] double get_variance(HistogramStatsChannels stats, std::size_t column = 0, std::size_t row = 0) const {
         const ValueType count = get_count(stats, column, row);
         if (count == 0) {
             return std::numeric_limits<double>::quiet_NaN();
@@ -239,23 +246,27 @@ public:
      * \param[in] row Row index.
      * \return Sample standard deviation.
      */
-    [[nodiscard]] double get_stddev(HistogramStatsChannels stats, std::size_t column = 0,
-                                           std::size_t row = 0) const {
+    [[nodiscard]] double get_stddev(HistogramStatsChannels stats, std::size_t column = 0, std::size_t row = 0) const {
         return std::sqrt(get_variance(stats, column, row));
     }
 
     /// \brief Return the underlying flat storage.
-    [[nodiscard]] const std::vector<ValueType>& values() const { return values_; }
+    [[nodiscard]] const std::vector<ValueType>& values() const {
+        return values_;
+    }
     /// \brief Return the underlying flat storage.
-    [[nodiscard]] std::vector<ValueType>& values() { return values_; }
+    [[nodiscard]] std::vector<ValueType>& values() {
+        return values_;
+    }
 
-private:
+   private:
     [[nodiscard]] std::size_t flat_index(std::size_t channel, std::size_t column, std::size_t row) const {
         assert(column < columns_);
         assert(row < rows_);
         assert(channel < channels_);
         assert(columns_ == 0 || rows_ <= std::numeric_limits<std::size_t>::max() / columns_);
-        assert(columns_ == 0 || rows_ == 0 || channels_ <= std::numeric_limits<std::size_t>::max() / (columns_ * rows_));
+        assert(columns_ == 0 || rows_ == 0 ||
+               channels_ <= std::numeric_limits<std::size_t>::max() / (columns_ * rows_));
         return (((row * columns_) + column) * channels_) + channel;
     }
 

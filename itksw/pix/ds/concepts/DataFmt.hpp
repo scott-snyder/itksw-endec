@@ -3,13 +3,13 @@
 
 #pragma once
 
-#include "itksw/pix/ds/Hit.hpp"
-
 #include <concepts>
 #include <cstdint>
 #include <functional>
 #include <string>
 #include <utility>
+
+#include "itksw/pix/ds/Hit.hpp"
 
 namespace itksw::pix::ds {
 
@@ -20,17 +20,13 @@ namespace concepts {
  */
 template <typename T>
 concept HitContainer =
-    std::default_initializable<T> &&
-    std::copy_constructible<T> &&
-    std::move_constructible<T> &&
-    std::destructible<T> &&
+    std::default_initializable<T> && std::copy_constructible<T> && std::move_constructible<T> && std::destructible<T> &&
     requires(const T a, const T b) {
         { a == b } -> std::convertible_to<bool>;
         { a != b } -> std::convertible_to<bool>;
     } &&
-    requires(T self, const T const_self, uint16_t col, uint16_t row, uint16_t tot,
-             uint16_t qcol, uint16_t qrow, uint64_t qtot, itksw::pix::ds::Hit& hit,
-             std::function<void(itksw::pix::ds::Hit)> fn) {
+    requires(T self, const T const_self, uint16_t col, uint16_t row, uint16_t tot, uint16_t qcol, uint16_t qrow,
+             uint64_t qtot, itksw::pix::ds::Hit& hit, std::function<void(itksw::pix::ds::Hit)> fn) {
         { self.clear() } -> std::same_as<void>;
 
         { const_self.get_hit(col, row) } -> std::same_as<uint16_t>;

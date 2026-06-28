@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <format>
 #include <functional>
@@ -7,11 +8,10 @@
 #include <string>
 #include <type_traits>
 #include <vector>
-#include <algorithm>
 
-#include "itksw/pix/ds/concepts/DataFmt.hpp"
 #include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/QCoreHit.hpp"
+#include "itksw/pix/ds/concepts/DataFmt.hpp"
 
 namespace itksw::pix::ds {
 
@@ -78,9 +78,7 @@ struct HitVec {
      */
     template <typename Container>
         requires(!std::same_as<std::remove_cvref_t<Container>, HitVec> &&
-                 requires(const Container& hits, const std::function<void(Hit)>& fn) {
-                     hits.iterate_hits(fn);
-                 })
+                 requires(const Container& hits, const std::function<void(Hit)>& fn) { hits.iterate_hits(fn); })
     explicit inline HitVec(const Container& hit_container) {
         add_hits(hit_container);
     }
@@ -120,9 +118,8 @@ struct HitVec {
      * @return true if all hits are contained, false otherwise
      */
     inline bool contains(const HitVec& other) const {
-        return std::ranges::all_of(other.hits, [&](const auto& other_hit) {
-            return get_hit(other_hit.col, other_hit.row) == other_hit.tot;
-        });
+        return std::ranges::all_of(
+            other.hits, [&](const auto& other_hit) { return get_hit(other_hit.col, other_hit.row) == other_hit.tot; });
     }
 
     /**
@@ -173,7 +170,9 @@ struct HitVec {
     /**
      * @brief Clear the HitVec
      */
-    inline void clear(){ hits.clear(); }
+    inline void clear() {
+        hits.clear();
+    }
 
     /**
      * @brief Add a hit to the HitVec
@@ -213,9 +212,7 @@ struct HitVec {
      * @param hits The source hit container
      */
     template <typename Container>
-        requires requires(const Container& hits, const std::function<void(Hit)>& fn) {
-            hits.iterate_hits(fn);
-        }
+        requires requires(const Container& hits, const std::function<void(Hit)>& fn) { hits.iterate_hits(fn); }
     inline void add_hits(const Container& hits) {
         hits.iterate_hits([&](Hit hit) { add_hit(hit); });
     }
@@ -242,9 +239,8 @@ struct HitVec {
      * @return uint16_t The ToT value
      */
     inline uint16_t get_hit(uint16_t col, uint16_t row) const {
-        auto maybe_hit = std::find_if(hits.begin(), hits.end(), [&col, &row](Hit hit) {
-            return hit.get_col() == col && hit.get_row() == row;
-        });
+        auto maybe_hit = std::find_if(hits.begin(), hits.end(),
+                                      [&col, &row](Hit hit) { return hit.get_col() == col && hit.get_row() == row; });
         if (maybe_hit == hits.end()) {
             return defs::ZERO_TOT;
         } else {
@@ -318,9 +314,7 @@ struct HitVec {
 
     inline std::string to_string() const {
         std::string result = "HitVec[";
-        iterate_hits([&](Hit hit) {
-            result += std::format("[{},{},{}],", hit.col, hit.row, hit.tot);
-        });
+        iterate_hits([&](Hit hit) { result += std::format("[{},{},{}],", hit.col, hit.row, hit.tot); });
         if (!result.empty() && result.back() == ',') {
             result.pop_back();
         }

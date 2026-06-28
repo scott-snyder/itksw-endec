@@ -15,14 +15,14 @@ namespace detail {
  */
 template <bool USE_LUT = true>
 class BinaryTreeLUT {
-public:
+   public:
     BinaryTreeLUT() = default;
 
     ~BinaryTreeLUT() = default;
 
     static inline constexpr uint32_t LUT_LEN = 16;
 
-    static inline constexpr uint32_t encode(uint32_t decoded, uint32_t &encoded) {
+    static inline constexpr uint32_t encode(uint32_t decoded, uint32_t& encoded) {
         if constexpr (USE_LUT) {
             uint64_t _encoded = lut_encode[decoded & 0xffff];
             encoded = _encoded & 0xffffffff;
@@ -31,7 +31,7 @@ public:
             return encode_(decoded, encoded);
     }
 
-    [[gnu::always_inline]] static inline constexpr uint32_t decode(uint32_t encoded, uint32_t &decoded) {
+    [[gnu::always_inline]] static inline constexpr uint32_t decode(uint32_t encoded, uint32_t& decoded) {
         if constexpr (USE_LUT) {
             auto _encoded = encoded & 0x3fffffff;
             auto [_decoded, _offset, _length] = lut_top[_encoded >> (30 - LUT_LEN)];
@@ -47,7 +47,7 @@ public:
             return decode_(encoded, decoded);
     }
 
-private:
+   private:
     using HitLutEntry = std::pair<uint8_t, uint8_t>;
     using HitLutRow = std::array<HitLutEntry, 16>;
     using HitLutType = std::array<HitLutRow, 1 << 16>;
@@ -68,16 +68,16 @@ private:
         return result;
     }
 
-public:
+   public:
     static inline HitLutType hit_lut{create_hit_lut_()};
     static inline std::array<uint8_t, (1 << 16)> hit_lut_length{create_hit_lut_length_()};
 
-private:
+   private:
     using LUT1_entry = std::tuple<uint16_t, uint8_t, uint8_t>;
     using LUT2_entry = std::tuple<uint8_t, uint8_t>;
-    using LUT1_type = std::conditional_t<USE_LUT, std::array<LUT1_entry, 1 << LUT_LEN>, void *>;
-    using LUT2_type = std::conditional_t<USE_LUT, std::array<LUT2_entry, 1 << (30 - LUT_LEN)>, void *>;
-    using LUT_ENCODE_type = std::conditional_t<USE_LUT, std::array<uint64_t, (1 << 16)>, void *>;
+    using LUT1_type = std::conditional_t<USE_LUT, std::array<LUT1_entry, 1 << LUT_LEN>, void*>;
+    using LUT2_type = std::conditional_t<USE_LUT, std::array<LUT2_entry, 1 << (30 - LUT_LEN)>, void*>;
+    using LUT_ENCODE_type = std::conditional_t<USE_LUT, std::array<uint64_t, (1 << 16)>, void*>;
 
     static inline constexpr auto create_lut_top_() {
         LUT1_type lut;
@@ -96,10 +96,10 @@ private:
         return lut;
     };
 
-public:
+   public:
     static inline LUT1_type lut_top{create_lut_top_()};
 
-private:
+   private:
     static inline constexpr auto create_lut_bottom_() {
         LUT2_type lut;
         for (uint32_t i = 0; i < 1 << (30 - LUT_LEN); i++) {
@@ -110,10 +110,10 @@ private:
         return lut;
     }
 
-public:
+   public:
     static inline LUT2_type lut_bottom{create_lut_bottom_()};
 
-private:
+   private:
     static inline constexpr auto create_lut_encode_() {
         LUT_ENCODE_type lut;
         lut[0] = 0;
@@ -127,7 +127,7 @@ private:
 
     static inline LUT_ENCODE_type lut_encode{create_lut_encode_()};
 
-    static inline constexpr uint32_t encode_(uint32_t decoded, uint32_t &encoded) {
+    static inline constexpr uint32_t encode_(uint32_t decoded, uint32_t& encoded) {
         uint32_t b[8];
         for (int i = 0; i < 8; i++) {
             b[i] = ((decoded >> (2 * i)) & 0x1) << 1 | ((decoded >> (2 * i + 1)) & 0x1);
@@ -158,12 +158,12 @@ private:
         return pos;
     }
 
-    [[gnu::always_inline]] static constexpr uint32_t decode_(uint32_t encoded, uint32_t &decoded) {
+    [[gnu::always_inline]] static constexpr uint32_t decode_(uint32_t encoded, uint32_t& decoded) {
         return decode_impl_<true>(encoded, decoded);
     }
 
     template <bool DECODE_ALL = true>
-    [[gnu::always_inline]] static constexpr uint32_t decode_impl_(uint32_t encoded, uint32_t &decoded) {
+    [[gnu::always_inline]] static constexpr uint32_t decode_impl_(uint32_t encoded, uint32_t& decoded) {
         uint32_t pos{};
         uint32_t S1{};
         uint32_t S2t{};
@@ -174,7 +174,7 @@ private:
         uint32_t S3br{};
         uint32_t b[8]{};
 
-        auto readTwo = [&](uint32_t &dst) {
+        auto readTwo = [&](uint32_t& dst) {
             uint32_t val = (encoded >> (28 - pos)) & 0x3;
             if (val == 0b00 or val == 0b01) {
                 dst = 0b01;
@@ -186,86 +186,86 @@ private:
         };
 
         auto read = [&](uint32_t branch, uint32_t index) {
-            auto &left = b[index];
-            auto &right = b[index + 1];
+            auto& left = b[index];
+            auto& right = b[index + 1];
             switch (branch & 3) {
-            case 0b10:
-                readTwo(left);
-                break;
-            case 0b01:
-                readTwo(right);
-                break;
-            case 0b11:
-                readTwo(left);
-                readTwo(right);
-                break;
+                case 0b10:
+                    readTwo(left);
+                    break;
+                case 0b01:
+                    readTwo(right);
+                    break;
+                case 0b11:
+                    readTwo(left);
+                    readTwo(right);
+                    break;
             }
         };
 
         auto read_bottom = [&]() {
             readTwo(S2b);
             switch (S2b & 3) {
-            case 0b10:
-                readTwo(S3bl);
-                read(S3bl, 4);
-                break;
-            case 0b01:
-                readTwo(S3br);
-                read(S3br, 6);
-                break;
-            case 0b11:
-                readTwo(S3bl);
-                readTwo(S3br);
-                read(S3bl, 4);
-                read(S3br, 6);
-                break;
+                case 0b10:
+                    readTwo(S3bl);
+                    read(S3bl, 4);
+                    break;
+                case 0b01:
+                    readTwo(S3br);
+                    read(S3br, 6);
+                    break;
+                case 0b11:
+                    readTwo(S3bl);
+                    readTwo(S3br);
+                    read(S3bl, 4);
+                    read(S3br, 6);
+                    break;
             }
         };
 
         auto read_all = [&] {
             readTwo(S1);
             switch (S1 & 3) {
-            case 0b10:
-                readTwo(S2t);
-                switch (S2t & 3) {
                 case 0b10:
-                    readTwo(S3tl);
-                    read(S3tl, 0);
+                    readTwo(S2t);
+                    switch (S2t & 3) {
+                        case 0b10:
+                            readTwo(S3tl);
+                            read(S3tl, 0);
+                            break;
+                        case 0b01:
+                            readTwo(S3tr);
+                            read(S3tr, 2);
+                            break;
+                        case 0b11:
+                            readTwo(S3tl);
+                            readTwo(S3tr);
+                            read(S3tl, 0);
+                            read(S3tr, 2);
+                            break;
+                    }
                     break;
                 case 0b01:
-                    readTwo(S3tr);
-                    read(S3tr, 2);
+                    read_bottom();
                     break;
                 case 0b11:
-                    readTwo(S3tl);
-                    readTwo(S3tr);
-                    read(S3tl, 0);
-                    read(S3tr, 2);
-                    break;
-                }
-                break;
-            case 0b01:
-                read_bottom();
-                break;
-            case 0b11:
-                readTwo(S2t);
-                switch (S2t & 3) {
-                case 0b10:
-                    readTwo(S3tl);
-                    read(S3tl, 0);
-                    break;
-                case 0b01:
-                    readTwo(S3tr);
-                    read(S3tr, 2);
-                    break;
-                case 0b11:
-                    readTwo(S3tl);
-                    readTwo(S3tr);
-                    read(S3tl, 0);
-                    read(S3tr, 2);
-                    break;
-                }
-                read_bottom();
+                    readTwo(S2t);
+                    switch (S2t & 3) {
+                        case 0b10:
+                            readTwo(S3tl);
+                            read(S3tl, 0);
+                            break;
+                        case 0b01:
+                            readTwo(S3tr);
+                            read(S3tr, 2);
+                            break;
+                        case 0b11:
+                            readTwo(S3tl);
+                            readTwo(S3tr);
+                            read(S3tl, 0);
+                            read(S3tr, 2);
+                            break;
+                    }
+                    read_bottom();
             }
         };
 
@@ -282,7 +282,7 @@ private:
         return pos;
     }
 
-    static inline constexpr uint32_t decode_bottom_(uint32_t encoded, uint32_t &decoded) {
+    static inline constexpr uint32_t decode_bottom_(uint32_t encoded, uint32_t& decoded) {
         return decode_impl_<false>(encoded, decoded);
     }
 };

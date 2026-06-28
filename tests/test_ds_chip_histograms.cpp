@@ -91,13 +91,10 @@ TEST_CASE("ChipHistograms stores out-of-range error positions in overflow bins",
     ChipHistograms hist;
 
     hist.record_error(static_cast<std::size_t>(EventErrorCode::QCOL_RANGE_ERROR),
-                      ChipHistograms::ERROR_QCOL_OVERFLOW_BIN + 10,
-                      ChipHistograms::ERROR_QROW_OVERFLOW_BIN + 10);
+                      ChipHistograms::ERROR_QCOL_OVERFLOW_BIN + 10, ChipHistograms::ERROR_QROW_OVERFLOW_BIN + 10);
 
-    REQUIRE(hist.error_dist(
-                static_cast<std::size_t>(EventErrorCode::QCOL_RANGE_ERROR),
-                ChipHistograms::ERROR_QCOL_OVERFLOW_BIN,
-                ChipHistograms::ERROR_QROW_OVERFLOW_BIN) == 1);
+    REQUIRE(hist.error_dist(static_cast<std::size_t>(EventErrorCode::QCOL_RANGE_ERROR),
+                            ChipHistograms::ERROR_QCOL_OVERFLOW_BIN, ChipHistograms::ERROR_QROW_OVERFLOW_BIN) == 1);
 }
 
 TEST_CASE("ChipHistograms supports hit-count-only pixel storage", "[DS]") {

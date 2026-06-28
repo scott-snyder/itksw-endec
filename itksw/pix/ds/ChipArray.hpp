@@ -40,7 +40,8 @@ struct ChipArray final {
      *
      * @param other The ChipArray from which to take the values
      */
-    ChipArray(const ChipArray& other) : values(std::make_unique<ArrayType>(*other.values)) {}
+    ChipArray(const ChipArray& other) : values(std::make_unique<ArrayType>(*other.values)) {
+    }
 
     // unique_ptr should handle move constructor well
     /**
@@ -87,7 +88,9 @@ struct ChipArray final {
      * @param row The row
      * @return const T& The value at the pixel position (col, row)
      */
-    inline const T& operator()(uint16_t col, uint16_t row) const { return (*values)[col][row]; }
+    inline const T& operator()(uint16_t col, uint16_t row) const {
+        return (*values)[col][row];
+    }
 
     /**
      * @brief Access an element of the array
@@ -96,7 +99,9 @@ struct ChipArray final {
      * @param row The row
      * @return T& The value at the pixel position (col, row)
      */
-    inline T& operator()(uint16_t col, uint16_t row) { return (*values)[col][row]; }
+    inline T& operator()(uint16_t col, uint16_t row) {
+        return (*values)[col][row];
+    }
 
     /**
      * @brief Check equality according to the Pixel values.
@@ -105,7 +110,9 @@ struct ChipArray final {
      * @return true They are the same
      * @return false They are not the same
      */
-    inline bool operator==(const ChipArray& other) const { return *values == *(other.values); }
+    inline bool operator==(const ChipArray& other) const {
+        return *values == *(other.values);
+    }
 
     /**
      * @brief Check inequality according to the Pixel values.
@@ -114,7 +121,9 @@ struct ChipArray final {
      * @return true They are not the same
      * @return false They are the same
      */
-    inline bool operator!=(const ChipArray& other) const { return !(*this == other); }
+    inline bool operator!=(const ChipArray& other) const {
+        return !(*this == other);
+    }
 
     // Helper functions
     /**

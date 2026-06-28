@@ -20,9 +20,9 @@ namespace detail {
 /// A fully-decoded event: trigger tag, hit data, and per-event decode errors.
 template <ds::concepts::HitContainer THitContainer>
 struct EventRecord {
-    uint8_t                       id     = 0;
-    uint8_t                       tag    = 0;
-    THitContainer                 hits;
+    uint8_t id = 0;
+    uint8_t tag = 0;
+    THitContainer hits;
     std::vector<intf::EventError> errors;
 };
 
@@ -31,9 +31,9 @@ struct EventRecord {
 /// EndecDecoderAdapter::drain() — they can never be out of sync.
 template <ds::concepts::HitContainer THitContainer>
 struct DrainResult {
-    std::vector<EventRecord<THitContainer>> records; ///< fully-decoded events (tag+hits+per-event errors)
-    std::vector<intf::EventError> orphan_errors; ///< errors that arrived outside any event
-    std::size_t                   dropped_count = 0; ///< events silently replaced due to buffer overflow
+    std::vector<EventRecord<THitContainer>> records;  ///< fully-decoded events (tag+hits+per-event errors)
+    std::vector<intf::EventError> orphan_errors;      ///< errors that arrived outside any event
+    std::size_t dropped_count = 0;                    ///< events silently replaced due to buffer overflow
 };
 
 /// Callback that accumulates fully-decoded EventRecords.
@@ -45,7 +45,7 @@ struct DrainResult {
 /// collect in a separate orphan list via take_orphan_errors().
 template <ds::concepts::HitContainer THitContainer>
 class EventRecordCallback : public intf::EventCallback {
-public:
+   public:
     using HitContainer = THitContainer;
     using Record = EventRecord<THitContainer>;
     using Drain = DrainResult<THitContainer>;
@@ -54,7 +54,8 @@ public:
     static constexpr std::size_t kDefaultMaxPendingRecords = 16384;
 
     explicit EventRecordCallback(std::size_t max_pending_records = kDefaultMaxPendingRecords)
-        : max_pending_records_(std::max<std::size_t>(max_pending_records, 1)) {}
+        : max_pending_records_(std::max<std::size_t>(max_pending_records, 1)) {
+    }
     ~EventRecordCallback() override = default;
 
     void evt_init(uint8_t tag) override {
@@ -78,8 +79,12 @@ public:
         current_.hits.set_hit(col, row, tot);
     }
 
-    void add_hmap(uint8_t, uint8_t, uint16_t, uint64_t) override { assert(false); }
-    void add_qcore(uint8_t, uint8_t, uint64_t) override           { assert(false); }
+    void add_hmap(uint8_t, uint8_t, uint16_t, uint64_t) override {
+        assert(false);
+    }
+    void add_qcore(uint8_t, uint8_t, uint64_t) override {
+        assert(false);
+    }
 
     uint8_t on_error(intf::EventError error) override {
         if (in_event_) {
@@ -91,11 +96,11 @@ public:
     }
 
     void clear() {
-        current_      = {};
+        current_ = {};
         records_.clear();
         orphan_errors_.clear();
         dropped_count_ = 0;
-        in_event_      = false;
+        in_event_ = false;
     }
 
     void reserve(size_t num_events) {
@@ -118,31 +123,34 @@ public:
 
     bool has_decode_errors() const {
         if (!orphan_errors_.empty()) return true;
-        return std::any_of(records_.begin(), records_.end(), [](const Record& record) {
-            return !record.errors.empty();
-        });
+        return std::any_of(records_.begin(), records_.end(),
+                           [](const Record& record) { return !record.errors.empty(); });
     }
 
-    std::size_t dropped_count() const { return dropped_count_; }
-    std::size_t max_pending_records() const { return max_pending_records_; }
+    std::size_t dropped_count() const {
+        return dropped_count_;
+    }
+    std::size_t max_pending_records() const {
+        return max_pending_records_;
+    }
 
     /// Take together records, orphan errors and dropped count in one call.
     /// After this returns, the callback is empty and the dropped counter is 0.
     Drain take_all() {
-        return {
-            std::exchange(records_,       {}),
-            std::exchange(orphan_errors_, {}),
-            std::exchange(dropped_count_, 0)
-        };
+        return {std::exchange(records_, {}), std::exchange(orphan_errors_, {}), std::exchange(dropped_count_, 0)};
     }
 
     std::unique_ptr<intf::DecCore> make_decoder(intf::Options opt, defs::ChipType type);
 
     // ---- Legacy accessors (single-threaded use after finalize()) ----
-    const std::vector<Record>&           get_records() const       { return records_; }
-    const std::vector<intf::EventError>& get_orphan_errors() const { return orphan_errors_; }
+    const std::vector<Record>& get_records() const {
+        return records_;
+    }
+    const std::vector<intf::EventError>& get_orphan_errors() const {
+        return orphan_errors_;
+    }
 
-private:
+   private:
     void push_current() {
         if (records_.size() >= max_pending_records_) {
             records_.erase(records_.begin());
@@ -152,17 +160,17 @@ private:
         current_ = {};
     }
 
-    bool                          in_event_     = false;
-    Record                        current_;
-    std::vector<Record>           records_;
+    bool in_event_ = false;
+    Record current_;
+    std::vector<Record> records_;
     std::vector<intf::EventError> orphan_errors_;
-    std::size_t                   dropped_count_ = 0;
-    std::size_t                   max_pending_records_;
+    std::size_t dropped_count_ = 0;
+    std::size_t max_pending_records_;
 };
 
 template <ds::concepts::HitContainer THitContainer>
-inline std::unique_ptr<intf::DecCore> EventRecordCallback<THitContainer>::make_decoder(
-    intf::Options opt, defs::ChipType type) {
+inline std::unique_ptr<intf::DecCore> EventRecordCallback<THitContainer>::make_decoder(intf::Options opt,
+                                                                                       defs::ChipType type) {
     return std::make_unique<DecCore<EventRecordCallback<THitContainer>>>(opt, (*this), DebugEventVoid{}, type);
 }
 
