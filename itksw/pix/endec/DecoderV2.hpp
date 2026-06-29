@@ -33,17 +33,16 @@ public:
 
     void decode(std::span<uint8_t> data) {
         if (opt_.en_chip_id) {
-            if (cid_behav_ == ChipIDBehaviour::Ignore) {
-                copy_single_fe_v2_ignore_id(buffer_, data, cb_);
-            }
-            else if (cid_behav_ == ChipIDBehaviour::Check) {
-                copy_single_fe_v2_check_id(buffer_, data, chip_id_, cb_);
-            }
-            else if (cid_behav_ == ChipIDBehaviour::Filter) {
-                copy_single_fe_v2_filter_id(buffer_, data, chip_id_, cb_);
-            }
-            else {
-                // md TODO: throw error
+            switch (cid_behav_) {
+                case itksw::pix::endec::ChipIDBehaviour::Ignore:
+                    copy_single_fe_v2_ignore_id(buffer_, data, cb_);
+                    break;
+                case itksw::pix::endec::ChipIDBehaviour::Check:
+                    copy_single_fe_v2_check_id(buffer_, data, chip_id_, cb_);
+                    break;
+                case itksw::pix::endec::ChipIDBehaviour::Filter:
+                    copy_single_fe_v2_filter_id(buffer_, data, chip_id_, cb_);
+                    break;
             }
         }
         else {
@@ -53,7 +52,22 @@ public:
     }
 
     void decode_reorder(std::span<uint8_t> data) {
-        copy_single_v2_reorder(buffer_, data, chip_id_, cb_);
+        if (opt_.en_chip_id) {
+            switch (cid_behav_) {
+                case itksw::pix::endec::ChipIDBehaviour::Ignore:
+                    copy_single_fe_v2_reorder_ignore_id(buffer_, data, cb_);
+                    break;
+                case itksw::pix::endec::ChipIDBehaviour::Check:
+                    copy_single_fe_v2_reorder_check_id(buffer_, data, chip_id_, cb_);
+                    break;
+                case itksw::pix::endec::ChipIDBehaviour::Filter:
+                    copy_single_fe_v2_reorder_filter_id(buffer_, data, chip_id_, cb_);
+                    break;
+            }
+        }
+        else {
+            copy_single_fe_v2_reorder_ignore_id(buffer_, data, cb_);
+        }
         decode_buffer();
     }
 
