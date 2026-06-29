@@ -2,10 +2,10 @@
 
 #include <cstdint>
 #include <format>
-#include <string>
 #include <iomanip>
 #include <iostream>
 #include <span>
+#include <string>
 
 namespace itksw::pix::defs {
 
@@ -27,7 +27,7 @@ struct Colors {
  */
 template <typename T>
 class HexFmt {
-public:
+   public:
     // Constructor allows optional width and prefix toggle
     /**
      * @brief Construct a new HexFmt object which will write the hex rep. of the given value
@@ -37,7 +37,8 @@ public:
      * @param showPrefix Show the '0x' prefix
      */
     explicit HexFmt(T value, int width = sizeof(T) * 2, bool showPrefix = false)
-        : value_(value), width_(width), show_prefix_(showPrefix) {}
+        : value_(value), width_(width), show_prefix_(showPrefix) {
+    }
 
     /**
      * @brief Writes the formatted value to a stream
@@ -55,7 +56,7 @@ public:
         return os;
     }
 
-private:
+   private:
     T value_;
     int width_;
     bool show_prefix_;

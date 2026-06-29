@@ -6,8 +6,8 @@
 #include <cstdint>
 #include <limits>
 
-#include "itksw/pix/ds/Histogram.hpp"
 #include "itksw/pix/defs/ItkChip.hpp"
+#include "itksw/pix/ds/Histogram.hpp"
 
 namespace itksw::pix::ds {
 
@@ -23,7 +23,7 @@ enum class PixelHistogramValueType {
     HIT_COUNT,
     TOT_SUM,
     TOTSQ_SUM,
-    EMPTY, // padding for memory alignment
+    EMPTY,  // padding for memory alignment
     TOT_DIST_BASE,
     TOT_DIST,
 };
@@ -61,18 +61,30 @@ struct PixelHistogramLayout {
     }
 
     /// \brief Return the selected storage mode.
-    [[nodiscard]] constexpr PixelStorageMode mode() const { return mode_; }
+    [[nodiscard]] constexpr PixelStorageMode mode() const {
+        return mode_;
+    }
     /// \brief Return whether the hit-count channel is present.
-    [[nodiscard]] static constexpr bool has_hit_count() { return true; }
+    [[nodiscard]] static constexpr bool has_hit_count() {
+        return true;
+    }
     /// \brief Return whether per-pixel ToT statistics channels are present.
-    [[nodiscard]] constexpr bool has_tot_stats() const { return tot_sum_channel_ != MISSING_CHANNEL; }
+    [[nodiscard]] constexpr bool has_tot_stats() const {
+        return tot_sum_channel_ != MISSING_CHANNEL;
+    }
     /// \brief Return whether per-pixel ToT distribution channels are present.
-    [[nodiscard]] constexpr bool has_tot_dist() const { return tot_dist_base_channel_ != MISSING_CHANNEL; }
+    [[nodiscard]] constexpr bool has_tot_dist() const {
+        return tot_dist_base_channel_ != MISSING_CHANNEL;
+    }
     /// \brief Return the number of channels allocated per pixel.
-    [[nodiscard]] constexpr std::size_t channel_count() const { return next_channel_; }
+    [[nodiscard]] constexpr std::size_t channel_count() const {
+        return next_channel_;
+    }
 
     /// \brief Return the per-pixel hit-count channel index.
-    [[nodiscard]] constexpr std::size_t hit_count_channel() const { return hit_count_channel_; }
+    [[nodiscard]] constexpr std::size_t hit_count_channel() const {
+        return hit_count_channel_;
+    }
     /// \brief Return the per-pixel ToT-sum channel index.
     [[nodiscard]] constexpr std::size_t tot_sum_channel() const {
         assert(has_tot_stats());
@@ -113,7 +125,7 @@ struct PixelHistogramLayout {
         return PixelHistogramValueType::TOT_DIST;
     }
 
-private:
+   private:
     PixelStorageMode mode_;
     std::size_t hit_count_channel_ = MISSING_CHANNEL;
     std::size_t tot_sum_channel_ = MISSING_CHANNEL;
@@ -154,7 +166,8 @@ struct ChipHistograms {
      */
     explicit ChipHistograms(PixelStorageMode pixel_mode = PixelStorageMode::FULL)
         : pixel_layout(pixel_mode),
-          pixel_hists(pixel_layout.channel_count(), defs::ItkChip::nCol, defs::ItkChip::nRow) {}
+          pixel_hists(pixel_layout.channel_count(), defs::ItkChip::nCol, defs::ItkChip::nRow) {
+    }
 
     /// \brief Runtime layout of the per-pixel channels.
     PixelHistogramLayout pixel_layout;
@@ -255,25 +268,24 @@ struct ChipHistograms {
     [[nodiscard]] double pixel_tot_mean(uint16_t col, uint16_t row) const {
         assert(has_pixel_tot_stats());
         return pixel_hists.get_mean(
-                                    {pixel_layout.hit_count_channel(), pixel_layout.tot_sum_channel(), pixel_layout.totsq_sum_channel()}, col, row);
+            {pixel_layout.hit_count_channel(), pixel_layout.tot_sum_channel(), pixel_layout.totsq_sum_channel()}, col,
+            row);
     }
 
     /// \brief Calculate the per-pixel sample variance of ToT.
     [[nodiscard]] double pixel_tot_variance(uint16_t col, uint16_t row) const {
         assert(has_pixel_tot_stats());
         return pixel_hists.get_variance(
-            {pixel_layout.hit_count_channel()
-                , pixel_layout.tot_sum_channel()
-                , pixel_layout.totsq_sum_channel()}, col, row);
+            {pixel_layout.hit_count_channel(), pixel_layout.tot_sum_channel(), pixel_layout.totsq_sum_channel()}, col,
+            row);
     }
 
     /// \brief Calculate the per-pixel sample standard deviation of ToT.
     [[nodiscard]] double pixel_tot_stddev(uint16_t col, uint16_t row) const {
         assert(has_pixel_tot_stats());
         return pixel_hists.get_stddev(
-            {pixel_layout.hit_count_channel()
-            , pixel_layout.tot_sum_channel()
-            , pixel_layout.totsq_sum_channel()}, col, row);
+            {pixel_layout.hit_count_channel(), pixel_layout.tot_sum_channel(), pixel_layout.totsq_sum_channel()}, col,
+            row);
     }
 
     /// \brief Return the per-pixel hit count.

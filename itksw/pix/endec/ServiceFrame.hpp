@@ -235,25 +235,25 @@ inline ServiceFrame decode_service_frame(uint64_t frame, defs::ChipType chip) {
     AuroraKWord kword_dec;
     if (chip == defs::ChipType::RD53B) {
         kword_dec = decode_kword_rd53b(kword);
-    }
-    else {
+    } else {
         kword_dec = decode_kword_rd53c(kword);
     }
     switch (kword_dec) {
-    case AuroraKWord::Idle:
-        return ServiceFrame{.type = ServiceFrameType::IdleFrame, .frame = decode_idle_frame(frame)};
-    case AuroraKWord::RegBothAutoRead:
-    case AuroraKWord::RegFirstAutoRead:
-    case AuroraKWord::RegSecondAutoRead:
-    case AuroraKWord::RegNoAutoRead:
-        return ServiceFrame{.type = ServiceFrameType::RegisterFrame, .frame = decode_register_frame(kword_dec, frame)};
-    case AuroraKWord::Error:
-        return ServiceFrame{.type = ServiceFrameType::RegisterFrameError};
-    case AuroraKWord::Unknown:
-        return ServiceFrame{.type = ServiceFrameType::Unknown};
-    default:
-        assert(false);  // should have been handled by caller
-        return ServiceFrame{.type = ServiceFrameType::Unknown};
+        case AuroraKWord::Idle:
+            return ServiceFrame{.type = ServiceFrameType::IdleFrame, .frame = decode_idle_frame(frame)};
+        case AuroraKWord::RegBothAutoRead:
+        case AuroraKWord::RegFirstAutoRead:
+        case AuroraKWord::RegSecondAutoRead:
+        case AuroraKWord::RegNoAutoRead:
+            return ServiceFrame{.type = ServiceFrameType::RegisterFrame,
+                                .frame = decode_register_frame(kword_dec, frame)};
+        case AuroraKWord::Error:
+            return ServiceFrame{.type = ServiceFrameType::RegisterFrameError};
+        case AuroraKWord::Unknown:
+            return ServiceFrame{.type = ServiceFrameType::Unknown};
+        default:
+            assert(false);  // should have been handled by caller
+            return ServiceFrame{.type = ServiceFrameType::Unknown};
     }
 }
 
@@ -284,8 +284,7 @@ inline uint64_t encode_register_frame(const RegisterFrame& reg, defs::ChipType c
     if (reg.read1.auto_read && reg.read2.auto_read) {
         if (chip == defs::ChipType::RD53B) {
             kword = KWORD_RD53B_REGBOTHAUTOREAD;
-        }
-        else {
+        } else {
             kword = KWORD_RD53C_REGBOTHAUTOREAD;
         }
     } else if (reg.read1.auto_read && !reg.read2.auto_read) {
@@ -295,8 +294,7 @@ inline uint64_t encode_register_frame(const RegisterFrame& reg, defs::ChipType c
     } else {
         if (chip == defs::ChipType::RD53B) {
             kword = KWORD_RD53B_REGNOAUTOREAD;
-        }
-        else {
+        } else {
             kword = KWORD_RD53C_REGNOAUTOREAD;
         }
     }
@@ -324,17 +322,17 @@ inline uint64_t encode_register_frame(const RegisterFrame& reg, defs::ChipType c
  */
 inline uint64_t encode_service_frame(const ServiceFrame& frame, defs::ChipType chip) {
     switch (frame.type) {
-    case ServiceFrameType::Unknown:
-        return 0UL;
-    case ServiceFrameType::RegisterFrameError:
-        return defs::bit_set<uint64_t>(0UL, 63, 56, KWORD_REGERROR);
-    case ServiceFrameType::RegisterFrame:
-        return encode_register_frame(std::get<RegisterFrame>(frame.frame), chip);
-    case ServiceFrameType::IdleFrame:
-        return encode_idle_frame(std::get<IdleFrame>(frame.frame));
-    default:
-        assert(false);
-        return 0UL;
+        case ServiceFrameType::Unknown:
+            return 0UL;
+        case ServiceFrameType::RegisterFrameError:
+            return defs::bit_set<uint64_t>(0UL, 63, 56, KWORD_REGERROR);
+        case ServiceFrameType::RegisterFrame:
+            return encode_register_frame(std::get<RegisterFrame>(frame.frame), chip);
+        case ServiceFrameType::IdleFrame:
+            return encode_idle_frame(std::get<IdleFrame>(frame.frame));
+        default:
+            assert(false);
+            return 0UL;
     }
 }
 

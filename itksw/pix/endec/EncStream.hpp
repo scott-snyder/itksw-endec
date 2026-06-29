@@ -4,13 +4,13 @@
 #include <cassert>
 #include <cstdint>
 
+#include "itksw/pix/defs/ChipUtils.hpp"
 #include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/ds/QCoreHit.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
-#include "itksw/pix/endec/intf/outcallback.hpp"
 #include "itksw/pix/endec/BinaryTree.hpp"
 #include "itksw/pix/endec/intf/EncCore.hpp"
-#include "itksw/pix/defs/ChipUtils.hpp"
+#include "itksw/pix/endec/intf/options.hpp"
+#include "itksw/pix/endec/intf/outcallback.hpp"
 
 namespace itksw::pix::endec {
 
@@ -24,10 +24,9 @@ namespace itksw::pix::endec {
  *
  * @tparam TStreamCallback The stream output callback
  */
-template <concepts::StreamCallback TStreamCallback =
-          intf::StreamCallback>  // make generic virtual interface default
+template <concepts::StreamCallback TStreamCallback = intf::StreamCallback>  // make generic virtual interface default
 class EncStream {
-public:
+   public:
     using OutputCallback = TStreamCallback;
 
     /**
@@ -45,8 +44,8 @@ public:
      * @param cb The output callback
      * @param enable_tag True for adding tag in the output (which is the case for ITkPix)
      */
-    EncStream(intf::Options opt, OutputCallback& cb)
-        : opt_(opt), cb_(cb) {}
+    EncStream(intf::Options opt, OutputCallback& cb) : opt_(opt), cb_(cb) {
+    }
 
     /**
      * @brief Initialize the encoder
@@ -140,7 +139,7 @@ public:
         }
     }
 
-private:
+   private:
     inline void reset_state() {
         last_q_row_.fill(-1);
         last_sent_qcol_ = -1;
@@ -156,8 +155,8 @@ private:
     inline bool throw_error(uint8_t qcol, uint8_t qrow, intf::OutputErrorCode code) {
         intf::OutputError err{.code = code, .qcol = qcol, .qrow = qrow};
         int ret = cb_.on_error(err);
-        if (ret == 1) {  // Drop rest
-            return true;   // -> Abort
+        if (ret == 1) {   // Drop rest
+            return true;  // -> Abort
         } else {
             return false;
         }

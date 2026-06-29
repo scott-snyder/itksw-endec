@@ -14,15 +14,14 @@ namespace itksw::pix::ds {
  * for each event, with evenly distributed ToT.
  */
 class FixedOccHitGen : public HitGen {
-public:
+   public:
     /**
      * @brief Construct a new FixedOccHitGen object.
      *
      * @param seed The RNG seed.
      * @param occupancy The target occupancy, as a fixed number of pixels in the output.
      */
-    FixedOccHitGen(uint32_t seed, int occupancy)
-        : HitGen(seed), occupancy_(occupancy) {
+    FixedOccHitGen(uint32_t seed, int occupancy) : HitGen(seed), occupancy_(occupancy) {
         // Review for large occupancies: discarding occupied candidates gets costly.
         assert(occupancy <= defs::ItkChip::nPixels / 2);
     }
@@ -45,7 +44,7 @@ public:
         return true;
     }
 
-private:
+   private:
     int occupancy_;
     std::uniform_int_distribution<uint16_t> col_dist_{0, defs::ItkChip::nCol - 1};
     std::uniform_int_distribution<uint16_t> row_dist_{0, defs::ItkChip::nRow - 1};

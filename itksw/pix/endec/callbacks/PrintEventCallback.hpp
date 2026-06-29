@@ -11,7 +11,7 @@ namespace itksw::pix::endec {
  * @brief A callback that prints the events to the console.
  */
 class PrintEventCallback : public intf::EventCallback {
-public:
+   public:
     /**
      * @brief Destroy the PrintEventCallback object
      */
@@ -34,15 +34,12 @@ public:
     }
 
     void add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) override {
-        std::cout << "add_hmap(qcol=" << static_cast<int>(qcol)
-                  << ",qrow=" << static_cast<int>(qrow)
-                  << ",hmap=" << defs::HexFmt(hmap, 16)
-                  << ",tots=" << defs::HexFmt(tots) << ")" << std::endl;
+        std::cout << "add_hmap(qcol=" << static_cast<int>(qcol) << ",qrow=" << static_cast<int>(qrow)
+                  << ",hmap=" << defs::HexFmt(hmap, 16) << ",tots=" << defs::HexFmt(tots) << ")" << std::endl;
     }
 
     void add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) override {
-        std::cout << "add_qcore(qcol=" << static_cast<int>(qcol)
-                  << ",qrow=" << static_cast<int>(qrow)
+        std::cout << "add_qcore(qcol=" << static_cast<int>(qcol) << ",qrow=" << static_cast<int>(qrow)
                   << ",qtot=" << defs::HexFmt(qtot) << ")" << std::endl;
     }
 
@@ -52,4 +49,4 @@ public:
     }
 };
 
-}
+}  // namespace itksw::pix::endec

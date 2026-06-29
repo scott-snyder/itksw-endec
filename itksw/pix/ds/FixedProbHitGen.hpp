@@ -14,15 +14,15 @@ namespace itksw::pix::ds {
  * The occupancy of an individual event may fluctuate.
  */
 class FixedProbHitGen : public HitGen {
-public:
+   public:
     /**
      * @brief Construct a new FixedProbHitGen object.
      *
      * @param seed The RNG seed.
      * @param occupancy The probability that a pixel is hit. 1.0 is full occupancy, 0.0 is no hits.
      */
-    FixedProbHitGen(uint32_t seed, float occupancy)
-        : HitGen(seed), occupancy_(static_cast<int>(occupancy * 1000000)) {}
+    FixedProbHitGen(uint32_t seed, float occupancy) : HitGen(seed), occupancy_(static_cast<int>(occupancy * 1000000)) {
+    }
 
     /**
      * @brief Generate the next event, to be output to the given hitmap view.
@@ -39,7 +39,7 @@ public:
         return true;
     }
 
-private:
+   private:
     int occupancy_;
     std::uniform_int_distribution<uint32_t> hitProb_{0, 1000000};
     std::uniform_int_distribution<uint8_t> totProb_{0, 14};
