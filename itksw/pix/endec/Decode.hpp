@@ -54,8 +54,9 @@ inline void decode_full_event
         );
     DecStreamState dec_stream_state;
     dec_stream_state.reset();
-    itksw::pix::endec::decode_stream(opt, cb, prov, DebugEventVoid(), dec_stream_state);
-    itksw::pix::endec::decode_stream_end(opt, cb, prov, DebugEventVoid(), dec_stream_state);
+    DebugEventVoid debug_cb;
+    itksw::pix::endec::decode_stream(opt, cb, prov, debug_cb, dec_stream_state);
+    itksw::pix::endec::decode_stream_end(opt, cb, prov, debug_cb, dec_stream_state);
 }
 
 // === SEARCH/FRAME ACCESS
@@ -79,11 +80,11 @@ inline size_t find_es(std::span<uint64_t> data) {
 }
 
 inline bool check_chip_id_reorder(uint64_t frame, uint8_t chip_id) {
-    return defs::bit_extract(frame, 38, 37) == chip_id;
+    return defs::bit_extract(frame, 30, 29) == chip_id;
 }
 
 inline bool check_es_reorder(uint64_t frame) {
-    return defs::bit_check(frame, 39);
+    return defs::bit_check(frame, 31);
 }
 
 inline size_t find_es_reorder(std::span<uint64_t> data) {
