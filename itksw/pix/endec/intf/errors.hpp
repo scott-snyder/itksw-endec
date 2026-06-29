@@ -79,7 +79,8 @@ enum class EventErrorCode {
   DATA_AFTER_EOS = 9,     ///< dropping data after EOS
   TOT_NOHIT_ERROR = 10,   ///< appeared "no hit" ToT = 0xF, which should never appear
   NON_64_BIT_ROUND_PACKET = 11,
-  INVALID_CHIP_ID = 12
+  INVALID_CHIP_ID = 12,
+  INVALID_SETTINGS = 13
 };
 
 inline constexpr std::size_t EVENT_ERROR_COUNT = 11;

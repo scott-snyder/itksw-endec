@@ -34,7 +34,7 @@ std::vector<uint64_t> encode_hits(intf::Options opt, uint8_t chip_id, const HitV
 }
 
 void require_decoder_v2_roundtrip(ChipIDBehaviour behaviour, bool reorder) {
-  intf::Options opt{.en_chip_id = true};
+  intf::Options opt{.en_chip_id = true, .en_eos = false};
   uint8_t encoded_chip_id = 2;
   uint8_t decoder_chip_id = behaviour == ChipIDBehaviour::Ignore ? 1 : encoded_chip_id;
   HitVec hits = {
@@ -80,4 +80,14 @@ TEST_CASE("DecoderV2 roundtrip supports chip ID modes and FELIX reordering", "[D
     require_decoder_v2_roundtrip(behaviour, false);
     require_decoder_v2_roundtrip(behaviour, true);
   }
+}
+
+TEST_CASE("DecoderV2 rejects EOS option", "[DecoderV2]") {
+  intf::Options opt{.en_eos = true};
+  HitMapRecordCallback cb;
+
+  DecoderV2 decoder(opt, cb, ChipIDBehaviour::Ignore, 0);
+
+  REQUIRE(cb.get_orphan_errors().size() == 1);
+  REQUIRE(cb.get_orphan_errors().at(0).code == intf::EventErrorCode::INVALID_SETTINGS);
 }
