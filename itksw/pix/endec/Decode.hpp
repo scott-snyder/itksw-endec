@@ -203,7 +203,7 @@ inline void copy_reorder(std::vector<uint64_t>& buff, std::span<uint64_t> event)
 /// @brief: Append event to buff, filtering by chip_id and reordering
 inline void copy_filtered_reorder(std::vector<uint64_t>& buff, std::span<uint64_t> event, uint8_t chip_id) {
     for (uint64_t frame : event) {
-        if (check_chip_id(frame, chip_id)) {
+        if (check_chip_id_reorder(frame, chip_id)) {
             frame = (frame >> 32) | (frame << 32);
             buff.push_back(frame);
         }
@@ -211,13 +211,19 @@ inline void copy_filtered_reorder(std::vector<uint64_t>& buff, std::span<uint64_
 }
 
 /// @brief: Generic ITkPixV2 data copy.
-template <concepts::EventErrorCallback TErrCallback>
+template
+    < concepts::EventErrorCallback TErrCallback
+    , typename TFindEs
+    , typename TInsert
+    , typename TIsComplete
+    >
 inline void copy_single_fe_v2_generic
     ( DecodeBuffer& buff
     , std::span<uint8_t> data
     , TErrCallback& err_cb
-    , std::function<size_t(std::span<uint64_t>, TErrCallback&)>& find_es_fn
-    , std::function<void(std::vector<uint64_t>&, std::span<uint64_t>)>& insert_fn
+    , TFindEs find_es_fn
+    , TInsert insert_fn
+    , TIsComplete is_complete_fn
     ) {
     size_t N_frames = data.size()/8;
     if (N_frames * 8 != data.size()) {
@@ -235,18 +241,31 @@ inline void copy_single_fe_v2_generic
 
     size_t cur_idx = 0;
     bool first_evt = true;
-    while (cur_idx < data.size()) {
+    while (cur_idx < N_frames) {
         // Find next event
-        size_t next_idx = find_es_fn
+        size_t next_idx = cur_idx + find_es_fn
             ( frames.subspan(cur_idx)
             , err_cb); // points to frame after last
+        if (next_idx == cur_idx) {
+            err_cb.on_error(intf::EventError{
+                .code = intf::EventErrorCode::WRONG_STATE_ERROR,
+                .qcol = 0,
+                .qrow = 0
+            });
+            break;
+        }
         auto event = frames.subspan(cur_idx, next_idx - cur_idx);
+        bool event_complete = is_complete_fn(event.back());
 
         // Now we have an event, let's append it
         if (first_evt && !buff.complete) {
             if (buff.buffered_events.size() > 0) {
                 std::vector<uint64_t>& last = buff.buffered_events.back();
+                size_t old_size = last.size();
                 insert_fn(last, event);
+                if (last.size() != old_size) {
+                    buff.complete = event_complete;
+                }
             }
             else {
                 err_cb.on_error(intf::EventError{
@@ -258,17 +277,15 @@ inline void copy_single_fe_v2_generic
             first_evt = false;
         }
         else {
-            std::vector<uint64_t> evt_vec(event.size());
+            std::vector<uint64_t> evt_vec;
+            evt_vec.reserve(event.size());
             insert_fn(evt_vec, event);
-            buff.buffered_events.emplace_back(evt_vec);
+            if (!evt_vec.empty()) {
+                buff.complete = event_complete;
+                buff.buffered_events.emplace_back(evt_vec);
+            }
         }
         cur_idx = next_idx;
-    }
-
-    // md TODO: not good, completeness needs to be checked by the part above because in the 
-    // mixed chip ID case the last frame of the stream may not be at the end
-    if (buff.buffered_events.size() > 0 && buff.buffered_events.back().size() > 0) {
-        buff.complete = find_es_fn({buff.buffered_events.back().back(), 1}) == 1;
     }
 }
 
@@ -288,6 +305,9 @@ inline void copy_single_fe_v2_ignore_id
         }
         , [](std::vector<uint64_t>& buff, std::span<uint64_t> event) {
             buff.insert(buff.end(), event.begin(), event.end());
+        }
+        , [](uint64_t frame) {
+            return check_es(frame);
         }
         );
 }
@@ -310,6 +330,9 @@ inline void copy_single_fe_v2_check_id
         , [](std::vector<uint64_t>& buff, std::span<uint64_t> event) {
             buff.insert(buff.end(), event.begin(), event.end());
         }
+        , [](uint64_t frame) {
+            return check_es(frame);
+        }
         );
 }
 
@@ -328,7 +351,12 @@ inline void copy_single_fe_v2_filter_id
         , [&chip_id](std::span<uint64_t> frames, TErrCallback& err_cb) {
             return find_es_filter_id(frames, chip_id);
         }
-        , copy_filtered
+        , [&chip_id](std::vector<uint64_t>& buff, std::span<uint64_t> event) {
+            copy_filtered(buff, event, chip_id);
+        }
+        , [&chip_id](uint64_t frame) {
+            return check_es(frame) && check_chip_id(frame, chip_id);
+        }
         );
 }
 
@@ -348,6 +376,9 @@ inline void copy_single_fe_v2_reorder_ignore_id
         }
         , [](std::vector<uint64_t>& buff, std::span<uint64_t> event) {
             copy_reorder(buff, event);
+        }
+        , [](uint64_t frame) {
+            return check_es_reorder(frame);
         }
         );
 }
@@ -370,6 +401,9 @@ inline void copy_single_fe_v2_reorder_check_id
         , [](std::vector<uint64_t>& buff, std::span<uint64_t> event) {
             copy_reorder(buff, event);
         }
+        , [](uint64_t frame) {
+            return check_es_reorder(frame);
+        }
     );
 }
 
@@ -388,7 +422,12 @@ inline void copy_single_fe_v2_reorder_filter_id
         , [&chip_id](std::span<uint64_t> frames, TErrCallback& err_cb) {
             return find_es_filter_id_reorder(frames, chip_id);
         }
-        , copy_filtered_reorder
+        , [&chip_id](std::vector<uint64_t>& buff, std::span<uint64_t> event) {
+            copy_filtered_reorder(buff, event, chip_id);
+        }
+        , [&chip_id](uint64_t frame) {
+            return check_es_reorder(frame) && check_chip_id_reorder(frame, chip_id);
+        }
         );
 }
 

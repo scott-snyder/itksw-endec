@@ -1,4 +1,5 @@
 #include "catch2/catch_test_macros.hpp"
+#include "itksw/pix/endec/Decode.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
@@ -10,6 +11,15 @@
 using namespace itksw::pix::endec;
 using namespace itksw::pix::defs;
 using namespace itksw::pix::ds;
+
+struct TestErrorCallback {
+  std::vector<intf::EventError> errors;
+
+  uint8_t on_error(intf::EventError error) {
+    errors.push_back(error);
+    return 0;
+  }
+};
 
 TEST_CASE("ChipID", "[Codec]") {
   // From FELIG-Pixel...
@@ -83,4 +93,42 @@ TEST_CASE("ChipID", "[Codec]") {
   REQUIRE(cb_rd53c.get_records()[1].hits == hm1);
   REQUIRE(cb_rd53c.get_records()[2].hits == hm2);
   REQUIRE(cb_rd53c.get_records()[3].hits == hm3);
+}
+
+TEST_CASE("Filtered chip ID completion ignores interleaved chip frames", "[Codec]") {
+  DecodeBuffer buff;
+  TestErrorCallback cb;
+
+  std::vector<uint64_t> first = {
+    0x0000000000000001, // chip ID 0, no ES
+    0xa000000000000002, // chip ID 1, ES
+  };
+  auto first_bytes = std::span<uint8_t>(
+      reinterpret_cast<uint8_t*>(first.data()),
+      first.size() * sizeof(uint64_t));
+
+  copy_single_fe_v2_filter_id(buff, first_bytes, cb, 0);
+
+  REQUIRE(cb.errors.empty());
+  REQUIRE(buff.buffered_events.size() == 1);
+  REQUIRE(buff.buffered_events.back().size() == 1);
+  REQUIRE(buff.complete == false);
+
+  std::vector<uint64_t> second = {
+    0x2000000000000003, // chip ID 1, no ES
+    0x8000000000000004, // chip ID 0, ES
+    0xa000000000000005, // chip ID 1, ES
+  };
+  auto second_bytes = std::span<uint8_t>(
+      reinterpret_cast<uint8_t*>(second.data()),
+      second.size() * sizeof(uint64_t));
+
+  copy_single_fe_v2_filter_id(buff, second_bytes, cb, 0);
+
+  REQUIRE(cb.errors.empty());
+  REQUIRE(buff.buffered_events.size() == 1);
+  REQUIRE(buff.buffered_events.back().size() == 2);
+  REQUIRE(buff.buffered_events.back()[0] == first[0]);
+  REQUIRE(buff.buffered_events.back()[1] == second[1]);
+  REQUIRE(buff.complete == true);
 }
