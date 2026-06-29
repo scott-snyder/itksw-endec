@@ -46,6 +46,10 @@ Serialization/move to Python:
     - Include errors
 - Can generate documentation of the Python bindings
 
+## [v3.0.1] (2026-06-29)
+
+- Fix include in ServiceFrame.hpp
+
 ## [v3.0.0] (2026-05-21)
 
 - New chip histogram types + callback
