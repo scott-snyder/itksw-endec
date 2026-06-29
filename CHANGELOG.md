@@ -49,6 +49,7 @@ Serialization/move to Python:
 ## [v3.0.1] (2026-06-29)
 
 - Fix include in ServiceFrame.hpp
+- Fix error in data-merged ITkPixV1 decoding
 
 ## [v3.0.0] (2026-05-21)
 
