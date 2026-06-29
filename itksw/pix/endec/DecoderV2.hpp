@@ -5,15 +5,8 @@
 #include <utility>
 
 #include "itksw/pix/endec/Decode.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
 
 namespace itksw::pix::endec {
-
-enum class ChipIDBehaviour {
-    Ignore, // Do not check chip ID at all
-    Check, // Throw error on mismatching chip IDs
-    Filter // Do not consider frames with mismatching chip IDs
-};
 
 template <concepts::EventCallback TCallback>
 class DecoderV2 {
