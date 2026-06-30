@@ -23,6 +23,9 @@ public:
 
     void initialize() {
         buffer_.clear();
+        stream_state_.reset();
+        stream_position_ = MemStreamState{.index = 0, .bit = frame_size()};
+        incomplete_decoded_ = false;
     }
 
     void decode(std::span<uint8_t> data) {
@@ -69,32 +72,72 @@ public:
         decode_buffer(true);
     }
 private:
+    size_t frame_size() const {
+        return static_cast<size_t>(64 - reserved_bits(opt_));
+    }
+
+    uint8_t chip_id_mask() const {
+        if (opt_.en_chip_id && cid_behav_ == ChipIDBehaviour::Filter) {
+            return static_cast<uint8_t>(1U << chip_id_);
+        }
+        return 0b1111;
+    }
+
     void decode_buffer(bool force_last) {
-        size_t num_complete_events = buffer_.buffered_events.size();
-        if (!force_last && !buffer_.complete && num_complete_events > 0) {
-            num_complete_events -= 1;
+        while (!buffer_.buffered_events.empty()) {
+            bool last_event_is_incomplete = !buffer_.complete && buffer_.buffered_events.size() == 1;
+            if (last_event_is_incomplete) {
+                break;
+            }
+
+            if (!incomplete_decoded_) {
+                decode_full_event(buffer_.buffered_events.front(), opt_, cb_);
+            }
+            buffer_.buffered_events.erase(buffer_.buffered_events.begin());
+            stream_state_.reset();
+            stream_position_ = MemStreamState{.index = 0, .bit = frame_size()};
+            incomplete_decoded_ = false;
         }
 
-        for (size_t idx = 0; idx < num_complete_events; ++idx) {
-            decode_full_event(buffer_.buffered_events[idx], opt_, cb_);
+        if (buffer_.buffered_events.empty() || buffer_.complete || incomplete_decoded_) {
+            return;
         }
 
-        if (num_complete_events == buffer_.buffered_events.size()) {
-            buffer_.buffered_events.clear();
-            buffer_.complete = true;
+        auto& incomplete_event = buffer_.buffered_events.back();
+        MemStreamProvider prov(incomplete_event.data(), incomplete_event.size(), frame_size(), chip_id_mask());
+        prov.set_position(stream_position_);
+        DebugEventVoid debug_cb;
+
+        if (stream_position_.index >= incomplete_event.size()) {
+            if (force_last && stream_state_.started_evt) {
+                decode_stream_end(opt_, cb_, prov, debug_cb, stream_state_);
+                incomplete_decoded_ = true;
+            }
+            return;
         }
-        else if (num_complete_events > 0) {
-            auto incomplete_event = std::move(buffer_.buffered_events.back());
-            buffer_.buffered_events.clear();
-            buffer_.buffered_events.emplace_back(std::move(incomplete_event));
+
+        decode_stream(opt_, cb_, prov, debug_cb, stream_state_);
+        stream_position_ = prov.get_position();
+
+        if (stream_state_.state == DecState::DONE) {
+            incomplete_decoded_ = true;
+            return;
+        }
+
+        if (force_last && stream_state_.started_evt) {
+            decode_stream_end(opt_, cb_, prov, debug_cb, stream_state_);
+            incomplete_decoded_ = true;
         }
     }
 
     DecodeBuffer buffer_;
+    DecStreamState stream_state_;
+    MemStreamState stream_position_{.index = 0, .bit = 61};
     intf::Options& opt_;
     TCallback& cb_;
     ChipIDBehaviour cid_behav_;
     uint8_t chip_id_;
+    bool incomplete_decoded_ = false;
 };
 
 }

@@ -48,14 +48,13 @@ void test_case(std::vector<uint64_t>& data, HitMap hmap, intf::Options opt, bool
     }
     dec_core.decode(as_bytes(new_data));
   }
-  dec_core.finalize();
-
   REQUIRE(cb.get_records().size() == reps);
   REQUIRE(cb.get_orphan_errors().empty());
   for (int i = 0; i < reps; i++) {
     REQUIRE(cb.get_records().at(i).errors.empty());
     REQUIRE(cb.get_records().at(i).hits == hmap);
   }
+  // no finalize, to check that the decoder terminates events by content (for V1, for V2 it can check the ES bit)
 }
 
 TEST_CASE("Split Multiframe", "[Split]") {
