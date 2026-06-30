@@ -1,7 +1,7 @@
 #pragma once
 
-#include <span>
 #include <cstdint>
+#include <span>
 #include <utility>
 
 #include "itksw/pix/endec/DecodeBuffer.hpp"
@@ -10,13 +10,8 @@ namespace itksw::pix::endec {
 
 template <concepts::EventCallback TCallback>
 class DecoderV1 {
-public:
-    explicit DecoderV1
-        ( intf::Options& opt
-        , TCallback& cb
-        , ChipIDBehaviour cid_behav
-        , uint8_t chip_id
-        )
+   public:
+    explicit DecoderV1(intf::Options& opt, TCallback& cb, ChipIDBehaviour cid_behav, uint8_t chip_id)
         : opt_{opt}, cb_{cb}, cid_behav_{cid_behav}, chip_id_{chip_id} {
         buffer_.reserve_events(16);
     }
@@ -41,8 +36,7 @@ public:
                     copy_single_fe_v1_filter_id(buffer_, data, cb_, chip_id_);
                     break;
             }
-        }
-        else {
+        } else {
             copy_single_fe_v1_ignore_id(buffer_, data, cb_);
         }
         decode_buffer(false);
@@ -61,8 +55,7 @@ public:
                     copy_single_fe_v1_reorder_filter_id(buffer_, data, cb_, chip_id_);
                     break;
             }
-        }
-        else {
+        } else {
             copy_single_fe_v1_reorder_ignore_id(buffer_, data, cb_);
         }
         decode_buffer(false);
@@ -71,7 +64,8 @@ public:
     void finalize() {
         decode_buffer(true);
     }
-private:
+
+   private:
     size_t frame_size() const {
         return static_cast<size_t>(64 - reserved_bits(opt_));
     }
@@ -133,4 +127,4 @@ private:
     bool incomplete_decoded_ = false;
 };
 
-}
+}  // namespace itksw::pix::endec

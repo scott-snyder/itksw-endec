@@ -50,7 +50,9 @@ class MemStreamProvider {
         assert(frame_size > 1 && frame_size <= 64);
     }
 
-    inline MemStreamState get_position() const { return state_; }
+    inline MemStreamState get_position() const {
+        return state_;
+    }
 
     inline void set_position(MemStreamState state) {
         assert(state.index <= data_size_);

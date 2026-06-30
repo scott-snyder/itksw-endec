@@ -14,7 +14,7 @@ namespace itksw::pix::endec {
  * @brief An input to DecStream that reads variable-length bit tokens from already-filtered frames.
  */
 class MemStreamProvider2 {
-public:
+   public:
     MemStreamProvider2(const uint64_t* data, size_t data_size, size_t frame_size)
         : state_(MemStreamState{.index = 0, .bit = frame_size}),
           data_(data),
@@ -75,7 +75,7 @@ public:
         return {};
     }
 
-private:
+   private:
     inline FetchResult read(MemStreamState* state_ref, int* N_bits_ref, uint64_t* out) {
         assert(*N_bits_ref <= 64);
 

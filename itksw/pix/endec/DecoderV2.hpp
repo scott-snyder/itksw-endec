@@ -1,7 +1,7 @@
 #pragma once
 
-#include <span>
 #include <cstdint>
+#include <span>
 #include <utility>
 
 #include "itksw/pix/endec/DecodeBuffer.hpp"
@@ -10,20 +10,11 @@ namespace itksw::pix::endec {
 
 template <concepts::EventCallback TCallback>
 class DecoderV2 {
-public:
-    explicit DecoderV2
-        ( intf::Options& opt
-        , TCallback& cb
-        , ChipIDBehaviour cid_behav
-        , uint8_t chip_id
-        )
+   public:
+    explicit DecoderV2(intf::Options& opt, TCallback& cb, ChipIDBehaviour cid_behav, uint8_t chip_id)
         : opt_{opt}, cb_{cb}, cid_behav_{cid_behav}, chip_id_{chip_id} {
         if (opt_.en_eos) {
-            cb_.on_error(intf::EventError{
-                .code = intf::EventErrorCode::INVALID_SETTINGS,
-                .qcol = 0,
-                .qrow = 0
-            });
+            cb_.on_error(intf::EventError{.code = intf::EventErrorCode::INVALID_SETTINGS, .qcol = 0, .qrow = 0});
             opt_.en_eos = false;
         }
         buffer_.reserve_events(16);
@@ -46,8 +37,7 @@ public:
                     copy_single_fe_v2_filter_id(buffer_, data, cb_, chip_id_);
                     break;
             }
-        }
-        else {
+        } else {
             copy_single_fe_v2_ignore_id(buffer_, data, cb_);
         }
         decode_buffer();
@@ -66,8 +56,7 @@ public:
                     copy_single_fe_v2_reorder_filter_id(buffer_, data, cb_, chip_id_);
                     break;
             }
-        }
-        else {
+        } else {
             copy_single_fe_v2_reorder_ignore_id(buffer_, data, cb_);
         }
         decode_buffer();
@@ -77,7 +66,8 @@ public:
         decode_buffer();
         // md TODO: check incomplete
     }
-private:
+
+   private:
     void decode_buffer() {
         size_t num_complete_events = buffer_.buffered_events.size();
         if (!buffer_.complete && num_complete_events > 0) {
@@ -91,8 +81,7 @@ private:
         if (num_complete_events == buffer_.buffered_events.size()) {
             buffer_.buffered_events.clear();
             buffer_.complete = true;
-        }
-        else if (num_complete_events > 0) {
+        } else if (num_complete_events > 0) {
             auto incomplete_event = std::move(buffer_.buffered_events.back());
             buffer_.buffered_events.clear();
             buffer_.buffered_events.emplace_back(std::move(incomplete_event));
@@ -106,4 +95,4 @@ private:
     uint8_t chip_id_;
 };
 
-}
+}  // namespace itksw::pix::endec

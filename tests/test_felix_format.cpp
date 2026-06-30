@@ -21,8 +21,8 @@ TEST_CASE("FelixData", "[Codec]") {
                                         0xa7, 0xb,  0x73, 0x63, 0x98, 0x23, 0xc3, 0xd0, 0x95, 0x12,
                                         0x82, 0x6b, 0xbb, 0xa4, 0xa8, 0x47, 0x5e, 0x10, 0x19, 0x13,
                                         0x52, 0xb5, 0x0,  0x20, 0x29, 0x8c, 0x0,  0x0,  0x0,  0x0};
-    std::vector<uint64_t> frames = {0x0080c6e811e23940, 0x0ba7948523986373, 0x1295d0c3a4bb6b82,
-                                    0x105e47a8b5521319, 0x8c29200000000000};
+    std::vector<uint64_t> frames = {0x0080c6e811e23940, 0x0ba7948523986373, 0x1295d0c3a4bb6b82, 0x105e47a8b5521319,
+                                    0x8c29200000000000};
     std::vector<uint8_t> reordered_bytes(frames.size() * sizeof(uint64_t));
     std::memcpy(reordered_bytes.data(), frames.data(), reordered_bytes.size());
     itksw::pix::defs::reorder_felix_frame_bytes(reordered_bytes);

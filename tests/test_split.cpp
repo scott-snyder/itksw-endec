@@ -18,7 +18,9 @@ std::span<uint8_t> as_bytes(std::vector<uint64_t>& data) {
     return {reinterpret_cast<uint8_t*>(data.data()), data.size() * sizeof(uint64_t)};
 }
 
-std::span<uint8_t> as_bytes(uint64_t& data) { return {reinterpret_cast<uint8_t*>(&data), sizeof(uint64_t)}; }
+std::span<uint8_t> as_bytes(uint64_t& data) {
+    return {reinterpret_cast<uint8_t*>(&data), sizeof(uint64_t)};
+}
 
 template <typename TDecoder>
 void test_case(std::vector<uint64_t>& data, HitMap hmap, intf::Options opt, bool split, int reps) {
