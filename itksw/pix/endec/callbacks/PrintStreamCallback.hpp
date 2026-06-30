@@ -13,7 +13,7 @@ namespace itksw::pix::endec {
  * @brief A callback that prints the stream data to the console.
  */
 class PrintStreamCallback : public intf::StreamCallback {
-public:
+   public:
     PrintStreamCallback() = default;
     ~PrintStreamCallback() override = default;
 
@@ -32,4 +32,4 @@ public:
     }
 };
 
-}
+}  // namespace itksw::pix::endec

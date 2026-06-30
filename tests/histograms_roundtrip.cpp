@@ -2,17 +2,17 @@
 #include <cstdlib>
 #include <iostream>
 
-#include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
+#include "itksw/pix/ds/FixedProbHitGen.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/EncoderOptions.hpp"
-#include "itksw/pix/ds/FixedProbHitGen.hpp"
+#include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
 
 static size_t N = 1000;
+using itksw::pix::ds::FixedProbHitGen;
 using itksw::pix::ds::HitMap;
 using itksw::pix::ds::PixelStorageMode;
 using itksw::pix::endec::Encoder;
 using itksw::pix::endec::EncoderOptions;
-using itksw::pix::ds::FixedProbHitGen;
 using itksw::pix::endec::HistogramCallback;
 
 static std::vector<HitMap> hit_maps;

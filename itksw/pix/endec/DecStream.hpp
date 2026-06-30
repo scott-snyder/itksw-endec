@@ -4,9 +4,9 @@
 #include <cassert>
 #include <cstdint>
 
+#include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/endec/BinaryTree.hpp"
 #include "itksw/pix/endec/DecStreamDefs.hpp"
-#include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 
 namespace itksw::pix::endec {
@@ -28,15 +28,14 @@ static constexpr int MAX_QROW = defs::ItkChip::nQRow - 1;  // (0-based)
  * @tparam TStreamProvider The input callback type, from which the bits of the stream is retrieved.
  * @tparam TCallback The output callback type, to which the decoded information is given.
  */
-template <DecStreamProvider TStreamProvider,
-          concepts::EventCallback TCallback,
+template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback,
           DebugEventCallback TDebugEventCallback = DebugEventVoid>
 class DecStream {
-public:
+   public:
     using EventCallback = TCallback;
     using DebugCallback = TDebugEventCallback;
 
-private:
+   private:
     /**
      * @brief Fetch a number of bits from the input, consuming them from the stream.
      *
@@ -62,7 +61,7 @@ private:
      * @return true The operation was performed successfully
      * @return false The operation could not be performed, because there are not enough bits left in the input
      */
-    inline bool peek_internal(size_t N_bits, uint64_t* out, bool pad = false){
+    inline bool peek_internal(size_t N_bits, uint64_t* out, bool pad = false) {
         assert(source_ != nullptr);
         return source_->peek(N_bits, out, pad);
     }
@@ -83,7 +82,7 @@ private:
      *
      * @param code Code of the error that has happened.
      */
-    inline void throw_error(intf::EventErrorCode code){
+    inline void throw_error(intf::EventErrorCode code) {
         intf::EventError error{.code = code, .qcol = (uint8_t)cur_qcol_, .qrow = (uint8_t)cur_qrow_};
         int retval = cb_.on_error(error);
         if (retval == 1) {
@@ -100,7 +99,7 @@ private:
     /**
      * @brief Reset the internal decoding state
      */
-    inline void reset_state(){
+    inline void reset_state() {
         state_ = DecState::TAG;
         internal_tag_ = false;
         cur_qcol_ = 0;
@@ -119,7 +118,7 @@ private:
      * @return true The hitmap could be decoded
      * @return false The hitmap could not be decoded
      */
-    inline bool decode_hitmap(){
+    inline bool decode_hitmap() {
         uint64_t out;
         if (!peek_internal(30, &out, true)) return false;
 
@@ -141,7 +140,7 @@ private:
      * @return true The ToT values could be decoded
      * @return false The ToT values could not be decoded
      */
-    inline bool decode_tots(bool hitmap_only){
+    inline bool decode_tots(bool hitmap_only) {
         uint64_t out;
 
         if (!hitmap_only) {
@@ -166,7 +165,7 @@ private:
                     uint16_t row = row_base + uint16_t(h[i].second);
                     hit_count--;
 
-                    uint16_t tot = 0; // Report 0 ToT when dropping ToTs
+                    uint16_t tot = 0;  // Report 0 ToT when dropping ToTs
                     if (!hitmap_only) {
                         tot = ((out >> (hit_count * 4)) & 0xf);
                     }
@@ -252,7 +251,7 @@ private:
      */
     int cur_hits_;
 
-public:
+   public:
     /**
      * @brief Destroy the DecStream object
      */
@@ -269,8 +268,7 @@ public:
      * @param debug_cb A callback for retrieving the decoded tokens.
      */
     DecStream(intf::Options opt, EventCallback& cb, TStreamProvider* source, DecCBType cb_behav,
-              DebugCallback& debug_cb
-              )
+              DebugCallback& debug_cb)
         : opt_(opt), cb_(cb), source_(source), cb_behav_(cb_behav), debug_cb_(debug_cb) {
         reset_state();
     }
@@ -294,14 +292,10 @@ public:
             bool valid_end_state = false;
             if (opt_.en_eos) {
                 valid_end_state = (state_ == DecState::EOS);
-            }
-            else {
+            } else {
                 // Without EOS marker, we might be still reading
                 // the unfinished 6 0's, which would happen in COL1/COL2
-                valid_end_state =
-                    (state_ == DecState::EOS
-                     || state_ == DecState::COL1
-                     || state_ == DecState::COL2);
+                valid_end_state = (state_ == DecState::EOS || state_ == DecState::COL1 || state_ == DecState::COL2);
             }
             if (!valid_end_state) {
                 throw_error(intf::EventErrorCode::TRUNCATED_STREAM);
@@ -322,146 +316,145 @@ public:
      */
     inline bool decode_next() {
         bool did_work = true;
-        std::optional<intf::EventErrorCode> maybe_error; // for EOS
-        uint64_t out;  // output variable
+        std::optional<intf::EventErrorCode> maybe_error;  // for EOS
+        uint64_t out;                                     // output variable
 
         switch (state_) {
-        case DecState::TAG:
-            did_work = fetch_internal(8, &out);
-            if (did_work) {
-                if (internal_tag_) {
-                    cb_.evt_next(out & 0xff);
-                    started_evt_ = true;
-                    token_out(0b111 << 8 | out, 11, TokenType::IntTag);
-                } else {
-                    cb_.evt_init(out & 0xff);
-                    started_evt_ = true;
-                    token_out(out, 8, TokenType::Tag);
-                }
-                state_ = DecState::COL1;
-            }
-            break;
-
-        case DecState::COL1:
-            if (!cur_is_last_) {  // skip reading col
-                did_work = true;
-                // cur_qcol_ stays the same
-                state_ = DecState::CTRL_BITS;
-            } else {
-                did_work = fetch_internal(3, &out);
-                if (did_work) {
-                    if (out == 0b111) {
-                        reset_state();  // reset hit information
-                        internal_tag_ = true;
-                        cb_.evt_done();  // finish old event
-                        started_evt_ = false;
-                        state_ = DecState::TAG;
-                    } else {
-                        cur_qcol_ = out << 3;
-                        state_ = DecState::COL2;
-                    }
-                }
-            }
-            break;
-
-        case DecState::COL2:
-            did_work = fetch_internal(3, &out);
-            if (did_work) {
-                cur_qcol_ |= out;
-                if (cur_qcol_ == 0) {
-                    state_ = DecState::EOS;
-                } else {
-                    cur_qcol_--;  // move to 0-based
-                    token_out(cur_qcol_, 6, TokenType::CCol);
-                    if (cur_qcol_ > MAX_QCOL) {
-                        throw_error(intf::EventErrorCode::QCOL_RANGE_ERROR);
-                        // we might continue decoding
-                        // to not get nasty out of bound bugs we need to make sure
-                        // to put this to a good value, but which one to take?
-                        // for now just 0
-                        cur_qcol_ = 0;
-                    }
-                    state_ = DecState::CTRL_BITS;
-                }
-            }
-            break;
-
-        case DecState::CTRL_BITS:
-            did_work = fetch_internal(2, &out);
-            if (did_work) {
-                token_out(out, 2, TokenType::Ctrl);
-                cur_is_last_ = (out & 0b10) != 0;
-                cur_is_neighbour_ = (out & 0b01) != 0;
-                state_ = DecState::ROW;
-            }
-            break;
-
-        case DecState::ROW:
-            if (cur_is_neighbour_) {
-                int last = last_q_row_[cur_qcol_];
-                if (last < 0) {
-                    throw_error(intf::EventErrorCode::QROW_ORDER_ERROR);
-                    last = 0;  // try with 0
-                }
-                cur_qrow_ = last + 1;
-                last_q_row_[cur_qcol_]++;
-                state_ = DecState::HMAP;
-                did_work = true;
-            } else {
+            case DecState::TAG:
                 did_work = fetch_internal(8, &out);
                 if (did_work) {
-                    if (out > MAX_QROW) {
-                        throw_error(intf::EventErrorCode::QROW_RANGE_ERROR);
+                    if (internal_tag_) {
+                        cb_.evt_next(out & 0xff);
+                        started_evt_ = true;
+                        token_out(0b111 << 8 | out, 11, TokenType::IntTag);
+                    } else {
+                        cb_.evt_init(out & 0xff);
+                        started_evt_ = true;
+                        token_out(out, 8, TokenType::Tag);
                     }
-                    token_out(out, 8, TokenType::QRow);
-                    cur_qrow_ = out;
-                    last_q_row_[cur_qcol_] = cur_qrow_;
-                    state_ = DecState::HMAP;
-                }
-            }
-            break;
-
-        case DecState::HMAP:
-            did_work = decode_hitmap();
-            if (did_work) {
-                if (opt_.drop_tot) {
-                    bool tot_success = decode_tots(true);
-                    // when dropping ToTs there is no read that can fail,
-                    // so decode_tots should always succeed
-                    assert(tot_success);
-
                     state_ = DecState::COL1;
                 }
-                else {
-                    state_ = DecState::TOTS;
+                break;
+
+            case DecState::COL1:
+                if (!cur_is_last_) {  // skip reading col
+                    did_work = true;
+                    // cur_qcol_ stays the same
+                    state_ = DecState::CTRL_BITS;
+                } else {
+                    did_work = fetch_internal(3, &out);
+                    if (did_work) {
+                        if (out == 0b111) {
+                            reset_state();  // reset hit information
+                            internal_tag_ = true;
+                            cb_.evt_done();  // finish old event
+                            started_evt_ = false;
+                            state_ = DecState::TAG;
+                        } else {
+                            cur_qcol_ = out << 3;
+                            state_ = DecState::COL2;
+                        }
+                    }
                 }
-            }
-            break;
+                break;
 
-        case DecState::TOTS:
-            did_work = decode_tots(false);
-            if (did_work) {
-                state_ = DecState::COL1;
-            }
-            break;
+            case DecState::COL2:
+                did_work = fetch_internal(3, &out);
+                if (did_work) {
+                    cur_qcol_ |= out;
+                    if (cur_qcol_ == 0) {
+                        state_ = DecState::EOS;
+                    } else {
+                        cur_qcol_--;  // move to 0-based
+                        token_out(cur_qcol_, 6, TokenType::CCol);
+                        if (cur_qcol_ > MAX_QCOL) {
+                            throw_error(intf::EventErrorCode::QCOL_RANGE_ERROR);
+                            // we might continue decoding
+                            // to not get nasty out of bound bugs we need to make sure
+                            // to put this to a good value, but which one to take?
+                            // for now just 0
+                            cur_qcol_ = 0;
+                        }
+                        state_ = DecState::CTRL_BITS;
+                    }
+                }
+                break;
 
-        case DecState::EOS:
-            maybe_error = source_->reached_eos();
-            if (maybe_error.has_value()) {
-                throw_error(maybe_error.value());
-            }
-            cb_.evt_done();
-            started_evt_ = false;
+            case DecState::CTRL_BITS:
+                did_work = fetch_internal(2, &out);
+                if (did_work) {
+                    token_out(out, 2, TokenType::Ctrl);
+                    cur_is_last_ = (out & 0b10) != 0;
+                    cur_is_neighbour_ = (out & 0b01) != 0;
+                    state_ = DecState::ROW;
+                }
+                break;
 
-            state_ = DecState::DONE;
+            case DecState::ROW:
+                if (cur_is_neighbour_) {
+                    int last = last_q_row_[cur_qcol_];
+                    if (last < 0) {
+                        throw_error(intf::EventErrorCode::QROW_ORDER_ERROR);
+                        last = 0;  // try with 0
+                    }
+                    cur_qrow_ = last + 1;
+                    last_q_row_[cur_qcol_]++;
+                    state_ = DecState::HMAP;
+                    did_work = true;
+                } else {
+                    did_work = fetch_internal(8, &out);
+                    if (did_work) {
+                        if (out > MAX_QROW) {
+                            throw_error(intf::EventErrorCode::QROW_RANGE_ERROR);
+                        }
+                        token_out(out, 8, TokenType::QRow);
+                        cur_qrow_ = out;
+                        last_q_row_[cur_qcol_] = cur_qrow_;
+                        state_ = DecState::HMAP;
+                    }
+                }
+                break;
 
-            did_work = false;
-            break;
+            case DecState::HMAP:
+                did_work = decode_hitmap();
+                if (did_work) {
+                    if (opt_.drop_tot) {
+                        bool tot_success = decode_tots(true);
+                        // when dropping ToTs there is no read that can fail,
+                        // so decode_tots should always succeed
+                        assert(tot_success);
 
-        case DecState::DONE:
-        case DecState::ERROR:
-            did_work = false;
-            break;
+                        state_ = DecState::COL1;
+                    } else {
+                        state_ = DecState::TOTS;
+                    }
+                }
+                break;
+
+            case DecState::TOTS:
+                did_work = decode_tots(false);
+                if (did_work) {
+                    state_ = DecState::COL1;
+                }
+                break;
+
+            case DecState::EOS:
+                maybe_error = source_->reached_eos();
+                if (maybe_error.has_value()) {
+                    throw_error(maybe_error.value());
+                }
+                cb_.evt_done();
+                started_evt_ = false;
+
+                state_ = DecState::DONE;
+
+                did_work = false;
+                break;
+
+            case DecState::DONE:
+            case DecState::ERROR:
+                did_work = false;
+                break;
         }
 
         // std::cout << "New state: " << to_string(state_) << std::endl;
@@ -570,7 +563,6 @@ public:
     void set_source(TStreamProvider* source) {
         source_ = source;
     }
-
 };
 
 }  // namespace itksw::pix::endec

@@ -90,4 +90,4 @@ inline T bit_flip(T val, size_t idx) {
     return (val & (~mask)) | ((~(val & mask)) & mask);
 }
 
-}
+}  // namespace itksw::pix::defs

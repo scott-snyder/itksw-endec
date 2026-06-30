@@ -55,41 +55,41 @@ concept DecStreamProvider = requires(T t, size_t n_bits, uint64_t* out, bool pad
  */
 enum class DecState {
     TAG,
-    COL1, // first 3 bit of col, indicating int_tag
+    COL1,  // first 3 bit of col, indicating int_tag
     COL2,
     CTRL_BITS,
     ROW,
     HMAP,
     TOTS,
-    EOS, // finished, cleaning up
+    EOS,  // finished, cleaning up
     DONE,
-    ERROR // when event is aborted
+    ERROR  // when event is aborted
 };
 
 inline std::string to_string(const DecState state) {
     switch (state) {
-    case DecState::TAG:
-        return "TAG";
-    case DecState::COL1:
-        return "COL1";
-    case DecState::COL2:
-        return "COL2";
-    case DecState::CTRL_BITS:
-        return "CTRL_BITS";
-    case DecState::ROW:
-        return "ROW";
-    case DecState::HMAP:
-        return "HMAP";
-    case DecState::TOTS:
-        return "TOTS";
-    case DecState::EOS:
-        return "EOS";
-    case DecState::DONE:
-        return "DONE";
-    case DecState::ERROR:
-        return "ERROR";
-    default:
-        return "<unknown state>";
+        case DecState::TAG:
+            return "TAG";
+        case DecState::COL1:
+            return "COL1";
+        case DecState::COL2:
+            return "COL2";
+        case DecState::CTRL_BITS:
+            return "CTRL_BITS";
+        case DecState::ROW:
+            return "ROW";
+        case DecState::HMAP:
+            return "HMAP";
+        case DecState::TOTS:
+            return "TOTS";
+        case DecState::EOS:
+            return "EOS";
+        case DecState::DONE:
+            return "DONE";
+        case DecState::ERROR:
+            return "ERROR";
+        default:
+            return "<unknown state>";
     }
 }
 
@@ -152,22 +152,22 @@ enum class TokenType {
 
 inline std::string to_string(const TokenType tt) {
     switch (tt) {
-    case TokenType::Tag:
-        return "Tag";
-    case TokenType::IntTag:
-        return "IntTag";
-    case TokenType::CCol:
-        return "CCol";
-    case TokenType::QRow:
-        return "QRow";
-    case TokenType::Hitmap:
-        return "Hitmap";
-    case TokenType::ToT:
-        return "ToT";
-    case TokenType::Ctrl:
-        return "Ctrl";
-    default:
-        return "UNKNOWN";
+        case TokenType::Tag:
+            return "Tag";
+        case TokenType::IntTag:
+            return "IntTag";
+        case TokenType::CCol:
+            return "CCol";
+        case TokenType::QRow:
+            return "QRow";
+        case TokenType::Hitmap:
+            return "Hitmap";
+        case TokenType::ToT:
+            return "ToT";
+        case TokenType::Ctrl:
+            return "Ctrl";
+        default:
+            return "UNKNOWN";
     }
 }
 
@@ -177,8 +177,9 @@ concept DebugEventCallback = requires(T t, uint64_t token, size_t n_bits, TokenT
 };
 
 class DebugEventVoid {
-public:
-    inline void token_out(uint64_t, size_t, TokenType) {}
+   public:
+    inline void token_out(uint64_t, size_t, TokenType) {
+    }
 };
 
 }  // namespace itksw::pix::endec

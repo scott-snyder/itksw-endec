@@ -1,6 +1,5 @@
 # --------------------------------------------------------
-# Dependency Manager
-# Usage: include(cmake/deps.cmake)
+# Dependency Manager Usage: include(cmake/deps.cmake)
 # --------------------------------------------------------
 
 # Only run once
@@ -57,9 +56,8 @@ set(PARSE_DEPS_EXECUTABLE "${SCRIPTS_CACHE_DIR}/${PARSE_DEPS_EXEC_NAME}")
 set(EXEC_URL "${PKG_REPO_BASE_URL}scripts/${PARSE_DEPS_EXEC_NAME}")
 
 message(STATUS "Downloading parse_deps executable...")
-file(DOWNLOAD
-    "${EXEC_URL}"
-    "${PARSE_DEPS_EXECUTABLE}"
+file(
+    DOWNLOAD "${EXEC_URL}" "${PARSE_DEPS_EXECUTABLE}"
     STATUS download_status
     TLS_VERIFY ON
     TIMEOUT 30
@@ -73,10 +71,7 @@ endif()
 
 # Make executable on Unix-like systems
 if(UNIX)
-    execute_process(
-        COMMAND chmod +x "${PARSE_DEPS_EXECUTABLE}"
-        RESULT_VARIABLE chmod_result
-    )
+    execute_process(COMMAND chmod +x "${PARSE_DEPS_EXECUTABLE}" RESULT_VARIABLE chmod_result)
     if(chmod_result)
         message(WARNING "Failed to make parse_deps executable")
     endif()
@@ -89,9 +84,8 @@ set(PACKAGES_URL "${PKG_REPO_BASE_URL}packages.yaml")
 # Only download packages.yaml if it doesn't already exist
 if(NOT EXISTS "${PACKAGES_YAML}")
     message(STATUS "Downloading packages.yaml...")
-    file(DOWNLOAD
-        "${PACKAGES_URL}"
-        "${PACKAGES_YAML}"
+    file(
+        DOWNLOAD "${PACKAGES_URL}" "${PACKAGES_YAML}"
         STATUS download_status
         TLS_VERIFY ON
         TIMEOUT 30
@@ -105,7 +99,6 @@ else()
     message(STATUS "Using cached packages.yaml (to clear do: rm -rf build/_repo_cache)")
 endif()
 
-
 # --------------------------------------------------------
 # Verify executable works
 # --------------------------------------------------------
@@ -118,14 +111,15 @@ execute_process(
 )
 
 if(NOT exec_test EQUAL 0)
-    message(FATAL_ERROR
-        "parse_deps executable failed to run (exit code: ${exec_test})\n"
-        "Executable: ${PARSE_DEPS_EXECUTABLE}\n"
-        "\n"
-        "STDOUT:\n${exec_output}\n"
-        "\n"
-        "STDERR:\n${exec_error}\n"
-        "\n"
+    message(
+        FATAL_ERROR
+            "parse_deps executable failed to run (exit code: ${exec_test})\n"
+            "Executable: ${PARSE_DEPS_EXECUTABLE}\n"
+            "\n"
+            "STDOUT:\n${exec_output}\n"
+            "\n"
+            "STDERR:\n${exec_error}\n"
+            "\n"
     )
 endif()
 
@@ -150,29 +144,27 @@ endif()
 if(NEEDS_REGEN)
     message(STATUS "Generating dependency script...")
     execute_process(
-        COMMAND "${PARSE_DEPS_EXECUTABLE}"
-                --git-repo "${GITLAB_REPO}"
-                --local-deps "${CMAKE_SOURCE_DIR}/deps.yaml"
-                --packages "${PACKAGES_YAML}"
-                --output "${GENERATED_DEPS}"
+        COMMAND "${PARSE_DEPS_EXECUTABLE}" --git-repo "${GITLAB_REPO}" --local-deps "${CMAKE_SOURCE_DIR}/deps.yaml"
+                --packages "${PACKAGES_YAML}" --output "${GENERATED_DEPS}"
         RESULT_VARIABLE result
         OUTPUT_VARIABLE output
         ERROR_VARIABLE error
     )
 
     if(result)
-        message(FATAL_ERROR
-            "Failed to generate dependencies (exit code: ${result})\n"
-            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-            "Command: ${PARSE_DEPS_EXECUTABLE}\n"
-            "  --local-deps ${CMAKE_SOURCE_DIR}/deps.yaml\n"
-            "  --packages ${PACKAGES_YAML}\n"
-            "  --output ${GENERATED_DEPS}\n"
-            "\n"
-            "STDOUT:\n${output}\n"
-            "\n"
-            "STDERR:\n${error}\n"
-            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        message(
+            FATAL_ERROR
+                "Failed to generate dependencies (exit code: ${result})\n"
+                "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+                "Command: ${PARSE_DEPS_EXECUTABLE}\n"
+                "  --local-deps ${CMAKE_SOURCE_DIR}/deps.yaml\n"
+                "  --packages ${PACKAGES_YAML}\n"
+                "  --output ${GENERATED_DEPS}\n"
+                "\n"
+                "STDOUT:\n${output}\n"
+                "\n"
+                "STDERR:\n${error}\n"
+                "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
         )
     endif()
 

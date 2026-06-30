@@ -20,33 +20,33 @@ namespace intf {
  * @brief Callback interface for output.
  */
 class OutputCallback {
- public:
-  /// @brief Destructor.
-  virtual ~OutputCallback() = default;
+   public:
+    /// @brief Destructor.
+    virtual ~OutputCallback() = default;
 
-  /// @brief Mark start of stream
-  virtual void out_init() = 0;
+    /// @brief Mark start of stream
+    virtual void out_init() = 0;
 
-  /// @brief Finalize the stream
-  virtual void out_done() = 0;
+    /// @brief Finalize the stream
+    virtual void out_done() = 0;
 
-  /// @brief Output 64-bit data word for current event.
-  /// @param data - 64 bit data frame
-  virtual void out_data(uint64_t data) = 0;
+    /// @brief Output 64-bit data word for current event.
+    /// @param data - 64 bit data frame
+    virtual void out_data(uint64_t data) = 0;
 
-  /// @brief Callback on encoding error.
-  /// @param error - event error
-  /// @return - feedback on error, 0 - continue decoding, 1 - drop the rest of the event
-  virtual uint8_t on_error(OutputError error) = 0;
+    /// @brief Callback on encoding error.
+    /// @param error - event error
+    /// @return - feedback on error, 0 - continue decoding, 1 - drop the rest of the event
+    virtual uint8_t on_error(OutputError error) = 0;
 };
 
 class StreamCallback {
- public:
-  virtual ~StreamCallback() = default;
-  virtual void stream_init() = 0;
-  virtual void stream_done() = 0;
-  virtual void stream_bits(uint64_t bits, uint8_t num) = 0;
-  virtual uint8_t on_error(OutputError error) = 0;
+   public:
+    virtual ~StreamCallback() = default;
+    virtual void stream_init() = 0;
+    virtual void stream_done() = 0;
+    virtual void stream_bits(uint64_t bits, uint8_t num) = 0;
+    virtual uint8_t on_error(OutputError error) = 0;
 };
 
 }  // namespace intf

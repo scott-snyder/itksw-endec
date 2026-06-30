@@ -11,13 +11,14 @@ namespace itksw::pix::endec {
  * @brief A class for distributing event callbacks to multiple callbacks.
  */
 class MultiEventCallback : public intf::EventCallback {
-public:
+   public:
     /**
      * @brief Construct a new MultiEventCallback object
      * @param callbacks The callbacks to distribute events to
      */
     explicit MultiEventCallback(std::vector<std::shared_ptr<intf::EventCallback>> callbacks)
-        : callbacks_(std::move(callbacks)) {}
+        : callbacks_(std::move(callbacks)) {
+    }
 
     /**
      * @brief Destroy the MultiEventCallback object
@@ -76,11 +77,11 @@ public:
         return result;
     }
 
-private:
+   private:
     /**
      * @brief The callbacks to distribute events to
      */
     std::vector<std::shared_ptr<intf::EventCallback>> callbacks_;
 };
 
-}
+}  // namespace itksw::pix::endec

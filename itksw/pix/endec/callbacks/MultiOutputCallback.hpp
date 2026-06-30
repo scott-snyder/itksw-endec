@@ -12,13 +12,14 @@ namespace itksw::pix::endec {
  * @brief A callback that writes output to multiple other callbacks.
  */
 class MultiOutputCallback : public intf::OutputCallback {
-public:
+   public:
     /**
      * @brief Construct a new MultiOutputCallback object
      * @param callbacks The callbacks to distribute output to
      */
     explicit MultiOutputCallback(std::vector<std::shared_ptr<intf::OutputCallback>> callbacks)
-        : callbacks_(std::move(callbacks)) {}
+        : callbacks_(std::move(callbacks)) {
+    }
 
     /**
      * @brief Destroy the MultiOutputCallback object
@@ -59,8 +60,8 @@ public:
         return result;
     }
 
-private:
+   private:
     std::vector<std::shared_ptr<intf::OutputCallback>> callbacks_;
 };
 
-}
+}  // namespace itksw::pix::endec

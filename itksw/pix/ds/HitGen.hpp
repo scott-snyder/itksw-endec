@@ -13,13 +13,14 @@ namespace itksw::pix::ds {
  * @brief The abstract definition of a hit/pattern generator.
  */
 class HitGen {
-public:
+   public:
     /**
      * @brief Construct a new HitGen object.
      *
      * @param seed The seed to use for the RNG.
      */
-    explicit HitGen(uint32_t seed) : seed_(seed), rng_(seed) {}
+    explicit HitGen(uint32_t seed) : seed_(seed), rng_(seed) {
+    }
 
     /**
      * @brief Destroy the HitGen object.
@@ -52,9 +53,11 @@ public:
     /**
      * @brief Reset the RNG to the original seed.
      */
-    void reset() { rng_ = std::mt19937(seed_); }
+    void reset() {
+        rng_ = std::mt19937(seed_);
+    }
 
-protected:
+   protected:
     /**
      * @brief Store the seed.
      */

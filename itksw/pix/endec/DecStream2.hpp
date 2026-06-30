@@ -6,10 +6,10 @@
 #include <cstdint>
 #include <optional>
 
+#include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/endec/BinaryTree.hpp"
 #include "itksw/pix/endec/DecStream.hpp"
 #include "itksw/pix/endec/DecStreamDefs.hpp"
-#include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 
 namespace itksw::pix::endec {
@@ -68,13 +68,8 @@ inline bool decode_hitmap(DecStreamState& state, TStreamProvider& source, TDebug
     return true;
 }
 
-template <concepts::EventCallback TCallback,
-          DecStreamProvider TStreamProvider,
-          DebugEventCallback TDebugEventCallback>
-inline bool decode_tots(DecStreamState& state,
-                        TCallback& cb,
-                        TStreamProvider& source,
-                        TDebugEventCallback& debug_cb,
+template <concepts::EventCallback TCallback, DecStreamProvider TStreamProvider, DebugEventCallback TDebugEventCallback>
+inline bool decode_tots(DecStreamState& state, TCallback& cb, TStreamProvider& source, TDebugEventCallback& debug_cb,
                         bool hitmap_only) {
     uint64_t out = 0;
 
@@ -106,25 +101,16 @@ inline bool decode_tots(DecStreamState& state,
     return true;
 }
 
-template <DecStreamProvider TStreamProvider,
-          concepts::EventCallback TCallback,
-          DebugEventCallback TDebugEventCallback>
-inline void decode_stream_end(const intf::Options& opt,
-                                  TCallback& cb,
-                                  TStreamProvider&,
-                                  TDebugEventCallback&,
-                                  DecStreamState& state) {
+template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback, DebugEventCallback TDebugEventCallback>
+inline void decode_stream_end(const intf::Options& opt, TCallback& cb, TStreamProvider&, TDebugEventCallback&,
+                              DecStreamState& state) {
     if (state.started_evt) {
         bool valid_end_state = false;
         if (opt.en_eos) {
             valid_end_state = (state.state == DecState::EOS || state.state == DecState::DONE);
-        }
-        else {
-            valid_end_state =
-                (state.state == DecState::EOS
-                 || state.state == DecState::DONE
-                 || state.state == DecState::COL1
-                 || state.state == DecState::COL2);
+        } else {
+            valid_end_state = (state.state == DecState::EOS || state.state == DecState::DONE ||
+                               state.state == DecState::COL1 || state.state == DecState::COL2);
         }
         if (!valid_end_state) {
             throw_error(state, cb, intf::EventErrorCode::TRUNCATED_STREAM);
@@ -141,36 +127,31 @@ inline void decode_stream_end(const intf::Options& opt,
  *
  * @return true if at least one token/action was decoded, false otherwise.
  */
-template <DecStreamProvider TStreamProvider,
-          concepts::EventCallback TCallback,
-          DebugEventCallback TDebugEventCallback>
-inline void decode_stream(const intf::Options& opt,
-                            TCallback& cb,
-                            TStreamProvider& source,
-                            TDebugEventCallback& debug_cb,
-                            DecStreamState& state) {
+template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback, DebugEventCallback TDebugEventCallback>
+inline void decode_stream(const intf::Options& opt, TCallback& cb, TStreamProvider& source,
+                          TDebugEventCallback& debug_cb, DecStreamState& state) {
     uint64_t out = 0;
 
     switch (state.state) {
-    case DecState::TAG:
-        goto read_tag;
-    case DecState::COL1:
-        goto read_col1;
-    case DecState::COL2:
-        goto read_col2;
-    case DecState::CTRL_BITS:
-        goto read_ctrl_bits;
-    case DecState::ROW:
-        goto read_row;
-    case DecState::HMAP:
-        goto read_hitmap;
-    case DecState::TOTS:
-        goto read_tots;
-    case DecState::EOS:
-        goto finish_eos;
-    case DecState::DONE:
-    case DecState::ERROR:
-        return;
+        case DecState::TAG:
+            goto read_tag;
+        case DecState::COL1:
+            goto read_col1;
+        case DecState::COL2:
+            goto read_col2;
+        case DecState::CTRL_BITS:
+            goto read_ctrl_bits;
+        case DecState::ROW:
+            goto read_row;
+        case DecState::HMAP:
+            goto read_hitmap;
+        case DecState::TOTS:
+            goto read_tots;
+        case DecState::EOS:
+            goto finish_eos;
+        case DecState::DONE:
+        case DecState::ERROR:
+            return;
     }
 
 read_tag:
@@ -273,7 +254,7 @@ read_hitmap:
         assert(tot_success);
         if (state.state == DecState::ERROR) return;
     } else {
-read_tots:
+    read_tots:
         if (!decode_tots(state, cb, source, debug_cb, false)) {
             state.state = DecState::TOTS;
             return;

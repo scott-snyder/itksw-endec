@@ -14,7 +14,7 @@ namespace itksw::pix::endec {
  * @brief Callback that prints the tokens of an ITkPix stream for debugging.
  */
 class PrintTokenOutput {
-public:
+   public:
     bool enabled = true;
 
     inline void token_out(uint64_t val, size_t N, TokenType tt) {
@@ -25,33 +25,33 @@ public:
         uint32_t hitmap_decoded;
         uint32_t hitmap_encoded;  // declare for later
         switch (tt) {
-        case TokenType::Tag:
-            print_token(val, 8, defs::Colors::BLUE);
-            break;
-        case TokenType::IntTag:
-            print_token(val, 11, defs::Colors::BLUE);
-            break;
-        case TokenType::CCol:
-            print_token(val, 6, defs::Colors::YELLOW);
-            break;
-        case TokenType::QRow:
-            print_token(val, 8, defs::Colors::GREEN);
-            break;
-        case TokenType::Hitmap:
-            hitmap_encoded = val << (30 - N);  // needs to be padded to 30
-            BinaryTreeLUT::decode(hitmap_encoded, hitmap_decoded);
-            print_hitmap(val, N, hitmap_decoded);
-            break;
-        case TokenType::ToT:
-            print_tot(val, N / 4);
-            break;
-        case TokenType::Ctrl:
-            print_ctrl(val);
-            break;
+            case TokenType::Tag:
+                print_token(val, 8, defs::Colors::BLUE);
+                break;
+            case TokenType::IntTag:
+                print_token(val, 11, defs::Colors::BLUE);
+                break;
+            case TokenType::CCol:
+                print_token(val, 6, defs::Colors::YELLOW);
+                break;
+            case TokenType::QRow:
+                print_token(val, 8, defs::Colors::GREEN);
+                break;
+            case TokenType::Hitmap:
+                hitmap_encoded = val << (30 - N);  // needs to be padded to 30
+                BinaryTreeLUT::decode(hitmap_encoded, hitmap_decoded);
+                print_hitmap(val, N, hitmap_decoded);
+                break;
+            case TokenType::ToT:
+                print_tot(val, N / 4);
+                break;
+            case TokenType::Ctrl:
+                print_ctrl(val);
+                break;
         }
     }
 
-private:
+   private:
     static inline void print_token(uint64_t value, size_t length, const char* color) {
         std::cout << color;
         print_bits(value, length);

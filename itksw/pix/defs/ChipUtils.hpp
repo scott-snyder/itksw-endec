@@ -8,11 +8,11 @@
 #include <tuple>
 #include <utility>
 
-#include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/defs/BitUtils.hpp"
+#include "itksw/pix/defs/ItkChip.hpp"
 
 namespace itksw::pix::defs {
-    
+
 constexpr uint8_t ZERO_TOT = 0xf;
 constexpr uint64_t QCORE_ZERO_TOT = ~0;  // 0xffff....
 
@@ -45,10 +45,11 @@ inline void reorder_felix_frame_bytes(std::span<uint8_t> data) {
 
 // returns the index of the next stream end after start_index.
 // Or empty, if no end is found
-inline std::optional<size_t> find_eos_rd53b(const uint64_t* buffer, size_t buffer_size, size_t start_index, uint8_t chip_id_mask=0b1111) {
+inline std::optional<size_t> find_eos_rd53b(const uint64_t* buffer, size_t buffer_size, size_t start_index,
+                                            uint8_t chip_id_mask = 0b1111) {
     assert(buffer);
     assert(start_index < buffer_size);
-    
+
     size_t cur_index = start_index;
     while (cur_index + 1 < buffer_size) {
         uint64_t next_word = buffer[cur_index + 1];
@@ -58,16 +59,17 @@ inline std::optional<size_t> find_eos_rd53b(const uint64_t* buffer, size_t buffe
         }
         cur_index += 1;
     }
-    
+
     return {};
 }
 
 // returns the index of the next stream end after start_index.
 // Or empty, if no end is found
-inline std::optional<size_t> find_eos_rd53c(const uint64_t* buffer, size_t buffer_size, size_t start_index, uint8_t chip_id_mask=0b1111) {
+inline std::optional<size_t> find_eos_rd53c(const uint64_t* buffer, size_t buffer_size, size_t start_index,
+                                            uint8_t chip_id_mask = 0b1111) {
     assert(buffer);
     assert(start_index < buffer_size);
-    
+
     size_t cur_index = start_index;
     while (cur_index < buffer_size) {
         uint64_t cur_word = buffer[cur_index];
@@ -149,7 +151,7 @@ inline void iterate_hitmap(uint16_t hitmap, std::function<void(int, int)> fn) {
 
 // Iterate over the tots. Also iterates empty hits
 inline void iterate_qtot(uint64_t qtot, std::function<void(int, int, uint8_t)> fn  // int = offsets
-    ) {
+) {
     int col_off;
     int row_off;
     for (int i = 0; i < 16; i++) {

@@ -8,11 +8,11 @@
 #include <type_traits>
 #include <vector>
 
-#include "itksw/pix/ds/concepts/DataFmt.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 #include "itksw/pix/ds/ChipArray.hpp"
 #include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/QCoreHit.hpp"
-#include "itksw/pix/defs/ChipUtils.hpp"
+#include "itksw/pix/ds/concepts/DataFmt.hpp"
 
 namespace itksw::pix::ds {
 
@@ -89,9 +89,7 @@ struct HitMap final {
      */
     template <typename Container>
         requires(!std::same_as<std::remove_cvref_t<Container>, HitMap> &&
-                 requires(const Container& hits, const std::function<void(Hit)>& fn) {
-                     hits.iterate_hits(fn);
-                 })
+                 requires(const Container& hits, const std::function<void(Hit)>& fn) { hits.iterate_hits(fn); })
     explicit inline HitMap(const Container& hits) {
         clear();
         add_hits(hits);
@@ -289,13 +287,9 @@ struct HitMap final {
      * @param hits The source hit container
      */
     template <typename Container>
-        requires requires(const Container& hits, const std::function<void(Hit)>& fn) {
-            hits.iterate_hits(fn);
-        }
+        requires requires(const Container& hits, const std::function<void(Hit)>& fn) { hits.iterate_hits(fn); }
     inline void add_hits(const Container& hits) {
-        hits.iterate_hits([&](Hit hit) {
-            set_hit(hit);
-        });
+        hits.iterate_hits([&](Hit hit) { set_hit(hit); });
     }
 
     // Iterating
@@ -317,9 +311,7 @@ struct HitMap final {
 
     inline std::string to_string() const {
         std::string result = "HitMap[";
-        iterate_hits([&](Hit hit) {
-            result += std::format("[{},{},{}],", hit.col, hit.row, hit.tot);
-        });
+        iterate_hits([&](Hit hit) { result += std::format("[{},{},{}],", hit.col, hit.row, hit.tot); });
         if (!result.empty() && result.back() == ',') {
             result.pop_back();
         }

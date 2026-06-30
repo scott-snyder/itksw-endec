@@ -12,12 +12,14 @@ namespace itksw::pix::endec {
  * @brief A callback that collects output frames into a vector.
  */
 class Vec64OutputCallback : public intf::OutputCallback {
-public:
+   public:
     Vec64OutputCallback() = default;
     ~Vec64OutputCallback() override = default;
 
-    void out_init() override {}
-    void out_done() override {}
+    void out_init() override {
+    }
+    void out_done() override {
+    }
     void out_data(uint64_t data) override {
         frames.push_back(data);
     }
@@ -30,4 +32,4 @@ public:
     std::vector<intf::OutputError> errors;
 };
 
-}
+}  // namespace itksw::pix::endec

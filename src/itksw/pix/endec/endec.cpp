@@ -1,21 +1,22 @@
-#include "itksw/pix/endec/intf/options.hpp"
-#include "itksw/pix/endec/intf/errors.hpp"
-#include "itksw/pix/endec/DataFormat.hpp"
-#include "itksw/pix/endec/DecCore.hpp"
-#include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
+#include <nanobind/nanobind.h>
+#include <nanobind/operators.h>
+#include <nanobind/stl/optional.h>
+#include <nanobind/stl/tuple.h>
+#include <nanobind/stl/unique_ptr.h>
+#include <nanobind/stl/vector.h>
+
+#include <new>
+
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
-#include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/BitFlipper.hpp"
+#include "itksw/pix/endec/DataFormat.hpp"
+#include "itksw/pix/endec/DecCore.hpp"
+#include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
-
-#include <nanobind/nanobind.h>
-#include <nanobind/stl/unique_ptr.h>
-#include <nanobind/stl/tuple.h>
-#include <nanobind/stl/vector.h>
-#include <nanobind/stl/optional.h>
-#include <nanobind/operators.h>
-#include <new>
+#include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
+#include "itksw/pix/endec/intf/errors.hpp"
+#include "itksw/pix/endec/intf/options.hpp"
 namespace nb = nanobind;
 
 using namespace itksw::pix::endec::intf;
@@ -26,9 +27,7 @@ using namespace itksw::pix::ds;
 namespace {
 
 template <typename TCallback>
-void bind_record_callback_specialization(nb::module_& m,
-                                         const char* record_name,
-                                         const char* drain_result_name,
+void bind_record_callback_specialization(nb::module_& m, const char* record_name, const char* drain_result_name,
                                          const char* callback_name) {
     using Record = typename TCallback::Record;
     using Drain = typename TCallback::Drain;
@@ -47,8 +46,7 @@ void bind_record_callback_specialization(nb::module_& m,
         .def_rw("dropped_count", &Drain::dropped_count);
 
     nb::class_<TCallback>(m, callback_name)
-        .def(nb::init<std::size_t>(),
-             nb::arg("max_pending_records") = TCallback::kDefaultMaxPendingRecords,
+        .def(nb::init<std::size_t>(), nb::arg("max_pending_records") = TCallback::kDefaultMaxPendingRecords,
              "Create an event record callback.")
         .def("evt_init", &TCallback::evt_init)
         .def("evt_next", &TCallback::evt_next)
@@ -67,15 +65,15 @@ void bind_record_callback_specialization(nb::module_& m,
         .def("max_pending_records", &TCallback::max_pending_records)
         .def("take_all", &TCallback::take_all)
         .def("make_decoder", &TCallback::make_decoder)
-        .def("make_decoder", [](TCallback& callback, DataFormat fmt) {
-            return callback.make_decoder(fmt.options, fmt.chip_type);
-        })
-        .def_prop_ro("records", [](TCallback& callback) -> const std::vector<Record>& {
-            return callback.get_records();
-        }, nb::rv_policy::reference_internal)
-        .def_prop_ro("orphan_errors", [](TCallback& callback) -> const std::vector<intf::EventError>& {
-            return callback.get_orphan_errors();
-        }, nb::rv_policy::reference_internal);
+        .def("make_decoder",
+             [](TCallback& callback, DataFormat fmt) { return callback.make_decoder(fmt.options, fmt.chip_type); })
+        .def_prop_ro(
+            "records", [](TCallback& callback) -> const std::vector<Record>& { return callback.get_records(); },
+            nb::rv_policy::reference_internal)
+        .def_prop_ro(
+            "orphan_errors",
+            [](TCallback& callback) -> const std::vector<intf::EventError>& { return callback.get_orphan_errors(); },
+            nb::rv_policy::reference_internal);
 }
 
 }  // namespace
@@ -83,7 +81,8 @@ void bind_record_callback_specialization(nb::module_& m,
 NB_MODULE(_endec, m) {
     nb::class_<Options>(m, "Options")
         .def(nb::init<>(), "Create default decoder options.")
-        .def("__repr__", [](Options& opt) {
+        .def("__repr__",
+             [](Options& opt) {
                  auto str = opt.to_string();
                  return nb::str(str.c_str());
              })
@@ -97,17 +96,19 @@ NB_MODULE(_endec, m) {
 
     nb::class_<DataFormat>(m, "DataFormat")
         .def(nb::init<>(), "Create a default data format.")
-        .def("__init__", [](DataFormat* self, ChipType chip_type, Options options) {
-            new (self) DataFormat{.chip_type = chip_type, .options = options};
-        }, nb::arg("chip_type"), nb::arg("options"), "Create a data format.")
-        .def("__repr__", [](DataFormat& fmt) {
-            const char* chip_type = fmt.chip_type == ChipType::RD53B ? "RD53B" : "RD53C";
-            return nb::str("DataFormat(chip_type=") + nb::str(chip_type) + nb::str(")");
-        })
+        .def(
+            "__init__",
+            [](DataFormat* self, ChipType chip_type, Options options) {
+                new (self) DataFormat{.chip_type = chip_type, .options = options};
+            },
+            nb::arg("chip_type"), nb::arg("options"), "Create a data format.")
+        .def("__repr__",
+             [](DataFormat& fmt) {
+                 const char* chip_type = fmt.chip_type == ChipType::RD53B ? "RD53B" : "RD53C";
+                 return nb::str("DataFormat(chip_type=") + nb::str(chip_type) + nb::str(")");
+             })
         .def("__eq__", &DataFormat::operator==)
-        .def("__ne__", [](const DataFormat& self, const DataFormat& other) {
-            return !(self == other);
-        })
+        .def("__ne__", [](const DataFormat& self, const DataFormat& other) { return !(self == other); })
         .def_rw("chip_type", &DataFormat::chip_type)
         .def_rw("options", &DataFormat::options);
 
@@ -123,17 +124,18 @@ NB_MODULE(_endec, m) {
         .value("QROW_ORDER_ERROR", OutputErrorCode::QROW_ORDER_ERROR)
         .value("WRONG_STATE_ERROR", OutputErrorCode::WRONG_STATE_ERROR)
         .value("TOT_NOHIT_ERROR", OutputErrorCode::TOT_NOHIT_ERROR);
-    m.def("output_error_code_to_int", [](OutputErrorCode code) {
-        return static_cast<int>(code);
-    }, nb::arg("code"), "Return the integer value of an output error code.");
+    m.def(
+        "output_error_code_to_int", [](OutputErrorCode code) { return static_cast<int>(code); }, nb::arg("code"),
+        "Return the integer value of an output error code.");
     m.attr("OUTPUT_ERROR_COUNT") = nb::int_(OUTPUT_ERROR_COUNT);
 
     nb::class_<OutputError>(m, "OutputError")
         .def(nb::init<>(), "Create an empty output error.")
-        .def("__repr__", [](OutputError& err) {
-                    auto str = err.to_string();
-                    return nb::str(str.c_str());
-                })
+        .def("__repr__",
+             [](OutputError& err) {
+                 auto str = err.to_string();
+                 return nb::str(str.c_str());
+             })
         .def_rw("code", &OutputError::code)
         .def_rw("qcol", &OutputError::qcol)
         .def_rw("qrow", &OutputError::qrow);
@@ -150,17 +152,18 @@ NB_MODULE(_endec, m) {
         .value("WRONG_STATE_ERROR", EventErrorCode::WRONG_STATE_ERROR)
         .value("DATA_AFTER_EOS", EventErrorCode::DATA_AFTER_EOS)
         .value("TOT_NOHIT_ERROR", EventErrorCode::TOT_NOHIT_ERROR);
-    m.def("event_error_code_to_int", [](EventErrorCode code) {
-        return static_cast<int>(code);
-    }, nb::arg("code"), "Return the integer value of an event error code.");
+    m.def(
+        "event_error_code_to_int", [](EventErrorCode code) { return static_cast<int>(code); }, nb::arg("code"),
+        "Return the integer value of an event error code.");
     m.attr("EVENT_ERROR_COUNT") = nb::int_(EVENT_ERROR_COUNT);
 
     nb::class_<EventError>(m, "EventError")
         .def(nb::init<>(), "Create an empty event error.")
-        .def("__repr__", [](EventError& err) {
-                    auto str = err.to_string();
-                    return nb::str(str.c_str());
-                })
+        .def("__repr__",
+             [](EventError& err) {
+                 auto str = err.to_string();
+                 return nb::str(str.c_str());
+             })
         .def_rw("code", &EventError::code)
         .def_rw("qcol", &EventError::qcol)
         .def_rw("qrow", &EventError::qrow);
@@ -169,18 +172,15 @@ NB_MODULE(_endec, m) {
         .def("initialize", &intf::DecCore::initialize)
         .def("finalize", &intf::DecCore::finalize)
         .def("set_chip_id_filter", &intf::DecCore::set_chip_id_filter)
-        .def("set_chip_id", [](intf::DecCore& decoder, uint8_t chip_id) {
-            decoder.set_chip_id_filter(static_cast<uint8_t>(1U << chip_id));
-        })
+        .def("set_chip_id", [](intf::DecCore& decoder,
+                               uint8_t chip_id) { decoder.set_chip_id_filter(static_cast<uint8_t>(1U << chip_id)); })
         .def("decode", nb::overload_cast<uint64_t>(&intf::DecCore::decode))
         .def("decode", [](intf::DecCore& decoder, const std::vector<uint64_t>& data) {
             decoder.decode(std::span<const uint64_t>(data.data(), data.size()));
         });
 
     nb::class_<Encoder>(m, "Encoder")
-        .def(nb::init<intf::Options, EncoderOptions>(),
-             nb::arg("options"),
-             nb::arg("encoder_options"),
+        .def(nb::init<intf::Options, EncoderOptions>(), nb::arg("options"), nb::arg("encoder_options"),
              "Create an encoder.")
         .def("initialize", &Encoder::initialize)
         .def("finalize", &Encoder::finalize)
@@ -192,23 +192,19 @@ NB_MODULE(_endec, m) {
         .def("get_errors", &Encoder::get_errors);
 
     nb::class_<BitFlipper>(m, "BitFlipper")
-        .def(nb::init<uint32_t, double>(),
-             nb::arg("seed"),
-             nb::arg("bit_error_rate"),
-             "Create a bit flipper.")
+        .def(nb::init<uint32_t, double>(), nb::arg("seed"), nb::arg("bit_error_rate"), "Create a bit flipper.")
         .def("set_ber", &BitFlipper::set_ber)
         .def("get_flip_count", &BitFlipper::get_flip_count)
         .def("get_bit_count", &BitFlipper::get_bit_count)
         // Need to copy for now, as in-place doesn't work with nanobind,
         // at least not for vectors
         .def("flip", [](BitFlipper& flipper, std::vector<uint64_t>& frames) {
-                 flipper.flip(std::span(frames));
-                 return frames;
-             });
+            flipper.flip(std::span(frames));
+            return frames;
+        });
 
     nb::class_<HistogramCallback>(m, "HistogramCallback")
-        .def(nb::init<PixelStorageMode>(),
-             nb::arg("pixel_mode") = PixelStorageMode::FULL,
+        .def(nb::init<PixelStorageMode>(), nb::arg("pixel_mode") = PixelStorageMode::FULL,
              "Create a histogram callback.")
         .def("evt_init", &HistogramCallback::evt_init)
         .def("evt_next", &HistogramCallback::evt_next)
@@ -217,18 +213,15 @@ NB_MODULE(_endec, m) {
         .def("add_hmap", &HistogramCallback::add_hmap)
         .def("add_qcore", &HistogramCallback::add_qcore)
         .def("on_error", &HistogramCallback::on_error)
-        .def("make_decoder", &HistogramCallback::make_decoder,
-             nb::arg("opt"),
-             nb::arg("chip_type") = ChipType::RD53C)
-        .def("make_decoder", [](HistogramCallback& callback, DataFormat fmt) {
-            return callback.make_decoder(fmt.options, fmt.chip_type);
-        })
-        .def_prop_ro("histograms", [](HistogramCallback& callback) -> ChipHistograms& {
-            return callback.histograms;
-        }, nb::rv_policy::reference_internal);
+        .def("make_decoder", &HistogramCallback::make_decoder, nb::arg("opt"), nb::arg("chip_type") = ChipType::RD53C)
+        .def("make_decoder", [](HistogramCallback& callback,
+                                DataFormat fmt) { return callback.make_decoder(fmt.options, fmt.chip_type); })
+        .def_prop_ro(
+            "histograms", [](HistogramCallback& callback) -> ChipHistograms& { return callback.histograms; },
+            nb::rv_policy::reference_internal);
 
-    bind_record_callback_specialization<HitVecRecordCallback>(
-        m, "HitVecRecord", "HitVecDrainResult", "HitVecRecordCallback");
-    bind_record_callback_specialization<HitMapRecordCallback>(
-        m, "HitMapRecord", "HitMapDrainResult", "HitMapRecordCallback");
+    bind_record_callback_specialization<HitVecRecordCallback>(m, "HitVecRecord", "HitVecDrainResult",
+                                                              "HitVecRecordCallback");
+    bind_record_callback_specialization<HitMapRecordCallback>(m, "HitMapRecord", "HitMapDrainResult",
+                                                              "HitMapRecordCallback");
 }

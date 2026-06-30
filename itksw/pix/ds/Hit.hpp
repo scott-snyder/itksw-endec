@@ -56,8 +56,8 @@ struct Hit {
      * @param row The pixel row
      * @param tot The pixel ToT
      */
-    inline Hit(uint16_t col, uint16_t row, uint16_t tot)
-        : col(col), row(row), tot(tot) {}
+    inline Hit(uint16_t col, uint16_t row, uint16_t tot) : col(col), row(row), tot(tot) {
+    }
 
     /**
      * @brief Check equality by value
