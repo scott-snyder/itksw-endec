@@ -8,6 +8,7 @@ set(TEST_SOURCES
         tests/test_MemStreamProvider.cpp
         tests/test_codec.cpp
         tests/test_bitflip.cpp
+        tests/test_decoder_continuation.cpp
         tests/test_felix_format.cpp
         tests/test_DecoderV1.cpp
         tests/test_DecoderV2.cpp

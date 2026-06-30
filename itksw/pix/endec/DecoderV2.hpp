@@ -24,7 +24,7 @@ public:
                 .qcol = 0,
                 .qrow = 0
             });
-            invalid_settings_ = true;
+            opt_.en_eos = false;
         }
         buffer_.reserve_events(16);
     }
@@ -34,9 +34,6 @@ public:
     }
 
     void decode(std::span<uint8_t> data) {
-        if (invalid_settings_) {
-            return;
-        }
         if (opt_.en_chip_id) {
             switch (cid_behav_) {
                 case itksw::pix::endec::ChipIDBehaviour::Ignore:
@@ -57,9 +54,6 @@ public:
     }
 
     void decode_reorder(std::span<uint8_t> data) {
-        if (invalid_settings_) {
-            return;
-        }
         if (opt_.en_chip_id) {
             switch (cid_behav_) {
                 case itksw::pix::endec::ChipIDBehaviour::Ignore:
@@ -80,9 +74,6 @@ public:
     }
 
     void finalize() {
-        if (invalid_settings_) {
-            return;
-        }
         decode_buffer();
         // md TODO: check incomplete
     }
@@ -113,7 +104,6 @@ private:
     TCallback& cb_;
     ChipIDBehaviour cid_behav_;
     uint8_t chip_id_;
-    bool invalid_settings_ = false;
 };
 
 }
