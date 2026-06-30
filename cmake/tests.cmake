@@ -1,4 +1,5 @@
 add_executable(roundtrip_example tests/roundtrip_example.cpp)
+add_executable(roundtrip_example_v2 tests/roundtrip_example_v2.cpp)
 add_executable(histograms_roundtrip tests/histograms_roundtrip.cpp)
 
 set(TEST_SOURCES
@@ -7,7 +8,10 @@ set(TEST_SOURCES
     tests/test_MemStreamProvider.cpp
     tests/test_codec.cpp
     tests/test_bitflip.cpp
+    tests/test_decoder_continuation.cpp
     tests/test_felix_format.cpp
+    tests/test_DecoderV1.cpp
+    tests/test_DecoderV2.cpp
     tests/test_split.cpp
     tests/test_chip_id.cpp
     tests/test_ds_histogram.cpp
@@ -22,6 +26,7 @@ add_executable(test_header_only tests/test_header_only.cpp)
 target_link_libraries(test_all PRIVATE Catch2::Catch2WithMain itksw::pix_endec)
 
 target_link_libraries(roundtrip_example PRIVATE itksw::pix_endec)
+target_link_libraries(roundtrip_example_v2 PRIVATE itksw::pix_endec)
 target_link_libraries(histograms_roundtrip PRIVATE itksw::pix_endec)
 target_link_libraries(test_header_only PRIVATE itksw::pix_endec)
 

@@ -4,7 +4,9 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <span>
 #include <tuple>
+#include <utility>
 
 #include "itksw/pix/defs/BitUtils.hpp"
 #include "itksw/pix/defs/ItkChip.hpp"
@@ -29,6 +31,16 @@ inline bool check_chip_id(uint64_t frame, uint8_t allowed_mask) {
 // Read NS/ES bit
 inline uint8_t read_header(uint64_t frame) {
     return static_cast<uint8_t>(bit_extract<uint64_t>(frame, 63, 63));
+}
+
+inline void reorder_felix_frame_bytes(std::span<uint8_t> data) {
+    assert(data.size() % sizeof(uint64_t) == 0);
+
+    for (size_t frame_idx = 0; frame_idx < data.size(); frame_idx += sizeof(uint64_t)) {
+        for (size_t byte_idx = 0; byte_idx < sizeof(uint32_t); ++byte_idx) {
+            std::swap(data[frame_idx + byte_idx], data[frame_idx + sizeof(uint32_t) + byte_idx]);
+        }
+    }
 }
 
 // returns the index of the next stream end after start_index.

@@ -1,6 +1,6 @@
-
 #pragma once
 
+#include <algorithm>
 #include <cassert>
 #include <cstdint>
 
@@ -48,6 +48,16 @@ class MemStreamProvider {
           frame_size_(frame_size),
           chip_id_filter_(chip_id_filter) {
         assert(frame_size > 1 && frame_size <= 64);
+    }
+
+    inline MemStreamState get_position() const {
+        return state_;
+    }
+
+    inline void set_position(MemStreamState state) {
+        assert(state.index <= data_size_);
+        assert(state.bit <= frame_size_);
+        state_ = state;
     }
 
     /**
@@ -107,6 +117,9 @@ class MemStreamProvider {
         }
         // Check following frames (matching chip ID)
         for (size_t idx = state_.index + 1; idx < data_size_; idx++) {
+            if (defs::read_header(data_[idx]) == 1 && defs::check_chip_id(data_[idx], chip_id_filter_)) {
+                break;
+            }
             if (defs::bit_extract(data_[idx], frame_size_ - 1, 0) != 0 &&
                 defs::check_chip_id(data_[idx], chip_id_filter_)) {
                 return intf::EventErrorCode::DATA_AFTER_EOS;

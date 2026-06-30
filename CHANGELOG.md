@@ -26,6 +26,7 @@ Refactoring:
 - Removed .ipps and put the code in the headers
 - Removed wrap and factory folder, which are now-unused compatibility layers
 - Removed get_status and HitSum from interface
+- Make error enum an enum class, include Python bindings for it
 
 Performance:
 
@@ -45,6 +46,30 @@ Serialization/move to Python:
     - Decoded events have chip id, and match the EventRecord type
     - Include errors
 - Can generate documentation of the Python bindings
+
+Features:
+
+- In histogram callback: 3D histogram for error codes: error code x qrow x qcol instead of 1D histogram of just the codes
+- New errors: NON_64_BIT_ROUND_PACKET, INVALID_CHIP_ID, INVALID_SETTINGS
+
+New decoder:
+
+- New decoding has 2 processing stages: First, for the event data
+    - split into the event streams
+    - do checking/filtering/handling the chip IDs
+    - optionally undo the FELIX 32-bit reordering
+    Then, in the second pass, the event streams are decoded
+- For this purpose, introduced the DecodeBuffer, which holds the data after the first stage
+- New DecoderV1/DecoderV2 classes for single-FE decoding
+
+Bug fixes:
+
+- Fix bug relating to chip ID filtering in RD53B merged streams (old DecCore decoder)
+
+## [v3.0.1] (2026-06-29)
+
+- Fix include in ServiceFrame.hpp
+- Fix error in data-merged ITkPixV1 decoding
 
 ## [v3.0.0] (2026-05-21)
 
