@@ -1,5 +1,5 @@
 #include "catch2/catch_test_macros.hpp"
-#include "itksw/pix/endec/Decode.hpp"
+#include "itksw/pix/endec/DecodeBuffer.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/HitMap.hpp"

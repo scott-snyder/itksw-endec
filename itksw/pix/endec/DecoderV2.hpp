@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <utility>
 
-#include "itksw/pix/endec/Decode.hpp"
+#include "itksw/pix/endec/DecodeBuffer.hpp"
 
 namespace itksw::pix::endec {
 

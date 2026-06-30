@@ -12,6 +12,7 @@
 #include "itksw/pix/endec/concepts/EventCallback.hpp"
 #include "itksw/pix/endec/DecStream2.hpp"
 #include "itksw/pix/endec/MemStreamProvider.hpp"
+#include "itksw/pix/endec/MemStreamProvider2.hpp"
 #include "itksw/pix/endec/intf/errors.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 
@@ -52,11 +53,10 @@ inline void decode_full_event
     , TCallback& cb
     ) {
     
-    MemStreamProvider prov
+    MemStreamProvider2 prov
         ( evt_data.data()
         , evt_data.size()
         , static_cast<size_t>(64 - reserved_bits(opt))
-        , 0b1111
         );
     DecStreamState dec_stream_state;
     dec_stream_state.reset();

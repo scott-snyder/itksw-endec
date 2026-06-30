@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <utility>
 
-#include "itksw/pix/endec/Decode.hpp"
+#include "itksw/pix/endec/DecodeBuffer.hpp"
 
 namespace itksw::pix::endec {
 
@@ -76,13 +76,6 @@ private:
         return static_cast<size_t>(64 - reserved_bits(opt_));
     }
 
-    uint8_t chip_id_mask() const {
-        if (opt_.en_chip_id && cid_behav_ == ChipIDBehaviour::Filter) {
-            return static_cast<uint8_t>(1U << chip_id_);
-        }
-        return 0b1111;
-    }
-
     void decode_buffer(bool force_last) {
         while (!buffer_.buffered_events.empty()) {
             bool last_event_is_incomplete = !buffer_.complete && buffer_.buffered_events.size() == 1;
@@ -104,7 +97,7 @@ private:
         }
 
         auto& incomplete_event = buffer_.buffered_events.back();
-        MemStreamProvider prov(incomplete_event.data(), incomplete_event.size(), frame_size(), chip_id_mask());
+        MemStreamProvider2 prov(incomplete_event.data(), incomplete_event.size(), frame_size());
         prov.set_position(stream_position_);
         DebugEventVoid debug_cb;
 
