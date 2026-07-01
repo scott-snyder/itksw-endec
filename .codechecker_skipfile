@@ -1,5 +1,6 @@
 # Dependencies
 -*/_deps/*
+-*/venv/*
 
 # System headers
 -/usr/*
