@@ -210,11 +210,11 @@ class Histogram {
      * \return Mean value or zero when the count is zero.
      */
     [[nodiscard]] double get_mean(HistogramStatsChannels stats, std::size_t column = 0, std::size_t row = 0) const {
-        const ValueType count = get_count(stats, column, row);
-        if (count == 0) {
+        const ValueType COUNT = get_count(stats, column, row);
+        if (COUNT == 0) {
             return 0.0;
         }
-        return static_cast<double>((*this)(stats.sum, column, row)) / static_cast<double>(count);
+        return static_cast<double>((*this)(stats.sum, column, row)) / static_cast<double>(COUNT);
     }
 
     /**
@@ -225,18 +225,18 @@ class Histogram {
      * \return Sample variance, NaN for zero count, or zero for a single sample.
      */
     [[nodiscard]] double get_variance(HistogramStatsChannels stats, std::size_t column = 0, std::size_t row = 0) const {
-        const ValueType count = get_count(stats, column, row);
-        if (count == 0) {
+        const ValueType COUNT = get_count(stats, column, row);
+        if (COUNT == 0) {
             return std::numeric_limits<double>::quiet_NaN();
         }
-        if (count == 1) {
+        if (COUNT == 1) {
             return 0.0;
         }
 
-        const double x_sum = static_cast<double>((*this)(stats.sum, column, row));
-        const double x2_sum = static_cast<double>((*this)(stats.sum2, column, row));
-        const double count_d = static_cast<double>(count);
-        return (x2_sum - (x_sum * x_sum) / count_d) / (count_d - 1.0);
+        const auto X_SUM = static_cast<double>((*this)(stats.sum, column, row));
+        const auto X2_SUM = static_cast<double>((*this)(stats.sum2, column, row));
+        const auto COUNT_D = static_cast<double>(COUNT);
+        return (X2_SUM - ((X_SUM * X_SUM) / COUNT_D)) / (COUNT_D - 1.0);
     }
 
     /**

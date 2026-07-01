@@ -32,7 +32,7 @@ struct HitMap final {
     /**
      * @brief Construct a new, empty HitMap object
      */
-    inline HitMap() {
+    HitMap() {
         clear();
     }
 
@@ -41,7 +41,7 @@ struct HitMap final {
      *
      * @param other The source HitMap
      */
-    inline HitMap(const HitMap& other) {
+    HitMap(const HitMap& other) {
         tots = ChipArray(other.tots);
     }
 
@@ -50,14 +50,14 @@ struct HitMap final {
      *
      * @param other The source HitMap
      */
-    inline HitMap(HitMap&& other) noexcept = default;
+    HitMap(HitMap&& other) noexcept = default;
 
     /**
      * @brief Construct a new HitMap object from a vector of hits
      *
      * @param hits The source hits
      */
-    explicit inline HitMap(const std::vector<Hit>& hits) {
+    explicit HitMap(const std::vector<Hit>& hits) {
         clear();
         add_hits(hits);
     }
@@ -67,7 +67,7 @@ struct HitMap final {
      *
      * @param hits The source hits
      */
-    explicit inline HitMap(std::vector<Hit>&& hits) {
+    explicit HitMap(std::vector<Hit>&& hits) {
         clear();
         add_hits(hits);
     }
@@ -77,7 +77,7 @@ struct HitMap final {
      *
      * @param hits The source hits
      */
-    inline HitMap(std::initializer_list<Hit> hits) {
+    explicit HitMap(std::initializer_list<Hit> hits) {
         clear();
         add_hits(hits);
     }
@@ -128,7 +128,7 @@ struct HitMap final {
      * @param other The source HitMap
      * @return HitMap&
      */
-    inline HitMap& operator=(const HitMap& other) = default;
+    HitMap& operator=(const HitMap& other) = default;
 
     /**
      * @brief Move assignment operator
@@ -136,7 +136,7 @@ struct HitMap final {
      * @param other The source HitMap
      * @return HitMap&
      */
-    inline HitMap& operator=(HitMap&& other) noexcept = default;
+    HitMap& operator=(HitMap&& other) noexcept = default;
 
     /**
      * @brief Check if two HitMap objects are equal
@@ -146,7 +146,7 @@ struct HitMap final {
      * @param other The source HitMap
      * @return true if equal, false otherwise
      */
-    inline bool operator==(const HitMap& other) const = default;
+    bool operator==(const HitMap& other) const = default;
 
     /**
      * @brief Check if two HitMap objects are not equal
@@ -156,7 +156,7 @@ struct HitMap final {
      * @param other The source HitMap
      * @return true if not equal, false otherwise
      */
-    inline bool operator!=(const HitMap& other) const = default;
+    bool operator!=(const HitMap& other) const = default;
 
     /**
      * @brief Get a reference to the ToT value at the specified column and row
@@ -165,7 +165,7 @@ struct HitMap final {
      * @param row The row index
      * @return const uint16_t& A const reference to the ToT value
      */
-    inline const uint16_t& operator()(uint16_t col, uint16_t row) const {
+    const uint16_t& operator()(uint16_t col, uint16_t row) const {
         return tots(col, row);
     }
 
@@ -176,7 +176,7 @@ struct HitMap final {
      * @param row The row index
      * @return uint16_t& A reference to the ToT value
      */
-    inline uint16_t& operator()(uint16_t col, uint16_t row) {
+    uint16_t& operator()(uint16_t col, uint16_t row) {
         return tots(col, row);
     }
 
@@ -185,7 +185,7 @@ struct HitMap final {
     /**
      * @brief Clear the HitMap
      */
-    inline void clear() {
+    void clear() {
         tots.fill_all(defs::ZERO_TOT);
     }
 
@@ -196,7 +196,7 @@ struct HitMap final {
      * @param row The row index
      * @return uint16_t The ToT value
      */
-    inline uint16_t get_hit(uint16_t col, uint16_t row) const {
+    uint16_t get_hit(uint16_t col, uint16_t row) const {
         return tots(col, row);
     }
 
@@ -207,7 +207,7 @@ struct HitMap final {
      * @param row The row index
      * @param tot The ToT value
      */
-    inline void set_hit(uint16_t col, uint16_t row, uint16_t tot) {
+    void set_hit(uint16_t col, uint16_t row, uint16_t tot) {
         tots(col, row) = tot;
     }
 
@@ -218,7 +218,7 @@ struct HitMap final {
      * @param qrow The quarter core row index
      * @return uint64_t The quarter core ToT value
      */
-    inline uint64_t get_qcore(uint16_t qcol, uint16_t qrow) const {
+    uint64_t get_qcore(uint16_t qcol, uint16_t qrow) const {
         auto qtot = 0;
         for (int col_off = 0; col_off < 8; col_off++) {
             for (int row_off = 0; row_off < 2; row_off++) {
@@ -239,7 +239,7 @@ struct HitMap final {
      * @param qrow The quarter core row index
      * @param qtot The quarter core ToT value
      */
-    inline void set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
+    void set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
         for (int col_off = 0; col_off < 8; col_off++) {
             for (int row_off = 0; row_off < 2; row_off++) {
                 int col;
@@ -257,7 +257,7 @@ struct HitMap final {
      * @brief Apply the hit to the HitMap
      * @param hit The Hit object to set
      */
-    inline void set_hit(Hit& hit) {
+    void set_hit(Hit& hit) {
         tots(hit.col, hit.row) = hit.tot;
     }
 
@@ -265,7 +265,7 @@ struct HitMap final {
      * @brief Apply the hit to the HitMap
      * @param hit The Hit object to set
      */
-    inline void set_hit(Hit&& hit) {
+    void set_hit(Hit&& hit) {
         tots(hit.col, hit.row) = hit.tot;
     }
 
@@ -275,7 +275,7 @@ struct HitMap final {
      * @param hits The source hits
      */
     template <typename Hits>
-    inline void add_hits(const Hits& hits) {
+    void add_hits(const Hits& hits) {
         for (auto hit : hits) {
             set_hit(hit);
         }
@@ -288,7 +288,7 @@ struct HitMap final {
      */
     template <typename Container>
         requires requires(const Container& hits, const std::function<void(Hit)>& fn) { hits.iterate_hits(fn); }
-    inline void add_hits(const Container& hits) {
+    void add_hits(const Container& hits) {
         hits.iterate_hits([&](Hit hit) { set_hit(hit); });
     }
 
@@ -298,9 +298,9 @@ struct HitMap final {
      * @brief Iterate over all hits (non-empty ToT values) in the HitMap
      * @param fn The function to call for each hit
      */
-    inline void iterate_hits(const std::function<void(Hit hit)>& fn) const {
-        for (size_t col = 0; col < defs::ItkChip::nCol; col++) {
-            for (size_t row = 0; row < defs::ItkChip::nRow; row++) {
+    void iterate_hits(const std::function<void(Hit hit)>& fn) const {
+        for (size_t col = 0; col < defs::ItkChip::N_COL; col++) {
+            for (size_t row = 0; row < defs::ItkChip::N_ROW; row++) {
                 uint16_t tot = get_hit(col, row);
                 if (tot != defs::ZERO_TOT) {
                     fn(Hit(col, row, tot));
@@ -309,7 +309,7 @@ struct HitMap final {
         }
     }
 
-    inline std::string to_string() const {
+    std::string to_string() const {
         std::string result = "HitMap[";
         iterate_hits([&](Hit hit) { result += std::format("[{},{},{}],", hit.col, hit.row, hit.tot); });
         if (!result.empty() && result.back() == ',') {
@@ -322,7 +322,7 @@ struct HitMap final {
     /**
      * @brief Count the number of hits (non-empty ToT values) in the HitMap.
      */
-    inline int count_hits() const {
+    int count_hits() const {
         int count = 0;
         iterate_hits([&](Hit hit) {
             (void)hit;
@@ -334,8 +334,8 @@ struct HitMap final {
     /**
      * @brief Calculate the occupancy as a fraction of hits to total pixels.
      */
-    inline double occupancy() const {
-        return static_cast<double>(count_hits()) / defs::ItkChip::nPixels;
+    double occupancy() const {
+        return static_cast<double>(count_hits()) / defs::ItkChip::N_PIXELS;
     }
 };
 

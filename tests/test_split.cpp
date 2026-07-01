@@ -10,10 +10,11 @@
 #include "itksw/pix/endec/DecoderV2.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 
-using namespace itksw::pix::endec;
-using namespace itksw::pix::ds;
-using namespace itksw::pix::defs;
+using namespace itksw::pix::endec; // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::ds; // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::defs; // NOLINT(google-build-using-namespace)
 
+namespace {
 std::span<uint8_t> as_bytes(std::vector<uint64_t>& data) {
     return {reinterpret_cast<uint8_t*>(data.data()), data.size() * sizeof(uint64_t)};
 }
@@ -25,7 +26,7 @@ std::span<uint8_t> as_bytes(uint64_t& data) {
 template <typename TDecoder>
 void test_case(std::vector<uint64_t>& data, HitMap hmap, intf::Options opt, bool split, int reps) {
     HitMapRecordCallback cb;
-    TDecoder dec_core(opt, cb, ChipIDBehaviour::Ignore, 0);
+    TDecoder dec_core(opt, cb, ChipIDBehaviour::IGNORE, 0);
     dec_core.initialize();
     if (split) {
         for (int i = 0; i < reps; i++) {
@@ -49,6 +50,8 @@ void test_case(std::vector<uint64_t>& data, HitMap hmap, intf::Options opt, bool
     }
     // no finalize, to check that the decoder terminates events by content (for V1, for V2 it can check the ES bit)
 }
+
+}  // namespace
 
 TEST_CASE("Split Multiframe", "[Split]") {
     std::vector<uint64_t> data_v1 = {0x8000c6e811e23940, 0x0ba7948523986373, 0x1295d0c3a4bb6b82, 0x105e47a8b5521319,

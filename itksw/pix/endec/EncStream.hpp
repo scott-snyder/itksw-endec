@@ -50,7 +50,7 @@ class EncStream {
     /**
      * @brief Initialize the encoder
      */
-    inline void initialize() {
+    void initialize() {
         cb_.stream_init();
         reset_state();
     }
@@ -58,7 +58,7 @@ class EncStream {
     /**
      * @brief Finalize the encoder
      */
-    inline void finalize() {
+    void finalize() {
         cb_.stream_done();
     }
 
@@ -66,7 +66,7 @@ class EncStream {
      * @brief Start the first event of the stream.
      * @param tag The tag of the event.
      */
-    inline void evt_init(uint8_t tag) {
+    void evt_init(uint8_t tag) {
         cb_.stream_bits(tag, 8);
     }
 
@@ -74,14 +74,14 @@ class EncStream {
      * @brief Start the second event of the stream.
      * @param tag The tag of the event.
      */
-    inline void evt_next(uint8_t tag) {
+    void evt_next(uint8_t tag) {
         cb_.stream_bits(0x700 | tag, 11);
     }
 
     /**
      * @brief End the current event.
      */
-    inline void evt_done() {
+    void evt_done() {
         flush_current_qcore();
         flush_buffered_qcore(-1);
         reset_state();
@@ -93,7 +93,7 @@ class EncStream {
      * @param row The pixel row
      * @param tot The pixel ToT
      */
-    inline void add_hit(uint16_t col, uint16_t row, uint16_t tot) {
+    void add_hit(uint16_t col, uint16_t row, uint16_t tot) {
         add_hit_internal(col, row, tot);
     }
 
@@ -105,16 +105,18 @@ class EncStream {
      * @param tots The ToTs (16x4 bits = 64 bit). The ToT of a Pixel is valid exactly if the hitmap is 1 for
      * that pixel.
      */
-    inline void add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
+    void add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
         int tot_ptr = defs::hitmap_count_hits(hmap);  // index into 4-bit chunks in ToT
         for (int index = 15; index >= 0; index--) {
-            int col_off, row_off;
+            int col_off;
+            int row_off;
             std::tie(col_off, row_off) = defs::qcore_index_to_offset(index);
             if (((hmap >> index) & 1) == 1) {
                 uint8_t tot = (tots >> (tot_ptr * 4)) & 0xf;
                 tot_ptr -= 1;
 
-                int col, row;
+                int col;
+                int row;
                 std::tie(col, row) = defs::qcore_to_global(qcol, qrow, col_off, row_off);
                 add_hit_internal(col, row, tot);
             }
@@ -127,11 +129,13 @@ class EncStream {
      * @param qrow The quarter core row
      * @param qtot The ToTs (16x4 bits = 64 bit). The ToT of a Pixel is valid if it is not 0xf.
      */
-    inline void add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
+    void add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
         for (int index = 15; index >= 0; index--) {
-            int col_off, row_off;
+            int col_off;
+            int row_off;
             std::tie(col_off, row_off) = defs::qcore_index_to_offset(index);
-            int col, row;
+            int col;
+            int row;
             std::tie(col, row) = defs::qcore_to_global(qcol, qrow, col_off, row_off);
 
             uint8_t tot = defs::qtot_get_hit(qtot, col_off, row_off);
@@ -140,7 +144,7 @@ class EncStream {
     }
 
    private:
-    inline void reset_state() {
+    void reset_state() {
         last_q_row_.fill(-1);
         last_sent_qcol_ = -1;
         buffered_valid_ = false;
@@ -152,14 +156,10 @@ class EncStream {
     /**
      * @return ABORT
      */
-    inline bool throw_error(uint8_t qcol, uint8_t qrow, intf::OutputErrorCode code) {
+    bool throw_error(uint8_t qcol, uint8_t qrow, intf::OutputErrorCode code) {
         intf::OutputError err{.code = code, .qcol = qcol, .qrow = qrow};
         int ret = cb_.on_error(err);
-        if (ret == 1) {   // Drop rest
-            return true;  // -> Abort
-        } else {
-            return false;
-        }
+        return ret == 1;  // Drop rest -> Abort
     }
 
     // Funnel each add_hit/add_hmap/add_qcore call through this
@@ -167,9 +167,12 @@ class EncStream {
     // already guarantees the qcore to be complete.
     // This is more or less a consequence of add_hit
     // being part of the interfaces
-    inline void add_hit_internal(uint16_t col, uint16_t row, uint16_t tot) {
+    void add_hit_internal(uint16_t col, uint16_t row, uint16_t tot) {
         ds::Hit hit(col, row, tot);
-        int qcol, qrow, qcol_off, qrow_off;
+        int qcol;
+        int qrow;
+        int qcol_off;
+        int qrow_off;
         std::tie(qcol, qrow, qcol_off, qrow_off) = defs::global_to_qcore(col, row);
 
         // std::cout << "add_hit_internal(" << col << ", " << row << ", " << tot << ")" << std::endl;
@@ -177,12 +180,12 @@ class EncStream {
         //     << " qcol_off=" << qcol_off << " qrow_off=" << qrow_off << std::endl;
 
         // Bound checking
-        if (qcol < 0 || qcol >= defs::ItkChip::nCCol) {
+        if (qcol < 0 || qcol >= defs::ItkChip::N_C_COL) {
             if (throw_error(qcol, qrow, intf::OutputErrorCode::QCOL_RANGE_ERROR)) {
                 return;
             }
         }
-        if (qrow < 0 || qrow >= defs::ItkChip::nQRow) {
+        if (qrow < 0 || qrow >= defs::ItkChip::N_Q_ROW) {
             if (throw_error(qcol, qrow, intf::OutputErrorCode::QROW_RANGE_ERROR)) {
                 return;
             }
@@ -210,7 +213,7 @@ class EncStream {
         // printf("- buffer : %016lx\n", buffered_qcore_.get_qtot());
     }
 
-    inline void flush_current_qcore() {
+    void flush_current_qcore() {
         if (!current_qcore_valid_) return;
 
         int qcol = current_qcore_.get_qcol();
@@ -224,7 +227,7 @@ class EncStream {
     }
 
     // return success
-    inline bool flush_buffered_qcore(int new_qcol) {
+    bool flush_buffered_qcore(int new_qcol) {
         if (!buffered_valid_) return true;
 
         int buffered_qcol = buffered_qcore_.get_qcol();
@@ -254,8 +257,8 @@ class EncStream {
         uint16_t lut_index = 0x0000;
         std::array<uint8_t, 16> tots{};
         int i = 0;
-        for (uint32_t pix_row = 0; pix_row < defs::ItkChip::nRowInQRow; pix_row++) {
-            for (uint32_t pix_col = 0; pix_col < defs::ItkChip::nColInCCol; pix_col++) {
+        for (uint32_t pix_row = 0; pix_row < defs::ItkChip::N_ROW_IN_Q_ROW; pix_row++) {
+            for (uint32_t pix_col = 0; pix_col < defs::ItkChip::N_COL_IN_C_COL; pix_col++) {
                 uint8_t tot = buffered_qcore_.get_tot(pix_col, pix_row);
                 bool has_hit = buffered_qcore_.has_hit(pix_col, pix_row);
                 if (has_hit) {
@@ -293,7 +296,7 @@ class EncStream {
      * @brief Memory for keeping track of the last processed QRow for each QCol,
      * as required by ITkPix protocol. (affects the is_neighbour bit)
      */
-    std::array<int, defs::ItkChip::nCCol> last_q_row_{-1};
+    std::array<int, defs::ItkChip::N_C_COL> last_q_row_{-1};
     /**
      * @brief The QCol that was last sent (affects the is_last bit)
      */

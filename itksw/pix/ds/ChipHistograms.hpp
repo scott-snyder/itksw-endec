@@ -46,7 +46,7 @@ struct PixelHistogramLayout {
     explicit PixelHistogramLayout(PixelStorageMode mode = PixelStorageMode::FULL) : mode_(mode) {
         hit_count_channel_ = 0;
 
-        if (mode_ != PixelStorageMode::HIT_COUNT) {
+        if (mode_ != PixelStorageMode::HIT_COUNT) {  // NOLINT(bugprone-branch-clone)
             tot_sum_channel_ = 1;
             totsq_sum_channel_ = 2;
             next_channel_ = 3;
@@ -154,8 +154,8 @@ struct ChipHistograms {
     static constexpr std::size_t TOT_BINS = 16;
     static constexpr std::size_t TAG_BINS = 256;
     static constexpr std::size_t ERROR_CODE_BINS = 11;
-    static constexpr std::size_t ERROR_QCOL_BINS = defs::ItkChip::nCCol + 1;
-    static constexpr std::size_t ERROR_QROW_BINS = defs::ItkChip::nQRow + 1;
+    static constexpr std::size_t ERROR_QCOL_BINS = defs::ItkChip::N_C_COL + 1;
+    static constexpr std::size_t ERROR_QROW_BINS = defs::ItkChip::N_Q_ROW + 1;
     static constexpr std::size_t ERROR_QCOL_OVERFLOW_BIN = ERROR_QCOL_BINS - 1;
     static constexpr std::size_t ERROR_QROW_OVERFLOW_BIN = ERROR_QROW_BINS - 1;
     static constexpr std::size_t BASE_TAG_BINS = 64;
@@ -166,7 +166,7 @@ struct ChipHistograms {
      */
     explicit ChipHistograms(PixelStorageMode pixel_mode = PixelStorageMode::FULL)
         : pixel_layout(pixel_mode),
-          pixel_hists(pixel_layout.channel_count(), defs::ItkChip::nCol, defs::ItkChip::nRow) {
+          pixel_hists(pixel_layout.channel_count(), defs::ItkChip::N_COL, defs::ItkChip::N_ROW) {
     }
 
     /// \brief Runtime layout of the per-pixel channels.
@@ -220,8 +220,8 @@ struct ChipHistograms {
      * \param[in] tot Pixel ToT.
      */
     void record_hit(uint16_t col, uint16_t row, uint16_t tot) {
-        assert(col < defs::ItkChip::nCol);
-        assert(row < defs::ItkChip::nRow);
+        assert(col < defs::ItkChip::N_COL);
+        assert(row < defs::ItkChip::N_ROW);
         assert(tot < TOT_BINS);
 
         pixel_hists.increment(pixel_layout.hit_count_channel(), col, row);
@@ -248,9 +248,9 @@ struct ChipHistograms {
     void record_error(size_t error_code, size_t qcol, size_t qrow) {
         assert(error_code < ERROR_CODE_BINS);
 
-        const std::size_t qcol_bin = qcol < defs::ItkChip::nCCol ? qcol : ERROR_QCOL_OVERFLOW_BIN;
-        const std::size_t qrow_bin = qrow < defs::ItkChip::nQRow ? qrow : ERROR_QROW_OVERFLOW_BIN;
-        error_dist.increment(error_code, qcol_bin, qrow_bin);
+        const std::size_t QCOL_BIN = qcol < defs::ItkChip::N_C_COL ? qcol : ERROR_QCOL_OVERFLOW_BIN;
+        const std::size_t QROW_BIN = qrow < defs::ItkChip::N_Q_ROW ? qrow : ERROR_QROW_OVERFLOW_BIN;
+        error_dist.increment(error_code, QCOL_BIN, QROW_BIN);
         error_per_basetag_dist.increment(cur_tag >> 2, 0);
     }
 

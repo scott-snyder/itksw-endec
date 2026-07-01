@@ -20,7 +20,7 @@ struct DecStreamState {
     bool internal_tag = false;
     int cur_qcol = 0;
     int cur_qrow = 0;
-    std::array<int, defs::ItkChip::nCCol> last_q_row{};
+    std::array<int, defs::ItkChip::N_C_COL> last_q_row{};
     bool cur_is_last = true;
     bool cur_is_neighbour = false;
     uint32_t cur_hitmap = 0;
@@ -62,7 +62,7 @@ inline bool decode_hitmap(DecStreamState& state, TStreamProvider& source, TDebug
     if (!source.fetch(len, &out)) {
         return false;
     }
-    debug_cb.token_out(out, len, TokenType::Hitmap);
+    debug_cb.token_out(out, len, TokenType::HITMAP);
     state.cur_hits = BinaryTreeLUT::hit_lut_length[state.cur_hitmap];
 
     return true;
@@ -77,14 +77,14 @@ inline bool decode_tots(DecStreamState& state, TCallback& cb, TStreamProvider& s
         if (!source.fetch(state.cur_hits * 4, &out)) {
             return false;
         }
-        debug_cb.token_out(out, 4 * state.cur_hits, TokenType::ToT);
+        debug_cb.token_out(out, 4 * state.cur_hits, TokenType::TOT);
     }
 
     if (state.cur_qcol <= MAX_QCOL && state.cur_qrow <= MAX_QROW) {
         int hit_count = state.cur_hits;
         auto h = BinaryTreeLUT::hit_lut[state.cur_hitmap];
-        uint16_t col_base = state.cur_qcol * defs::ItkChip::nColInCCol;
-        uint16_t row_base = state.cur_qrow * defs::ItkChip::nRowInQRow;
+        uint16_t col_base = state.cur_qcol * defs::ItkChip::N_COL_IN_C_COL;
+        uint16_t row_base = state.cur_qrow * defs::ItkChip::N_ROW_IN_Q_ROW;
         for (int i = 0; i < state.cur_hits; ++i) {
             uint16_t col = col_base + uint16_t(h[i].first);
             uint16_t row = row_base + uint16_t(h[i].second);
@@ -128,7 +128,7 @@ inline void decode_stream_end(const intf::Options& opt, TCallback& cb, TStreamPr
  * @return true if at least one token/action was decoded, false otherwise.
  */
 template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback, DebugEventCallback TDebugEventCallback>
-inline void decode_stream(const intf::Options& opt, TCallback& cb, TStreamProvider& source,
+inline void decode_stream(const intf::Options& opt, TCallback& cb, TStreamProvider& source, // NOLINT(readability-function-cognitive-complexity)
                           TDebugEventCallback& debug_cb, DecStreamState& state) {
     uint64_t out = 0;
 
@@ -162,11 +162,11 @@ read_tag:
     if (state.internal_tag) {
         cb.evt_next(out & 0xff);
         state.started_evt = true;
-        debug_cb.token_out(0b111 << 8 | out, 11, TokenType::IntTag);
+        debug_cb.token_out(0b111 << 8 | out, 11, TokenType::INT_TAG);
     } else {
         cb.evt_init(out & 0xff);
         state.started_evt = true;
-        debug_cb.token_out(out, 8, TokenType::Tag);
+        debug_cb.token_out(out, 8, TokenType::TAG);
     }
 
 read_col1:
@@ -201,7 +201,7 @@ read_col2:
     }
 
     state.cur_qcol--;
-    debug_cb.token_out(state.cur_qcol, 6, TokenType::CCol);
+    debug_cb.token_out(state.cur_qcol, 6, TokenType::C_COL);
     if (state.cur_qcol > MAX_QCOL) {
         throw_error(state, cb, intf::EventErrorCode::QCOL_RANGE_ERROR);
         if (state.state == DecState::ERROR) return;
@@ -214,7 +214,7 @@ read_ctrl_bits:
         return;
     }
 
-    debug_cb.token_out(out, 2, TokenType::Ctrl);
+    debug_cb.token_out(out, 2, TokenType::CTRL);
     state.cur_is_last = (out & 0b10) != 0;
     state.cur_is_neighbour = (out & 0b01) != 0;
 
@@ -238,7 +238,7 @@ read_row:
             throw_error(state, cb, intf::EventErrorCode::QROW_RANGE_ERROR);
             if (state.state == DecState::ERROR) return;
         }
-        debug_cb.token_out(out, 8, TokenType::QRow);
+        debug_cb.token_out(out, 8, TokenType::Q_ROW);
         state.cur_qrow = out;
         state.last_q_row[state.cur_qcol] = state.cur_qrow;
     }

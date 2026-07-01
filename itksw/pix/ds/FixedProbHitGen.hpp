@@ -30,9 +30,9 @@ class FixedProbHitGen : public HitGen {
     bool gen_next(HitMapView& map_ref) override {
         map_ref.clear();
         defs::ItkChip::iterate_by_q_core([this, &map_ref](uint16_t col, uint16_t row) {
-            auto hit_prob = hitProb_(rng_);
-            if (hit_prob < occupancy_) {
-                auto tot = totProb_(rng_);
+            auto hit_val = hit_prob_(rng_);
+            if (hit_val < occupancy_) {
+                auto tot = tot_prob_(rng_);
                 map_ref.set_hit(col, row, tot);
             }
         });
@@ -41,8 +41,8 @@ class FixedProbHitGen : public HitGen {
 
    private:
     int occupancy_;
-    std::uniform_int_distribution<uint32_t> hitProb_{0, 1000000};
-    std::uniform_int_distribution<uint8_t> totProb_{0, 14};
+    std::uniform_int_distribution<uint32_t> hit_prob_{0, 1000000};
+    std::uniform_int_distribution<uint8_t> tot_prob_{0, 14};
 };
 
 }  // namespace itksw::pix::ds

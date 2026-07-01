@@ -12,14 +12,15 @@
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 
-using namespace itksw::pix::endec;
-using namespace itksw::pix::endec::intf;
-using namespace itksw::pix::ds;
+using namespace itksw::pix::endec; // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::endec::intf; // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::ds; // NOLINT(google-build-using-namespace)
 
-void perform_bitflip_test(int N, int occ, double ber, Options opt, EncoderOptions enc_opt) {
+namespace {
+void perform_bitflip_test(int n, int occ, double ber, Options opt, EncoderOptions enc_opt) {
     std::vector<HitVec> vecs;
     FixedOccHitGen gen(0, occ);
-    for (int i = 0; i < N; i++) {
+    for (int i = 0; i < n; i++) {
         HitVec vec;
         HitMapView view(vec);
         gen.gen_next(view);
@@ -27,7 +28,7 @@ void perform_bitflip_test(int N, int occ, double ber, Options opt, EncoderOption
     }
 
     std::vector<uint64_t> data;
-    for (int i = 0; i < N; i++) {
+    for (int i = 0; i < n; i++) {
         auto enc = Encoder(opt, enc_opt);
         enc.initialize();
         enc.encode(0, vecs[i]);
@@ -35,7 +36,7 @@ void perform_bitflip_test(int N, int occ, double ber, Options opt, EncoderOption
         data.insert(data.end(), enc.get_data().begin(), enc.get_data().end());
     }
 
-    std::cout << "Encoded " << N << " hitmaps into " << data.size() << " frames" << std::endl;
+    std::cout << "Encoded " << n << " hitmaps into " << data.size() << " frames" << std::endl;
 
     auto flipper = BitFlipper(10, ber);
     flipper.flip(data);
@@ -56,6 +57,8 @@ void perform_bitflip_test(int N, int occ, double ber, Options opt, EncoderOption
     std::cout << "Decoded " << cb.get_records().size() << " events" << std::endl;
     std::cout << "Found " << cb.get_orphan_errors().size() << " orphan errors" << std::endl;
 }
+
+}  // namespace
 
 TEST_CASE("Bitflip", "[Codec]") {
     Options opt;

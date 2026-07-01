@@ -17,11 +17,11 @@ enum class FetchResult {
     /**
      * @brief The fetch operation was successful and the read pointer was advanced.
      */
-    Okay,
+    OKAY,
     /**
      * @brief The fetch operation reached the end of the data, so no read has taken place.
      */
-    EndOfData
+    END_OF_DATA
 };
 
 /**
@@ -66,8 +66,8 @@ enum class DecState {
     ERROR  // when event is aborted
 };
 
-inline std::string to_string(const DecState state) {
-    switch (state) {
+inline std::string to_string(const DecState STATE) {
+    switch (STATE) {
         case DecState::TAG:
             return "TAG";
         case DecState::COL1:
@@ -123,48 +123,48 @@ enum class TokenType {
     /**
      * @brief The tag of the first event of a stream, which is used to identify the event.
      */
-    Tag,
+    TAG,
     /**
      * @brief The integer tag of an internal event, which is used to identify the event.
      */
-    IntTag,
+    INT_TAG,
     /**
      * @brief The quarter core column index.
      */
-    CCol,
+    C_COL,
     /**
      * @brief The quarter core row index.
      */
-    QRow,
+    Q_ROW,
     /**
      * @brief The hitmap of a quarter core.
      */
-    Hitmap,
+    HITMAP,
     /**
      * @brief The ToT value of a pixel.
      */
-    ToT,
+    TOT,
     /**
      * @brief The 2 status bits is_last and is_neighbour.
      */
-    Ctrl
+    CTRL
 };
 
-inline std::string to_string(const TokenType tt) {
-    switch (tt) {
-        case TokenType::Tag:
+inline std::string to_string(const TokenType TT) {
+    switch (TT) {
+        case TokenType::TAG:
             return "Tag";
-        case TokenType::IntTag:
+        case TokenType::INT_TAG:
             return "IntTag";
-        case TokenType::CCol:
+        case TokenType::C_COL:
             return "CCol";
-        case TokenType::QRow:
+        case TokenType::Q_ROW:
             return "QRow";
-        case TokenType::Hitmap:
+        case TokenType::HITMAP:
             return "Hitmap";
-        case TokenType::ToT:
+        case TokenType::TOT:
             return "ToT";
-        case TokenType::Ctrl:
+        case TokenType::CTRL:
             return "Ctrl";
         default:
             return "UNKNOWN";
@@ -178,7 +178,7 @@ concept DebugEventCallback = requires(T t, uint64_t token, size_t n_bits, TokenT
 
 class DebugEventVoid {
    public:
-    inline void token_out(uint64_t, size_t, TokenType) {
+    void token_out(uint64_t, size_t, TokenType) {
     }
 };
 

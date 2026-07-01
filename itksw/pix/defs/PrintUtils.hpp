@@ -62,9 +62,9 @@ class HexFmt {
     bool show_prefix_;
 };
 
-inline void print_buffer(const std::span<const uint64_t> buf) {
-    for (size_t i = 0; i < buf.size(); ++i) {
-        std::cout << std::format("{}: {:016x}", i, buf[i]) << std::endl;
+inline void print_buffer(const std::span<const uint64_t> BUFFER) {
+    for (size_t i = 0; i < BUFFER.size(); ++i) {
+        std::cout << std::format("{}: {:016x}", i, BUFFER[i]) << std::endl;
     }
 }
 

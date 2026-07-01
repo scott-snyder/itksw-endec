@@ -3,10 +3,9 @@
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/endec/MemStreamProvider.hpp"
 
-using namespace itksw::pix::endec;
-using namespace itksw::pix::endec;  // interface
+using namespace itksw::pix::endec; // NOLINT(google-build-using-namespace)
 
-TEST_CASE("MemStreamProvider_1", "[MemStreamProvider]") {
+TEST_CASE("MemStreamProvider_1", "[MemStreamProvider]") {  // NOLINT(readability-function-cognitive-complexity)
     std::vector<uint64_t> data = {0b1010101010101010101010101010101010101010101010101010101010101010};
 
     uint64_t out;
@@ -22,7 +21,7 @@ TEST_CASE("MemStreamProvider_1", "[MemStreamProvider]") {
     REQUIRE(prov.fetch(1, &out) == false);
 }
 
-TEST_CASE("MemStreamProvider_2", "[MemStreamProvider]") {
+TEST_CASE("MemStreamProvider_2", "[MemStreamProvider]") {  // NOLINT(readability-function-cognitive-complexity)
     std::vector<uint64_t> data = {0b0010101010101010101010101010101010101010101010101010101010101010,
                                   0b1010101010101010101010101010101010101010101010101010101010101010 >> 1};
 

@@ -3,7 +3,7 @@
 #include "itksw/pix/endec/BinaryTree.hpp"
 
 TEST_CASE("Compare to YARR encoding LUT", "[YARR LUT]") {
-    using namespace itksw::pix::endec;
+    using namespace itksw::pix::endec; // NOLINT(google-build-using-namespace)
 
     for (int i = 0; i < (1 << 16); i++) {
         uint32_t hitmap1 = 0;

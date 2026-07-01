@@ -17,7 +17,7 @@ class PrintTokenOutput {
    public:
     bool enabled = true;
 
-    inline void token_out(uint64_t val, size_t N, TokenType tt) {
+    inline void token_out(uint64_t val, size_t n, TokenType tt) {
         if (!enabled) {
             return;
         }
@@ -25,27 +25,27 @@ class PrintTokenOutput {
         uint32_t hitmap_decoded;
         uint32_t hitmap_encoded;  // declare for later
         switch (tt) {
-            case TokenType::Tag:
+            case TokenType::TAG:
                 print_token(val, 8, defs::Colors::BLUE);
                 break;
-            case TokenType::IntTag:
+            case TokenType::INT_TAG:
                 print_token(val, 11, defs::Colors::BLUE);
                 break;
-            case TokenType::CCol:
+            case TokenType::C_COL:
                 print_token(val, 6, defs::Colors::YELLOW);
                 break;
-            case TokenType::QRow:
+            case TokenType::Q_ROW:
                 print_token(val, 8, defs::Colors::GREEN);
                 break;
-            case TokenType::Hitmap:
-                hitmap_encoded = val << (30 - N);  // needs to be padded to 30
+            case TokenType::HITMAP:
+                hitmap_encoded = val << (30 - n);  // needs to be padded to 30
                 BinaryTreeLUT::decode(hitmap_encoded, hitmap_decoded);
-                print_hitmap(val, N, hitmap_decoded);
+                print_hitmap(val, n, hitmap_decoded);
                 break;
-            case TokenType::ToT:
-                print_tot(val, N / 4);
+            case TokenType::TOT:
+                print_tot(val, n / 4);
                 break;
-            case TokenType::Ctrl:
+            case TokenType::CTRL:
                 print_ctrl(val);
                 break;
         }

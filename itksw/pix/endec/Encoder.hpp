@@ -19,7 +19,7 @@ class Encoder : intf::OutputCallback {
      * @param opt The ITkPix options
      * @param enc_opt Encoding-specific options
      */
-    inline Encoder(intf::Options opt, EncoderOptions enc_opt) : core_(opt, *this, enc_opt) {
+    Encoder(intf::Options opt, EncoderOptions enc_opt) : core_(opt, *this, enc_opt) {
     }
 
     ~Encoder() override = default;
@@ -27,13 +27,13 @@ class Encoder : intf::OutputCallback {
     /**
      * @brief Initialize the encoder
      */
-    inline void initialize() {
+    void initialize() {
         core_.initialize();
     }
     /**
      * @brief Finalize the encoder (flushing buffers)
      */
-    inline void finalize() {
+    void finalize() {
         core_.finalize();
     }
 
@@ -43,7 +43,7 @@ class Encoder : intf::OutputCallback {
      * @param tag The tag the event should have
      * @param hmap The hitmap of the event
      */
-    inline void encode(uint8_t tag, const ds::HitMap& hmap) {
+    void encode(uint8_t tag, const ds::HitMap& hmap) {
         core_.evt_init(tag);
         defs::ItkChip::iterate_by_q_core([&](int col, int row) {
             if (hmap(col, row) != defs::ZERO_TOT) {
@@ -53,7 +53,7 @@ class Encoder : intf::OutputCallback {
         core_.evt_done();
     }
 
-    inline void encode(uint8_t tag, const ds::HitVec& hvec) {
+    void encode(uint8_t tag, const ds::HitVec& hvec) {
         encode(tag, hvec.hits);
     }
 
@@ -63,7 +63,7 @@ class Encoder : intf::OutputCallback {
      * @param tag The tag the event should have
      * @param hvec The hitmap of the event given as only the non-zero hits
      */
-    inline void encode(uint8_t tag, const std::vector<ds::Hit>& hvec) {
+    void encode(uint8_t tag, const std::vector<ds::Hit>& hvec) {
         core_.evt_init(tag);
         std::vector<ds::Hit> sorted_hvec = hvec;
         std::sort(sorted_hvec.begin(), sorted_hvec.end(),
@@ -75,27 +75,27 @@ class Encoder : intf::OutputCallback {
     }
     // virtual void encode(uint8_t tag, const datafmt::QCoreVec &qvec) = 0;
 
-    inline const std::vector<uint64_t>& get_data() {
+    const std::vector<uint64_t>& get_data() {
         return data_;
     }
-    inline const std::vector<intf::OutputError>& get_errors() {
+    const std::vector<intf::OutputError>& get_errors() {
         return errors_;
     }
-    inline void clear() {
+    void clear() {
         data_.clear();
         errors_.clear();
     }
 
    private:
     // Implement output callback interface
-    inline void out_init() override {
+    void out_init() override {
     }
-    inline void out_done() override {
+    void out_done() override {
     }
-    inline void out_data(uint64_t data) override {
+    void out_data(uint64_t data) override {
         data_.push_back(data);
     }
-    inline uint8_t on_error(intf::OutputError error) override {
+    uint8_t on_error(intf::OutputError error) override {
         errors_.push_back(error);
         return 0;
     }

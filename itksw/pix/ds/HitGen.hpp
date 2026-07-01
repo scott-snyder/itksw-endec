@@ -61,11 +61,11 @@ class HitGen {
     /**
      * @brief Store the seed.
      */
-    uint32_t seed_;
+    uint32_t seed_; // NOLINT(readability-identifier-naming)
     /**
      * @brief Store the RNG.
      */
-    std::mt19937 rng_;
+    std::mt19937 rng_; // NOLINT(readability-identifier-naming)
 };
 
 }  // namespace itksw::pix::ds

@@ -40,11 +40,11 @@ class BitFlipper {
     // checking every individual bit.
     // (Since we expect bit flips to be rare this is a lot faster)
     void flip(std::span<uint64_t> frames) {
-        size_t N_bits = frames.size() * 64;
+        size_t n_bits = frames.size() * 64;
         size_t bit_pos = 0;
 
         if (ber_ == 0.0) {
-            bit_count_ += N_bits;
+            bit_count_ += n_bits;
             return;
         }
 
@@ -53,16 +53,16 @@ class BitFlipper {
                 draw_next();
             }
             bit_pos += next_flip_;
-            if (bit_pos < N_bits) {
+            if (bit_pos < n_bits) {
                 flip_bit(frames, bit_pos);
                 next_flip_ = 0;
             }
-        } while (bit_pos < N_bits);
+        } while (bit_pos < n_bits);
 
         // store overshoot for next invocation
-        next_flip_ = bit_pos - N_bits;
+        next_flip_ = bit_pos - n_bits;
 
-        bit_count_ += N_bits;
+        bit_count_ += n_bits;
     }
 
     size_t get_flip_count() {

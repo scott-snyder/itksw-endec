@@ -11,8 +11,8 @@
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 
-using namespace itksw::pix::endec;
-using namespace itksw::pix::ds;
+using namespace itksw::pix::endec; // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::ds; // NOLINT(google-build-using-namespace)
 
 namespace {
 
@@ -36,7 +36,7 @@ std::vector<uint64_t> encode_hits(intf::Options opt, uint8_t chip_id, const HitV
 void require_decoder_v2_roundtrip(ChipIDBehaviour behaviour, bool reorder) {
     intf::Options opt{.en_chip_id = true, .en_eos = false};
     uint8_t encoded_chip_id = 2;
-    uint8_t decoder_chip_id = behaviour == ChipIDBehaviour::Ignore ? 1 : encoded_chip_id;
+    uint8_t decoder_chip_id = behaviour == ChipIDBehaviour::IGNORE ? 1 : encoded_chip_id;
     HitVec hits = {
         {13, 9, 1}, {36, 71, 4}, {144, 128, 7}, {257, 319, 3}, {385, 381, 12},
     };
@@ -68,9 +68,9 @@ void require_decoder_v2_roundtrip(ChipIDBehaviour behaviour, bool reorder) {
 
 TEST_CASE("DecoderV2 roundtrip supports chip ID modes and FELIX reordering", "[DecoderV2]") {
     for (ChipIDBehaviour behaviour : {
-             ChipIDBehaviour::Ignore,
-             ChipIDBehaviour::Check,
-             ChipIDBehaviour::Filter,
+             ChipIDBehaviour::IGNORE,
+             ChipIDBehaviour::CHECK,
+             ChipIDBehaviour::FILTER,
          }) {
         require_decoder_v2_roundtrip(behaviour, false);
         require_decoder_v2_roundtrip(behaviour, true);
@@ -81,7 +81,7 @@ TEST_CASE("DecoderV2 rejects EOS option", "[DecoderV2]") {
     intf::Options opt{.en_eos = true};
     HitMapRecordCallback cb;
 
-    DecoderV2 decoder(opt, cb, ChipIDBehaviour::Ignore, 0);
+    DecoderV2 decoder(opt, cb, ChipIDBehaviour::IGNORE, 0);
 
     REQUIRE(cb.get_orphan_errors().size() == 1);
     REQUIRE(cb.get_orphan_errors().at(0).code == intf::EventErrorCode::INVALID_SETTINGS);

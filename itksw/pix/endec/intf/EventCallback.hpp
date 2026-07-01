@@ -12,9 +12,9 @@
 #include "itksw/pix/endec/concepts/EventCallback.hpp"
 #include "itksw/pix/endec/intf/errors.hpp"
 
-namespace itksw::pix::endec {
 
-namespace intf {
+
+namespace itksw::pix::endec::intf {
 
 /**
  * @class EventCallback
@@ -60,6 +60,6 @@ class EventCallback {
     /// @return - feedback on error, 0 - continue decoding, 1 - drop the rest of the event
     virtual uint8_t on_error(EventError error) = 0;
 };
-}  // namespace intf
+} // namespace itksw::pix::endec::intf
 
-}  // namespace itksw::pix::endec
+
