@@ -10,9 +10,10 @@
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 
-using namespace itksw::pix::endec;
-using namespace itksw::pix::ds;
+using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
 
+namespace {
 std::span<uint8_t> frame_as_bytes(uint64_t& frame) {
     return {
         reinterpret_cast<uint8_t*>(&frame),
@@ -33,22 +34,22 @@ std::vector<uint64_t> encode_hitmap(intf::Options opt, itksw::pix::defs::ChipTyp
 
 template <typename TDecoder>
 void require_frame_by_frame_continuation(intf::Options opt, itksw::pix::defs::ChipType chip_type) {
-    constexpr size_t n_events = 16;
-    constexpr uint8_t chip_id = 0;
+    constexpr size_t N_EVENTS = 16;
+    constexpr uint8_t CHIP_ID = 0;
 
-    std::vector<HitMap> hit_maps(n_events);
+    std::vector<HitMap> hit_maps(N_EVENTS);
     std::vector<std::vector<uint64_t>> streams;
-    streams.reserve(n_events);
+    streams.reserve(N_EVENTS);
 
     FixedProbHitGen gen(42, 0.02);
     for (auto& hit_map : hit_maps) {
         gen.apply(hit_map);
-        streams.emplace_back(encode_hitmap(opt, chip_type, chip_id, hit_map));
+        streams.emplace_back(encode_hitmap(opt, chip_type, CHIP_ID, hit_map));
     }
 
     HitMapRecordCallback cb;
-    cb.reserve(n_events);
-    TDecoder decoder(opt, cb, ChipIDBehaviour::Filter, chip_id);
+    cb.reserve(N_EVENTS);
+    TDecoder decoder(opt, cb, ChipIDBehaviour::FILTER, CHIP_ID);
     decoder.initialize();
 
     for (auto& stream : streams) {
@@ -58,12 +59,14 @@ void require_frame_by_frame_continuation(intf::Options opt, itksw::pix::defs::Ch
     }
 
     REQUIRE(cb.get_orphan_errors().empty());
-    REQUIRE(cb.get_records().size() == n_events);
-    for (size_t idx = 0; idx < n_events; ++idx) {
+    REQUIRE(cb.get_records().size() == N_EVENTS);
+    for (size_t idx = 0; idx < N_EVENTS; ++idx) {
         REQUIRE(cb.get_records().at(idx).errors.empty());
         REQUIRE(cb.get_records().at(idx).hits == hit_maps.at(idx));
     }
 }
+
+}  // namespace
 
 TEST_CASE("Decoders resume frame-by-frame input", "[DecoderContinuation]") {
     require_frame_by_frame_continuation<DecoderV1<HitMapRecordCallback>>(

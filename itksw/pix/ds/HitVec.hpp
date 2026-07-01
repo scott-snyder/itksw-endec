@@ -32,7 +32,7 @@ struct HitVec {
     /**
      * @brief Define hit type
      */
-    using hit_t = Hit;
+    using HitT = Hit;
 
     /**
      * @brief The vector of hits, which must be accessible as a member
@@ -42,13 +42,13 @@ struct HitVec {
     /**
      * @brief Default constructor (empty HitVec)
      */
-    inline HitVec() = default;
+    HitVec() = default;
 
     /**
      * @brief Construct a new HitVec object from a vector of hits
      * @param hits
      */
-    inline explicit HitVec(std::vector<hit_t>&& hits) {
+    explicit HitVec(std::vector<HitT>&& hits) {
         add_hits(hits);
     }
 
@@ -56,7 +56,7 @@ struct HitVec {
      * @brief Construct a new HitVec object from a vector of hits
      * @param hits
      */
-    inline explicit HitVec(const std::vector<hit_t>& hits) {
+    explicit HitVec(const std::vector<HitT>& hits) {
         add_hits(hits);
     }
 
@@ -64,13 +64,13 @@ struct HitVec {
      * @brief Construct a new HitVec object from another HitVec
      * @param hitvec The source HitVec
      */
-    inline HitVec(const HitVec& hitvec) = default;
+    HitVec(const HitVec& hitvec) = default;
 
     /**
      * @brief Construct a new HitVec object from another HitVec
      * @param hitvec The source HitVec
      */
-    inline HitVec(HitVec&& hitvec) noexcept = default;
+    HitVec(HitVec&& hitvec) noexcept = default;
 
     /**
      * @brief Construct a new HitVec object from another hit container
@@ -89,15 +89,15 @@ struct HitVec {
      */
     inline explicit HitVec(const std::vector<QCoreHit>& qcore_vec) {
         for (const auto& qcore : qcore_vec) {
-            for (size_t qcol_off = 0; qcol_off < defs::ItkChip::nColInCCol; qcol_off++) {
-                for (size_t qrow_off = 0; qrow_off < defs::ItkChip::nRowInQRow; qrow_off++) {
+            for (size_t qcol_off = 0; qcol_off < defs::ItkChip::N_COL_IN_C_COL; qcol_off++) {
+                for (size_t qrow_off = 0; qrow_off < defs::ItkChip::N_ROW_IN_Q_ROW; qrow_off++) {
                     if (!qcore.has_hit(qcol_off, qrow_off)) {
                         continue;
                     }
                     int global_col, global_row;
                     std::tie(global_col, global_row) =
                         defs::qcore_to_global(qcore.get_qcol(), qcore.get_qrow(), qcol_off, qrow_off);
-                    add_hit(hit_t(global_col, global_row, qcore.get_tot(qcol_off, qrow_off)));
+                    add_hit(HitT(global_col, global_row, qcore.get_tot(qcol_off, qrow_off)));
                 }
             }
         }
@@ -107,7 +107,7 @@ struct HitVec {
      * @brief Construct a new HitVec object from the list of hits
      * @param hits The source list of hits
      */
-    inline HitVec(std::initializer_list<hit_t> hits) {
+    inline HitVec(std::initializer_list<HitT> hits) {
         add_hits(hits);
     }
 
@@ -153,14 +153,14 @@ struct HitVec {
      * @param other The other HitVec to move from
      * @return HitVec&
      */
-    inline HitVec& operator=(HitVec&& other) noexcept = default;
+    HitVec& operator=(HitVec&& other) noexcept = default;
 
     /**
      * @brief Reorder hits by QCore coordinates.
      * This is needed if the hits shall be input to the encoder,
      * to avoid QROW_OUT_OF_ORDER errors.
      */
-    inline void reorder_by_qcore() {
+    void reorder_by_qcore() {
         std::sort(hits.begin(), hits.end(),
                   [](const Hit& a, const Hit& b) { return a.get_qcore_index() < b.get_qcore_index(); });
     }
@@ -170,7 +170,7 @@ struct HitVec {
     /**
      * @brief Clear the HitVec
      */
-    inline void clear() {
+    void clear() {
         hits.clear();
     }
 
@@ -178,7 +178,7 @@ struct HitVec {
      * @brief Add a hit to the HitVec
      * @param hit The hit to add
      */
-    inline void add_hit(const hit_t& hit) {
+    void add_hit(const HitT& hit) {
         if (hit.get_tot() != defs::ZERO_TOT && std::find(hits.begin(), hits.end(), hit) == hits.end()) {
             hits.push_back(hit);
         }
@@ -190,8 +190,8 @@ struct HitVec {
      * @param row The pixel row
      * @param tot The pixel ToT
      */
-    inline void add_hit(uint16_t col, uint16_t row, uint16_t tot) {
-        add_hit(hit_t(col, row, tot));
+    void add_hit(uint16_t col, uint16_t row, uint16_t tot) {
+        add_hit(HitT(col, row, tot));
     }
 
     /**
@@ -200,7 +200,7 @@ struct HitVec {
      * @param hits The source hits
      */
     template <typename Hits>
-    inline void add_hits(const Hits& hits) {
+    void add_hits(const Hits& hits) {
         for (auto hit : hits) {
             add_hit(hit);
         }
@@ -213,7 +213,7 @@ struct HitVec {
      */
     template <typename Container>
         requires requires(const Container& hits, const std::function<void(Hit)>& fn) { hits.iterate_hits(fn); }
-    inline void add_hits(const Container& hits) {
+    void add_hits(const Container& hits) {
         hits.iterate_hits([&](Hit hit) { add_hit(hit); });
     }
 
@@ -224,9 +224,9 @@ struct HitVec {
      * @param hmap The hitmap (1 bit for each pixel)
      * @param tots The ToTs (16x4 bits = 64 bit). The ToT of a Pixel is valid if it is non-empty (non-0xf)
      */
-    inline void add_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
+    void add_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
         defs::iterate_qtot(qtot, [&](int qcol_off, int qrow_off, uint8_t tot) {
-            add_hit(hit_t(qcol + qcol_off, qrow + qrow_off, tot));
+            add_hit(HitT(qcol + qcol_off, qrow + qrow_off, tot));
         });
     }
 
@@ -238,14 +238,13 @@ struct HitVec {
      * @param row The pixel row
      * @return uint16_t The ToT value
      */
-    inline uint16_t get_hit(uint16_t col, uint16_t row) const {
+    uint16_t get_hit(uint16_t col, uint16_t row) const {
         auto maybe_hit = std::find_if(hits.begin(), hits.end(),
                                       [&col, &row](Hit hit) { return hit.get_col() == col && hit.get_row() == row; });
         if (maybe_hit == hits.end()) {
             return defs::ZERO_TOT;
-        } else {
-            return maybe_hit->get_tot();
         }
+        return maybe_hit->get_tot();
     }
 
     /**
@@ -254,7 +253,7 @@ struct HitVec {
      * @param row The pixel row
      * @param tot The ToT value
      */
-    inline void set_hit(uint16_t col, uint16_t row, uint16_t tot) {
+    void set_hit(uint16_t col, uint16_t row, uint16_t tot) {
         add_hit(col, row, tot);
     }
 
@@ -264,11 +263,12 @@ struct HitVec {
      * @param qrow The quarter core row
      * @return uint64_t The qcore ToT value
      */
-    inline uint64_t get_qcore(uint16_t qcol, uint16_t qrow) const {
+    uint64_t get_qcore(uint16_t qcol, uint16_t qrow) const {
         uint64_t qtot = defs::QCORE_ZERO_TOT;
-        for (size_t qcol_off = 0; qcol_off < defs::ItkChip::nColInCCol; qcol_off++) {
-            for (size_t qrow_off = 0; qrow_off < defs::ItkChip::nRowInQRow; qrow_off++) {
-                int global_col, global_row;
+        for (size_t qcol_off = 0; qcol_off < defs::ItkChip::N_COL_IN_C_COL; qcol_off++) {
+            for (size_t qrow_off = 0; qrow_off < defs::ItkChip::N_ROW_IN_Q_ROW; qrow_off++) {
+                int global_col;
+                int global_row;
                 std::tie(global_col, global_row) = defs::qcore_to_global(qcol, qrow, qcol_off, qrow_off);
                 qtot = defs::qtot_set_hit(qtot, qcol_off, qrow_off, get_hit(global_col, global_row));
             }
@@ -282,7 +282,7 @@ struct HitVec {
      * @param qrow The quarter core row
      * @param qtot The qcore ToT value
      */
-    inline void set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
+    void set_qcore(uint16_t qcol, uint16_t qrow, uint64_t qtot) {
         add_qcore(qcol, qrow, qtot);
     }
 
@@ -290,7 +290,7 @@ struct HitVec {
      * @brief Set the hit at the specified position
      * @param hit
      */
-    inline void set_hit(Hit& hit) {
+    void set_hit(Hit& hit) {
         set_hit(hit.col, hit.row, hit.tot);
     }
 
@@ -298,7 +298,7 @@ struct HitVec {
      * @brief Set the hit at the specified position
      * @param hit
      */
-    inline void set_hit(Hit&& hit) {
+    void set_hit(Hit&& hit) {
         set_hit(hit.col, hit.row, hit.tot);
     }
 
@@ -306,13 +306,13 @@ struct HitVec {
      * @brief Iterate over all hits (non-empty ToT values) in the HitVec
      * @param fn The function to call for each hit
      */
-    inline void iterate_hits(std::function<void(Hit hit)> fn) const {
+    void iterate_hits(std::function<void(Hit hit)> fn) const {
         for (auto& hit : hits) {
             fn(hit);
         }
     }
 
-    inline std::string to_string() const {
+    std::string to_string() const {
         std::string result = "HitVec[";
         iterate_hits([&](Hit hit) { result += std::format("[{},{},{}],", hit.col, hit.row, hit.tot); });
         if (!result.empty() && result.back() == ',') {
@@ -325,15 +325,15 @@ struct HitVec {
     /**
      * @brief Count the number of hits in the HitVec.
      */
-    inline int count_hits() const {
+    int count_hits() const {
         return hits.size();
     }
 
     /**
      * @brief Calculate the occupancy as a fraction of hits to total pixels.
      */
-    inline double occupancy() const {
-        return static_cast<double>(hits.size()) / defs::ItkChip::nPixels;
+    double occupancy() const {
+        return static_cast<double>(hits.size()) / defs::ItkChip::N_PIXELS;
     }
 };
 

@@ -8,9 +8,7 @@
 #include <cstdint>
 #include <string>
 
-namespace itksw::pix::endec {
-
-namespace intf {
+namespace itksw::pix::endec::intf {
 
 /// @brief Encoding errors.
 enum class OutputErrorCode {
@@ -33,7 +31,7 @@ struct OutputError {
     uint8_t qcol;          ///< error qcol
     uint8_t qrow;          ///< error qrow
 
-    inline std::string to_string() const {
+    std::string to_string() const {
         std::string result = "OutputError{code=";
         switch (code) {
             case OutputErrorCode::UNDEFINED:
@@ -94,7 +92,7 @@ struct EventError {
     uint8_t qcol;         ///< error qcol
     uint8_t qrow;         ///< error qrow
 
-    inline std::string to_string() const {
+    std::string to_string() const {
         std::string result = "EventError{code=";
         switch (code) {
             case EventErrorCode::UNDEFINED:
@@ -150,5 +148,4 @@ struct EventError {
     }
 };
 
-}  // namespace intf
-}  // namespace itksw::pix::endec
+}  // namespace itksw::pix::endec::intf

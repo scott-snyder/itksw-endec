@@ -18,8 +18,8 @@ struct QCoreHit {
     /**
      * @brief Construct a new QCoreHit object with invalid values
      */
-    inline QCoreHit() : qcol(-1), qrow(-1), qtot(defs::QCORE_ZERO_TOT), hitmap(0) {
-    }
+    QCoreHit() : qcol(-1), qrow(-1), qtot(defs::QCORE_ZERO_TOT), hitmap(0) {
+    }  // NOLINT(modernize-use-equals-default)
 
     /**
      * @brief Construct a new QCoreHit object
@@ -27,7 +27,7 @@ struct QCoreHit {
      * @param qrow The quarter core row index
      * @param qtot The quarter core ToT values
      */
-    inline QCoreHit(uint16_t qcol, uint16_t qrow, uint64_t qtot)
+    QCoreHit(uint16_t qcol, uint16_t qrow, uint64_t qtot)
         : qcol(qcol), qrow(qrow), qtot(qtot), hitmap(defs::hitmap_from_qtot(qtot)) {
     }
 
@@ -38,7 +38,7 @@ struct QCoreHit {
      * @param qtot The quarter core ToT values
      * @param hitmap Explicit hitmap specifying which ToT entries are valid hits
      */
-    inline QCoreHit(uint16_t qcol, uint16_t qrow, uint64_t qtot, uint16_t hitmap)
+    QCoreHit(uint16_t qcol, uint16_t qrow, uint64_t qtot, uint16_t hitmap)
         : qcol(qcol), qrow(qrow), qtot(qtot), hitmap(hitmap) {
     }
 
@@ -46,8 +46,11 @@ struct QCoreHit {
      * @brief Create a QCoreHit from a single hit
      * @param hit The hit to create the QCoreHit from
      */
-    inline QCoreHit(Hit& hit) {
-        int qcol, qrow, qcol_off, qrow_off;
+    explicit QCoreHit(Hit& hit) {
+        int qcol;
+        int qrow;
+        int qcol_off;
+        int qrow_off;
         std::tie(qcol, qrow, qcol_off, qrow_off) = defs::global_to_qcore(hit.get_col(), hit.get_row());
         this->qcol = qcol;
         this->qrow = qrow;
@@ -63,8 +66,11 @@ struct QCoreHit {
      * @param row The row index
      * @return true if the QCoreHit stores the ToT of the pixel at the given column and row
      */
-    inline bool contains(uint16_t col, uint16_t row) const {
-        int qcol, qrow, qcol_off, qrow_off;
+    bool contains(uint16_t col, uint16_t row) const {  // NOLINT(misc-no-recursion)
+        int qcol;
+        int qrow;
+        int qcol_off;
+        int qrow_off;
         std::tie(qcol, qrow, qcol_off, qrow_off) = defs::global_to_qcore(col, row);
         return qcol == this->qcol && qrow == this->qrow;
     }
@@ -76,7 +82,7 @@ struct QCoreHit {
      * @param hit The hit to check
      * @return true if the QCoreHit stores the ToT of the pixel at the given column and row
      */
-    inline bool contains(Hit& hit) const {
+    bool contains(Hit& hit) const {  // NOLINT(misc-no-recursion)
         return contains(hit.get_col(), hit.get_row());
     }
 
@@ -89,16 +95,18 @@ struct QCoreHit {
      * @return true if the hit was applied successfully
      * @return false if the hit could not be applied, because the address is not in the quarter core
      */
-    inline bool set_hit(uint16_t col, uint16_t row, uint8_t tot) {
+    bool set_hit(uint16_t col, uint16_t row, uint8_t tot) {  // NOLINT(misc-no-recursion)
         if (contains(col, row)) {
-            int qcol, qrow, qcol_off, qrow_off;
+            int qcol;
+            int qrow;
+            int qcol_off;
+            int qrow_off;
             std::tie(qcol, qrow, qcol_off, qrow_off) = defs::global_to_qcore(col, row);
             this->qtot = defs::qtot_set_hit(this->qtot, qcol_off, qrow_off, tot);
             this->hitmap = this->hitmap | (1 << defs::qcore_offset_to_index(qcol_off, qrow_off));
             return true;
-        } else {
-            return false;
         }
+        return false;
     }
 
     /**
@@ -112,7 +120,7 @@ struct QCoreHit {
      * @return true if the location belongs to the quarter core
      * @return false if the location is not in the quarter core
      */
-    inline bool set_hit_noninclusive(uint16_t col, uint16_t row, uint8_t tot) {
+    bool set_hit_noninclusive(uint16_t col, uint16_t row, uint8_t tot) {  // NOLINT(misc-no-recursion)
         if (tot == defs::ZERO_TOT) {
             return clear_hit(col, row);
         }
@@ -126,7 +134,7 @@ struct QCoreHit {
      * @return true if the hit was applied successfully
      * @return false if the hit could not be applied, because the address is not in the quarter core
      */
-    inline bool set_hit(Hit& hit) {
+    bool set_hit(Hit& hit) {  // NOLINT(misc-no-recursion)
         return set_hit(hit.get_col(), hit.get_row(), hit.get_tot());
     }
 
@@ -139,7 +147,7 @@ struct QCoreHit {
      * @return true if the location belongs to the quarter core
      * @return false if the location is not in the quarter core
      */
-    inline bool set_hit_noninclusive(Hit& hit) {
+    bool set_hit_noninclusive(Hit& hit) {  // NOLINT(misc-no-recursion)
         return set_hit_noninclusive(hit.get_col(), hit.get_row(), hit.get_tot());
     }
 
@@ -150,16 +158,18 @@ struct QCoreHit {
      * @return true if the two QCoreHits are equal
      * @return false if the two QCoreHits are not equal
      */
-    inline bool clear_hit(uint16_t col, uint16_t row) {
+    bool clear_hit(uint16_t col, uint16_t row) {  // NOLINT(misc-no-recursion)
         if (contains(col, row)) {
-            int qcol, qrow, qcol_off, qrow_off;
+            int qcol;
+            int qrow;
+            int qcol_off;
+            int qrow_off;
             std::tie(qcol, qrow, qcol_off, qrow_off) = defs::global_to_qcore(col, row);
             this->qtot = defs::qtot_set_hit(this->qtot, qcol_off, qrow_off, defs::ZERO_TOT);
             this->hitmap = this->hitmap & ~(1 << defs::qcore_offset_to_index(qcol_off, qrow_off));
             return true;
-        } else {
-            return false;
         }
+        return false;
     }
 
     /**
@@ -169,21 +179,21 @@ struct QCoreHit {
      * @return true if the hit was cleared successfully
      * @return false if the hit was not in the quarter core
      */
-    inline bool clear_hit(Hit& hit) {
+    bool clear_hit(Hit& hit) {  // NOLINT(misc-no-recursion)
         return clear_hit(hit.get_col(), hit.get_row());
     }
 
     /**
      * @brief Get the ToT at an offset within the qcore.
      */
-    inline uint8_t get_tot(uint16_t qcol_off, uint16_t qrow_off) const {
+    uint8_t get_tot(uint16_t qcol_off, uint16_t qrow_off) const {
         return defs::qtot_get_hit(qtot, qcol_off, qrow_off);
     }
 
     /**
      * @brief Check whether a qcore offset stores a hit.
      */
-    inline bool has_hit(uint16_t qcol_off, uint16_t qrow_off) const {
+    bool has_hit(uint16_t qcol_off, uint16_t qrow_off) const {
         int index = defs::qcore_offset_to_index(qcol_off, qrow_off);
         return ((hitmap >> index) & 1) == 1;
     }
@@ -191,7 +201,7 @@ struct QCoreHit {
     /**
      * @brief Check if this QCoreHit is equal to another QCoreHit.
      */
-    inline bool operator==(const QCoreHit& other) const {
+    bool operator==(const QCoreHit& other) const {
         return this->qcol == other.qcol && this->qrow == other.qrow && this->qtot == other.qtot &&
                this->hitmap == other.hitmap;
     }
@@ -199,7 +209,7 @@ struct QCoreHit {
     /**
      * @brief Clear the ToT values of the QCoreHit.
      */
-    inline void clear() {
+    void clear() {
         qtot = defs::QCORE_ZERO_TOT;
         hitmap = 0;
     }
@@ -208,35 +218,35 @@ struct QCoreHit {
      * @brief Check if this QCoreHit has any hits.
      * @return true if the QCoreHit has no hits (all ToT values are 15)
      */
-    inline bool is_empty() const {
+    bool is_empty() const {
         return qtot == defs::QCORE_ZERO_TOT && hitmap == 0;
     }
 
     /**
      * @brief Get the quarter core column
      */
-    inline uint16_t get_qcol() const {
+    uint16_t get_qcol() const {
         return qcol;
     }
 
     /**
      * @brief Get the quarter core row
      */
-    inline uint16_t get_qrow() const {
+    uint16_t get_qrow() const {
         return qrow;
     }
 
     /**
      * @brief Get the quarter core ToT values
      */
-    inline uint64_t get_qtot() const {
+    uint64_t get_qtot() const {
         return qtot;
     }
 
     /**
      * @brief Get the quarter core hitmap
      */
-    inline uint16_t get_hitmap() const {
+    uint16_t get_hitmap() const {
         return hitmap;
     }
 
@@ -245,7 +255,7 @@ struct QCoreHit {
      *
      * @param qcol The quarter core column index
      */
-    inline void set_qcol(uint16_t qcol) {
+    void set_qcol(uint16_t qcol) {
         this->qcol = qcol;
     }
 
@@ -254,7 +264,7 @@ struct QCoreHit {
      *
      * @param qrow The quarter core row index
      */
-    inline void set_qrow(uint16_t qrow) {
+    void set_qrow(uint16_t qrow) {
         this->qrow = qrow;
     }
 
@@ -263,7 +273,7 @@ struct QCoreHit {
      *
      * @param qtot The quarter core ToT values
      */
-    inline void set_qtot(uint64_t qtot) {
+    void set_qtot(uint64_t qtot) {
         this->qtot = qtot;
     }
 
@@ -272,7 +282,7 @@ struct QCoreHit {
      *
      * @param hitmap The quarter core hitmap
      */
-    inline void set_hitmap(uint16_t hitmap) {
+    void set_hitmap(uint16_t hitmap) {
         this->hitmap = hitmap;
     }
 

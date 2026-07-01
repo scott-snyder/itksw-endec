@@ -44,15 +44,15 @@ class EncCore : intf::StreamCallback {
     EncCore(intf::Options opt, OutputCallback& cb, EncoderOptions enc_opt = EncoderOptions{})
         : opt_(opt), cb_(cb), enc_opt_{enc_opt}, reserved_bits_(reserved_bits(opt)), enc_stream_(opt, *this) {
         // Check for unimplemented options
-        assert(opt.en_l1id == false);
-        assert(opt.en_bcid == false);
-        assert(opt.en_crc == false);
+        assert(!opt.en_l1id);
+        assert(!opt.en_bcid);
+        assert(!opt.en_crc);
     }
 
     /**
      * @brief Initialize the encoder
      */
-    inline void initialize() {
+    void initialize() {
         es_ = false;
         ns_ = false;
         clear_buffer();
@@ -63,7 +63,7 @@ class EncCore : intf::StreamCallback {
     /**
      * @brief Finalize the encoder (flushing all buffers).
      */
-    inline void finalize() {
+    void finalize() {
         enc_stream_.finalize();
         // std::cout << "Remaining buffer: " << std::hex << buf_ << std::dec << std::endl;
         bool needs_filler = bits_left() < 6 && opt_.en_eos;
@@ -79,7 +79,7 @@ class EncCore : intf::StreamCallback {
      * @brief Start the event with the given tag.
      * @param tag The tag used to identify the event.
      */
-    inline void evt_init(uint8_t tag) {
+    void evt_init(uint8_t tag) {
         enc_stream_.evt_init(tag);
     }
 
@@ -87,14 +87,14 @@ class EncCore : intf::StreamCallback {
      * @brief Start an internal event with the given tag.
      * @param tag The tag used to identify the event.
      */
-    inline void evt_next(uint8_t tag) {
+    void evt_next(uint8_t tag) {
         enc_stream_.evt_next(tag);
     }
 
     /**
      * @brief End the event.
      */
-    inline void evt_done() {
+    void evt_done() {
         enc_stream_.evt_done();
     }
 
@@ -104,7 +104,7 @@ class EncCore : intf::StreamCallback {
      * @param row Pixel row
      * @param tot Pixel tot
      */
-    inline void add_hit(uint16_t col, uint16_t row, uint16_t tot) {
+    void add_hit(uint16_t col, uint16_t row, uint16_t tot) {
         enc_stream_.add_hit(col, row, tot);
     }
 
@@ -116,7 +116,7 @@ class EncCore : intf::StreamCallback {
      * @param tots The ToTs of the quarter core. Exactly the ones whose bits are 1 in the hitmap are considered
      * (even if their value is 0xf/empty).
      */
-    inline void add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
+    void add_hmap(uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
         enc_stream_.add_hmap(qcol, qrow, hmap, tots);
     }
 
@@ -127,7 +127,7 @@ class EncCore : intf::StreamCallback {
      * @param qrow The quarter core row
      * @param qtot The ToTs of the quarter core. Only the non-empty (non-0xf) ToTs are added to the stream.
      */
-    inline void add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
+    void add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) {
         enc_stream_.add_qcore(qcol, qrow, qtot);
     }
 
@@ -137,21 +137,21 @@ class EncCore : intf::StreamCallback {
     /**
      * @brief Init. callback of the internal EncStream.
      */
-    inline void stream_init() override {
+    void stream_init() override {
         ns_ = true;  // cleared when next frame is finished
     }
 
     /**
      * @brief End callback of the internal EncStream.
      */
-    inline void stream_done() override {
+    void stream_done() override {
         es_ = true;  // cleared when next frame is finished
     }
 
     /**
      * @brief Output callback of the internal EncStream.
      */
-    inline void stream_bits(uint64_t bits, uint8_t num) override {
+    void stream_bits(uint64_t bits, uint8_t num) override {
         // std::cout << "EncCore> ";
         // for (int i = num-1; i >= 0; i--) {
         //     std::cout << ((bits >> i) & 1);
@@ -164,14 +164,14 @@ class EncCore : intf::StreamCallback {
     /**
      * @brief Error callback of the internal EncStream.
      */
-    inline uint8_t on_error(intf::OutputError error) override {
+    uint8_t on_error(intf::OutputError error) override {
         return cb_.on_error(error);
     }
 
     /**
      * @brief Empty the buffer used for building a frame
      */
-    inline void clear_buffer() {
+    void clear_buffer() {
         buf_ = 0;
         buf_used_ = reserved_bits_;
     }
@@ -179,7 +179,7 @@ class EncCore : intf::StreamCallback {
     /**
      * @brief Write what is in the frame buffer to the output
      */
-    inline void flush_buffer() {
+    void flush_buffer() {
         // Build header
         uint64_t header = 0;
         if (enc_opt_.chip_type == defs::ChipType::RD53B) {  // Use NS, not ES
@@ -202,7 +202,7 @@ class EncCore : intf::StreamCallback {
      * @param token The token, aligned to LSB
      * @param bits The number of bits the token has
      */
-    inline void push_token(uint64_t token, size_t bits) {
+    void push_token(uint64_t token, size_t bits) {
         while (bits > bits_left()) {
             int left = bits_left();
             uint64_t partial = (token & (defs::mask(left) << (bits - left))) >> (bits - left);
@@ -218,7 +218,7 @@ class EncCore : intf::StreamCallback {
      * @param token The token, aligned to LSB
      * @param bits The number of bits the token has
      */
-    inline void push_partial(uint64_t token, size_t bits) {
+    void push_partial(uint64_t token, size_t bits) {
         int shift = bits_left() - bits;
         assert(shift >= 0);
         buf_ = buf_ | (token << shift);
@@ -232,7 +232,7 @@ class EncCore : intf::StreamCallback {
     /**
      * @brief The number of bits left in buffer
      */
-    inline int bits_left() {
+    int bits_left() {
         return 64 - buf_used_;
     }
 

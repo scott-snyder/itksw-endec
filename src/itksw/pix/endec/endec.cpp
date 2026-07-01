@@ -46,7 +46,7 @@ void bind_record_callback_specialization(nb::module_& m, const char* record_name
         .def_rw("dropped_count", &Drain::dropped_count);
 
     nb::class_<TCallback>(m, callback_name)
-        .def(nb::init<std::size_t>(), nb::arg("max_pending_records") = TCallback::kDefaultMaxPendingRecords,
+        .def(nb::init<std::size_t>(), nb::arg("max_pending_records") = TCallback::DEFAULT_MAX_PENDING_RECORDS,
              "Create an event record callback.")
         .def("evt_init", &TCallback::evt_init)
         .def("evt_next", &TCallback::evt_next)

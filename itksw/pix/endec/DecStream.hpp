@@ -11,8 +11,8 @@
 
 namespace itksw::pix::endec {
 
-static constexpr int MAX_QCOL = defs::ItkChip::nCCol - 1;  // (0-based), TODO review, there are special codes
-static constexpr int MAX_QROW = defs::ItkChip::nQRow - 1;  // (0-based)
+static constexpr int MAX_QCOL = defs::ItkChip::N_C_COL - 1;  // (0-based), TODO review, there are special codes
+static constexpr int MAX_QROW = defs::ItkChip::N_Q_ROW - 1;  // (0-based)
 
 /**
  * @brief Object for decoding the ITkPix bit-stream. Stream refers to the part of the event data which is
@@ -39,21 +39,21 @@ class DecStream {
     /**
      * @brief Fetch a number of bits from the input, consuming them from the stream.
      *
-     * @param N_bits The number of bits to be read.
+     * @param n_bits The number of bits to be read.
      * @param out Pointer to which the bit value is written. The value is aligned to LSB, so f.e. reading the
      * bits '110' will lead to out = 0b0000....00110
      * @return true The requested amount of bits could be read.
      * @return false The requested amount of bits could not be read, because there is not enough data left.
      */
-    inline bool fetch_internal(size_t N_bits, uint64_t* out) {
+    bool fetch_internal(size_t n_bits, uint64_t* out) {
         assert(source_ != nullptr);
-        return source_->fetch(N_bits, out);
+        return source_->fetch(n_bits, out);
     }
 
     /**
      * @brief Peek the stream for a number of bits. These bits are not consumed from the stream.
      *
-     * @param N_bits The number of bits to be read.
+     * @param n_bits The number of bits to be read.
      * @param out Pointer to which the bit value is written. The value is aligned to LSB, so f.e. reading the
      * bits '110' will lead to out = 0b0000....00110
      * @param pad If there are less bits available then request, succeed anyway and pad with '0's. (Required for
@@ -61,9 +61,9 @@ class DecStream {
      * @return true The operation was performed successfully
      * @return false The operation could not be performed, because there are not enough bits left in the input
      */
-    inline bool peek_internal(size_t N_bits, uint64_t* out, bool pad = false) {
+    bool peek_internal(size_t n_bits, uint64_t* out, bool pad = false) {
         assert(source_ != nullptr);
-        return source_->peek(N_bits, out, pad);
+        return source_->peek(n_bits, out, pad);
     }
 
     /**
@@ -73,8 +73,8 @@ class DecStream {
      * @param N The number of valid bits the token/value has
      * @param tt The type of the token that was decoded
      */
-    inline void token_out(uint64_t val, size_t N, TokenType tt) {
-        debug_cb_.token_out(val, N, tt);
+    void token_out(uint64_t val, size_t n, TokenType tt) {
+        debug_cb_.token_out(val, n, tt);
     }
 
     /**
@@ -82,7 +82,7 @@ class DecStream {
      *
      * @param code Code of the error that has happened.
      */
-    inline void throw_error(intf::EventErrorCode code) {
+    void throw_error(intf::EventErrorCode code) {
         intf::EventError error{.code = code, .qcol = (uint8_t)cur_qcol_, .qrow = (uint8_t)cur_qrow_};
         int retval = cb_.on_error(error);
         if (retval == 1) {
@@ -99,12 +99,12 @@ class DecStream {
     /**
      * @brief Reset the internal decoding state
      */
-    inline void reset_state() {
+    void reset_state() {
         state_ = DecState::TAG;
         internal_tag_ = false;
         cur_qcol_ = 0;
         cur_qrow_ = 0;
-        last_q_row_ = std::array<int, defs::ItkChip::nCCol>{-1};
+        last_q_row_ = std::array<int, defs::ItkChip::N_C_COL>{-1};
         cur_is_last_ = true;
         cur_is_neighbour_ = false;
         cur_hitmap_ = 0;
@@ -118,16 +118,16 @@ class DecStream {
      * @return true The hitmap could be decoded
      * @return false The hitmap could not be decoded
      */
-    inline bool decode_hitmap() {
+    bool decode_hitmap() {
         uint64_t out;
         if (!peek_internal(30, &out, true)) return false;
 
         auto len = BinaryTreeLUT::decode(out, cur_hitmap_);
         if (!fetch_internal(len, &out)) {
             // can happen, because of peek_internal pad=true
-            return false;
+            return false;  // NOLINT(readability-simplify-boolean-expr)
         }
-        token_out(out, len, TokenType::Hitmap);
+        token_out(out, len, TokenType::HITMAP);
         cur_hits_ = BinaryTreeLUT::hit_lut_length[cur_hitmap_];
 
         return true;
@@ -140,14 +140,14 @@ class DecStream {
      * @return true The ToT values could be decoded
      * @return false The ToT values could not be decoded
      */
-    inline bool decode_tots(bool hitmap_only) {
+    bool decode_tots(bool hitmap_only) {
         uint64_t out;
 
         if (!hitmap_only) {
             if (!fetch_internal(cur_hits_ * 4, &out)) {
                 return false;
             }
-            token_out(out, 4 * cur_hits_, TokenType::ToT);
+            token_out(out, 4 * cur_hits_, TokenType::TOT);
         }
 
         // If the qcol/qrow is out of range we should not
@@ -158,8 +158,8 @@ class DecStream {
             if (cb_behav_ == DecCBType::HIT) {
                 int hit_count = cur_hits_;
                 auto h = BinaryTreeLUT::hit_lut[cur_hitmap_];
-                uint16_t col_base = cur_qcol_ * defs::ItkChip::nColInCCol;
-                uint16_t row_base = cur_qrow_ * defs::ItkChip::nRowInQRow;
+                uint16_t col_base = cur_qcol_ * defs::ItkChip::N_COL_IN_C_COL;
+                uint16_t row_base = cur_qrow_ * defs::ItkChip::N_ROW_IN_Q_ROW;
                 for (int i = 0; i < cur_hits_; ++i) {
                     uint16_t col = col_base + uint16_t(h[i].first);
                     uint16_t row = row_base + uint16_t(h[i].second);
@@ -233,7 +233,7 @@ class DecStream {
      * @brief The last quarter core row location processed, which needs to be kept track of individually for
      * each quarter core column. Or -1 in case the CCol has not been visited yet.
      */
-    std::array<int, defs::ItkChip::nCCol> last_q_row_;
+    std::array<int, defs::ItkChip::N_C_COL> last_q_row_;
     /**
      * @brief Is the is_last bit set for the current data?
      */
@@ -314,7 +314,7 @@ class DecStream {
      * @return false There was no decoding done to the stream, because there is no more input data or the
      * decoding already reached end of stream state.
      */
-    inline bool decode_next() {
+    bool decode_next() {  // NOLINT(readability-function-cognitive-complexity)
         bool did_work = true;
         std::optional<intf::EventErrorCode> maybe_error;  // for EOS
         uint64_t out;                                     // output variable
@@ -326,11 +326,11 @@ class DecStream {
                     if (internal_tag_) {
                         cb_.evt_next(out & 0xff);
                         started_evt_ = true;
-                        token_out(0b111 << 8 | out, 11, TokenType::IntTag);
+                        token_out(0b111 << 8 | out, 11, TokenType::INT_TAG);
                     } else {
                         cb_.evt_init(out & 0xff);
                         started_evt_ = true;
-                        token_out(out, 8, TokenType::Tag);
+                        token_out(out, 8, TokenType::TAG);
                     }
                     state_ = DecState::COL1;
                 }
@@ -366,7 +366,7 @@ class DecStream {
                         state_ = DecState::EOS;
                     } else {
                         cur_qcol_--;  // move to 0-based
-                        token_out(cur_qcol_, 6, TokenType::CCol);
+                        token_out(cur_qcol_, 6, TokenType::C_COL);
                         if (cur_qcol_ > MAX_QCOL) {
                             throw_error(intf::EventErrorCode::QCOL_RANGE_ERROR);
                             // we might continue decoding
@@ -383,7 +383,7 @@ class DecStream {
             case DecState::CTRL_BITS:
                 did_work = fetch_internal(2, &out);
                 if (did_work) {
-                    token_out(out, 2, TokenType::Ctrl);
+                    token_out(out, 2, TokenType::CTRL);
                     cur_is_last_ = (out & 0b10) != 0;
                     cur_is_neighbour_ = (out & 0b01) != 0;
                     state_ = DecState::ROW;
@@ -407,7 +407,7 @@ class DecStream {
                         if (out > MAX_QROW) {
                             throw_error(intf::EventErrorCode::QROW_RANGE_ERROR);
                         }
-                        token_out(out, 8, TokenType::QRow);
+                        token_out(out, 8, TokenType::Q_ROW);
                         cur_qrow_ = out;
                         last_q_row_[cur_qcol_] = cur_qrow_;
                         state_ = DecState::HMAP;
@@ -486,7 +486,7 @@ class DecStream {
 
     //     // Read the initial tag
     //     if (!fetch_internal(8, &out)) return false;
-    //     token_out(out, 8, TokenType::Tag);
+    //     token_out(out, 8, TokenType::TAG);
     //     cb_.evt_init(out);
 
     //     while (true) { // Col stream
@@ -506,14 +506,14 @@ class DecStream {
     //             reset_state();
     //             cb_.evt_done();
     //             cb_.evt_next(out & 0xff);
-    //             token_out(out, 11, TokenType::IntTag);
+    //             token_out(out, 11, TokenType::INT_TAG);
 
     //             goto read_column; // yes I know, very naughty
     //         }
     //         else {
     //             // Fetch the 8 bits of the column
     //             if (!fetch_internal(6, &out)) return false;
-    //             token_out(out, 6, TokenType::CCol);
+    //             token_out(out, 6, TokenType::C_COL);
     //             cur_qcol_ = out - 1;
     //         }
 
@@ -521,7 +521,7 @@ class DecStream {
     //             if (!fetch_internal(2, &out)) return false;
     //             cur_is_last_ = ((out >> 1) != 0);
     //             cur_is_neighbour_ = ((out & 1) != 0);
-    //             token_out(out, 2, TokenType::Ctrl);
+    //             token_out(out, 2, TokenType::CTRL);
 
     //             if (cur_is_neighbour_) { // Skip reading row
     //                 int last = last_q_row_[cur_qcol_];
@@ -537,7 +537,7 @@ class DecStream {
     //                 if (out > MAX_QROW) {
     //                     throw_error(intf::EventErrorCode::QROW_RANGE_ERROR);
     //                 }
-    //                 token_out(out, 8, TokenType::QRow);
+    //                 token_out(out, 8, TokenType::Q_ROW);
     //                 cur_qrow_ = out;
     //                 last_q_row_[cur_qcol_] = cur_qrow_;
     //             }

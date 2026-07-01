@@ -27,13 +27,13 @@ class DecoderV2 {
     void decode(std::span<uint8_t> data) {
         if (opt_.en_chip_id) {
             switch (cid_behav_) {
-                case itksw::pix::endec::ChipIDBehaviour::Ignore:
+                case itksw::pix::endec::ChipIDBehaviour::IGNORE:
                     copy_single_fe_v2_ignore_id(buffer_, data, cb_);
                     break;
-                case itksw::pix::endec::ChipIDBehaviour::Check:
+                case itksw::pix::endec::ChipIDBehaviour::CHECK:
                     copy_single_fe_v2_check_id(buffer_, data, cb_, chip_id_);
                     break;
-                case itksw::pix::endec::ChipIDBehaviour::Filter:
+                case itksw::pix::endec::ChipIDBehaviour::FILTER:
                     copy_single_fe_v2_filter_id(buffer_, data, cb_, chip_id_);
                     break;
             }
@@ -46,13 +46,13 @@ class DecoderV2 {
     void decode_reorder(std::span<uint8_t> data) {
         if (opt_.en_chip_id) {
             switch (cid_behav_) {
-                case itksw::pix::endec::ChipIDBehaviour::Ignore:
+                case itksw::pix::endec::ChipIDBehaviour::IGNORE:
                     copy_single_fe_v2_reorder_ignore_id(buffer_, data, cb_);
                     break;
-                case itksw::pix::endec::ChipIDBehaviour::Check:
+                case itksw::pix::endec::ChipIDBehaviour::CHECK:
                     copy_single_fe_v2_reorder_check_id(buffer_, data, cb_, chip_id_);
                     break;
-                case itksw::pix::endec::ChipIDBehaviour::Filter:
+                case itksw::pix::endec::ChipIDBehaviour::FILTER:
                     copy_single_fe_v2_reorder_filter_id(buffer_, data, cb_, chip_id_);
                     break;
             }

@@ -11,9 +11,7 @@
 
 #include "itksw/pix/ds/Hit.hpp"
 
-namespace itksw::pix::ds {
-
-namespace concepts {
+namespace itksw::pix::ds::concepts {
 
 /**
  * @brief Common interface implemented by hit containers such as HitMap and HitVec.
@@ -44,6 +42,4 @@ concept HitContainer =
         { const_self.occupancy() } -> std::same_as<double>;
     };
 
-}  // namespace concepts
-
-}  // namespace itksw::pix::ds
+}  // namespace itksw::pix::ds::concepts

@@ -3,7 +3,8 @@
 
 #include "itksw/pix/ds/Histogram.hpp"
 
-TEST_CASE("Histogram stores cell-local channels in row-major order", "[DS]") {
+TEST_CASE("Histogram stores cell-local channels in row-major order",
+          "[DS]") {  // NOLINT(readability-function-cognitive-complexity)
     itksw::pix::ds::Histogram hist(4, 3, 2);
 
     REQUIRE(hist.columns() == 3);
@@ -32,7 +33,8 @@ TEST_CASE("Histogram stores cell-local channels in row-major order", "[DS]") {
     REQUIRE(hist.values()[23] == 9);
 }
 
-TEST_CASE("Histogram can be filled, resized, and cleared", "[DS]") {
+TEST_CASE("Histogram can be filled, resized, and cleared",
+          "[DS]") {  // NOLINT(readability-function-cognitive-complexity)
     itksw::pix::ds::detail::Histogram<uint64_t> hist(2, 2, 3, 5);
 
     REQUIRE(hist.columns() == 2);
@@ -94,16 +96,16 @@ TEST_CASE("Histogram defaults to a 1D histogram shape", "[DS]") {
 
 TEST_CASE("Histogram calculates stats from designated channels", "[DS]") {
     itksw::pix::ds::detail::Histogram<uint64_t> hist(3, 2, 1);
-    constexpr itksw::pix::ds::HistogramStatsChannels stats{0, 1, 2};
+    constexpr itksw::pix::ds::HistogramStatsChannels STATS{0, 1, 2};
 
     hist.increment(0, 1, 0, 3);
     hist.increment(1, 1, 0, 15);
     hist.increment(2, 1, 0, 83);
 
-    REQUIRE(hist.get_count(stats, 1, 0) == 3);
-    REQUIRE(hist.get_mean(stats, 1, 0) == Catch::Approx(5.0));
-    REQUIRE(hist.get_variance(stats, 1, 0) == Catch::Approx(4.0));
-    REQUIRE(hist.get_stddev(stats, 1, 0) == Catch::Approx(2.0));
+    REQUIRE(hist.get_count(STATS, 1, 0) == 3);
+    REQUIRE(hist.get_mean(STATS, 1, 0) == Catch::Approx(5.0));
+    REQUIRE(hist.get_variance(STATS, 1, 0) == Catch::Approx(4.0));
+    REQUIRE(hist.get_stddev(STATS, 1, 0) == Catch::Approx(2.0));
 }
 
 TEST_CASE("Histogram merges matching dimensions and rejects mismatches", "[DS]") {

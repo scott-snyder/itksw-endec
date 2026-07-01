@@ -23,7 +23,7 @@ struct Options {
 
     bool operator==(const Options& other) const = default;
 
-    inline std::string to_string() const {
+    std::string to_string() const {
         auto bool_to_string = [](bool b) { return b ? "true" : "false"; };
         std::string result = "Options{";
         result += "en_chip_id=" + std::string(bool_to_string(en_chip_id)) + ",";

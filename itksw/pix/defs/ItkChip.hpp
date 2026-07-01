@@ -12,31 +12,31 @@ struct ItkChip {
     /**
      * @brief The number of pixel columns in the chip.
      */
-    static constexpr int nCol = 400;
+    static constexpr int N_COL = 400;
     /**
      * @brief The number of pixel rows in the chip.
      */
-    static constexpr int nRow = 384;
+    static constexpr int N_ROW = 384;
     /**
      * @brief The number of pixel columns in a quarter core.
      */
-    static constexpr int nColInCCol = 8;
+    static constexpr int N_COL_IN_C_COL = 8;
     /**
      * @brief The number of pixel rows in a quarter core.
      */
-    static constexpr int nRowInQRow = 2;
+    static constexpr int N_ROW_IN_Q_ROW = 2;
     /**
      * @brief The number of quarter core columns in a chip.
      */
-    static constexpr int nCCol = nCol / nColInCCol;
+    static constexpr int N_C_COL = N_COL / N_COL_IN_C_COL;
     /**
      * @brief The number of quarter core rows in a chip.
      */
-    static constexpr int nQRow = nRow / nRowInQRow;
+    static constexpr int N_Q_ROW = N_ROW / N_ROW_IN_Q_ROW;
     /**
      * @brief The total number of pixels in the chip.
      */
-    static constexpr int nPixels = nCol * nRow;
+    static constexpr int N_PIXELS = N_COL * N_ROW;
 
     /**
      * @brief Iterate over the global pixel addresses in a quarter core.
@@ -47,11 +47,11 @@ struct ItkChip {
      * @param func The function to call for each pixel, using the global pixel coordinates
      */
     template <typename Func>
-    static inline void iterate_q_core(int c_col, int q_row, Func func) {
-        int end_col = c_col * nColInCCol;
-        int end_row = q_row * nRowInQRow;
-        int start_col = end_col + nColInCCol - 1;
-        int start_row = end_row + nRowInQRow - 1;
+    static void iterate_q_core(int c_col, int q_row, Func func) {
+        int end_col = c_col * N_COL_IN_C_COL;
+        int end_row = q_row * N_ROW_IN_Q_ROW;
+        int start_col = end_col + N_COL_IN_C_COL - 1;
+        int start_row = end_row + N_ROW_IN_Q_ROW - 1;
 
         for (int col = start_col; col >= end_col; col--) {
             for (int row = start_row; row >= end_row; row--) {
@@ -67,9 +67,9 @@ struct ItkChip {
      * @param func The function to call for each pixel, using the global pixel coordinates
      */
     template <typename Func>
-    static inline void iterate_by_q_core(Func func) {
-        for (int col = 0; col < nCCol; col++) {
-            for (int row = 0; row < nQRow; row++) {
+    static void iterate_by_q_core(Func func) {
+        for (int col = 0; col < N_C_COL; col++) {
+            for (int row = 0; row < N_Q_ROW; row++) {
                 iterate_q_core(col, row, func);
             }
         }

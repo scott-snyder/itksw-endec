@@ -12,10 +12,11 @@
 #include "itksw/pix/endec/EncoderOptions.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 
-using namespace itksw::pix::endec;
-using namespace itksw::pix::ds;
+using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
 
-size_t N = 1000;
+namespace {
+size_t n = 1000;
 std::vector<HitMap> hit_maps;
 HitMapRecordCallback callback;
 using EncodedStream = std::vector<uint64_t>;
@@ -33,10 +34,10 @@ std::span<uint8_t> as_bytes(EncodedStream& stream) {
 
 void generate() {
     // generate and encode events
-    std::cout << "Generate N = " << N << " events\n";
+    std::cout << "Generate n = " << n << " events\n";
     auto start = std::chrono::high_resolution_clock::now();
     FixedProbHitGen gen(seed, occ);
-    for (int i = 0; i < N; ++i) {
+    for (int i = 0; i < n; ++i) {
         gen.apply(hit_maps[i]);
         Encoder encoder(opt, EncoderOptions{});
         encoder.initialize();
@@ -51,12 +52,12 @@ void generate() {
     std::cout << "Generation time: " << duration.count() << " ms\n";
 }
 void decode() {
-    std::cout << "Decode N = " << N << " events\n";
+    std::cout << "Decode n = " << n << " events\n";
     auto start = std::chrono::high_resolution_clock::now();
     callback.clear();
-    DecoderV2 dec_core(opt, callback, ChipIDBehaviour::Filter, 0);
+    DecoderV2 dec_core(opt, callback, ChipIDBehaviour::FILTER, 0);
     dec_core.initialize();
-    for (int i = 0; i < N; ++i) {
+    for (int i = 0; i < n; ++i) {
         dec_core.decode(as_bytes(streams[i]));
     }
     dec_core.finalize();
@@ -64,7 +65,7 @@ void decode() {
     std::chrono::duration<double, std::milli> duration = end - start;
     std::cout << "Decode time: " << duration.count() << " ms\n";
     double n_bits = 0;
-    for (int i = 0; i < N; ++i) {
+    for (int i = 0; i < n; ++i) {
         // std::cout << streams[i].size() << "\n";
         n_bits += static_cast<double>(streams[i].size()) * 64;
     }
@@ -73,7 +74,7 @@ void decode() {
 }
 
 bool validate() {
-    std::cout << "Validate N = " << N << " events\n";
+    std::cout << "Validate n = " << n << " events\n";
     auto start = std::chrono::high_resolution_clock::now();
     bool success = true;
 
@@ -83,7 +84,7 @@ bool validate() {
         return false;
     }
 
-    for (int i = 0; i < N; ++i) {
+    for (int i = 0; i < n; ++i) {
         // for (int col = 0; col < ItkChip::nCol; col ++) {
         //   for (int row = 0; row < ItkChip::nRow; row ++) {
         //     if (output[i](col, row) != hit_maps[i](col, row)) {
@@ -105,21 +106,23 @@ bool validate() {
     return success;
 }
 
+}  // namespace
+
 int main(int argc, char* argv[]) {
     if (argc != 1 and argc < 4) {
         std::cerr << "Usage: " << argv[0] << " <Events> <Occupancy> <Seed>\n";
         return 1;
     }
     if (argc == 4) {
-        N = std::atoi(argv[1]);
+        n = std::atoi(argv[1]);
         occ = std::atof(argv[2]);
         seed = std::atoi(argv[3]);
     }
-    std::cout << "N : " << N << "\n";
+    std::cout << "n : " << n << "\n";
     std::cout << "occupancy : " << occ << "\n";
     std::cout << "seed : " << seed << "\n";
-    hit_maps = std::vector<HitMap>(N);
-    callback.reserve(N);
+    hit_maps = std::vector<HitMap>(n);
+    callback.reserve(n);
     generate();
     // for (auto& stream : streams) {
     //   for (int i = 0; i < stream.size(); i++) {

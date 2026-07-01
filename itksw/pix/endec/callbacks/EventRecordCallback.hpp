@@ -51,9 +51,9 @@ class EventRecordCallback : public intf::EventCallback {
     using Drain = DrainResult<THitContainer>;
 
     /// Default number of EventRecords buffered before the oldest is dropped.
-    static constexpr std::size_t kDefaultMaxPendingRecords = 16384;
+    static constexpr std::size_t DEFAULT_MAX_PENDING_RECORDS = 16384;
 
-    explicit EventRecordCallback(std::size_t max_pending_records = kDefaultMaxPendingRecords)
+    explicit EventRecordCallback(std::size_t max_pending_records = DEFAULT_MAX_PENDING_RECORDS)
         : max_pending_records_(std::max<std::size_t>(max_pending_records, 1)) {
     }
     ~EventRecordCallback() override = default;

@@ -15,13 +15,13 @@ using namespace itksw::pix::defs;
 
 NB_MODULE(_defs, m) {
     nb::class_<ItkChip>(m, "ItkChip")
-        .def_prop_ro_static("nCol", [](nb::handle) -> size_t { return ItkChip::nCol; })
-        .def_prop_ro_static("nRow", [](nb::handle) -> size_t { return ItkChip::nRow; })
-        .def_prop_ro_static("nColInCCol", [](nb::handle) -> size_t { return ItkChip::nColInCCol; })
-        .def_prop_ro_static("nRowInQRow", [](nb::handle) -> size_t { return ItkChip::nRowInQRow; })
-        .def_prop_ro_static("nCCol", [](nb::handle) -> size_t { return ItkChip::nCCol; })
-        .def_prop_ro_static("nQRow", [](nb::handle) -> size_t { return ItkChip::nQRow; })
-        .def_prop_ro_static("nPixels", [](nb::handle) -> size_t { return ItkChip::nPixels; })
+        .def_prop_ro_static("nCol", [](nb::handle) -> size_t { return ItkChip::N_COL; })
+        .def_prop_ro_static("nRow", [](nb::handle) -> size_t { return ItkChip::N_ROW; })
+        .def_prop_ro_static("nColInCCol", [](nb::handle) -> size_t { return ItkChip::N_COL_IN_C_COL; })
+        .def_prop_ro_static("nRowInQRow", [](nb::handle) -> size_t { return ItkChip::N_ROW_IN_Q_ROW; })
+        .def_prop_ro_static("nCCol", [](nb::handle) -> size_t { return ItkChip::N_C_COL; })
+        .def_prop_ro_static("nQRow", [](nb::handle) -> size_t { return ItkChip::N_Q_ROW; })
+        .def_prop_ro_static("nPixels", [](nb::handle) -> size_t { return ItkChip::N_PIXELS; })
         .def_prop_ro_static("ZeroToT", [](nb::handle) -> uint8_t { return ZERO_TOT; })
         .def_prop_ro_static("QCoreZeroToT", [](nb::handle) -> uint64_t { return QCORE_ZERO_TOT; });
 

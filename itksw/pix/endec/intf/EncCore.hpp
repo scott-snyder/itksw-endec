@@ -13,9 +13,7 @@
 #include "options.hpp"
 #include "outcallback.hpp"
 
-namespace itksw::pix::endec {
-
-namespace intf {
+namespace itksw::pix::endec::intf {
 
 class EncCore {
    public:
@@ -59,6 +57,4 @@ class EncCore {
     virtual void add_qcore(uint8_t qcol, uint8_t qrow, uint64_t qtot) = 0;
 };
 
-}  // namespace intf
-
-}  // namespace itksw::pix::endec
+}  // namespace itksw::pix::endec::intf

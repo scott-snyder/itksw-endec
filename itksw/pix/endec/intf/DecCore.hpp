@@ -14,9 +14,7 @@
 #include "itksw/pix/endec/concepts/DecCore.hpp"
 #include "options.hpp"
 
-namespace itksw::pix::endec {
-
-namespace intf {
+namespace itksw::pix::endec::intf {
 /**
  * @class DecCore
  * @brief Core decoding interface.
@@ -64,6 +62,4 @@ class DecCore {
     virtual void set_chip_id_filter(uint8_t filter) = 0;
 };
 
-}  // namespace intf
-
-}  // namespace itksw::pix::endec
+}  // namespace itksw::pix::endec::intf

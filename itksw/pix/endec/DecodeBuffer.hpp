@@ -40,16 +40,16 @@ struct DecodeBuffer {
 };
 
 enum class ChipIDBehaviour {
-    Ignore,  // Do not check chip ID at all
-    Check,   // Throw error on mismatching chip IDs
-    Filter   // Do not consider frames with mismatching chip IDs
+    IGNORE,  // Do not check chip ID at all
+    CHECK,   // Throw error on mismatching chip IDs
+    FILTER   // Do not consider frames with mismatching chip IDs
 };
 
 // === DECODE
 
 template <concepts::EventCallback TCallback>
-inline void decode_full_event(const std::span<const uint64_t> evt_data, intf::Options& opt, TCallback& cb) {
-    MemStreamProvider2 prov(evt_data.data(), evt_data.size(), static_cast<size_t>(64 - reserved_bits(opt)));
+inline void decode_full_event(const std::span<const uint64_t> EVT_DATA, intf::Options& opt, TCallback& cb) {
+    MemStreamProvider2 prov(EVT_DATA.data(), EVT_DATA.size(), static_cast<size_t>(64 - reserved_bits(opt)));
     DecStreamState dec_stream_state;
     dec_stream_state.reset();
     DebugEventVoid debug_cb;
@@ -200,19 +200,19 @@ inline void copy_filtered_reorder(std::vector<uint64_t>& buff, std::span<uint64_
 template <concepts::EventErrorCallback TErrCallback, typename TFindEs, typename TInsert, typename TIsComplete>
 inline void copy_single_fe_v2_generic(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb,
                                       TFindEs find_es_fn, TInsert insert_fn, TIsComplete is_complete_fn) {
-    size_t N_frames = data.size() / 8;
-    if (N_frames * 8 != data.size()) {
+    size_t n_frames = data.size() / 8;
+    if (n_frames * 8 != data.size()) {
         err_cb.on_error(intf::EventError{.code = intf::EventErrorCode::NON_64_BIT_ROUND_PACKET, .qcol = 0, .qrow = 0});
     }
-    if (N_frames == 0) {
+    if (n_frames == 0) {
         return;
     }
     auto* frames_ptr = reinterpret_cast<uint64_t*>(data.data());
-    std::span<uint64_t> frames = {frames_ptr, N_frames};
+    std::span<uint64_t> frames = {frames_ptr, n_frames};
 
     size_t cur_idx = 0;
     bool first_evt = true;
-    while (cur_idx < N_frames) {
+    while (cur_idx < n_frames) {
         // Find next event
         size_t next_idx = cur_idx + find_es_fn(frames.subspan(cur_idx), err_cb);  // points to frame after last
         if (next_idx == cur_idx) {
@@ -328,16 +328,16 @@ inline void copy_single_fe_v2_reorder_filter_id(DecodeBuffer& buff, std::span<ui
 template <concepts::EventErrorCallback TErrCallback, typename TIsStart, typename TInsertFrame, typename TIsRelevant>
 inline void copy_single_fe_v1_generic(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb,
                                       TIsStart is_start_fn, TInsertFrame insert_frame_fn, TIsRelevant is_relevant_fn) {
-    size_t N_frames = data.size() / 8;
-    if (N_frames * 8 != data.size()) {
+    size_t n_frames = data.size() / 8;
+    if (n_frames * 8 != data.size()) {
         err_cb.on_error(intf::EventError{.code = intf::EventErrorCode::NON_64_BIT_ROUND_PACKET, .qcol = 0, .qrow = 0});
     }
-    if (N_frames == 0) {
+    if (n_frames == 0) {
         return;
     }
 
     auto* frames_ptr = reinterpret_cast<uint64_t*>(data.data());
-    std::span<uint64_t> frames = {frames_ptr, N_frames};
+    std::span<uint64_t> frames = {frames_ptr, n_frames};
 
     for (uint64_t frame : frames) {
         bool frame_relevant = is_relevant_fn(frame);

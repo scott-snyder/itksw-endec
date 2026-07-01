@@ -41,7 +41,7 @@ class DecCore : public intf::DecCore {
     /**
      * @brief Destroy the DecCore object
      */
-    ~DecCore() = default;
+    ~DecCore() override = default;
     /**
      * @brief Construct a new DecCore object
      *
@@ -49,18 +49,17 @@ class DecCore : public intf::DecCore {
      * @param cb The callback, to which the decoding result is given
      * @param debug_cb A separate callback for retrieving the tokens within the stream.
      */
-    inline DecCore(DataFormat fmt, TCallback& cb, DebugCallback debug_cb = {})
-        : fmt_(fmt), cb_(cb), debug_cb_(debug_cb) {
+    DecCore(DataFormat fmt, TCallback& cb, DebugCallback debug_cb = {}) : fmt_(fmt), cb(cb), debug_cb(debug_cb) {
         // Check for unimplemented options
         // assert(fmt.includes_tag == true);
-        assert(fmt.options.en_l1id == false);
-        assert(fmt.options.en_bcid == false);
-        assert(fmt.options.en_crc == false);
-        assert(fmt.options.raw_hitmap == false);
+        assert(!fmt.options.en_l1id);
+        assert(!fmt.options.en_bcid);
+        assert(!fmt.options.en_crc);
+        assert(!fmt.options.raw_hitmap);
     }
 
     inline DecCore(DataFormat fmt, TCallback& cb, std::nullptr_t)
-        requires std::same_as<DebugCallback, DebugEventVoid>
+        requires std::same_as<DebugCallback, DebugEventVoid>  // NOLINT(readability-identifier-naming)
         : DecCore(fmt, cb, DebugEventVoid{}) {
     }
 
@@ -76,7 +75,7 @@ class DecCore : public intf::DecCore {
      */
     inline DecCore(intf::Options opt, TCallback& cb, DebugCallback debug_cb = {},
                    defs::ChipType chip_type = defs::ChipType::RD53C)
-        : fmt_(DataFormat{.chip_type = chip_type, .options = opt}), cb_(cb), debug_cb_(debug_cb) {
+        : fmt_(DataFormat{.chip_type = chip_type, .options = opt}), cb(cb), debug_cb(debug_cb) {
         assert(opt.en_l1id == false);
         assert(opt.en_bcid == false);
         assert(opt.en_crc == false);
@@ -92,19 +91,19 @@ class DecCore : public intf::DecCore {
      * @brief Initialize the decoder. Call this before decoding any data!
      */
     inline void initialize() final {
-        buffer_.clear();
+        buffer.clear();
     }
     /**
      * @brief Finalize the decoder. Call this after inputting the data to process buffered data!
      */
     inline void finalize() final {
-        if (!buffer_.empty()) {
+        if (!buffer.empty()) {
             // For RD53C we know that the last frame has ES bit set, check for that
             if (fmt_.chip_type == defs::ChipType::RD53C) {
-                auto last_frame = buffer_.back();
+                auto last_frame = buffer.back();
                 if (defs::read_header(last_frame) != 1) {
                     intf::EventError error{.code = intf::EventErrorCode::DROPPED_FRAMES, .qcol = 0, .qrow = 0};
-                    if (cb_.on_error(error) == 1) {  // 1 is code for dropping event
+                    if (cb.on_error(error) == 1) {  // 1 is code for dropping event
                         return;
                     }
                 }
@@ -129,7 +128,7 @@ class DecCore : public intf::DecCore {
     inline void decode(const std::span<const uint8_t> buff) final {
         // assert(buff.size()%8 == 0);
         if (buff.size() % 8 != 0) {
-            cb_.on_error(intf::EventError{.code = intf::EventErrorCode::TRUNCATED_STREAM, .qcol = 0, .qrow = 0});
+            cb.on_error(intf::EventError{.code = intf::EventErrorCode::TRUNCATED_STREAM, .qcol = 0, .qrow = 0});
         }
 
         size_t frames = buff.size() / 8;
@@ -159,23 +158,23 @@ class DecCore : public intf::DecCore {
 
         // First part of the data is dedicated to a potentially unfinished stream
         // left in the buffer
-        if (!buffer_.empty()) {
+        if (!buffer.empty()) {
             // If we observe ES for RD53B we know that the buffered data is fully complete
             if (fmt_.chip_type == defs::ChipType::RD53B && data_size > 0 && defs::bit_extract(data[0], 63, 63) == 1 &&
-                (!fmt_.options.en_chip_id || defs::check_chip_id(data[0], chip_id_filter_))) {
+                (!fmt_.options.en_chip_id || defs::check_chip_id(data[0], chip_id_filter))) {
                 decode_buffer();
-                buffer_.clear();
+                buffer.clear();
             }
 
             std::optional<size_t> buffered_end = find_eos(data, data_size, cur_idx);
             bool had_value = buffered_end.has_value();
             size_t end_idx = buffered_end.value_or(data_size - 1);
             if (data) {
-                buffer_.insert(buffer_.end(), data + cur_idx, data + (end_idx - cur_idx + 1));
+                buffer.insert(buffer.end(), data + cur_idx, data + (end_idx - cur_idx + 1));
             }
             if (had_value) {  // can't decode if we still don't have the full stream
                 decode_buffer();
-                buffer_.clear();
+                buffer.clear();
             }
             cur_idx = end_idx + 1;
         }
@@ -201,7 +200,7 @@ class DecCore : public intf::DecCore {
 
         // place remaining frames in buffer for later decoding
         if (cur_idx < data_size) {
-            buffer_.insert(buffer_.end(), data + cur_idx, data + data_size);
+            buffer.insert(buffer.end(), data + cur_idx, data + data_size);
         }
     }
 
@@ -229,7 +228,7 @@ class DecCore : public intf::DecCore {
     inline void set_chip_id_filter(uint8_t filter) override {
         // Doesn't work if we don't have a chip ID in the frame
         assert(fmt_.options.en_chip_id);
-        chip_id_filter_ = filter;
+        chip_id_filter = filter;
     }
 
    private:
@@ -237,16 +236,16 @@ class DecCore : public intf::DecCore {
      * @brief Search the buffer for the end of an event starting from some index.
      * The behaviour/implementation depends on the chip type.
      * @param buffer The buffer to be searched
-     * @param buffer_size The buffer size
+     * @param buffersize The buffer size
      * @param start_index  The starting index. Data before this index will be skipped
      * @return std::optional<size_t> The index of the end of the event, or nothing if it was not found.
      */
-    inline std::optional<size_t> find_eos(const uint64_t* buffer, size_t buffer_size, size_t start_index) const {
+    inline std::optional<size_t> find_eos(const uint64_t* buffer, size_t buffersize, size_t start_index) const {
         switch (fmt_.chip_type) {
             case defs::ChipType::RD53B:
-                return defs::find_eos_rd53b(buffer, buffer_size, start_index, chip_id_filter_);
+                return defs::find_eos_rd53b(buffer, buffersize, start_index, chip_id_filter);
             case defs::ChipType::RD53C:
-                return defs::find_eos_rd53c(buffer, buffer_size, start_index, chip_id_filter_);
+                return defs::find_eos_rd53c(buffer, buffersize, start_index, chip_id_filter);
         }
         return {};  // should never be reached
     }
@@ -255,7 +254,7 @@ class DecCore : public intf::DecCore {
      * @brief Decode what is stored in the DecCore buffer, which stores incomplete events.
      */
     inline void decode_buffer() {
-        decode_stream(buffer_.data(), buffer_.size());
+        decode_stream(buffer.data(), buffer.size());
     }
 
     // Decode the given buffer, which contains exactly one stream
@@ -265,17 +264,17 @@ class DecCore : public intf::DecCore {
      * @param size The data size
      */
     inline void decode_stream(const uint64_t* buff, size_t size) {
-        MemStreamProvider prov(buff, size, static_cast<size_t>(64 - reserved_bits(fmt_.options)), chip_id_filter_);
+        MemStreamProvider prov(buff, size, static_cast<size_t>(64 - reserved_bits(fmt_.options)), chip_id_filter);
 
         // DecStream<MemStreamProvider, TCallback, DebugCallback> dec_stream(
-        //     fmt_.options, cb_, &prov, DecCBType::HIT, debug_cb_);
+        //     fmt_.options, cb, &prov, DecCBType::HIT, debug_cb);
         // dec_stream.decode_all();
         // dec_stream.finalize();
 
         DecStreamState dec_stream_state;
         dec_stream_state.reset();
-        itksw::pix::endec::decode_stream(fmt_.options, cb_, prov, debug_cb_, dec_stream_state);
-        itksw::pix::endec::decode_stream_end(fmt_.options, cb_, prov, debug_cb_, dec_stream_state);
+        itksw::pix::endec::decode_stream(fmt_.options, cb, prov, debug_cb, dec_stream_state);
+        itksw::pix::endec::decode_stream_end(fmt_.options, cb, prov, debug_cb, dec_stream_state);
     }
 
     /**
@@ -285,21 +284,21 @@ class DecCore : public intf::DecCore {
     /**
      * @brief Output callback reference
      */
-    TCallback& cb_;
+    TCallback& cb;
     /**
      * @brief Bitmask of which chip ID to enable (bit 0 = enable chip ID 0)
      */
-    uint8_t chip_id_filter_ = 0b1111;
+    uint8_t chip_id_filter = 0b1111;
     /**
      * @brief Callback for decoded debug output.
      */
-    DebugCallback debug_cb_;
+    DebugCallback debug_cb;
 
     /**
      * @brief Storage of data in the case where incomplete events are supplied by the user.
      * Should contain at most one incomplete event.
      */
-    std::vector<uint64_t> buffer_;
+    std::vector<uint64_t> buffer;
 };
 
 static_assert(concepts::DecCore<DecCore<intf::EventCallback>>);

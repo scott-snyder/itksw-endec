@@ -56,7 +56,7 @@ struct Hit {
      * @param row The pixel row
      * @param tot The pixel ToT
      */
-    inline Hit(uint16_t col, uint16_t row, uint16_t tot) : col(col), row(row), tot(tot) {
+    Hit(uint16_t col, uint16_t row, uint16_t tot) : col(col), row(row), tot(tot) {
     }
 
     /**
@@ -65,7 +65,7 @@ struct Hit {
      * @param other The hit to check against
      * @return Equality?
      */
-    inline bool operator==(const Hit& other) const {
+    bool operator==(const Hit& other) const {
         return col == other.col && row == other.row && tot == other.tot;
     }
     /**
@@ -74,14 +74,14 @@ struct Hit {
      * @param other The hit to check against
      * @return Inequality?
      */
-    inline bool operator!=(const Hit& other) const {
+    bool operator!=(const Hit& other) const {
         return !(*this == other);
     }
 
     /**
      * @brief Set ToT to that of an empty hit.
      */
-    inline void clear() {
+    void clear() {
         tot = defs::ZERO_TOT;
     }
 
@@ -90,7 +90,7 @@ struct Hit {
      *
      * @return uint16_t The pixel column
      */
-    inline uint16_t get_col() const {
+    uint16_t get_col() const {
         return col;
     }
 
@@ -99,7 +99,7 @@ struct Hit {
      *
      * @return uint16_t The pixel row
      */
-    inline uint16_t get_row() const {
+    uint16_t get_row() const {
         return row;
     }
     /**
@@ -107,7 +107,7 @@ struct Hit {
      *
      * @return uint16_t The pixel ToT
      */
-    inline uint16_t get_tot() const {
+    uint16_t get_tot() const {
         return tot;
     }
 
@@ -116,8 +116,8 @@ struct Hit {
      *
      * @param col The pixel column
      */
-    inline void set_col(uint16_t col) {
-        assert(col <= defs::ItkChip::nCol - 1);
+    void set_col(uint16_t col) {
+        assert(col <= defs::ItkChip::N_COL - 1);
         this->col = col;
     }
 
@@ -126,8 +126,8 @@ struct Hit {
      *
      * @param row The pixel row
      */
-    inline void set_row(uint16_t row) {
-        assert(row <= defs::ItkChip::nRow - 1);
+    void set_row(uint16_t row) {
+        assert(row <= defs::ItkChip::N_ROW - 1);
         this->row = row;
     }
 
@@ -136,7 +136,7 @@ struct Hit {
      *
      * @param tot The pixel ToT
      */
-    inline void set_tot(uint16_t tot) {
+    void set_tot(uint16_t tot) {
         assert(tot <= 15);
         this->tot = tot;
     }
@@ -149,12 +149,15 @@ struct Hit {
      *
      * @return size_t The quarter core index
      */
-    inline size_t get_qcore_index() const {
-        int qcol, qrow, qcoff, qroff;
+    size_t get_qcore_index() const {
+        int qcol;
+        int qrow;
+        int qcoff;
+        int qroff;
         std::tie(qcol, qrow, qcoff, qroff) = defs::global_to_qcore(col, row);
         assert(qcol >= 0);
         assert(qrow >= 0);
-        return qcol * defs::ItkChip::nQRow + qrow;
+        return (qcol * defs::ItkChip::N_Q_ROW) + qrow;
     }
 
     /**

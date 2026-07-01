@@ -8,9 +8,7 @@
 #include "itksw/pix/endec/intf/options.hpp"
 #include "itksw/pix/endec/intf/outcallback.hpp"
 
-namespace itksw::pix::endec {
-
-namespace concepts {
+namespace itksw::pix::endec::concepts {
 
 template <typename T>
 concept EncCore = std::constructible_from<T, intf::Options, typename T::OutputCallback&> and  // (opt, cb_out)
@@ -29,5 +27,4 @@ concept EncCore = std::constructible_from<T, intf::Options, typename T::OutputCa
                       { self.add_qcore(qcol, qrow, qtot) } -> std::same_as<void>;
                   };
 
-}  // namespace concepts
-}  // namespace itksw::pix::endec
+}  // namespace itksw::pix::endec::concepts

@@ -5,8 +5,8 @@
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
 
-using namespace itksw::pix::ds;
-using namespace itksw::pix::defs;
+using namespace itksw::pix::ds;    // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::defs;  // NOLINT(google-build-using-namespace)
 
 TEST_CASE("Hit operations", "[DataFmt]") {
     Hit hit{1, 2, 3};
@@ -32,7 +32,8 @@ TEST_CASE("Hit operations", "[DataFmt]") {
 TEST_CASE("HitVec basic operations", "[DataFmt]") {
 }
 
-TEST_CASE("Hit containers can be constructed from hits", "[DataFmt]") {
+TEST_CASE("Hit containers can be constructed from hits",
+          "[DataFmt]") {  // NOLINT(readability-function-cognitive-complexity)
     HitMap single_map({{0, 0, 0}});
     REQUIRE(single_map.get_hit(0, 0) == 0);
 
@@ -59,10 +60,10 @@ TEST_CASE("Hit containers can be constructed from hits", "[DataFmt]") {
     REQUIRE(vector_vec.get_hit(10, 11) == 12);
 }
 
-TEST_CASE("HitMap basic operations", "[DataFmt]") {
+TEST_CASE("HitMap basic operations", "[DataFmt]") {  // NOLINT(readability-function-cognitive-complexity)
     HitMap hitmap;
-    for (int col = 0; col < ItkChip::nCol; col++) {
-        for (int row = 0; row < ItkChip::nRow; row++) {
+    for (int col = 0; col < ItkChip::N_COL; col++) {
+        for (int row = 0; row < ItkChip::N_ROW; row++) {
             REQUIRE(hitmap(col, row) == ZERO_TOT);
         }
     }
@@ -88,5 +89,5 @@ TEST_CASE("HitMap basic operations", "[DataFmt]") {
     REQUIRE(hitmap == hitmap_copied);
     REQUIRE(hitmap != HitMap());
 
-    REQUIRE(sizeof(HitMap) < ItkChip::nPixels);
+    REQUIRE(sizeof(HitMap) < ItkChip::N_PIXELS);
 }

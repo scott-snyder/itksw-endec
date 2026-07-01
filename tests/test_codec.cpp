@@ -9,10 +9,11 @@
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 
-using namespace itksw::pix::endec;
-using namespace itksw::pix::ds;
-using namespace itksw::pix::defs;
+using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::defs;   // NOLINT(google-build-using-namespace)
 
+namespace {
 bool test_encode_decode(const std::vector<Hit>& event) {
     HitMap hitmap(HitVec{event});
     // print_hmap(hitmap);
@@ -37,6 +38,8 @@ bool test_encode_decode(const std::vector<Hit>& event) {
     // std::cout << "After hits " << result_hitmap.hits() << std::endl;
     return (result_hitmap == hitmap);
 }
+
+}  // namespace
 
 TEST_CASE("Encoding / Decoding Roundtrip", "[Codec]") {
     std::vector<Hit> hits = {{346, 104, 1}, {347, 104, 2}, {395, 92, 3}, {395, 91, 4}, {396, 91, 5}, {396, 92, 6}};

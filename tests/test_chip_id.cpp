@@ -9,10 +9,11 @@
 #include "itksw/pix/endec/DecodeBuffer.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 
-using namespace itksw::pix::endec;
-using namespace itksw::pix::defs;
-using namespace itksw::pix::ds;
+using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::defs;   // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
 
+namespace {
 struct TestErrorCallback {
     std::vector<intf::EventError> errors;
 
@@ -21,6 +22,7 @@ struct TestErrorCallback {
         return 0;
     }
 };
+}  // namespace
 
 TEST_CASE("ChipID", "[Codec]") {
     // From FELIG-Pixel...
@@ -71,8 +73,8 @@ TEST_CASE("ChipID", "[Codec]") {
     //   std::cout << hmap.to_string() << std::endl;
     // }
 
-    REQUIRE(cb_rd53b.has_decode_errors() == false);
-    REQUIRE(cb_rd53b.get_records().size() == 4);
+    REQUIRE_FALSE(cb_rd53b.has_decode_errors());
+    REQUIRE((cb_rd53b.get_records().size() == 4U));
     REQUIRE(cb_rd53b.get_records()[0].hits == hm0);
     REQUIRE(cb_rd53b.get_records()[1].hits == hm1);
     REQUIRE(cb_rd53b.get_records()[2].hits == hm2);
@@ -99,9 +101,9 @@ TEST_CASE("Filtered chip ID completion ignores interleaved chip frames", "[Codec
     copy_single_fe_v2_filter_id(buff, first_bytes, cb, 0);
 
     REQUIRE(cb.errors.empty());
-    REQUIRE(buff.buffered_events.size() == 1);
-    REQUIRE(buff.buffered_events.back().size() == 1);
-    REQUIRE(buff.complete == false);
+    REQUIRE((buff.buffered_events.size() == 1));
+    REQUIRE((buff.buffered_events.back().size() == 1));
+    REQUIRE((buff.complete == false));
 
     std::vector<uint64_t> second = {
         0x2000000000000003,  // chip ID 1, no ES

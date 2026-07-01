@@ -90,28 +90,28 @@ inline std::optional<size_t> find_eos_rd53c(const uint64_t* buffer, size_t buffe
 
 // Global coordinates to qcol, qrow, qcol_off, qrow_off
 inline std::tuple<int, int, int, int> global_to_qcore(int col, int row) {
-    int qcol = col / ItkChip::nColInCCol;
-    int qrow = row / ItkChip::nRowInQRow;
-    int qcol_off = col % ItkChip::nColInCCol;
-    int qrow_off = row % ItkChip::nRowInQRow;
+    int qcol = col / ItkChip::N_COL_IN_C_COL;
+    int qrow = row / ItkChip::N_ROW_IN_Q_ROW;
+    int qcol_off = col % ItkChip::N_COL_IN_C_COL;
+    int qrow_off = row % ItkChip::N_ROW_IN_Q_ROW;
     return {qcol, qrow, qcol_off, qrow_off};
 }
 
 // qcol, qrow, qcol_off, qrow_off to col, row
 inline std::tuple<int, int> qcore_to_global(int qcol, int qrow, int qcol_off, int qrow_off) {
-    int col = qcol * ItkChip::nColInCCol + qcol_off;
-    int row = qrow * ItkChip::nRowInQRow + qrow_off;
+    int col = (qcol * ItkChip::N_COL_IN_C_COL) + qcol_off;
+    int row = (qrow * ItkChip::N_ROW_IN_Q_ROW) + qrow_off;
     return {col, row};
 }
 
 inline int qcore_offset_to_index(int qcol_off, int qrow_off) {
-    return qcol_off + qrow_off * ItkChip::nColInCCol;
+    return qcol_off + (qrow_off * ItkChip::N_COL_IN_C_COL);
 }
 
 // Returns qcol_off, qrow_off
 inline std::tuple<int, int> qcore_index_to_offset(int index) {
-    int row_off = index / ItkChip::nColInCCol;
-    int col_off = index % ItkChip::nColInCCol;
+    int row_off = index / ItkChip::N_COL_IN_C_COL;
+    int col_off = index % ItkChip::N_COL_IN_C_COL;
     return {col_off, row_off};
 }
 
@@ -140,7 +140,8 @@ inline uint16_t hitmap_from_qtot(uint64_t qtot) {
 }
 
 inline void iterate_hitmap(uint16_t hitmap, std::function<void(int, int)> fn) {
-    int col_off, row_off;
+    int col_off;
+    int row_off;
     for (int i = 0; i < 16; i++) {
         if (((hitmap >> i) & 1) == 1) {
             std::tie(col_off, row_off) = qcore_index_to_offset(i);

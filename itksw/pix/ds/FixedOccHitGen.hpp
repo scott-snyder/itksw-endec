@@ -23,7 +23,7 @@ class FixedOccHitGen : public HitGen {
      */
     FixedOccHitGen(uint32_t seed, int occupancy) : HitGen(seed), occupancy_(occupancy) {
         // Review for large occupancies: discarding occupied candidates gets costly.
-        assert(occupancy <= defs::ItkChip::nPixels / 2);
+        assert(occupancy <= defs::ItkChip::N_PIXELS / 2);
     }
 
     /**
@@ -46,8 +46,8 @@ class FixedOccHitGen : public HitGen {
 
    private:
     int occupancy_;
-    std::uniform_int_distribution<uint16_t> col_dist_{0, defs::ItkChip::nCol - 1};
-    std::uniform_int_distribution<uint16_t> row_dist_{0, defs::ItkChip::nRow - 1};
+    std::uniform_int_distribution<uint16_t> col_dist_{0, defs::ItkChip::N_COL - 1};
+    std::uniform_int_distribution<uint16_t> row_dist_{0, defs::ItkChip::N_ROW - 1};
     std::uniform_int_distribution<uint16_t> tot_dist_{0, 14};
 };
 

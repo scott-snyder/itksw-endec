@@ -12,8 +12,7 @@
 #include "errors.hpp"
 #include "itksw/pix/endec/concepts/OutputCallback.hpp"
 
-namespace itksw::pix::endec {
-namespace intf {
+namespace itksw::pix::endec::intf {
 
 /**
  * @class OutputCallback
@@ -49,9 +48,7 @@ class StreamCallback {
     virtual uint8_t on_error(OutputError error) = 0;
 };
 
-}  // namespace intf
+}  // namespace itksw::pix::endec::intf
 
-static_assert(concepts::OutputCallback<intf::OutputCallback>);
-static_assert(concepts::StreamCallback<intf::StreamCallback>);
-
-}  // namespace itksw::pix::endec
+static_assert(itksw::pix::endec::concepts::OutputCallback<itksw::pix::endec::intf::OutputCallback>);
+static_assert(itksw::pix::endec::concepts::StreamCallback<itksw::pix::endec::intf::StreamCallback>);
