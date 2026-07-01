@@ -243,8 +243,8 @@ struct HitVec {
                                       [&col, &row](Hit hit) { return hit.get_col() == col && hit.get_row() == row; });
         if (maybe_hit == hits.end()) {
             return defs::ZERO_TOT;
-        }             return maybe_hit->get_tot();
-
+        }
+        return maybe_hit->get_tot();
     }
 
     /**

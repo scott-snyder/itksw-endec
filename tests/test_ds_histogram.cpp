@@ -3,7 +3,8 @@
 
 #include "itksw/pix/ds/Histogram.hpp"
 
-TEST_CASE("Histogram stores cell-local channels in row-major order", "[DS]") {  // NOLINT(readability-function-cognitive-complexity)
+TEST_CASE("Histogram stores cell-local channels in row-major order",
+          "[DS]") {  // NOLINT(readability-function-cognitive-complexity)
     itksw::pix::ds::Histogram hist(4, 3, 2);
 
     REQUIRE(hist.columns() == 3);
@@ -32,7 +33,8 @@ TEST_CASE("Histogram stores cell-local channels in row-major order", "[DS]") {  
     REQUIRE(hist.values()[23] == 9);
 }
 
-TEST_CASE("Histogram can be filled, resized, and cleared", "[DS]") {  // NOLINT(readability-function-cognitive-complexity)
+TEST_CASE("Histogram can be filled, resized, and cleared",
+          "[DS]") {  // NOLINT(readability-function-cognitive-complexity)
     itksw::pix::ds::detail::Histogram<uint64_t> hist(2, 2, 3, 5);
 
     REQUIRE(hist.columns() == 2);

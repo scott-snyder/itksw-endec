@@ -49,8 +49,7 @@ class DecCore : public intf::DecCore {
      * @param cb The callback, to which the decoding result is given
      * @param debug_cb A separate callback for retrieving the tokens within the stream.
      */
-    DecCore(DataFormat fmt, TCallback& cb, DebugCallback debug_cb = {})
-        : fmt_(fmt), cb(cb), debug_cb(debug_cb) {
+    DecCore(DataFormat fmt, TCallback& cb, DebugCallback debug_cb = {}) : fmt_(fmt), cb(cb), debug_cb(debug_cb) {
         // Check for unimplemented options
         // assert(fmt.includes_tag == true);
         assert(!fmt.options.en_l1id);

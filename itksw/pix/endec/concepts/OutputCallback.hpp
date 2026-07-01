@@ -7,8 +7,6 @@
 
 #include "itksw/pix/endec/intf/errors.hpp"
 
-
-
 namespace itksw::pix::endec::concepts {
 
 template <typename T>
@@ -31,5 +29,4 @@ concept StreamCallback = std::destructible<T> and requires(T self) {
     { self.on_error(error) } -> std::same_as<uint8_t>;
 };
 
-} // namespace itksw::pix::endec::concepts
-
+}  // namespace itksw::pix::endec::concepts

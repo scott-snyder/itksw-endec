@@ -11,8 +11,6 @@
 
 #include "itksw/pix/ds/Hit.hpp"
 
-
-
 namespace itksw::pix::ds::concepts {
 
 /**
@@ -44,6 +42,4 @@ concept HitContainer =
         { const_self.occupancy() } -> std::same_as<double>;
     };
 
-} // namespace itksw::pix::ds::concepts
-
-
+}  // namespace itksw::pix::ds::concepts

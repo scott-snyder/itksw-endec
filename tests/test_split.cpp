@@ -10,9 +10,9 @@
 #include "itksw/pix/endec/DecoderV2.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 
-using namespace itksw::pix::endec; // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::ds; // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::defs; // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::defs;   // NOLINT(google-build-using-namespace)
 
 namespace {
 std::span<uint8_t> as_bytes(std::vector<uint64_t>& data) {

@@ -97,10 +97,10 @@ class MemStreamProvider {
                 // We have some unread bits, need to shift by that amount
                 *out = *out << n_bits_int;
                 return true;
-            }                 return false;
-
-        }             return true;
-
+            }
+            return false;
+        }
+        return true;
     }
 
     /**

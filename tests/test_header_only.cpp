@@ -2,7 +2,7 @@
 
 #include "itksw/pix/endec/DecCore.hpp"
 
-using namespace itksw::pix::endec; // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
 
 namespace {
 class TestEventCallback {

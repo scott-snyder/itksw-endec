@@ -5,8 +5,8 @@
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
 
-using namespace itksw::pix::ds; // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::defs; // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::ds;    // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::defs;  // NOLINT(google-build-using-namespace)
 
 TEST_CASE("Hit operations", "[DataFmt]") {
     Hit hit{1, 2, 3};
@@ -32,7 +32,8 @@ TEST_CASE("Hit operations", "[DataFmt]") {
 TEST_CASE("HitVec basic operations", "[DataFmt]") {
 }
 
-TEST_CASE("Hit containers can be constructed from hits", "[DataFmt]") {  // NOLINT(readability-function-cognitive-complexity)
+TEST_CASE("Hit containers can be constructed from hits",
+          "[DataFmt]") {  // NOLINT(readability-function-cognitive-complexity)
     HitMap single_map({{0, 0, 0}});
     REQUIRE(single_map.get_hit(0, 0) == 0);
 

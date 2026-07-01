@@ -31,7 +31,7 @@ struct ChipArray final {
     /**
      * @brief Construct a new ChipArray with default values for each entry, allocating the memory
      */
-    ChipArray() {  // NOLINT(modernize-use-equals-default)
+    ChipArray() {                                // NOLINT(modernize-use-equals-default)
         values = std::make_unique<ArrayType>();  // allocate the memory
     }
 

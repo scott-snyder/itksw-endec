@@ -8,8 +8,6 @@
 #include <cstdint>
 #include <string>
 
-
-
 namespace itksw::pix::endec::intf {
 
 /// @brief Encoding errors.
@@ -150,5 +148,4 @@ struct EventError {
     }
 };
 
-} // namespace itksw::pix::endec::intf
-
+}  // namespace itksw::pix::endec::intf

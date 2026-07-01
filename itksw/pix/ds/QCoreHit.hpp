@@ -18,7 +18,8 @@ struct QCoreHit {
     /**
      * @brief Construct a new QCoreHit object with invalid values
      */
-    QCoreHit() : qcol(-1), qrow(-1), qtot(defs::QCORE_ZERO_TOT), hitmap(0) {}  // NOLINT(modernize-use-equals-default)
+    QCoreHit() : qcol(-1), qrow(-1), qtot(defs::QCORE_ZERO_TOT), hitmap(0) {
+    }  // NOLINT(modernize-use-equals-default)
 
     /**
      * @brief Construct a new QCoreHit object
@@ -65,7 +66,7 @@ struct QCoreHit {
      * @param row The row index
      * @return true if the QCoreHit stores the ToT of the pixel at the given column and row
      */
-    bool contains(uint16_t col, uint16_t row) const { // NOLINT(misc-no-recursion)
+    bool contains(uint16_t col, uint16_t row) const {  // NOLINT(misc-no-recursion)
         int qcol;
         int qrow;
         int qcol_off;
@@ -94,7 +95,7 @@ struct QCoreHit {
      * @return true if the hit was applied successfully
      * @return false if the hit could not be applied, because the address is not in the quarter core
      */
-    bool set_hit(uint16_t col, uint16_t row, uint8_t tot) { // NOLINT(misc-no-recursion)
+    bool set_hit(uint16_t col, uint16_t row, uint8_t tot) {  // NOLINT(misc-no-recursion)
         if (contains(col, row)) {
             int qcol;
             int qrow;
@@ -104,8 +105,8 @@ struct QCoreHit {
             this->qtot = defs::qtot_set_hit(this->qtot, qcol_off, qrow_off, tot);
             this->hitmap = this->hitmap | (1 << defs::qcore_offset_to_index(qcol_off, qrow_off));
             return true;
-        }             return false;
-
+        }
+        return false;
     }
 
     /**
@@ -119,7 +120,7 @@ struct QCoreHit {
      * @return true if the location belongs to the quarter core
      * @return false if the location is not in the quarter core
      */
-    bool set_hit_noninclusive(uint16_t col, uint16_t row, uint8_t tot) { // NOLINT(misc-no-recursion)
+    bool set_hit_noninclusive(uint16_t col, uint16_t row, uint8_t tot) {  // NOLINT(misc-no-recursion)
         if (tot == defs::ZERO_TOT) {
             return clear_hit(col, row);
         }
@@ -157,7 +158,7 @@ struct QCoreHit {
      * @return true if the two QCoreHits are equal
      * @return false if the two QCoreHits are not equal
      */
-    bool clear_hit(uint16_t col, uint16_t row) { // NOLINT(misc-no-recursion)
+    bool clear_hit(uint16_t col, uint16_t row) {  // NOLINT(misc-no-recursion)
         if (contains(col, row)) {
             int qcol;
             int qrow;
@@ -167,8 +168,8 @@ struct QCoreHit {
             this->qtot = defs::qtot_set_hit(this->qtot, qcol_off, qrow_off, defs::ZERO_TOT);
             this->hitmap = this->hitmap & ~(1 << defs::qcore_offset_to_index(qcol_off, qrow_off));
             return true;
-        }             return false;
-
+        }
+        return false;
     }
 
     /**

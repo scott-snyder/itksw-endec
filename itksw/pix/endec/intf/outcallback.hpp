@@ -12,7 +12,6 @@
 #include "errors.hpp"
 #include "itksw/pix/endec/concepts/OutputCallback.hpp"
 
-
 namespace itksw::pix::endec::intf {
 
 /**
@@ -53,5 +52,3 @@ class StreamCallback {
 
 static_assert(itksw::pix::endec::concepts::OutputCallback<itksw::pix::endec::intf::OutputCallback>);
 static_assert(itksw::pix::endec::concepts::StreamCallback<itksw::pix::endec::intf::StreamCallback>);
-
-

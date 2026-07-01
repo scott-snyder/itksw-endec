@@ -14,8 +14,6 @@
 #include "itksw/pix/endec/concepts/DecCore.hpp"
 #include "options.hpp"
 
-
-
 namespace itksw::pix::endec::intf {
 /**
  * @class DecCore
@@ -64,6 +62,4 @@ class DecCore {
     virtual void set_chip_id_filter(uint8_t filter) = 0;
 };
 
-} // namespace itksw::pix::endec::intf
-
-
+}  // namespace itksw::pix::endec::intf

@@ -314,7 +314,7 @@ class DecStream {
      * @return false There was no decoding done to the stream, because there is no more input data or the
      * decoding already reached end of stream state.
      */
-    bool decode_next() { // NOLINT(readability-function-cognitive-complexity)
+    bool decode_next() {  // NOLINT(readability-function-cognitive-complexity)
         bool did_work = true;
         std::optional<intf::EventErrorCode> maybe_error;  // for EOS
         uint64_t out;                                     // output variable

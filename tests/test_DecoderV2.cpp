@@ -11,8 +11,8 @@
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 
-using namespace itksw::pix::endec; // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::ds; // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
 
 namespace {
 

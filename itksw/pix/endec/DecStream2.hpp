@@ -128,7 +128,8 @@ inline void decode_stream_end(const intf::Options& opt, TCallback& cb, TStreamPr
  * @return true if at least one token/action was decoded, false otherwise.
  */
 template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback, DebugEventCallback TDebugEventCallback>
-inline void decode_stream(const intf::Options& opt, TCallback& cb, TStreamProvider& source, // NOLINT(readability-function-cognitive-complexity)
+inline void decode_stream(const intf::Options& opt, TCallback& cb,
+                          TStreamProvider& source,  // NOLINT(readability-function-cognitive-complexity)
                           TDebugEventCallback& debug_cb, DecStreamState& state) {
     uint64_t out = 0;
 

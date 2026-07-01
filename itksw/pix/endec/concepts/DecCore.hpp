@@ -10,8 +10,6 @@
 #include "itksw/pix/endec/intf/EventCallback.hpp"
 #include "itksw/pix/endec/intf/options.hpp"
 
-
-
 namespace itksw::pix::endec::concepts {
 
 template <typename T>
@@ -31,5 +29,4 @@ concept DecCore = std::constructible_from<T, intf::Options, typename T::EventCal
                       { self.decode(buff) } -> std::same_as<void>;
                   };
 
-} // namespace itksw::pix::endec::concepts
-
+}  // namespace itksw::pix::endec::concepts

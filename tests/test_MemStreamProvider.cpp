@@ -3,7 +3,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/endec/MemStreamProvider.hpp"
 
-using namespace itksw::pix::endec; // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
 
 TEST_CASE("MemStreamProvider_1", "[MemStreamProvider]") {  // NOLINT(readability-function-cognitive-complexity)
     std::vector<uint64_t> data = {0b1010101010101010101010101010101010101010101010101010101010101010};

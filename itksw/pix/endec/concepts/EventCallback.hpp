@@ -4,8 +4,6 @@
 
 #include "itksw/pix/endec/intf/errors.hpp"
 
-
-
 namespace itksw::pix::endec::concepts {
 
 template <typename T>
@@ -27,5 +25,4 @@ concept EventCallback = std::destructible<T> and EventErrorCallback<T> and requi
     { self.add_qcore(qcol, qrow, qtot) } -> std::same_as<void>;
 };
 
-} // namespace itksw::pix::endec::concepts
-
+}  // namespace itksw::pix::endec::concepts

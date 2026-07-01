@@ -9,9 +9,9 @@
 #include "itksw/pix/endec/DecodeBuffer.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 
-using namespace itksw::pix::endec; // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::defs; // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::ds; // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::defs;   // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
 
 namespace {
 struct TestErrorCallback {
