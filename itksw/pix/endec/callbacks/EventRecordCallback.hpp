@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -86,7 +87,7 @@ class EventRecordCallback : public intf::EventCallback {
         assert(false);
     }
 
-    uint8_t on_error(intf::EventError error) override {
+    uint8_t on_error(intf::EventError error, std::optional<ErrorContext>) override {
         if (in_event_) {
             current_.errors.push_back(error);
         } else {

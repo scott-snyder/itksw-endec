@@ -6,8 +6,11 @@
 
 #include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/endec/BinaryTree.hpp"
+#include "itksw/pix/endec/DataFormat.hpp"
 #include "itksw/pix/endec/DecStreamDefs.hpp"
 #include "itksw/pix/endec/callbacks/DebugEventVoid.hpp"
+#include "itksw/pix/endec/concepts/DebugEventCallback.hpp"
+#include "itksw/pix/endec/concepts/EventCallback.hpp"
 #include "itksw/pix/endec/intf/Options.hpp"
 
 namespace itksw::pix::endec {
@@ -30,7 +33,7 @@ static constexpr int MAX_QROW = defs::ItkChip::N_Q_ROW - 1;  // (0-based)
  * @tparam TCallback The output callback type, to which the decoded information is given.
  */
 template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback,
-          DebugEventCallback TDebugEventCallback = DebugEventVoid>
+          concepts::DebugEventCallback TDebugEventCallback = DebugEventVoid>
 class DecStream {
    public:
     using EventCallback = TCallback;
@@ -83,9 +86,10 @@ class DecStream {
      *
      * @param code Code of the error that has happened.
      */
-    void throw_error(intf::EventErrorCode code) {
+    void throw_error(intf::EventErrorCode code, MemStreamState position) {
         intf::EventError error{.code = code, .qcol = (uint8_t)cur_qcol_, .qrow = (uint8_t)cur_qrow_};
-        int retval = cb_.on_error(error);
+        int retval = cb_.on_error(error,
+                                  ErrorContext{.stream = source_->get_context(), .position = position, .format = fmt_});
         if (retval == 1) {
             if (started_evt_) {
                 cb_.evt_done();
@@ -95,6 +99,10 @@ class DecStream {
         } else {
             // continue
         }
+    }
+
+    void throw_error(intf::EventErrorCode code) {
+        throw_error(code, source_->get_position());
     }
 
     /**
@@ -189,7 +197,7 @@ class DecStream {
     /**
      * @brief The decoding options used
      */
-    intf::Options opt_;
+    DataFormat fmt_;
 
     /**
      * @brief The output callback
@@ -261,16 +269,16 @@ class DecStream {
     /**
      * @brief Construct a new DecStream object.
      *
-     * @param opt The ITkPix format options to be used in the decoding
+     * @param fmt The ITkPix data format to be used in the decoding
      * @param cb The output callback object to which the result is given
      * @param source The input callback object supplying the data
      * @param cb_behav Selects the function that is called in the output callback. See DecCBType for more
      * information.
      * @param debug_cb A callback for retrieving the decoded tokens.
      */
-    DecStream(intf::Options opt, EventCallback& cb, TStreamProvider* source, DecCBType cb_behav,
+    DecStream(DataFormat fmt, EventCallback& cb, TStreamProvider* source, DecCBType cb_behav,
               DebugCallback& debug_cb)
-        : opt_(opt), cb_(cb), source_(source), cb_behav_(cb_behav), debug_cb_(debug_cb) {
+        : fmt_(fmt), cb_(cb), source_(source), cb_behav_(cb_behav), debug_cb_(debug_cb) {
         reset_state();
         if (source_ != nullptr) {
             debug_cb_.on_decode_begin(source_->get_context());
@@ -294,7 +302,7 @@ class DecStream {
         if (started_evt_) {
             // Check validity
             bool valid_end_state = false;
-            if (opt_.en_eos) {
+            if (fmt_.options.en_eos) {
                 valid_end_state = (state_ == DecState::EOS);
             } else {
                 // Without EOS marker, we might be still reading
@@ -423,7 +431,7 @@ class DecStream {
             case DecState::HMAP:
                 did_work = decode_hitmap();
                 if (did_work) {
-                    if (opt_.drop_tot) {
+                    if (fmt_.options.drop_tot) {
                         bool tot_success = decode_tots(true);
                         // when dropping ToTs there is no read that can fail,
                         // so decode_tots should always succeed

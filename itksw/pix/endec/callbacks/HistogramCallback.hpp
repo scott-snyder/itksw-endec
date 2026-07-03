@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 
 #include "itksw/pix/ds/ChipHistograms.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
@@ -62,7 +63,7 @@ class HistogramCallback : public intf::EventCallback {
     }
 
     /// \brief Record one decode error and continue decoding.
-    uint8_t on_error(intf::EventError error) override {
+    uint8_t on_error(intf::EventError error, std::optional<ErrorContext>) override {
         histograms.record_error(static_cast<std::size_t>(error.code), error.qcol, error.qrow);
         return 0;
     }

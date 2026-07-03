@@ -8,7 +8,7 @@
 
 namespace itksw::pix::endec {
 
-template <concepts::EventCallback TCallback, DebugEventCallback TDebugEventCallback = DebugEventVoid>
+template <concepts::EventCallback TCallback, concepts::DebugEventCallback TDebugEventCallback = DebugEventVoid>
 class DecoderV1 {
    public:
     using DebugCallback = TDebugEventCallback;
@@ -86,7 +86,8 @@ class DecoderV1 {
             }
 
             if (!incomplete_decoded_) {
-                decode_full_event(buffer_.buffered_events.front(), opt_, cb_, debug_cb_);
+                decode_full_event(buffer_.buffered_events.front(),
+                                  DataFormat{.chip_type = defs::ChipType::RD53B, .options = opt_}, cb_, debug_cb_);
             }
             buffer_.buffered_events.erase(buffer_.buffered_events.begin());
             stream_state_.reset();
@@ -105,14 +106,16 @@ class DecoderV1 {
 
         if (stream_position_.index >= incomplete_event.size()) {
             if (force_last && stream_state_.started_evt) {
-                decode_stream_end(opt_, cb_, prov, debug_cb_, stream_state_);
+                decode_stream_end(DataFormat{.chip_type = defs::ChipType::RD53B, .options = opt_}, cb_, prov,
+                                  debug_cb_, stream_state_);
                 incomplete_decoded_ = true;
             }
             debug_cb_.on_decode_end();
             return;
         }
 
-        decode_stream(opt_, cb_, prov, debug_cb_, stream_state_);
+        decode_stream(DataFormat{.chip_type = defs::ChipType::RD53B, .options = opt_}, cb_, prov, debug_cb_,
+                      stream_state_);
         stream_position_ = prov.get_position();
 
         if (stream_state_.state == DecState::DONE) {
@@ -122,7 +125,8 @@ class DecoderV1 {
         }
 
         if (force_last && stream_state_.started_evt) {
-            decode_stream_end(opt_, cb_, prov, debug_cb_, stream_state_);
+            decode_stream_end(DataFormat{.chip_type = defs::ChipType::RD53B, .options = opt_}, cb_, prov, debug_cb_,
+                              stream_state_);
             incomplete_decoded_ = true;
         }
         debug_cb_.on_decode_end();

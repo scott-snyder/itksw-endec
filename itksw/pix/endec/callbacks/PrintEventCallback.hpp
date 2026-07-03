@@ -1,6 +1,7 @@
 #pragma once
 
 #include <iostream>
+#include <optional>
 
 #include "itksw/pix/defs/PrintUtils.hpp"
 #include "itksw/pix/endec/intf/EventCallback.hpp"
@@ -43,7 +44,7 @@ class PrintEventCallback : public intf::EventCallback {
                   << ",qtot=" << defs::HexFmt(qtot) << ")" << std::endl;
     }
 
-    uint8_t on_error(intf::EventError error) override {
+    uint8_t on_error(intf::EventError error, std::optional<ErrorContext>) override {
         std::cout << "on_error(" << error.to_string() << ")" << std::endl;
         return 0;
     }

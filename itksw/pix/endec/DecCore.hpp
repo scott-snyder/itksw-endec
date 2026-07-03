@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <optional>
 #include <span>
 
 #include "itksw/pix/defs/ItkChip.hpp"
@@ -11,6 +12,7 @@
 #include "itksw/pix/endec/DecStream.hpp"
 #include "itksw/pix/endec/DecStream2.hpp"
 #include "itksw/pix/endec/MemStreamProvider.hpp"
+#include "itksw/pix/endec/concepts/DebugEventCallback.hpp"
 #include "itksw/pix/endec/intf/DecCore.hpp"
 #include "itksw/pix/endec/intf/Options.hpp"
 
@@ -32,7 +34,7 @@ namespace itksw::pix::endec {
  * @tparam TCallback The type of the callback object, to be known at compile time.
  */
 template <concepts::EventCallback TCallback = intf::EventCallback,
-          DebugEventCallback TDebugEventCallback = DebugEventVoid>  // make generic virtual interface default
+          concepts::DebugEventCallback TDebugEventCallback = DebugEventVoid>  // make generic virtual interface default
 class DecCore : public intf::DecCore {
    public:
     using EventCallback = TCallback;
@@ -103,7 +105,7 @@ class DecCore : public intf::DecCore {
                 auto last_frame = buffer.back();
                 if (defs::read_header(last_frame) != 1) {
                     intf::EventError error{.code = intf::EventErrorCode::DROPPED_FRAMES, .qcol = 0, .qrow = 0};
-                    if (cb.on_error(error) == 1) {  // 1 is code for dropping event
+                    if (cb.on_error(error, std::nullopt) == 1) {  // 1 is code for dropping event
                         return;
                     }
                 }
@@ -128,7 +130,8 @@ class DecCore : public intf::DecCore {
     inline void decode(const std::span<const uint8_t> buff) final {
         // assert(buff.size()%8 == 0);
         if (buff.size() % 8 != 0) {
-            cb.on_error(intf::EventError{.code = intf::EventErrorCode::TRUNCATED_STREAM, .qcol = 0, .qrow = 0});
+            cb.on_error(intf::EventError{.code = intf::EventErrorCode::TRUNCATED_STREAM, .qcol = 0, .qrow = 0},
+                        std::nullopt);
         }
 
         size_t frames = buff.size() / 8;
@@ -274,8 +277,8 @@ class DecCore : public intf::DecCore {
 
         DecStreamState dec_stream_state;
         dec_stream_state.reset();
-        itksw::pix::endec::decode_stream(fmt_.options, cb, prov, debug_cb, dec_stream_state);
-        itksw::pix::endec::decode_stream_end(fmt_.options, cb, prov, debug_cb, dec_stream_state);
+        itksw::pix::endec::decode_stream(fmt_, cb, prov, debug_cb, dec_stream_state);
+        itksw::pix::endec::decode_stream_end(fmt_, cb, prov, debug_cb, dec_stream_state);
         debug_cb.on_decode_end();
     }
 

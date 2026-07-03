@@ -8,8 +8,11 @@
 
 #include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/endec/BinaryTree.hpp"
+#include "itksw/pix/endec/DataFormat.hpp"
 #include "itksw/pix/endec/DecStream.hpp"
 #include "itksw/pix/endec/DecStreamDefs.hpp"
+#include "itksw/pix/endec/concepts/DebugEventCallback.hpp"
+#include "itksw/pix/endec/concepts/EventCallback.hpp"
 #include "itksw/pix/endec/intf/Options.hpp"
 
 namespace itksw::pix::endec {
@@ -40,10 +43,11 @@ struct DecStreamState {
     }
 };
 
-template <concepts::EventCallback TCallback>
-inline void throw_error(DecStreamState& state, TCallback& cb, intf::EventErrorCode code) {
+template <concepts::EventCallback TCallback, DecStreamProvider TStreamProvider>
+inline void throw_error(DecStreamState& state, TCallback& cb, TStreamProvider& source, const DataFormat& fmt,
+                        MemStreamState position, intf::EventErrorCode code) {
     intf::EventError error{.code = code, .qcol = (uint8_t)state.cur_qcol, .qrow = (uint8_t)state.cur_qrow};
-    int retval = cb.on_error(error);
+    int retval = cb.on_error(error, ErrorContext{.stream = source.get_context(), .position = position, .format = fmt});
     if (retval == 1) {
         if (state.started_evt) {
             cb.evt_done();
@@ -53,12 +57,18 @@ inline void throw_error(DecStreamState& state, TCallback& cb, intf::EventErrorCo
     }
 }
 
-template <DecStreamProvider TStreamProvider, DebugEventCallback TDebugEventCallback>
+template <concepts::EventCallback TCallback, DecStreamProvider TStreamProvider>
+inline void throw_error(DecStreamState& state, TCallback& cb, TStreamProvider& source, const DataFormat& fmt,
+                        intf::EventErrorCode code) {
+    throw_error(state, cb, source, fmt, source.get_position(), code);
+}
+
+template <DecStreamProvider TStreamProvider, concepts::DebugEventCallback TDebugEventCallback>
 inline void on_token(TStreamProvider& source, TDebugEventCallback& debug_cb, uint64_t val, size_t n, TokenType tt) {
     debug_cb.on_token(val, n, tt, source.get_position());
 }
 
-template <DecStreamProvider TStreamProvider, DebugEventCallback TDebugEventCallback>
+template <DecStreamProvider TStreamProvider, concepts::DebugEventCallback TDebugEventCallback>
 inline bool decode_hitmap(DecStreamState& state, TStreamProvider& source, TDebugEventCallback& debug_cb) {
     uint64_t out;
     if (!source.peek(30, &out, true)) return false;
@@ -73,7 +83,8 @@ inline bool decode_hitmap(DecStreamState& state, TStreamProvider& source, TDebug
     return true;
 }
 
-template <concepts::EventCallback TCallback, DecStreamProvider TStreamProvider, DebugEventCallback TDebugEventCallback>
+template <concepts::EventCallback TCallback, DecStreamProvider TStreamProvider,
+          concepts::DebugEventCallback TDebugEventCallback>
 inline bool decode_tots(DecStreamState& state, TCallback& cb, TStreamProvider& source, TDebugEventCallback& debug_cb,
                         bool hitmap_only) {
     uint64_t out = 0;
@@ -106,9 +117,11 @@ inline bool decode_tots(DecStreamState& state, TCallback& cb, TStreamProvider& s
     return true;
 }
 
-template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback, DebugEventCallback TDebugEventCallback>
-inline void decode_stream_end(const intf::Options& opt, TCallback& cb, TStreamProvider&, TDebugEventCallback&,
+template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback,
+          concepts::DebugEventCallback TDebugEventCallback>
+inline void decode_stream_end(const DataFormat& fmt, TCallback& cb, TStreamProvider& source, TDebugEventCallback&,
                               DecStreamState& state) {
+    const intf::Options& opt = fmt.options;
     if (state.started_evt) {
         bool valid_end_state = false;
         if (opt.en_eos) {
@@ -118,7 +131,7 @@ inline void decode_stream_end(const intf::Options& opt, TCallback& cb, TStreamPr
                                state.state == DecState::COL1 || state.state == DecState::COL2);
         }
         if (!valid_end_state) {
-            throw_error(state, cb, intf::EventErrorCode::TRUNCATED_STREAM);
+            throw_error(state, cb, source, fmt, intf::EventErrorCode::TRUNCATED_STREAM);
         }
 
         cb.evt_done();
@@ -132,11 +145,14 @@ inline void decode_stream_end(const intf::Options& opt, TCallback& cb, TStreamPr
  *
  * @return true if at least one token/action was decoded, false otherwise.
  */
-template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback, DebugEventCallback TDebugEventCallback>
-inline void decode_stream(const intf::Options& opt, TCallback& cb,
+template <DecStreamProvider TStreamProvider, concepts::EventCallback TCallback,
+          concepts::DebugEventCallback TDebugEventCallback>
+inline void decode_stream(const DataFormat& fmt, TCallback& cb,
                           TStreamProvider& source,  // NOLINT(readability-function-cognitive-complexity)
                           TDebugEventCallback& debug_cb, DecStreamState& state) {
+    const intf::Options& opt = fmt.options;
     uint64_t out = 0;
+    MemStreamState token_position{.index = 0, .bit = 0};
 
     switch (state.state) {
         case DecState::TAG:
@@ -180,6 +196,7 @@ read_col1:
         goto read_ctrl_bits;
     }
 
+    token_position = source.get_position();
     if (!source.fetch(3, &out)) {
         state.state = DecState::COL1;
         return;
@@ -209,7 +226,7 @@ read_col2:
     state.cur_qcol--;
     on_token(source, debug_cb, state.cur_qcol, 6, TokenType::C_COL);
     if (state.cur_qcol > MAX_QCOL) {
-        throw_error(state, cb, intf::EventErrorCode::QCOL_RANGE_ERROR);
+        throw_error(state, cb, source, fmt, token_position, intf::EventErrorCode::QCOL_RANGE_ERROR);
         if (state.state == DecState::ERROR) return;
         state.cur_qcol = 0;
     }
@@ -228,20 +245,21 @@ read_row:
     if (state.cur_is_neighbour) {
         int last = state.last_q_row[state.cur_qcol];
         if (last < 0) {
-            throw_error(state, cb, intf::EventErrorCode::QROW_ORDER_ERROR);
+            throw_error(state, cb, source, fmt, source.get_position(), intf::EventErrorCode::QROW_ORDER_ERROR);
             if (state.state == DecState::ERROR) return;
             last = 0;
         }
         state.cur_qrow = last + 1;
         state.last_q_row[state.cur_qcol]++;
     } else {
+        token_position = source.get_position();
         if (!source.fetch(8, &out)) {
             state.state = DecState::ROW;
             return;
         }
 
         if (out > MAX_QROW) {
-            throw_error(state, cb, intf::EventErrorCode::QROW_RANGE_ERROR);
+            throw_error(state, cb, source, fmt, token_position, intf::EventErrorCode::QROW_RANGE_ERROR);
             if (state.state == DecState::ERROR) return;
         }
         on_token(source, debug_cb, out, 8, TokenType::Q_ROW);
@@ -277,7 +295,7 @@ finish_eos:
     state.state = DecState::EOS;
     std::optional<intf::EventErrorCode> maybe_error = source.reached_eos();
     if (maybe_error.has_value()) {
-        throw_error(state, cb, maybe_error.value());
+        throw_error(state, cb, source, fmt, maybe_error.value());
         if (state.state == DecState::ERROR) return;
     }
     cb.evt_done();

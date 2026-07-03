@@ -1,14 +1,18 @@
 #pragma once
 
 #include <concepts>
+#include <optional>
 
+#include "itksw/pix/endec/DataFormat.hpp"
+#include "itksw/pix/endec/DecStreamDefs.hpp"
 #include "itksw/pix/endec/intf/Errors.hpp"
 
 namespace itksw::pix::endec::concepts {
 
 template <typename T>
-concept EventErrorCallback = requires(T self, intf::EventError error) {
-    { self.on_error(error) } -> std::same_as<uint8_t>;
+concept EventErrorCallback =
+    requires(T self, intf::EventError error, std::optional<ErrorContext> context) {
+        { self.on_error(error, context) } -> std::same_as<uint8_t>;
 };
 
 template <typename T>

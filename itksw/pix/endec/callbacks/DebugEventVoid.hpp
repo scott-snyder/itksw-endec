@@ -14,6 +14,7 @@ class DebugEventVoid {
 
     void on_token(uint64_t, size_t, TokenType, MemStreamState) {
     }
+
 };
 
 }  // namespace itksw::pix::endec

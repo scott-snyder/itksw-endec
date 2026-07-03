@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -14,6 +15,7 @@
 #include "itksw/pix/endec/MemStreamProvider.hpp"
 #include "itksw/pix/endec/MemStreamProvider2.hpp"
 #include "itksw/pix/endec/callbacks/DebugEventVoid.hpp"
+#include "itksw/pix/endec/concepts/DebugEventCallback.hpp"
 #include "itksw/pix/endec/concepts/EventCallback.hpp"
 #include "itksw/pix/endec/intf/Errors.hpp"
 #include "itksw/pix/endec/intf/Options.hpp"
@@ -48,22 +50,21 @@ enum class ChipIDBehaviour {
 
 // === DECODE
 
-template <concepts::EventCallback TCallback, DebugEventCallback TDebugEventCallback>
-inline void decode_full_event(const std::span<const uint64_t> EVT_DATA, intf::Options& opt, TCallback& cb,
+template <concepts::EventErrorCallback TErrCallback>
+inline uint8_t report_error(TErrCallback& err_cb, intf::EventError error) {
+    return err_cb.on_error(error, std::nullopt);
+}
+
+template <concepts::EventCallback TCallback, concepts::DebugEventCallback TDebugEventCallback>
+inline void decode_full_event(const std::span<const uint64_t> EVT_DATA, DataFormat fmt, TCallback& cb,
                               TDebugEventCallback& debug_cb) {
-    MemStreamProvider2 prov(EVT_DATA.data(), EVT_DATA.size(), static_cast<size_t>(64 - reserved_bits(opt)));
+    MemStreamProvider2 prov(EVT_DATA.data(), EVT_DATA.size(), static_cast<size_t>(64 - reserved_bits(fmt.options)));
     DecStreamState dec_stream_state;
     dec_stream_state.reset();
     debug_cb.on_decode_begin(prov.get_context());
-    itksw::pix::endec::decode_stream(opt, cb, prov, debug_cb, dec_stream_state);
-    itksw::pix::endec::decode_stream_end(opt, cb, prov, debug_cb, dec_stream_state);
+    itksw::pix::endec::decode_stream(fmt, cb, prov, debug_cb, dec_stream_state);
+    itksw::pix::endec::decode_stream_end(fmt, cb, prov, debug_cb, dec_stream_state);
     debug_cb.on_decode_end();
-}
-
-template <concepts::EventCallback TCallback>
-inline void decode_full_event(const std::span<const uint64_t> EVT_DATA, intf::Options& opt, TCallback& cb) {
-    DebugEventVoid debug_cb;
-    decode_full_event(EVT_DATA, opt, cb, debug_cb);
 }
 
 // === SEARCH/FRAME ACCESS
@@ -119,7 +120,7 @@ inline size_t find_es_check_id(std::span<uint64_t> data, uint8_t chip_id, TErrCa
     for (; i < data.size(); i++) {
         uint64_t header = data[i] >> 61;
         if (!had_id_error && (header & 0b11) != chip_id) {
-            err_cb.on_error(intf::EventError{.code = intf::EventErrorCode::INVALID_CHIP_ID, .qcol = 0, .qrow = 0});
+            report_error(err_cb, intf::EventError{.code = intf::EventErrorCode::INVALID_CHIP_ID, .qcol = 0, .qrow = 0});
             // only raise the error once, otherwise we spam the callback
             had_id_error = true;
         }
@@ -137,7 +138,7 @@ inline size_t find_es_check_id_reorder(std::span<uint64_t> data, uint8_t chip_id
     for (; i < data.size(); i++) {
         uint64_t header = (data[i] >> (61 - 32)) & 0b111;
         if (!had_id_error && (header & 0b11) != chip_id) {
-            err_cb.on_error(intf::EventError{.code = intf::EventErrorCode::INVALID_CHIP_ID, .qcol = 0, .qrow = 0});
+            report_error(err_cb, intf::EventError{.code = intf::EventErrorCode::INVALID_CHIP_ID, .qcol = 0, .qrow = 0});
             // only raise the error once, otherwise we spam the callback
             had_id_error = true;
         }
@@ -211,7 +212,7 @@ inline void copy_single_fe_v2_generic(DecodeBuffer& buff, std::span<uint8_t> dat
                                       TFindEs find_es_fn, TInsert insert_fn, TIsComplete is_complete_fn) {
     size_t n_frames = data.size() / 8;
     if (n_frames * 8 != data.size()) {
-        err_cb.on_error(intf::EventError{.code = intf::EventErrorCode::NON_64_BIT_ROUND_PACKET, .qcol = 0, .qrow = 0});
+        report_error(err_cb, intf::EventError{.code = intf::EventErrorCode::NON_64_BIT_ROUND_PACKET, .qcol = 0, .qrow = 0});
     }
     if (n_frames == 0) {
         return;
@@ -225,7 +226,7 @@ inline void copy_single_fe_v2_generic(DecodeBuffer& buff, std::span<uint8_t> dat
         // Find next event
         size_t next_idx = cur_idx + find_es_fn(frames.subspan(cur_idx), err_cb);  // points to frame after last
         if (next_idx == cur_idx) {
-            err_cb.on_error(intf::EventError{.code = intf::EventErrorCode::WRONG_STATE_ERROR, .qcol = 0, .qrow = 0});
+            report_error(err_cb, intf::EventError{.code = intf::EventErrorCode::WRONG_STATE_ERROR, .qcol = 0, .qrow = 0});
             break;
         }
         auto event = frames.subspan(cur_idx, next_idx - cur_idx);
@@ -241,8 +242,8 @@ inline void copy_single_fe_v2_generic(DecodeBuffer& buff, std::span<uint8_t> dat
                     buff.complete = event_complete;
                 }
             } else {
-                err_cb.on_error(
-                    intf::EventError{.code = intf::EventErrorCode::WRONG_STATE_ERROR, .qcol = 0, .qrow = 0});
+                report_error(err_cb,
+                             intf::EventError{.code = intf::EventErrorCode::WRONG_STATE_ERROR, .qcol = 0, .qrow = 0});
             }
             first_evt = false;
         } else {
@@ -339,7 +340,7 @@ inline void copy_single_fe_v1_generic(DecodeBuffer& buff, std::span<uint8_t> dat
                                       TIsStart is_start_fn, TInsertFrame insert_frame_fn, TIsRelevant is_relevant_fn) {
     size_t n_frames = data.size() / 8;
     if (n_frames * 8 != data.size()) {
-        err_cb.on_error(intf::EventError{.code = intf::EventErrorCode::NON_64_BIT_ROUND_PACKET, .qcol = 0, .qrow = 0});
+        report_error(err_cb, intf::EventError{.code = intf::EventErrorCode::NON_64_BIT_ROUND_PACKET, .qcol = 0, .qrow = 0});
     }
     if (n_frames == 0) {
         return;
@@ -384,7 +385,7 @@ inline void copy_single_fe_v1_check_id(DecodeBuffer& buff, std::span<uint8_t> da
         buff, data, err_cb,
         [&chip_id, &had_id_error](uint64_t frame, TErrCallback& err_cb) {
             if (!had_id_error && !check_chip_id(frame, chip_id)) {
-                err_cb.on_error(intf::EventError{.code = intf::EventErrorCode::INVALID_CHIP_ID, .qcol = 0, .qrow = 0});
+                report_error(err_cb, intf::EventError{.code = intf::EventErrorCode::INVALID_CHIP_ID, .qcol = 0, .qrow = 0});
                 had_id_error = true;
             }
             return check_ns(frame);
@@ -421,7 +422,7 @@ inline void copy_single_fe_v1_reorder_check_id(DecodeBuffer& buff, std::span<uin
         buff, data, err_cb,
         [&chip_id, &had_id_error](uint64_t frame, TErrCallback& err_cb) {
             if (!had_id_error && !check_chip_id_reorder(frame, chip_id)) {
-                err_cb.on_error(intf::EventError{.code = intf::EventErrorCode::INVALID_CHIP_ID, .qcol = 0, .qrow = 0});
+                report_error(err_cb, intf::EventError{.code = intf::EventErrorCode::INVALID_CHIP_ID, .qcol = 0, .qrow = 0});
                 had_id_error = true;
             }
             return check_ns_reorder(frame);

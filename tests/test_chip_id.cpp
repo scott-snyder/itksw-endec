@@ -1,3 +1,4 @@
+#include <optional>
 #include <vector>
 
 #include "catch2/catch_test_macros.hpp"
@@ -17,7 +18,7 @@ namespace {
 struct TestErrorCallback {
     std::vector<intf::EventError> errors;
 
-    uint8_t on_error(intf::EventError error) {
+    uint8_t on_error(intf::EventError error, std::optional<ErrorContext>) {
         errors.push_back(error);
         return 0;
     }

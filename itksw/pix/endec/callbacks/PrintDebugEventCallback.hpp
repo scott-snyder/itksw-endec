@@ -5,6 +5,7 @@
 #include <iomanip>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -117,8 +118,17 @@ class PrintDebugEventCallback {
         add_decoded(oss.str());
     }
 
-    uint8_t on_error(intf::EventError error) {
-        size_t frame = current_frame();
+    uint8_t on_error(intf::EventError error, std::optional<ErrorContext> context) {
+        if (!context.has_value()) {
+            std::cout << error.to_string() << '\n';
+            return 0;
+        }
+
+        MemStreamState position = context->position;
+        size_t frame = state_->recording ? position.index : current_frame();
+        if (state_->recording && frame < state_->errors.size()) {
+            state_->last_token_col = display_col(frame, position_col(position));
+        }
         if (frame < state_->errors.size()) {
             state_->errors[frame].push_back(error.to_string());
             state_->error_marks[frame].resize(std::max(display_width(frame), state_->last_token_col + 1), false);
@@ -186,7 +196,10 @@ class PrintDebugEventCallback {
             case TokenType::TOT:
                 return "T" + std::to_string(token);
             case TokenType::CTRL:
-                return "LN";
+                std::string ln = "";
+                ln += ((token & 0b10) != 0 ? "L" : " ");
+                ln += ((token & 0b01) != 0 ? "N" : " ");
+                return ln;
         }
         return "?";
     }
@@ -237,9 +250,7 @@ class PrintDebugEventCallback {
         for (size_t frame_idx = 0; frame_idx < state_->data.size(); ++frame_idx) {
             print_label_line(frame_idx);
             print_data_line(frame_idx);
-            if (!state_->errors[frame_idx].empty()) {
-                print_error_line(frame_idx);
-            }
+            print_error_line(frame_idx);
         }
     }
 
@@ -297,12 +308,16 @@ class PrintDebugEventCallback {
     }
 
     void print_error_line(size_t frame_idx) const {
-        std::cout << std::string(17, ' ');
-        for (size_t col = 0; col < display_width(frame_idx); ++col) {
-            bool mark = col < state_->error_marks[frame_idx].size() && state_->error_marks[frame_idx][col];
-            std::cout << (mark ? '^' : ' ');
+        if (state_->errors[frame_idx].empty()) {
+            std::cout << '\n';
+        } else {
+            std::cout << std::string(17, ' ');
+            for (size_t col = 0; col < display_width(frame_idx); ++col) {
+                bool mark = col < state_->error_marks[frame_idx].size() && state_->error_marks[frame_idx][col];
+                std::cout << (mark ? '^' : ' ');
+            }
+            print_right_column("   !", state_->errors[frame_idx]);
         }
-        print_right_column("   !", state_->errors[frame_idx]);
     }
 
     void print_chars(const std::vector<char>& chars, const std::vector<const std::string*>& colors) const {
@@ -389,6 +404,18 @@ class PrintDebugEventCallback {
 
     size_t current_frame() const {
         return state_->last_token_frame;
+    }
+
+    size_t position_col(MemStreamState position) const {
+        if (position.bit > state_->frame_size) {
+            return 0;
+        }
+        if (position.bit == 0) {
+            return 63;
+        }
+        size_t payload_offset = state_->frame_size - position.bit;
+        size_t bit = state_->frame_size - 1 - payload_offset;
+        return 63 - bit;
     }
 
     void clear() {

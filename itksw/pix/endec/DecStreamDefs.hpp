@@ -1,13 +1,13 @@
 #pragma once
 
-#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
 
-#include "itksw/pix/endec/intf/EventCallback.hpp"
+#include "itksw/pix/endec/DataFormat.hpp"
+#include "itksw/pix/endec/intf/Errors.hpp"
 
 namespace itksw::pix::endec {
 
@@ -54,6 +54,24 @@ struct MemStreamContext {
      * @brief The number of payload bits in a frame.
      */
     size_t frame_size;
+};
+
+/**
+ * @brief Optional context supplied when reporting a decoding error.
+ */
+struct ErrorContext {
+    /**
+     * @brief Data chunk being decoded.
+     */
+    MemStreamContext stream;
+    /**
+     * @brief Stream position where the error was detected.
+     */
+    MemStreamState position;
+    /**
+     * @brief Data format of the stream.
+     */
+    DataFormat format;
 };
 
 /**
@@ -210,13 +228,5 @@ inline std::string to_string(const TokenType TT) {
             return "UNKNOWN";
     }
 }
-
-template <typename T>
-concept DebugEventCallback =
-    requires(T t, MemStreamContext context, uint64_t token, size_t n_bits, TokenType tt, MemStreamState position) {
-        { t.on_decode_begin(context) } -> std::same_as<void>;
-        { t.on_decode_end() } -> std::same_as<void>;
-        { t.on_token(token, n_bits, tt, position) } -> std::same_as<void>;
-};
 
 }  // namespace itksw::pix::endec
