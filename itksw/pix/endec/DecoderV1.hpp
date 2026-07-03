@@ -8,11 +8,19 @@
 
 namespace itksw::pix::endec {
 
-template <concepts::EventCallback TCallback>
+template <concepts::EventCallback TCallback, DebugEventCallback TDebugEventCallback = DebugEventVoid>
 class DecoderV1 {
    public:
+    using DebugCallback = TDebugEventCallback;
+
     explicit DecoderV1(intf::Options& opt, TCallback& cb, ChipIDBehaviour cid_behav, uint8_t chip_id)
-        : opt_{opt}, cb_{cb}, cid_behav_{cid_behav}, chip_id_{chip_id} {
+        requires std::same_as<DebugCallback, DebugEventVoid>
+        : DecoderV1(opt, cb, cid_behav, chip_id, DebugEventVoid{}) {
+    }
+
+    explicit DecoderV1(intf::Options& opt, TCallback& cb, ChipIDBehaviour cid_behav, uint8_t chip_id,
+                       DebugCallback debug_cb)
+        : opt_{opt}, cb_{cb}, cid_behav_{cid_behav}, chip_id_{chip_id}, debug_cb_{debug_cb} {
         buffer_.reserve_events(16);
     }
 
@@ -78,7 +86,7 @@ class DecoderV1 {
             }
 
             if (!incomplete_decoded_) {
-                decode_full_event(buffer_.buffered_events.front(), opt_, cb_);
+                decode_full_event(buffer_.buffered_events.front(), opt_, cb_, debug_cb_);
             }
             buffer_.buffered_events.erase(buffer_.buffered_events.begin());
             stream_state_.reset();
@@ -93,17 +101,17 @@ class DecoderV1 {
         auto& incomplete_event = buffer_.buffered_events.back();
         MemStreamProvider2 prov(incomplete_event.data(), incomplete_event.size(), frame_size());
         prov.set_position(stream_position_);
-        DebugEventVoid debug_cb;
+        debug_cb_.on_decode(prov.get_context());
 
         if (stream_position_.index >= incomplete_event.size()) {
             if (force_last && stream_state_.started_evt) {
-                decode_stream_end(opt_, cb_, prov, debug_cb, stream_state_);
+                decode_stream_end(opt_, cb_, prov, debug_cb_, stream_state_);
                 incomplete_decoded_ = true;
             }
             return;
         }
 
-        decode_stream(opt_, cb_, prov, debug_cb, stream_state_);
+        decode_stream(opt_, cb_, prov, debug_cb_, stream_state_);
         stream_position_ = prov.get_position();
 
         if (stream_state_.state == DecState::DONE) {
@@ -112,7 +120,7 @@ class DecoderV1 {
         }
 
         if (force_last && stream_state_.started_evt) {
-            decode_stream_end(opt_, cb_, prov, debug_cb, stream_state_);
+            decode_stream_end(opt_, cb_, prov, debug_cb_, stream_state_);
             incomplete_decoded_ = true;
         }
     }
@@ -124,6 +132,7 @@ class DecoderV1 {
     TCallback& cb_;
     ChipIDBehaviour cid_behav_;
     uint8_t chip_id_;
+    DebugCallback debug_cb_;
     bool incomplete_decoded_ = false;
 };
 

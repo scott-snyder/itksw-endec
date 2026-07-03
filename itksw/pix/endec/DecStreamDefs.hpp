@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 
 #include "itksw/pix/endec/intf/EventCallback.hpp"
@@ -22,6 +23,37 @@ enum class FetchResult {
      * @brief The fetch operation reached the end of the data, so no read has taken place.
      */
     END_OF_DATA
+};
+
+/**
+ * @brief The read position inside a bitstream split into multiple words.
+ */
+struct MemStreamState {
+    /**
+     * @brief The index of the current word in the stream.
+     */
+    size_t index;
+    /**
+     * @brief The current bit position in the word.
+     *
+     * It is counted from the least significant bit (LSB),
+     * so 0 marks the end of the word, 1 is the last bit, 2 the second last bit, etc.
+     */
+    size_t bit;
+};
+
+/**
+ * @brief Context for the data chunk being decoded by a memory stream provider.
+ */
+struct MemStreamContext {
+    /**
+     * @brief The data frames backing the stream provider.
+     */
+    std::span<const uint64_t> data;
+    /**
+     * @brief The number of payload bits in a frame.
+     */
+    size_t frame_size;
 };
 
 /**
@@ -48,6 +80,14 @@ concept DecStreamProvider = requires(T t, size_t n_bits, uint64_t* out, bool pad
      * @brief Signal EOS to bit source, to e.g. skip the remaining 0's of the frame
      */
     { t.reached_eos() } -> std::same_as<std::optional<intf::EventErrorCode>>;
+    /**
+     * @brief Current read position in the stream.
+     */
+    { t.get_position() } -> std::same_as<MemStreamState>;
+    /**
+     * @brief Data context of the stream.
+     */
+    { t.get_context() } -> std::same_as<MemStreamContext>;
 };
 
 /**
@@ -172,13 +212,18 @@ inline std::string to_string(const TokenType TT) {
 }
 
 template <typename T>
-concept DebugEventCallback = requires(T t, uint64_t token, size_t n_bits, TokenType tt) {
-    { t.token_out(token, n_bits, tt) } -> std::same_as<void>;
+concept DebugEventCallback =
+    requires(T t, MemStreamContext context, uint64_t token, size_t n_bits, TokenType tt, MemStreamState position) {
+        { t.on_decode(context) } -> std::same_as<void>;
+        { t.on_token(token, n_bits, tt, position) } -> std::same_as<void>;
 };
 
 class DebugEventVoid {
    public:
-    void token_out(uint64_t, size_t, TokenType) {
+    void on_decode(MemStreamContext) {
+    }
+
+    void on_token(uint64_t, size_t, TokenType, MemStreamState) {
     }
 };
 

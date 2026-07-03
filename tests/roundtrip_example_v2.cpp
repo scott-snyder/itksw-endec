@@ -6,6 +6,7 @@
 #include <span>
 #include <vector>
 
+#include "itksw/pix/defs/ChipUtils.hpp"
 #include "itksw/pix/ds/FixedProbHitGen.hpp"
 #include "itksw/pix/endec/DecoderV2.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
@@ -13,6 +14,7 @@
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 
 using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::defs;   // NOLINT(google-build-using-namespace)
 using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
 
 namespace {
@@ -24,13 +26,6 @@ std::vector<EncodedStream> streams;
 uint32_t seed = 42;
 double occ = 0.2;
 intf::Options opt{.en_eos = false};
-
-std::span<uint8_t> as_bytes(EncodedStream& stream) {
-    return {
-        reinterpret_cast<uint8_t*>(stream.data()),
-        stream.size() * sizeof(uint64_t),
-    };
-}
 
 void generate() {
     // generate and encode events
@@ -58,7 +53,7 @@ void decode() {
     DecoderV2 dec_core(opt, callback, ChipIDBehaviour::FILTER, 0);
     dec_core.initialize();
     for (int i = 0; i < n; ++i) {
-        dec_core.decode(as_bytes(streams[i]));
+        dec_core.decode(frames_as_bytes(streams[i]));
     }
     dec_core.finalize();
     auto end = std::chrono::high_resolution_clock::now();

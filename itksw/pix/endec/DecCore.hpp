@@ -265,6 +265,7 @@ class DecCore : public intf::DecCore {
      */
     inline void decode_stream(const uint64_t* buff, size_t size) {
         MemStreamProvider prov(buff, size, static_cast<size_t>(64 - reserved_bits(fmt_.options)), chip_id_filter);
+        debug_cb.on_decode(prov.get_context());
 
         // DecStream<MemStreamProvider, TCallback, DebugCallback> dec_stream(
         //     fmt_.options, cb, &prov, DecCBType::HIT, debug_cb);

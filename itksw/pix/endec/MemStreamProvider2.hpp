@@ -27,6 +27,10 @@ class MemStreamProvider2 {
         return state_;
     }
 
+    MemStreamContext get_context() const {
+        return MemStreamContext{.data = std::span<const uint64_t>(data_, DATA_SIZE), .frame_size = FRAME_SIZE};
+    }
+
     void set_position(MemStreamState state) {
         assert(state.index <= DATA_SIZE);
         assert(state.bit <= FRAME_SIZE);

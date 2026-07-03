@@ -47,14 +47,21 @@ enum class ChipIDBehaviour {
 
 // === DECODE
 
-template <concepts::EventCallback TCallback>
-inline void decode_full_event(const std::span<const uint64_t> EVT_DATA, intf::Options& opt, TCallback& cb) {
+template <concepts::EventCallback TCallback, DebugEventCallback TDebugEventCallback>
+inline void decode_full_event(const std::span<const uint64_t> EVT_DATA, intf::Options& opt, TCallback& cb,
+                              TDebugEventCallback& debug_cb) {
     MemStreamProvider2 prov(EVT_DATA.data(), EVT_DATA.size(), static_cast<size_t>(64 - reserved_bits(opt)));
     DecStreamState dec_stream_state;
     dec_stream_state.reset();
-    DebugEventVoid debug_cb;
+    debug_cb.on_decode(prov.get_context());
     itksw::pix::endec::decode_stream(opt, cb, prov, debug_cb, dec_stream_state);
     itksw::pix::endec::decode_stream_end(opt, cb, prov, debug_cb, dec_stream_state);
+}
+
+template <concepts::EventCallback TCallback>
+inline void decode_full_event(const std::span<const uint64_t> EVT_DATA, intf::Options& opt, TCallback& cb) {
+    DebugEventVoid debug_cb;
+    decode_full_event(EVT_DATA, opt, cb, debug_cb);
 }
 
 // === SEARCH/FRAME ACCESS

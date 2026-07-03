@@ -73,8 +73,8 @@ class DecStream {
      * @param N The number of valid bits the token/value has
      * @param tt The type of the token that was decoded
      */
-    void token_out(uint64_t val, size_t n, TokenType tt) {
-        debug_cb_.token_out(val, n, tt);
+    void on_token(uint64_t val, size_t n, TokenType tt) {
+        debug_cb_.on_token(val, n, tt, source_->get_position());
     }
 
     /**
@@ -127,7 +127,7 @@ class DecStream {
             // can happen, because of peek_internal pad=true
             return false;  // NOLINT(readability-simplify-boolean-expr)
         }
-        token_out(out, len, TokenType::HITMAP);
+        on_token(out, len, TokenType::HITMAP);
         cur_hits_ = BinaryTreeLUT::hit_lut_length[cur_hitmap_];
 
         return true;
@@ -147,7 +147,7 @@ class DecStream {
             if (!fetch_internal(cur_hits_ * 4, &out)) {
                 return false;
             }
-            token_out(out, 4 * cur_hits_, TokenType::TOT);
+            on_token(out, 4 * cur_hits_, TokenType::TOT);
         }
 
         // If the qcol/qrow is out of range we should not
@@ -271,6 +271,9 @@ class DecStream {
               DebugCallback& debug_cb)
         : opt_(opt), cb_(cb), source_(source), cb_behav_(cb_behav), debug_cb_(debug_cb) {
         reset_state();
+        if (source_ != nullptr) {
+            debug_cb_.on_decode(source_->get_context());
+        }
     }
 
     /**
@@ -326,11 +329,11 @@ class DecStream {
                     if (internal_tag_) {
                         cb_.evt_next(out & 0xff);
                         started_evt_ = true;
-                        token_out(0b111 << 8 | out, 11, TokenType::INT_TAG);
+                        on_token(0b111 << 8 | out, 11, TokenType::INT_TAG);
                     } else {
                         cb_.evt_init(out & 0xff);
                         started_evt_ = true;
-                        token_out(out, 8, TokenType::TAG);
+                        on_token(out, 8, TokenType::TAG);
                     }
                     state_ = DecState::COL1;
                 }
@@ -366,7 +369,7 @@ class DecStream {
                         state_ = DecState::EOS;
                     } else {
                         cur_qcol_--;  // move to 0-based
-                        token_out(cur_qcol_, 6, TokenType::C_COL);
+                        on_token(cur_qcol_, 6, TokenType::C_COL);
                         if (cur_qcol_ > MAX_QCOL) {
                             throw_error(intf::EventErrorCode::QCOL_RANGE_ERROR);
                             // we might continue decoding
@@ -383,7 +386,7 @@ class DecStream {
             case DecState::CTRL_BITS:
                 did_work = fetch_internal(2, &out);
                 if (did_work) {
-                    token_out(out, 2, TokenType::CTRL);
+                    on_token(out, 2, TokenType::CTRL);
                     cur_is_last_ = (out & 0b10) != 0;
                     cur_is_neighbour_ = (out & 0b01) != 0;
                     state_ = DecState::ROW;
@@ -407,7 +410,7 @@ class DecStream {
                         if (out > MAX_QROW) {
                             throw_error(intf::EventErrorCode::QROW_RANGE_ERROR);
                         }
-                        token_out(out, 8, TokenType::Q_ROW);
+                        on_token(out, 8, TokenType::Q_ROW);
                         cur_qrow_ = out;
                         last_q_row_[cur_qcol_] = cur_qrow_;
                         state_ = DecState::HMAP;
@@ -562,6 +565,9 @@ class DecStream {
      */
     void set_source(TStreamProvider* source) {
         source_ = source;
+        if (source_ != nullptr) {
+            debug_cb_.on_decode(source_->get_context());
+        }
     }
 };
 

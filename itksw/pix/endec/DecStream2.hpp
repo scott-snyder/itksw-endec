@@ -54,6 +54,11 @@ inline void throw_error(DecStreamState& state, TCallback& cb, intf::EventErrorCo
 }
 
 template <DecStreamProvider TStreamProvider, DebugEventCallback TDebugEventCallback>
+inline void on_token(TStreamProvider& source, TDebugEventCallback& debug_cb, uint64_t val, size_t n, TokenType tt) {
+    debug_cb.on_token(val, n, tt, source.get_position());
+}
+
+template <DecStreamProvider TStreamProvider, DebugEventCallback TDebugEventCallback>
 inline bool decode_hitmap(DecStreamState& state, TStreamProvider& source, TDebugEventCallback& debug_cb) {
     uint64_t out;
     if (!source.peek(30, &out, true)) return false;
@@ -62,7 +67,7 @@ inline bool decode_hitmap(DecStreamState& state, TStreamProvider& source, TDebug
     if (!source.fetch(len, &out)) {
         return false;
     }
-    debug_cb.token_out(out, len, TokenType::HITMAP);
+    on_token(source, debug_cb, out, len, TokenType::HITMAP);
     state.cur_hits = BinaryTreeLUT::hit_lut_length[state.cur_hitmap];
 
     return true;
@@ -77,7 +82,7 @@ inline bool decode_tots(DecStreamState& state, TCallback& cb, TStreamProvider& s
         if (!source.fetch(state.cur_hits * 4, &out)) {
             return false;
         }
-        debug_cb.token_out(out, 4 * state.cur_hits, TokenType::TOT);
+        on_token(source, debug_cb, out, 4 * state.cur_hits, TokenType::TOT);
     }
 
     if (state.cur_qcol <= MAX_QCOL && state.cur_qrow <= MAX_QROW) {
@@ -163,11 +168,11 @@ read_tag:
     if (state.internal_tag) {
         cb.evt_next(out & 0xff);
         state.started_evt = true;
-        debug_cb.token_out(0b111 << 8 | out, 11, TokenType::INT_TAG);
+        on_token(source, debug_cb, 0b111 << 8 | out, 11, TokenType::INT_TAG);
     } else {
         cb.evt_init(out & 0xff);
         state.started_evt = true;
-        debug_cb.token_out(out, 8, TokenType::TAG);
+        on_token(source, debug_cb, out, 8, TokenType::TAG);
     }
 
 read_col1:
@@ -202,7 +207,7 @@ read_col2:
     }
 
     state.cur_qcol--;
-    debug_cb.token_out(state.cur_qcol, 6, TokenType::C_COL);
+    on_token(source, debug_cb, state.cur_qcol, 6, TokenType::C_COL);
     if (state.cur_qcol > MAX_QCOL) {
         throw_error(state, cb, intf::EventErrorCode::QCOL_RANGE_ERROR);
         if (state.state == DecState::ERROR) return;
@@ -215,7 +220,7 @@ read_ctrl_bits:
         return;
     }
 
-    debug_cb.token_out(out, 2, TokenType::CTRL);
+    on_token(source, debug_cb, out, 2, TokenType::CTRL);
     state.cur_is_last = (out & 0b10) != 0;
     state.cur_is_neighbour = (out & 0b01) != 0;
 
@@ -239,7 +244,7 @@ read_row:
             throw_error(state, cb, intf::EventErrorCode::QROW_RANGE_ERROR);
             if (state.state == DecState::ERROR) return;
         }
-        debug_cb.token_out(out, 8, TokenType::Q_ROW);
+        on_token(source, debug_cb, out, 8, TokenType::Q_ROW);
         state.cur_qrow = out;
         state.last_q_row[state.cur_qcol] = state.cur_qrow;
     }

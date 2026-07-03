@@ -96,7 +96,7 @@ TEST_CASE("Filtered chip ID completion ignores interleaved chip frames", "[Codec
         0x0000000000000001,  // chip ID 0, no ES
         0xa000000000000002,  // chip ID 1, ES
     };
-    auto first_bytes = std::span<uint8_t>(reinterpret_cast<uint8_t*>(first.data()), first.size() * sizeof(uint64_t));
+    auto first_bytes = frames_as_bytes(first);
 
     copy_single_fe_v2_filter_id(buff, first_bytes, cb, 0);
 
@@ -110,7 +110,7 @@ TEST_CASE("Filtered chip ID completion ignores interleaved chip frames", "[Codec
         0x8000000000000004,  // chip ID 0, ES
         0xa000000000000005,  // chip ID 1, ES
     };
-    auto second_bytes = std::span<uint8_t>(reinterpret_cast<uint8_t*>(second.data()), second.size() * sizeof(uint64_t));
+    auto second_bytes = frames_as_bytes(second);
 
     copy_single_fe_v2_filter_id(buff, second_bytes, cb, 0);
 

@@ -10,23 +10,6 @@
 namespace itksw::pix::endec {
 
 /**
- * @brief The read position inside a bitstream split into multiple words.
- */
-struct MemStreamState {
-    /**
-     * @brief The index of the current word in the stream.
-     */
-    size_t index;
-    /**
-     * @brief The current bit position in the word.
-     *
-     * It is counted from the least significant bit (LSB),
-     * so 0 marks the end of the word, 1 is the last bit, 2 the second last bit, etc.
-     */
-    size_t bit;
-};
-
-/**
  * @brief An input to DecStream that reads the variable-length bit tokens from a memory buffer.
  */
 class MemStreamProvider {
@@ -52,6 +35,10 @@ class MemStreamProvider {
 
     MemStreamState get_position() const {
         return state_;
+    }
+
+    MemStreamContext get_context() const {
+        return MemStreamContext{.data = std::span<const uint64_t>(data_, DATA_SIZE), .frame_size = FRAME_SIZE};
     }
 
     void set_position(MemStreamState state) {

@@ -15,14 +15,6 @@ using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
 using namespace itksw::pix::defs;   // NOLINT(google-build-using-namespace)
 
 namespace {
-std::span<uint8_t> as_bytes(std::vector<uint64_t>& data) {
-    return {reinterpret_cast<uint8_t*>(data.data()), data.size() * sizeof(uint64_t)};
-}
-
-std::span<uint8_t> as_bytes(uint64_t& data) {
-    return {reinterpret_cast<uint8_t*>(&data), sizeof(uint64_t)};
-}
-
 template <typename TDecoder>
 void test_case(std::vector<uint64_t>& data, HitMap hmap, intf::Options opt, bool split, int reps) {
     HitMapRecordCallback cb;
@@ -32,7 +24,7 @@ void test_case(std::vector<uint64_t>& data, HitMap hmap, intf::Options opt, bool
         for (int i = 0; i < reps; i++) {
             for (auto& d : data) {
                 // std::cout << "Inputting " << defs::HexFmt(d) << std::endl;
-                dec_core.decode(as_bytes(d));
+                dec_core.decode(frame_as_bytes(d));
             }
         }
     } else {
@@ -40,7 +32,7 @@ void test_case(std::vector<uint64_t>& data, HitMap hmap, intf::Options opt, bool
         for (int i = 0; i < reps; i++) {
             new_data.insert(new_data.end(), data.begin(), data.end());
         }
-        dec_core.decode(as_bytes(new_data));
+        dec_core.decode(frames_as_bytes(new_data));
     }
     REQUIRE(cb.get_records().size() == reps);
     REQUIRE(cb.get_orphan_errors().empty());
