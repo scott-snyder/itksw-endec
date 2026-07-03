@@ -5,7 +5,7 @@
 
 #include "itksw/pix/endec/EncStream.hpp"
 #include "itksw/pix/endec/EncoderOptions.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
+#include "itksw/pix/endec/intf/Options.hpp"
 
 namespace itksw::pix::endec {
 

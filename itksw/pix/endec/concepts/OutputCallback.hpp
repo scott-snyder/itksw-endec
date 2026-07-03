@@ -1,11 +1,11 @@
 #pragma once
 
 /*!
- *  @file outcallback.hpp
+ *  @file OutputCallback.hpp
  *  @brief Interfaces for ITkPix encoder output callback concepts.
  */
 
-#include "itksw/pix/endec/intf/errors.hpp"
+#include "itksw/pix/endec/intf/Errors.hpp"
 
 namespace itksw::pix::endec::concepts {
 

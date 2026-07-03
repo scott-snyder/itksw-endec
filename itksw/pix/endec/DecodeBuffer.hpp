@@ -14,8 +14,8 @@
 #include "itksw/pix/endec/MemStreamProvider.hpp"
 #include "itksw/pix/endec/MemStreamProvider2.hpp"
 #include "itksw/pix/endec/concepts/EventCallback.hpp"
-#include "itksw/pix/endec/intf/errors.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
+#include "itksw/pix/endec/intf/Errors.hpp"
+#include "itksw/pix/endec/intf/Options.hpp"
 
 namespace itksw::pix::endec {
 

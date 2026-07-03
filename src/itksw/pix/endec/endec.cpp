@@ -15,8 +15,8 @@
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 #include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
-#include "itksw/pix/endec/intf/errors.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
+#include "itksw/pix/endec/intf/Errors.hpp"
+#include "itksw/pix/endec/intf/Options.hpp"
 namespace nb = nanobind;
 
 using namespace itksw::pix::endec::intf;

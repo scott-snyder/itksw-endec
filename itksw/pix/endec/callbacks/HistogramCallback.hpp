@@ -6,7 +6,7 @@
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/intf/DecCore.hpp"
 #include "itksw/pix/endec/intf/EventCallback.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
+#include "itksw/pix/endec/intf/Options.hpp"
 
 namespace itksw::pix::endec {
 

@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "itksw/pix/defs/PrintUtils.hpp"
-#include "itksw/pix/endec/intf/outcallback.hpp"
+#include "itksw/pix/endec/intf/OutputCallback.hpp"
 
 namespace itksw::pix::endec {
 

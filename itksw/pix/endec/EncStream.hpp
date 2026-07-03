@@ -9,8 +9,8 @@
 #include "itksw/pix/ds/QCoreHit.hpp"
 #include "itksw/pix/endec/BinaryTree.hpp"
 #include "itksw/pix/endec/intf/EncCore.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
-#include "itksw/pix/endec/intf/outcallback.hpp"
+#include "itksw/pix/endec/intf/Options.hpp"
+#include "itksw/pix/endec/intf/OutputCallback.hpp"
 
 namespace itksw::pix::endec {
 

@@ -4,27 +4,27 @@
 #include <memory>
 #include <vector>
 
-#include "itksw/pix/endec/intf/outcallback.hpp"
+#include "itksw/pix/endec/intf/OutputCallback.hpp"
 
 namespace itksw::pix::endec {
 
 /**
  * @brief A callback that writes output to multiple other callbacks.
  */
-class MultiOutputCallback : public intf::OutputCallback {
+class OutputCallbackDispatcher : public intf::OutputCallback {
    public:
     /**
      * @brief Construct a new MultiOutputCallback object
      * @param callbacks The callbacks to distribute output to
      */
-    explicit MultiOutputCallback(std::vector<std::shared_ptr<intf::OutputCallback>> callbacks)
+    explicit OutputCallbackDispatcher(std::vector<std::shared_ptr<intf::OutputCallback>> callbacks)
         : callbacks_(std::move(callbacks)) {
     }
 
     /**
      * @brief Destroy the MultiOutputCallback object
      */
-    ~MultiOutputCallback() override = default;
+    ~OutputCallbackDispatcher() override = default;
 
     /**
      * @brief Add a callback to the list of callbacks

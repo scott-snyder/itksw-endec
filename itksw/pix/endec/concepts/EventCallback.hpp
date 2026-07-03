@@ -2,7 +2,7 @@
 
 #include <concepts>
 
-#include "itksw/pix/endec/intf/errors.hpp"
+#include "itksw/pix/endec/intf/Errors.hpp"
 
 namespace itksw::pix::endec::concepts {
 

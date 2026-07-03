@@ -10,8 +10,8 @@
 #include <functional>
 
 #include "itksw/pix/endec/concepts/EncCore.hpp"
-#include "options.hpp"
-#include "outcallback.hpp"
+#include "itksw/pix/endec/intf/Options.hpp"
+#include "itksw/pix/endec/intf/OutputCallback.hpp"
 
 namespace itksw::pix::endec::intf {
 

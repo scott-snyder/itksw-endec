@@ -9,8 +9,8 @@
 
 #include <cstdint>
 
-#include "errors.hpp"
 #include "itksw/pix/endec/concepts/OutputCallback.hpp"
+#include "itksw/pix/endec/intf/Errors.hpp"
 
 namespace itksw::pix::endec::intf {
 
