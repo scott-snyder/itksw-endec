@@ -265,7 +265,7 @@ class DecCore : public intf::DecCore {
      */
     inline void decode_stream(const uint64_t* buff, size_t size) {
         MemStreamProvider prov(buff, size, static_cast<size_t>(64 - reserved_bits(fmt_.options)), chip_id_filter);
-        debug_cb.on_decode(prov.get_context());
+        debug_cb.on_decode_begin(prov.get_context());
 
         // DecStream<MemStreamProvider, TCallback, DebugCallback> dec_stream(
         //     fmt_.options, cb, &prov, DecCBType::HIT, debug_cb);
@@ -276,6 +276,7 @@ class DecCore : public intf::DecCore {
         dec_stream_state.reset();
         itksw::pix::endec::decode_stream(fmt_.options, cb, prov, debug_cb, dec_stream_state);
         itksw::pix::endec::decode_stream_end(fmt_.options, cb, prov, debug_cb, dec_stream_state);
+        debug_cb.on_decode_end();
     }
 
     /**

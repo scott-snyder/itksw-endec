@@ -25,9 +25,12 @@ struct DebugCaptureData {
 struct DebugCapture {
     std::shared_ptr<DebugCaptureData> data = std::make_shared<DebugCaptureData>();
 
-    void on_decode(MemStreamContext context) {
+    void on_decode_begin(MemStreamContext context) {
         data->context_sizes.push_back(context.data.size());
         data->frame_sizes.push_back(context.frame_size);
+    }
+
+    void on_decode_end() {
     }
 
     void on_token(uint64_t, size_t, TokenType, MemStreamState position) {

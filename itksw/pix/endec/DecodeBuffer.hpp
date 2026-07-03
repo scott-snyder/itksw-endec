@@ -13,6 +13,7 @@
 #include "itksw/pix/endec/DecStreamDefs.hpp"
 #include "itksw/pix/endec/MemStreamProvider.hpp"
 #include "itksw/pix/endec/MemStreamProvider2.hpp"
+#include "itksw/pix/endec/callbacks/DebugEventVoid.hpp"
 #include "itksw/pix/endec/concepts/EventCallback.hpp"
 #include "itksw/pix/endec/intf/Errors.hpp"
 #include "itksw/pix/endec/intf/Options.hpp"
@@ -53,9 +54,10 @@ inline void decode_full_event(const std::span<const uint64_t> EVT_DATA, intf::Op
     MemStreamProvider2 prov(EVT_DATA.data(), EVT_DATA.size(), static_cast<size_t>(64 - reserved_bits(opt)));
     DecStreamState dec_stream_state;
     dec_stream_state.reset();
-    debug_cb.on_decode(prov.get_context());
+    debug_cb.on_decode_begin(prov.get_context());
     itksw::pix::endec::decode_stream(opt, cb, prov, debug_cb, dec_stream_state);
     itksw::pix::endec::decode_stream_end(opt, cb, prov, debug_cb, dec_stream_state);
+    debug_cb.on_decode_end();
 }
 
 template <concepts::EventCallback TCallback>

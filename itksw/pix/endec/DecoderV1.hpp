@@ -101,13 +101,14 @@ class DecoderV1 {
         auto& incomplete_event = buffer_.buffered_events.back();
         MemStreamProvider2 prov(incomplete_event.data(), incomplete_event.size(), frame_size());
         prov.set_position(stream_position_);
-        debug_cb_.on_decode(prov.get_context());
+        debug_cb_.on_decode_begin(prov.get_context());
 
         if (stream_position_.index >= incomplete_event.size()) {
             if (force_last && stream_state_.started_evt) {
                 decode_stream_end(opt_, cb_, prov, debug_cb_, stream_state_);
                 incomplete_decoded_ = true;
             }
+            debug_cb_.on_decode_end();
             return;
         }
 
@@ -116,6 +117,7 @@ class DecoderV1 {
 
         if (stream_state_.state == DecState::DONE) {
             incomplete_decoded_ = true;
+            debug_cb_.on_decode_end();
             return;
         }
 
@@ -123,6 +125,7 @@ class DecoderV1 {
             decode_stream_end(opt_, cb_, prov, debug_cb_, stream_state_);
             incomplete_decoded_ = true;
         }
+        debug_cb_.on_decode_end();
     }
 
     DecodeBuffer buffer_;

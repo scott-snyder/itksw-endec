@@ -7,6 +7,7 @@
 #include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/endec/BinaryTree.hpp"
 #include "itksw/pix/endec/DecStreamDefs.hpp"
+#include "itksw/pix/endec/callbacks/DebugEventVoid.hpp"
 #include "itksw/pix/endec/intf/Options.hpp"
 
 namespace itksw::pix::endec {
@@ -272,7 +273,7 @@ class DecStream {
         : opt_(opt), cb_(cb), source_(source), cb_behav_(cb_behav), debug_cb_(debug_cb) {
         reset_state();
         if (source_ != nullptr) {
-            debug_cb_.on_decode(source_->get_context());
+            debug_cb_.on_decode_begin(source_->get_context());
         }
     }
 
@@ -308,6 +309,7 @@ class DecStream {
         }
 
         started_evt_ = false;
+        debug_cb_.on_decode_end();
     }
 
     /**
@@ -564,9 +566,12 @@ class DecStream {
      * @param source The new input provider
      */
     void set_source(TStreamProvider* source) {
+        if (source_ != nullptr) {
+            debug_cb_.on_decode_end();
+        }
         source_ = source;
         if (source_ != nullptr) {
-            debug_cb_.on_decode(source_->get_context());
+            debug_cb_.on_decode_begin(source_->get_context());
         }
     }
 };
