@@ -18,9 +18,9 @@ namespace {
 struct TestErrorCallback {
     std::vector<intf::EventError> errors;
 
-    uint8_t on_error(intf::EventError error, std::optional<ErrorContext>) {
+    intf::ErrorRecoveryStrategy on_error(intf::EventError error, std::optional<ErrorContext>) {
         errors.push_back(error);
-        return 0;
+        return intf::ErrorRecoveryStrategy::ContinueDecoding;
     }
 };
 }  // namespace

@@ -47,8 +47,8 @@ template <concepts::EventCallback TCallback, DecStreamProvider TStreamProvider>
 inline void throw_error(DecStreamState& state, TCallback& cb, TStreamProvider& source, const DataFormat& fmt,
                         MemStreamState position, intf::EventErrorCode code) {
     intf::EventError error{.code = code, .qcol = (uint8_t)state.cur_qcol, .qrow = (uint8_t)state.cur_qrow};
-    int retval = cb.on_error(error, ErrorContext{.stream = source.get_context(), .position = position, .format = fmt});
-    if (retval == 1) {
+    auto retval = cb.on_error(error, ErrorContext{.stream = source.get_context(), .position = position, .format = fmt});
+    if (retval == intf::ErrorRecoveryStrategy::DropEvent) {
         if (state.started_evt) {
             cb.evt_done();
             state.started_evt = false;

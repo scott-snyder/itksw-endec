@@ -159,7 +159,7 @@ class EncCore : intf::StreamCallback {
     /**
      * @brief Error callback of the internal EncStream.
      */
-    uint8_t on_error(intf::OutputError error) override {
+    intf::ErrorRecoveryStrategy on_error(intf::OutputError error) override {
         return cb_.on_error(error);
     }
 

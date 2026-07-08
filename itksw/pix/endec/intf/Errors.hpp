@@ -10,6 +10,12 @@
 
 namespace itksw::pix::endec::intf {
 
+/// @brief Strategy requested by error callbacks after an encoding or decoding error.
+enum class ErrorRecoveryStrategy {
+    ContinueDecoding = 0,  ///< Continue decoding the current event or stream.
+    DropEvent = 1          ///< Drop the rest of the current event.
+};
+
 /// @brief Encoding errors.
 enum class OutputErrorCode {
     UNDEFINED = 0,          ///< undefined

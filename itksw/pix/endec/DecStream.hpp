@@ -88,9 +88,9 @@ class DecStream {
      */
     void throw_error(intf::EventErrorCode code, MemStreamState position) {
         intf::EventError error{.code = code, .qcol = (uint8_t)cur_qcol_, .qrow = (uint8_t)cur_qrow_};
-        int retval = cb_.on_error(error,
-                                  ErrorContext{.stream = source_->get_context(), .position = position, .format = fmt_});
-        if (retval == 1) {
+        auto retval =
+            cb_.on_error(error, ErrorContext{.stream = source_->get_context(), .position = position, .format = fmt_});
+        if (retval == intf::ErrorRecoveryStrategy::DropEvent) {
             if (started_evt_) {
                 cb_.evt_done();
                 started_evt_ = false;

@@ -51,7 +51,7 @@ enum class ChipIDBehaviour {
 // === DECODE
 
 template <concepts::EventErrorCallback TErrCallback>
-inline uint8_t report_error(TErrCallback& err_cb, intf::EventError error) {
+inline intf::ErrorRecoveryStrategy report_error(TErrCallback& err_cb, intf::EventError error) {
     return err_cb.on_error(error, std::nullopt);
 }
 

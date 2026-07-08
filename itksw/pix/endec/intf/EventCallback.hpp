@@ -59,7 +59,7 @@ class EventCallback {
     /// @brief Callback on decoding error.
     /// @param error - event error
     /// @param context - optional error context containing data chunk, stream position, and data format
-    /// @return - feedback on error, 0 - continue decoding, 1 - drop the rest of the event
-    virtual uint8_t on_error(EventError error, std::optional<ErrorContext> context) = 0;
+    /// @return - feedback on error
+    virtual ErrorRecoveryStrategy on_error(EventError error, std::optional<ErrorContext> context) = 0;
 };
 }  // namespace itksw::pix::endec::intf

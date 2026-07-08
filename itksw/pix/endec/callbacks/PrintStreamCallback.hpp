@@ -26,9 +26,9 @@ class PrintStreamCallback : public intf::StreamCallback {
     void stream_bits(uint64_t data, uint8_t num) override {
         std::cout << "out_data(" << defs::HexFmt(data) << ", " << num << ")" << std::endl;
     }
-    uint8_t on_error(intf::OutputError error) override {
+    intf::ErrorRecoveryStrategy on_error(intf::OutputError error) override {
         std::cout << "on_error(" << error.to_string() << ")" << std::endl;
-        return 0;
+        return intf::ErrorRecoveryStrategy::ContinueDecoding;
     }
 };
 

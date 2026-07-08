@@ -118,10 +118,10 @@ class PrintDebugEventCallback {
         add_decoded(oss.str());
     }
 
-    uint8_t on_error(intf::EventError error, std::optional<ErrorContext> context) {
+    intf::ErrorRecoveryStrategy on_error(intf::EventError error, std::optional<ErrorContext> context) {
         if (!context.has_value()) {
             std::cout << error.to_string() << '\n';
-            return 0;
+            return intf::ErrorRecoveryStrategy::ContinueDecoding;
         }
 
         MemStreamState position = context->position;
@@ -136,7 +136,7 @@ class PrintDebugEventCallback {
         } else {
             std::cout << error.to_string() << '\n';
         }
-        return 0;
+        return intf::ErrorRecoveryStrategy::ContinueDecoding;
     }
 
    private:

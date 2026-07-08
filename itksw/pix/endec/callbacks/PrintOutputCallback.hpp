@@ -46,9 +46,9 @@ class PrintOutputCallback : public intf::OutputCallback {
         }
     }
 
-    uint8_t on_error(intf::OutputError error) override {
+    intf::ErrorRecoveryStrategy on_error(intf::OutputError error) override {
         std::cerr << "on_error(" << error.to_string() << ")" << std::endl;
-        return 0;
+        return intf::ErrorRecoveryStrategy::ContinueDecoding;
     }
 
    private:

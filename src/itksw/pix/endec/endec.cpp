@@ -117,6 +117,10 @@ NB_MODULE(_endec, m) {
         .def_rw("chip_type", &EncoderOptions::chip_type)
         .def_rw("chip_id", &EncoderOptions::chip_id);
 
+    nb::enum_<ErrorRecoveryStrategy>(m, "ErrorRecoveryStrategy")
+        .value("ContinueDecoding", ErrorRecoveryStrategy::ContinueDecoding)
+        .value("DropEvent", ErrorRecoveryStrategy::DropEvent);
+
     nb::enum_<OutputErrorCode>(m, "OutputErrorCode")
         .value("UNDEFINED", OutputErrorCode::UNDEFINED)
         .value("QCOL_RANGE_ERROR", OutputErrorCode::QCOL_RANGE_ERROR)

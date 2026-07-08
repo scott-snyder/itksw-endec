@@ -12,7 +12,7 @@ namespace itksw::pix::endec::concepts {
 template <typename T>
 concept EventErrorCallback =
     requires(T self, intf::EventError error, std::optional<ErrorContext> context) {
-        { self.on_error(error, context) } -> std::same_as<uint8_t>;
+        { self.on_error(error, context) } -> std::same_as<intf::ErrorRecoveryStrategy>;
 };
 
 template <typename T>

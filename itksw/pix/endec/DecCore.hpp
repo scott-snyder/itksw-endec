@@ -105,7 +105,7 @@ class DecCore : public intf::DecCore {
                 auto last_frame = buffer.back();
                 if (defs::read_header(last_frame) != 1) {
                     intf::EventError error{.code = intf::EventErrorCode::DROPPED_FRAMES, .qcol = 0, .qrow = 0};
-                    if (cb.on_error(error, std::nullopt) == 1) {  // 1 is code for dropping event
+                    if (cb.on_error(error, std::nullopt) == intf::ErrorRecoveryStrategy::DropEvent) {
                         return;
                     }
                 }

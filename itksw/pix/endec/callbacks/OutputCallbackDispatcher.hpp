@@ -52,10 +52,12 @@ class OutputCallbackDispatcher : public intf::OutputCallback {
         }
     }
 
-    uint8_t on_error(intf::OutputError error) override {
-        uint8_t result = 0;
+    intf::ErrorRecoveryStrategy on_error(intf::OutputError error) override {
+        auto result = intf::ErrorRecoveryStrategy::ContinueDecoding;
         for (auto& callback : callbacks_) {
-            result |= callback->on_error(error);
+            if (callback->on_error(error) == intf::ErrorRecoveryStrategy::DropEvent) {
+                result = intf::ErrorRecoveryStrategy::DropEvent;
+            }
         }
         return result;
     }

@@ -95,9 +95,9 @@ class Encoder : intf::OutputCallback {
     void out_data(uint64_t data) override {
         data_.push_back(data);
     }
-    uint8_t on_error(intf::OutputError error) override {
+    intf::ErrorRecoveryStrategy on_error(intf::OutputError error) override {
         errors_.push_back(error);
-        return 0;
+        return intf::ErrorRecoveryStrategy::ContinueDecoding;
     }
 
     EncCore<intf::OutputCallback> core_;

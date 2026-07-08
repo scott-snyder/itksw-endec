@@ -70,10 +70,12 @@ class EventCallbackDispatcher : public intf::EventCallback {
         }
     }
 
-    uint8_t on_error(intf::EventError error, std::optional<ErrorContext> context) override {
-        uint8_t result = 0;
+    intf::ErrorRecoveryStrategy on_error(intf::EventError error, std::optional<ErrorContext> context) override {
+        auto result = intf::ErrorRecoveryStrategy::ContinueDecoding;
         for (auto& callback : callbacks_) {
-            result |= callback->on_error(error, context);
+            if (callback->on_error(error, context) == intf::ErrorRecoveryStrategy::DropEvent) {
+                result = intf::ErrorRecoveryStrategy::DropEvent;
+            }
         }
         return result;
     }
