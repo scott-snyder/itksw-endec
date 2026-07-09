@@ -212,7 +212,8 @@ inline void copy_single_fe_v2_generic(DecodeBuffer& buff, std::span<uint8_t> dat
                                       TFindEs find_es_fn, TInsert insert_fn, TIsComplete is_complete_fn) {
     size_t n_frames = data.size() / 8;
     if (n_frames * 8 != data.size()) {
-        report_error(err_cb, intf::EventError{.code = intf::EventErrorCode::NON_64_BIT_ROUND_PACKET, .qcol = 0, .qrow = 0});
+        report_error(err_cb,
+                     intf::EventError{.code = intf::EventErrorCode::NON_64_BIT_ROUND_PACKET, .qcol = 0, .qrow = 0});
     }
     if (n_frames == 0) {
         return;
@@ -226,7 +227,8 @@ inline void copy_single_fe_v2_generic(DecodeBuffer& buff, std::span<uint8_t> dat
         // Find next event
         size_t next_idx = cur_idx + find_es_fn(frames.subspan(cur_idx), err_cb);  // points to frame after last
         if (next_idx == cur_idx) {
-            report_error(err_cb, intf::EventError{.code = intf::EventErrorCode::WRONG_STATE_ERROR, .qcol = 0, .qrow = 0});
+            report_error(err_cb,
+                         intf::EventError{.code = intf::EventErrorCode::WRONG_STATE_ERROR, .qcol = 0, .qrow = 0});
             break;
         }
         auto event = frames.subspan(cur_idx, next_idx - cur_idx);
@@ -340,7 +342,8 @@ inline void copy_single_fe_v1_generic(DecodeBuffer& buff, std::span<uint8_t> dat
                                       TIsStart is_start_fn, TInsertFrame insert_frame_fn, TIsRelevant is_relevant_fn) {
     size_t n_frames = data.size() / 8;
     if (n_frames * 8 != data.size()) {
-        report_error(err_cb, intf::EventError{.code = intf::EventErrorCode::NON_64_BIT_ROUND_PACKET, .qcol = 0, .qrow = 0});
+        report_error(err_cb,
+                     intf::EventError{.code = intf::EventErrorCode::NON_64_BIT_ROUND_PACKET, .qcol = 0, .qrow = 0});
     }
     if (n_frames == 0) {
         return;
@@ -385,7 +388,8 @@ inline void copy_single_fe_v1_check_id(DecodeBuffer& buff, std::span<uint8_t> da
         buff, data, err_cb,
         [&chip_id, &had_id_error](uint64_t frame, TErrCallback& err_cb) {
             if (!had_id_error && !check_chip_id(frame, chip_id)) {
-                report_error(err_cb, intf::EventError{.code = intf::EventErrorCode::INVALID_CHIP_ID, .qcol = 0, .qrow = 0});
+                report_error(err_cb,
+                             intf::EventError{.code = intf::EventErrorCode::INVALID_CHIP_ID, .qcol = 0, .qrow = 0});
                 had_id_error = true;
             }
             return check_ns(frame);
@@ -422,7 +426,8 @@ inline void copy_single_fe_v1_reorder_check_id(DecodeBuffer& buff, std::span<uin
         buff, data, err_cb,
         [&chip_id, &had_id_error](uint64_t frame, TErrCallback& err_cb) {
             if (!had_id_error && !check_chip_id_reorder(frame, chip_id)) {
-                report_error(err_cb, intf::EventError{.code = intf::EventErrorCode::INVALID_CHIP_ID, .qcol = 0, .qrow = 0});
+                report_error(err_cb,
+                             intf::EventError{.code = intf::EventErrorCode::INVALID_CHIP_ID, .qcol = 0, .qrow = 0});
                 had_id_error = true;
             }
             return check_ns_reorder(frame);

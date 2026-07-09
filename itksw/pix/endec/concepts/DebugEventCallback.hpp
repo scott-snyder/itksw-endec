@@ -12,6 +12,6 @@ concept DebugEventCallback =
         { t.on_decode_begin(context) } -> std::same_as<void>;
         { t.on_decode_end() } -> std::same_as<void>;
         { t.on_token(token, n_bits, tt, position) } -> std::same_as<void>;
-};
+    };
 
 }  // namespace itksw::pix::endec::concepts

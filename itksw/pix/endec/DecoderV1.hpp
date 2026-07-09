@@ -106,8 +106,8 @@ class DecoderV1 {
 
         if (stream_position_.index >= incomplete_event.size()) {
             if (force_last && stream_state_.started_evt) {
-                decode_stream_end(DataFormat{.chip_type = defs::ChipType::RD53B, .options = opt_}, cb_, prov,
-                                  debug_cb_, stream_state_);
+                decode_stream_end(DataFormat{.chip_type = defs::ChipType::RD53B, .options = opt_}, cb_, prov, debug_cb_,
+                                  stream_state_);
                 incomplete_decoded_ = true;
             }
             debug_cb_.on_decode_end();

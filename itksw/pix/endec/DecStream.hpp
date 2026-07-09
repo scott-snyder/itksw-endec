@@ -276,8 +276,7 @@ class DecStream {
      * information.
      * @param debug_cb A callback for retrieving the decoded tokens.
      */
-    DecStream(DataFormat fmt, EventCallback& cb, TStreamProvider* source, DecCBType cb_behav,
-              DebugCallback& debug_cb)
+    DecStream(DataFormat fmt, EventCallback& cb, TStreamProvider* source, DecCBType cb_behav, DebugCallback& debug_cb)
         : fmt_(fmt), cb_(cb), source_(source), cb_behav_(cb_behav), debug_cb_(debug_cb) {
         reset_state();
         if (source_ != nullptr) {

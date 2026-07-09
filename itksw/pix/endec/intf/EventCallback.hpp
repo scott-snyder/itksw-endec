@@ -11,8 +11,8 @@
 #include <optional>
 
 #include "itksw/pix/endec/DataFormat.hpp"
-#include "itksw/pix/endec/concepts/EventCallback.hpp"
 #include "itksw/pix/endec/DecStreamDefs.hpp"
+#include "itksw/pix/endec/concepts/EventCallback.hpp"
 #include "itksw/pix/endec/intf/Errors.hpp"
 
 namespace itksw::pix::endec::intf {
