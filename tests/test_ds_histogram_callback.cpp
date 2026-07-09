@@ -1,6 +1,5 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
-
 #include <optional>
 
 #include "itksw/pix/endec/callbacks/HistogramCallback.hpp"

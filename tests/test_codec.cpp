@@ -56,7 +56,7 @@ TEST_CASE("Encoding / Decoding Roundtrip", "[Codec]") {
 
 TEST_CASE("Encoder puts ES on RD53C filler frame", "[Codec]") {
     std::vector<Hit> hits = {
-        {373, 276, 14}, {120, 49, 0}, {94, 56, 14}, {74, 152, 1}, {267, 132, 5},
+        {373, 276, 14}, {120, 49, 0},   {94, 56, 14},  {74, 152, 1}, {267, 132, 5},
         {215, 359, 5},  {125, 160, 12}, {81, 201, 10}, {91, 337, 6},
     };
     Encoder encoder(intf::Options{.en_eos = true}, EncoderOptions{.chip_type = ChipType::RD53C});
