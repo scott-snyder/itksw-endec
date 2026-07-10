@@ -48,7 +48,7 @@ inline void throw_error(DecStreamState& state, TCallback& cb, TStreamProvider& s
                         MemStreamState position, intf::EventErrorCode code) {
     intf::EventError error{.code = code, .qcol = (uint8_t)state.cur_qcol, .qrow = (uint8_t)state.cur_qrow};
     auto retval = cb.on_error(error, ErrorContext{.stream = source.get_context(), .position = position, .format = fmt});
-    if (retval == intf::ErrorRecoveryStrategy::DropEvent) {
+    if (retval == intf::ErrorRecoveryStrategy::DROP_EVENT) {
         if (state.started_evt) {
             cb.evt_done();
             state.started_evt = false;

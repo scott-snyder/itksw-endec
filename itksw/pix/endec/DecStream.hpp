@@ -90,7 +90,7 @@ class DecStream {
         intf::EventError error{.code = code, .qcol = (uint8_t)cur_qcol_, .qrow = (uint8_t)cur_qrow_};
         auto retval =
             cb_.on_error(error, ErrorContext{.stream = source_->get_context(), .position = position, .format = fmt_});
-        if (retval == intf::ErrorRecoveryStrategy::DropEvent) {
+        if (retval == intf::ErrorRecoveryStrategy::DROP_EVENT) {
             if (started_evt_) {
                 cb_.evt_done();
                 started_evt_ = false;

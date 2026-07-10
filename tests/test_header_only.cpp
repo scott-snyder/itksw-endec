@@ -37,7 +37,7 @@ class TestEventCallback {
 
     static intf::ErrorRecoveryStrategy on_error(intf::EventError error, std::optional<ErrorContext>) {
         std::cout << "on_error(" << static_cast<int>(error.code) << ")" << std::endl;
-        return intf::ErrorRecoveryStrategy::ContinueDecoding;
+        return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
     }
 };
 }  // namespace

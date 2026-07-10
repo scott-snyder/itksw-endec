@@ -93,7 +93,7 @@ class EventRecordCallback : public intf::EventCallback {
         } else {
             orphan_errors_.push_back(error);
         }
-        return intf::ErrorRecoveryStrategy::ContinueDecoding;
+        return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
     }
 
     void clear() {

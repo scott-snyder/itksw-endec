@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <iomanip>
@@ -57,7 +58,7 @@ class PrintDebugEventCallback {
             return;
         }
 
-        size_t end = position.index * state_->frame_size + (state_->frame_size - position.bit);
+        size_t end = (position.index * state_->frame_size) + (state_->frame_size - position.bit);
         if (n_bits > end) {
             return;
         }
@@ -121,7 +122,7 @@ class PrintDebugEventCallback {
     intf::ErrorRecoveryStrategy on_error(intf::EventError error, std::optional<ErrorContext> context) {
         if (!context.has_value()) {
             std::cout << error.to_string() << '\n';
-            return intf::ErrorRecoveryStrategy::ContinueDecoding;
+            return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
         }
 
         MemStreamState position = context->position;
@@ -136,7 +137,7 @@ class PrintDebugEventCallback {
         } else {
             std::cout << error.to_string() << '\n';
         }
-        return intf::ErrorRecoveryStrategy::ContinueDecoding;
+        return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
     }
 
    private:
@@ -196,7 +197,7 @@ class PrintDebugEventCallback {
             case TokenType::TOT:
                 return "T" + std::to_string(token);
             case TokenType::CTRL:
-                std::string ln = "";
+                std::string ln;
                 ln += ((token & 0b10) != 0 ? "L" : " ");
                 ln += ((token & 0b01) != 0 ? "N" : " ");
                 return ln;
@@ -280,7 +281,7 @@ class PrintDebugEventCallback {
         size_t out_col = 0;
         for (int bit = 63; bit >= 0; --bit) {
             const std::string* color = state_->colors[frame_idx][static_cast<size_t>(bit)];
-            size_t col = static_cast<size_t>(63 - bit);
+            auto col = static_cast<size_t>(63 - bit);
             if (!state_->use_color && token_separator_at(frame_idx, out_col) && col != reserved_bits()) {
                 std::cout << ',';
                 out_col++;
@@ -352,12 +353,8 @@ class PrintDebugEventCallback {
     }
 
     bool token_separator_at(size_t frame_idx, size_t col) const {
-        for (const auto& label : state_->labels[frame_idx]) {
-            if (label.col == col + 1) {
-                return true;
-            }
-        }
-        return false;
+        const auto& labels = state_->labels[frame_idx];
+        return std::any_of(labels.cbegin(), labels.cend(), [col](const auto& label) { return label.col == col + 1; });
     }
 
     size_t reserved_bits() const {

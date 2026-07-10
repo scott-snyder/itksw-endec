@@ -118,8 +118,8 @@ NB_MODULE(_endec, m) {
         .def_rw("chip_id", &EncoderOptions::chip_id);
 
     nb::enum_<ErrorRecoveryStrategy>(m, "ErrorRecoveryStrategy")
-        .value("ContinueDecoding", ErrorRecoveryStrategy::ContinueDecoding)
-        .value("DropEvent", ErrorRecoveryStrategy::DropEvent);
+        .value("ContinueDecoding", ErrorRecoveryStrategy::CONTINUE_DECODING)
+        .value("DropEvent", ErrorRecoveryStrategy::DROP_EVENT);
 
     nb::enum_<OutputErrorCode>(m, "OutputErrorCode")
         .value("UNDEFINED", OutputErrorCode::UNDEFINED)

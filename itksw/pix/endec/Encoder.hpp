@@ -97,7 +97,7 @@ class Encoder : intf::OutputCallback {
     }
     intf::ErrorRecoveryStrategy on_error(intf::OutputError error) override {
         errors_.push_back(error);
-        return intf::ErrorRecoveryStrategy::ContinueDecoding;
+        return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
     }
 
     EncCore<intf::OutputCallback> core_;

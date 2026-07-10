@@ -21,7 +21,7 @@ class DecoderV2 {
 
     explicit DecoderV2(intf::Options& opt, TCallback& cb, ChipIDBehaviour cid_behav, uint8_t chip_id,
                        DebugCallback debug_cb)
-        : opt_{opt}, cb_{cb}, cid_behav_{cid_behav}, chip_id_{chip_id}, debug_cb_{debug_cb} {
+        : opt_{opt}, cb_{cb}, cid_behav_{cid_behav}, chip_id_{chip_id}, debug_cb_{std::move(debug_cb)} {
         if (opt_.en_eos) {
             cb_.on_error(intf::EventError{.code = intf::EventErrorCode::INVALID_SETTINGS, .qcol = 0, .qrow = 0},
                          std::nullopt);

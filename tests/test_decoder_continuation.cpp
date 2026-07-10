@@ -99,12 +99,13 @@ void require_debug_context(intf::Options opt, itksw::pix::defs::ChipType chip_ty
     decoder.decode(frames_as_bytes(stream));
     decoder.finalize();
 
+    auto frame_size = static_cast<size_t>(64 - reserved_bits(opt));
     REQUIRE(!debug_cb.data->context_sizes.empty());
     REQUIRE(debug_cb.data->context_sizes.front() == stream.size());
-    REQUIRE(debug_cb.data->frame_sizes.front() == static_cast<size_t>(64 - reserved_bits(opt)));
+    REQUIRE(debug_cb.data->frame_sizes.front() == frame_size);
     REQUIRE(!debug_cb.data->token_positions.empty());
     REQUIRE(debug_cb.data->token_positions.front().index < stream.size());
-    REQUIRE(debug_cb.data->token_positions.front().bit <= static_cast<size_t>(64 - reserved_bits(opt)));
+    REQUIRE(debug_cb.data->token_positions.front().bit <= frame_size);
 }
 
 }  // namespace

@@ -20,7 +20,7 @@ struct TestErrorCallback {
 
     intf::ErrorRecoveryStrategy on_error(intf::EventError error, std::optional<ErrorContext>) {
         errors.push_back(error);
-        return intf::ErrorRecoveryStrategy::ContinueDecoding;
+        return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
     }
 };
 }  // namespace

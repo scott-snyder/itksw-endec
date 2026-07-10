@@ -159,7 +159,7 @@ class EncStream {
     bool throw_error(uint8_t qcol, uint8_t qrow, intf::OutputErrorCode code) {
         intf::OutputError err{.code = code, .qcol = qcol, .qrow = qrow};
         auto ret = cb_.on_error(err);
-        return ret == intf::ErrorRecoveryStrategy::DropEvent;
+        return ret == intf::ErrorRecoveryStrategy::DROP_EVENT;
     }
 
     // Funnel each add_hit/add_hmap/add_qcore call through this

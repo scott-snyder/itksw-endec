@@ -65,7 +65,7 @@ class HistogramCallback : public intf::EventCallback {
     /// \brief Record one decode error and continue decoding.
     intf::ErrorRecoveryStrategy on_error(intf::EventError error, std::optional<ErrorContext>) override {
         histograms.record_error(static_cast<std::size_t>(error.code), error.qcol, error.qrow);
-        return intf::ErrorRecoveryStrategy::ContinueDecoding;
+        return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
     }
 };
 
