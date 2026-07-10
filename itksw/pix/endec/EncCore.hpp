@@ -176,35 +176,30 @@ class EncCore : intf::StreamCallback {
      * @param finalize True if this is the final flush of the stream.
      */
     void flush_buffer(bool finalize) {
-        bool add_filler = finalize && bits_left() < 6 && opt_.en_eos;
+        bool needs_filler = finalize && bits_left() < 6 && opt_.en_eos;
 
-        do {
-            const bool needs_filler = add_filler;
-            add_filler = false;
+        // Build header
+        uint64_t header = 0;
+        if (enc_opt_.chip_type == defs::ChipType::RD53B) {  // Use NS, not ES
+            header |= (ns_ ? 1UL : 0UL) << 63;
+        } else {
+            header |= (es_ && !needs_filler ? 1UL : 0UL) << 63;
+        }
+        if (!needs_filler) {
+            es_ = false;
+        }
+        ns_ = false;
+        if (opt_.en_chip_id) {
+            header |= (static_cast<uint64_t>(enc_opt_.chip_id) << 61);
+        }
 
-            uint64_t header = 0;
+        cb_.out_data(header | buf_);
+        clear_buffer();
 
-            if (enc_opt_.chip_type == defs::ChipType::RD53B) {
-                // Use NS, not ES
-                header |= static_cast<uint64_t>(ns_) << 63;
-            } else {
-                header |= static_cast<uint64_t>(es_ && !needs_filler) << 63;
-            }
-
-            if (!needs_filler) {
-                es_ = false;
-            }
-
-            ns_ = false;
-
-            if (opt_.en_chip_id) {
-                header |= static_cast<uint64_t>(enc_opt_.chip_id) << 61;
-            }
-
-            cb_.out_data(header | buf_);
-            clear_buffer();
-
-        } while (add_filler);
+        // Add filler frame
+        if (needs_filler) {
+            flush_buffer(false);
+        }
     }
 
     /**
