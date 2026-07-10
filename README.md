@@ -49,7 +49,7 @@ One way to use callbacks is to inherit from an interface class and then pass an 
 Instead, the library is based on the **C++20** feature **concepts**, which, like the interface class, enforce certain
 functions to be present in the callback, but allow the specialization to the actual callback to be done at compile
 time (compile time polymorphism).
-With this one can achive better optimization, but it is required to template the classes using the callback.
+With this one can achieve better optimization, but it is required to template the classes using the callback.
 As such, the main part of the library is provided as **header-only**.
 
 ### Tools/tests
