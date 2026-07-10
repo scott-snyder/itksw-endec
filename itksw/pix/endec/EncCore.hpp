@@ -175,7 +175,7 @@ class EncCore : intf::StreamCallback {
      * @brief Write what is in the frame buffer to the output
      * @param finalize True if this is the final flush of the stream.
      */
-    void flush_buffer(bool finalize) {
+    void flush_buffer(bool finalize) {  // NOLINT(misc-no-recursion)
         bool needs_filler = finalize && bits_left() < 6 && opt_.en_eos;
 
         // Build header
