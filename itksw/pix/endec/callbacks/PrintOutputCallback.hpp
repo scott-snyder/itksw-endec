@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "itksw/pix/defs/PrintUtils.hpp"
-#include "itksw/pix/endec/intf/outcallback.hpp"
+#include "itksw/pix/endec/intf/OutputCallback.hpp"
 
 namespace itksw::pix::endec {
 
@@ -46,9 +46,9 @@ class PrintOutputCallback : public intf::OutputCallback {
         }
     }
 
-    uint8_t on_error(intf::OutputError error) override {
+    intf::ErrorRecoveryStrategy on_error(intf::OutputError error) override {
         std::cerr << "on_error(" << error.to_string() << ")" << std::endl;
-        return 0;
+        return intf::ErrorRecoveryStrategy::ContinueDecoding;
     }
 
    private:

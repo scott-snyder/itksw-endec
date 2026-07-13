@@ -17,7 +17,13 @@ class PrintTokenOutput {
    public:
     bool enabled = true;
 
-    inline void token_out(uint64_t val, size_t n, TokenType tt) {
+    inline void on_decode_begin(MemStreamContext) {
+    }
+
+    inline void on_decode_end() {
+    }
+
+    inline void on_token(uint64_t val, size_t n, TokenType tt, MemStreamState) {
         if (!enabled) {
             return;
         }

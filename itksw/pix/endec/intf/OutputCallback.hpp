@@ -9,8 +9,8 @@
 
 #include <cstdint>
 
-#include "errors.hpp"
 #include "itksw/pix/endec/concepts/OutputCallback.hpp"
+#include "itksw/pix/endec/intf/Errors.hpp"
 
 namespace itksw::pix::endec::intf {
 
@@ -35,8 +35,8 @@ class OutputCallback {
 
     /// @brief Callback on encoding error.
     /// @param error - event error
-    /// @return - feedback on error, 0 - continue decoding, 1 - drop the rest of the event
-    virtual uint8_t on_error(OutputError error) = 0;
+    /// @return - feedback on error
+    virtual ErrorRecoveryStrategy on_error(OutputError error) = 0;
 };
 
 class StreamCallback {
@@ -45,7 +45,7 @@ class StreamCallback {
     virtual void stream_init() = 0;
     virtual void stream_done() = 0;
     virtual void stream_bits(uint64_t bits, uint8_t num) = 0;
-    virtual uint8_t on_error(OutputError error) = 0;
+    virtual ErrorRecoveryStrategy on_error(OutputError error) = 0;
 };
 
 }  // namespace itksw::pix::endec::intf

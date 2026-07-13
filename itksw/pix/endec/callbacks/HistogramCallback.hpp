@@ -1,12 +1,13 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 
 #include "itksw/pix/ds/ChipHistograms.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/intf/DecCore.hpp"
 #include "itksw/pix/endec/intf/EventCallback.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
+#include "itksw/pix/endec/intf/Options.hpp"
 
 namespace itksw::pix::endec {
 
@@ -62,9 +63,9 @@ class HistogramCallback : public intf::EventCallback {
     }
 
     /// \brief Record one decode error and continue decoding.
-    uint8_t on_error(intf::EventError error) override {
+    intf::ErrorRecoveryStrategy on_error(intf::EventError error, std::optional<ErrorContext>) override {
         histograms.record_error(static_cast<std::size_t>(error.code), error.qcol, error.qrow);
-        return 0;
+        return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
     }
 };
 

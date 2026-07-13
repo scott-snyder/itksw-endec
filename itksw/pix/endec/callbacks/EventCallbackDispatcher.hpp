@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <memory>
+#include <optional>
 
 #include "itksw/pix/endec/intf/EventCallback.hpp"
 
@@ -10,20 +11,20 @@ namespace itksw::pix::endec {
 /**
  * @brief A class for distributing event callbacks to multiple callbacks.
  */
-class MultiEventCallback : public intf::EventCallback {
+class EventCallbackDispatcher : public intf::EventCallback {
    public:
     /**
      * @brief Construct a new MultiEventCallback object
      * @param callbacks The callbacks to distribute events to
      */
-    explicit MultiEventCallback(std::vector<std::shared_ptr<intf::EventCallback>> callbacks)
+    explicit EventCallbackDispatcher(std::vector<std::shared_ptr<intf::EventCallback>> callbacks)
         : callbacks_(std::move(callbacks)) {
     }
 
     /**
      * @brief Destroy the MultiEventCallback object
      */
-    ~MultiEventCallback() override = default;
+    ~EventCallbackDispatcher() override = default;
 
     /**
      * @brief Add a callback to the list of callbacks
@@ -69,10 +70,12 @@ class MultiEventCallback : public intf::EventCallback {
         }
     }
 
-    uint8_t on_error(intf::EventError error) override {
-        uint8_t result = 0;
+    intf::ErrorRecoveryStrategy on_error(intf::EventError error, std::optional<ErrorContext> context) override {
+        auto result = intf::ErrorRecoveryStrategy::ContinueDecoding;
         for (auto& callback : callbacks_) {
-            result |= callback->on_error(error);
+            if (callback->on_error(error, context) == intf::ErrorRecoveryStrategy::DropEvent) {
+                result = intf::ErrorRecoveryStrategy::DropEvent;
+            }
         }
         return result;
     }

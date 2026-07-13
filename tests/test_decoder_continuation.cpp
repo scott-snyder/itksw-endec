@@ -1,9 +1,10 @@
 #include <cstdint>
+#include <memory>
 #include <span>
 #include <vector>
 
 #include "catch2/catch_test_macros.hpp"
-#include "itksw/pix/defs/ItkChip.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
 #include "itksw/pix/ds/FixedProbHitGen.hpp"
 #include "itksw/pix/endec/DecoderV1.hpp"
 #include "itksw/pix/endec/DecoderV2.hpp"
@@ -11,15 +12,31 @@
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 
 using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
+using namespace itksw::pix::defs;   // NOLINT(google-build-using-namespace)
 using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
 
 namespace {
-std::span<uint8_t> frame_as_bytes(uint64_t& frame) {
-    return {
-        reinterpret_cast<uint8_t*>(&frame),
-        sizeof(uint64_t),
-    };
-}
+struct DebugCaptureData {
+    std::vector<size_t> context_sizes;
+    std::vector<size_t> frame_sizes;
+    std::vector<MemStreamState> token_positions;
+};
+
+struct DebugCapture {
+    std::shared_ptr<DebugCaptureData> data = std::make_shared<DebugCaptureData>();
+
+    void on_decode_begin(MemStreamContext context) {
+        data->context_sizes.push_back(context.data.size());
+        data->frame_sizes.push_back(context.frame_size);
+    }
+
+    void on_decode_end() {
+    }
+
+    void on_token(uint64_t, size_t, TokenType, MemStreamState position) {
+        data->token_positions.push_back(position);
+    }
+};
 
 std::vector<uint64_t> encode_hitmap(intf::Options opt, itksw::pix::defs::ChipType chip_type, uint8_t chip_id,
                                     const HitMap& hit_map) {
@@ -66,6 +83,31 @@ void require_frame_by_frame_continuation(intf::Options opt, itksw::pix::defs::Ch
     }
 }
 
+template <typename TDecoder>
+void require_debug_context(intf::Options opt, itksw::pix::defs::ChipType chip_type) {
+    constexpr uint8_t CHIP_ID = 0;
+
+    HitMap hit_map;
+    FixedProbHitGen gen(42, 0.02);
+    gen.apply(hit_map);
+    std::vector<uint64_t> stream = encode_hitmap(opt, chip_type, CHIP_ID, hit_map);
+
+    HitMapRecordCallback cb;
+    DebugCapture debug_cb;
+    TDecoder decoder(opt, cb, ChipIDBehaviour::FILTER, CHIP_ID, debug_cb);
+    decoder.initialize();
+    decoder.decode(frames_as_bytes(stream));
+    decoder.finalize();
+
+    auto frame_size = static_cast<size_t>(64 - reserved_bits(opt));
+    REQUIRE(!debug_cb.data->context_sizes.empty());
+    REQUIRE(debug_cb.data->context_sizes.front() == stream.size());
+    REQUIRE(debug_cb.data->frame_sizes.front() == frame_size);
+    REQUIRE(!debug_cb.data->token_positions.empty());
+    REQUIRE(debug_cb.data->token_positions.front().index < stream.size());
+    REQUIRE(debug_cb.data->token_positions.front().bit <= frame_size);
+}
+
 }  // namespace
 
 TEST_CASE("Decoders resume frame-by-frame input", "[DecoderContinuation]") {
@@ -73,5 +115,13 @@ TEST_CASE("Decoders resume frame-by-frame input", "[DecoderContinuation]") {
         intf::Options{.en_chip_id = true, .en_eos = true}, itksw::pix::defs::ChipType::RD53B);
 
     require_frame_by_frame_continuation<DecoderV2<HitMapRecordCallback>>(
+        intf::Options{.en_chip_id = true, .en_eos = false}, itksw::pix::defs::ChipType::RD53C);
+}
+
+TEST_CASE("Decoders pass debug context and token positions", "[DecoderContinuation]") {
+    require_debug_context<DecoderV1<HitMapRecordCallback, DebugCapture>>(
+        intf::Options{.en_chip_id = true, .en_eos = true}, itksw::pix::defs::ChipType::RD53B);
+
+    require_debug_context<DecoderV2<HitMapRecordCallback, DebugCapture>>(
         intf::Options{.en_chip_id = true, .en_eos = false}, itksw::pix::defs::ChipType::RD53C);
 }

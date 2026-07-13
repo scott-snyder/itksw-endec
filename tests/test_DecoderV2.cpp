@@ -16,13 +16,6 @@ using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
 
 namespace {
 
-std::span<uint8_t> as_bytes(std::vector<uint64_t>& frames) {
-    return {
-        reinterpret_cast<uint8_t*>(frames.data()),
-        frames.size() * sizeof(uint64_t),
-    };
-}
-
 std::vector<uint64_t> encode_hits(intf::Options opt, uint8_t chip_id, const HitVec& hits) {
     Encoder encoder(opt, EncoderOptions{.chip_id = chip_id});
     encoder.initialize();
@@ -42,7 +35,7 @@ void require_decoder_v2_roundtrip(ChipIDBehaviour behaviour, bool reorder) {
     };
     HitMap expected(hits);
     std::vector<uint64_t> frames = encode_hits(opt, encoded_chip_id, hits);
-    auto bytes = as_bytes(frames);
+    auto bytes = itksw::pix::defs::frames_as_bytes(frames);
     if (reorder) {
         itksw::pix::defs::reorder_felix_frame_bytes(bytes);
     }

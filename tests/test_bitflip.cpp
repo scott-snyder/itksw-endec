@@ -10,7 +10,7 @@
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
+#include "itksw/pix/endec/intf/Options.hpp"
 
 using namespace itksw::pix::endec;        // NOLINT(google-build-using-namespace)
 using namespace itksw::pix::endec::intf;  // NOLINT(google-build-using-namespace)

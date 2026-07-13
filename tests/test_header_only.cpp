@@ -1,4 +1,5 @@
 #include <iostream>
+#include <optional>
 
 #include "itksw/pix/endec/DecCore.hpp"
 
@@ -34,9 +35,9 @@ class TestEventCallback {
         std::cout << "add_qcore(qcol=" << qcol << ",qrow=" << qrow << ",qtot=" << qtot << ")" << std::endl;
     }
 
-    static uint8_t on_error(intf::EventError error) {
+    static intf::ErrorRecoveryStrategy on_error(intf::EventError error, std::optional<ErrorContext>) {
         std::cout << "on_error(" << static_cast<int>(error.code) << ")" << std::endl;
-        return 0;
+        return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
     }
 };
 }  // namespace

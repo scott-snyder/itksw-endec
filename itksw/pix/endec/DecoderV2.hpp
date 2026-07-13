@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <utility>
 
@@ -8,13 +9,22 @@
 
 namespace itksw::pix::endec {
 
-template <concepts::EventCallback TCallback>
+template <concepts::EventCallback TCallback, concepts::DebugEventCallback TDebugEventCallback = DebugEventVoid>
 class DecoderV2 {
    public:
+    using DebugCallback = TDebugEventCallback;
+
     explicit DecoderV2(intf::Options& opt, TCallback& cb, ChipIDBehaviour cid_behav, uint8_t chip_id)
-        : opt_{opt}, cb_{cb}, cid_behav_{cid_behav}, chip_id_{chip_id} {
+        requires std::same_as<DebugCallback, DebugEventVoid>
+        : DecoderV2(opt, cb, cid_behav, chip_id, DebugEventVoid{}) {
+    }
+
+    explicit DecoderV2(intf::Options& opt, TCallback& cb, ChipIDBehaviour cid_behav, uint8_t chip_id,
+                       DebugCallback debug_cb)
+        : opt_{opt}, cb_{cb}, cid_behav_{cid_behav}, chip_id_{chip_id}, debug_cb_{std::move(debug_cb)} {
         if (opt_.en_eos) {
-            cb_.on_error(intf::EventError{.code = intf::EventErrorCode::INVALID_SETTINGS, .qcol = 0, .qrow = 0});
+            cb_.on_error(intf::EventError{.code = intf::EventErrorCode::INVALID_SETTINGS, .qcol = 0, .qrow = 0},
+                         std::nullopt);
             opt_.en_eos = false;
         }
         buffer_.reserve_events(16);
@@ -75,7 +85,8 @@ class DecoderV2 {
         }
 
         for (size_t idx = 0; idx < num_complete_events; ++idx) {
-            decode_full_event(buffer_.buffered_events[idx], opt_, cb_);
+            decode_full_event(buffer_.buffered_events[idx],
+                              DataFormat{.chip_type = defs::ChipType::RD53C, .options = opt_}, cb_, debug_cb_);
         }
 
         if (num_complete_events == buffer_.buffered_events.size()) {
@@ -93,6 +104,7 @@ class DecoderV2 {
     TCallback& cb_;
     ChipIDBehaviour cid_behav_;
     uint8_t chip_id_;
+    DebugCallback debug_cb_;
 };
 
 }  // namespace itksw::pix::endec

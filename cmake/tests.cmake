@@ -1,6 +1,7 @@
 add_executable(roundtrip_example tests/roundtrip_example.cpp)
 add_executable(roundtrip_example_v2 tests/roundtrip_example_v2.cpp)
 add_executable(histograms_roundtrip tests/histograms_roundtrip.cpp)
+add_executable(debug_print_example tests/debug_print_example.cpp)
 
 set(TEST_SOURCES
     tests/test_DataFmt.cpp
@@ -28,6 +29,7 @@ target_link_libraries(test_all PRIVATE Catch2::Catch2WithMain itksw::pix_endec)
 target_link_libraries(roundtrip_example PRIVATE itksw::pix_endec)
 target_link_libraries(roundtrip_example_v2 PRIVATE itksw::pix_endec)
 target_link_libraries(histograms_roundtrip PRIVATE itksw::pix_endec)
+target_link_libraries(debug_print_example PRIVATE itksw::pix_endec)
 target_link_libraries(test_header_only PRIVATE itksw::pix_endec)
 
 enable_testing()

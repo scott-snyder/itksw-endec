@@ -1,5 +1,6 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <optional>
 
 #include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
 
@@ -13,7 +14,7 @@ TEST_CASE("HistogramCallback forwards callback events into ChipHistograms", "[DS
     cb.evt_init(12);
     cb.add_hit(17, 23, 4);
     cb.add_hit(17, 23, 7);
-    cb.on_error({.code = EventErrorCode::QROW_RANGE_ERROR, .qcol = 2, .qrow = 5});
+    cb.on_error({.code = EventErrorCode::QROW_RANGE_ERROR, .qcol = 2, .qrow = 5}, std::nullopt);
     cb.evt_next(16);
     cb.add_hit(17, 23, 5);
     cb.evt_done();

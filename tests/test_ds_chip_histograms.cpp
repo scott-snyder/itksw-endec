@@ -2,7 +2,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "itksw/pix/ds/ChipHistograms.hpp"
-#include "itksw/pix/endec/intf/errors.hpp"
+#include "itksw/pix/endec/intf/Errors.hpp"
 
 TEST_CASE("PixelHistogramLayout defines the per-pixel channel assignment", "[DS]") {
     using itksw::pix::ds::PixelHistogramLayout;

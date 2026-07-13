@@ -12,7 +12,7 @@
 
 #include "EventCallback.hpp"
 #include "itksw/pix/endec/concepts/DecCore.hpp"
-#include "options.hpp"
+#include "itksw/pix/endec/intf/Options.hpp"
 
 namespace itksw::pix::endec::intf {
 /**

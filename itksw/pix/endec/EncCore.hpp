@@ -5,7 +5,7 @@
 
 #include "itksw/pix/endec/EncStream.hpp"
 #include "itksw/pix/endec/EncoderOptions.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
+#include "itksw/pix/endec/intf/Options.hpp"
 
 namespace itksw::pix::endec {
 
@@ -66,12 +66,7 @@ class EncCore : intf::StreamCallback {
     void finalize() {
         enc_stream_.finalize();
         // std::cout << "Remaining buffer: " << std::hex << buf_ << std::dec << std::endl;
-        bool needs_filler = bits_left() < 6 && opt_.en_eos;
-        flush_buffer();
-        // Add filler frame
-        if (needs_filler) {
-            flush_buffer();
-        }
+        flush_buffer(true);
         cb_.out_done();
     }
 
@@ -164,7 +159,7 @@ class EncCore : intf::StreamCallback {
     /**
      * @brief Error callback of the internal EncStream.
      */
-    uint8_t on_error(intf::OutputError error) override {
+    intf::ErrorRecoveryStrategy on_error(intf::OutputError error) override {
         return cb_.on_error(error);
     }
 
@@ -178,16 +173,21 @@ class EncCore : intf::StreamCallback {
 
     /**
      * @brief Write what is in the frame buffer to the output
+     * @param finalize True if this is the final flush of the stream.
      */
-    void flush_buffer() {
+    void flush_buffer(bool finalize) {  // NOLINT(misc-no-recursion)
+        bool needs_filler = finalize && bits_left() < 6 && opt_.en_eos;
+
         // Build header
         uint64_t header = 0;
         if (enc_opt_.chip_type == defs::ChipType::RD53B) {  // Use NS, not ES
             header |= (ns_ ? 1UL : 0UL) << 63;
         } else {
-            header |= (es_ ? 1UL : 0UL) << 63;
+            header |= (es_ && !needs_filler ? 1UL : 0UL) << 63;
         }
-        es_ = false;
+        if (!needs_filler) {
+            es_ = false;
+        }
         ns_ = false;
         if (opt_.en_chip_id) {
             header |= (static_cast<uint64_t>(enc_opt_.chip_id) << 61);
@@ -195,6 +195,11 @@ class EncCore : intf::StreamCallback {
 
         cb_.out_data(header | buf_);
         clear_buffer();
+
+        // Add filler frame
+        if (needs_filler) {
+            flush_buffer(false);
+        }
     }
 
     /**
@@ -225,7 +230,7 @@ class EncCore : intf::StreamCallback {
         assert((buf_ >> (64 - reserved_bits_)) == 0);
         buf_used_ += bits;
         if (bits_left() == 0) {
-            flush_buffer();
+            flush_buffer(false);
         }
     }
 

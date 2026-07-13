@@ -15,8 +15,8 @@
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 #include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
-#include "itksw/pix/endec/intf/errors.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
+#include "itksw/pix/endec/intf/Errors.hpp"
+#include "itksw/pix/endec/intf/Options.hpp"
 namespace nb = nanobind;
 
 using namespace itksw::pix::endec::intf;
@@ -116,6 +116,10 @@ NB_MODULE(_endec, m) {
         .def(nb::init<>(), "Create default encoder options.")
         .def_rw("chip_type", &EncoderOptions::chip_type)
         .def_rw("chip_id", &EncoderOptions::chip_id);
+
+    nb::enum_<ErrorRecoveryStrategy>(m, "ErrorRecoveryStrategy")
+        .value("ContinueDecoding", ErrorRecoveryStrategy::CONTINUE_DECODING)
+        .value("DropEvent", ErrorRecoveryStrategy::DROP_EVENT);
 
     nb::enum_<OutputErrorCode>(m, "OutputErrorCode")
         .value("UNDEFINED", OutputErrorCode::UNDEFINED)

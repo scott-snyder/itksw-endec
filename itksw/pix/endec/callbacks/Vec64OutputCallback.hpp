@@ -4,7 +4,7 @@
 #include <memory>
 #include <vector>
 
-#include "itksw/pix/endec/intf/outcallback.hpp"
+#include "itksw/pix/endec/intf/OutputCallback.hpp"
 
 namespace itksw::pix::endec {
 
@@ -23,9 +23,9 @@ class Vec64OutputCallback : public intf::OutputCallback {
     void out_data(uint64_t data) override {
         frames.push_back(data);
     }
-    uint8_t on_error(intf::OutputError error) override {
+    intf::ErrorRecoveryStrategy on_error(intf::OutputError error) override {
         errors.emplace_back(error);
-        return 0;
+        return intf::ErrorRecoveryStrategy::ContinueDecoding;
     }
 
     std::vector<uint64_t> frames;

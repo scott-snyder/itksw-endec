@@ -43,6 +43,14 @@ inline void reorder_felix_frame_bytes(std::span<uint8_t> data) {
     }
 }
 
+inline std::span<uint8_t> frame_as_bytes(uint64_t& frame) {
+    return {reinterpret_cast<uint8_t*>(&frame), sizeof(uint64_t)};
+}
+
+inline std::span<uint8_t> frames_as_bytes(std::span<uint64_t> frames) {
+    return {reinterpret_cast<uint8_t*>(frames.data()), frames.size_bytes()};
+}
+
 // returns the index of the next stream end after start_index.
 // Or empty, if no end is found
 inline std::optional<size_t> find_eos_rd53b(const uint64_t* buffer, size_t buffer_size, size_t start_index,

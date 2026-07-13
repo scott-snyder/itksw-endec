@@ -3,8 +3,8 @@
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/EncCore.hpp"
-#include "itksw/pix/endec/intf/options.hpp"
-#include "itksw/pix/endec/intf/outcallback.hpp"
+#include "itksw/pix/endec/intf/Options.hpp"
+#include "itksw/pix/endec/intf/OutputCallback.hpp"
 
 namespace itksw::pix::endec {
 
@@ -95,9 +95,9 @@ class Encoder : intf::OutputCallback {
     void out_data(uint64_t data) override {
         data_.push_back(data);
     }
-    uint8_t on_error(intf::OutputError error) override {
+    intf::ErrorRecoveryStrategy on_error(intf::OutputError error) override {
         errors_.push_back(error);
-        return 0;
+        return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
     }
 
     EncCore<intf::OutputCallback> core_;
