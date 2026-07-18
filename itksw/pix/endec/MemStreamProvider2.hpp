@@ -48,6 +48,24 @@ class MemStreamProvider2 {
         return res == FetchResult::OKAY;
     }
 
+    bool skip(size_t n_bits) {
+        // Fast-forward the read cursor without extracting bits. Since this provider walks a
+        // straight run of already-filtered frames, the position advances arithmetically.
+        if (n_bits <= state_.bit) {
+            state_.bit -= n_bits;
+            return true;
+        }
+        size_t n = n_bits - state_.bit;
+        size_t full_frames = n / FRAME_SIZE;
+        size_t remaining = n % FRAME_SIZE;
+        if (state_.index + 1 + full_frames >= DATA_SIZE) {
+            return false;
+        }
+        state_.index += 1 + full_frames;
+        state_.bit = FRAME_SIZE - remaining;
+        return true;
+    }
+
     bool peek(size_t n_bits, uint64_t* out, bool pad = false) {
         assert(n_bits <= 64);
         int n_bits_int = static_cast<int>(n_bits);

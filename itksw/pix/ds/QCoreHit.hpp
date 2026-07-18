@@ -184,6 +184,43 @@ struct QCoreHit {
     }
 
     /**
+     * @brief Reset this QCoreHit to hold a single hit at the given qcore location and offset.
+     *
+     * The caller must have already resolved the global coordinates into qcore column/row and the
+     * in-qcore offsets (e.g. via defs::global_to_qcore), avoiding a redundant div/mod here.
+     *
+     * @param qcol_ The quarter core column index
+     * @param qrow_ The quarter core row index
+     * @param qcol_off The in-qcore column offset
+     * @param qrow_off The in-qcore row offset
+     * @param tot The pixel ToT
+     */
+    void reset_to(uint16_t qcol_, uint16_t qrow_, int qcol_off, int qrow_off, uint8_t tot) {
+        int index = defs::qcore_offset_to_index(qcol_off, qrow_off);
+        this->qcol = qcol_;
+        this->qrow = qrow_;
+        this->qtot = defs::qtot_set_hit(defs::QCORE_ZERO_TOT, qcol_off, qrow_off, tot);
+        this->hitmap = static_cast<uint16_t>(1U << index);
+    }
+
+    /**
+     * @brief Add a hit at a precomputed in-qcore offset, assuming it belongs to this QCoreHit.
+     *
+     * Unlike set_hit(col,row,tot), this performs no bounds/containment check and no coordinate
+     * conversion; the caller guarantees the offset is within this quarter core.
+     *
+     * @param qcol_off The in-qcore column offset
+     * @param qrow_off The in-qcore row offset
+     * @param tot The pixel ToT
+     */
+    void set_offset_hit(int qcol_off, int qrow_off, uint8_t tot) {
+        int index = defs::qcore_offset_to_index(qcol_off, qrow_off);
+        int shift = index * 4;
+        this->qtot = (this->qtot & ~(0xfUL << shift)) | ((static_cast<uint64_t>(tot) & 0xfUL) << shift);
+        this->hitmap = static_cast<uint16_t>(this->hitmap | (1U << index));
+    }
+
+    /**
      * @brief Get the ToT at an offset within the qcore.
      */
     uint8_t get_tot(uint16_t qcol_off, uint16_t qrow_off) const {

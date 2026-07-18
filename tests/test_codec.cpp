@@ -1,3 +1,6 @@
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <iostream>
 #include <vector>
 
@@ -54,11 +57,83 @@ TEST_CASE("Encoding / Decoding Roundtrip", "[Codec]") {
     });
 }
 
-TEST_CASE("Encoder puts ES on RD53C filler frame", "[Codec]") {
-    std::vector<Hit> hits = {
-        {373, 276, 14}, {120, 49, 0},   {94, 56, 14},  {74, 152, 1}, {267, 132, 5},
-        {215, 359, 5},  {125, 160, 12}, {81, 201, 10}, {91, 337, 6},
+TEST_CASE("HitMap, vector<Hit> and encode_ordered produce identical frames", "[Codec]") {
+    // Deliberately unordered hits spanning several quarter cores.
+    std::vector<Hit> hits = {{346, 104, 1}, {347, 104, 2},  {395, 92, 3},  {395, 91, 4}, {396, 91, 5},
+                             {396, 92, 6},  {12, 3, 7},     {12, 2, 8},    {13, 2, 9},   {200, 200, 10},
+                             {0, 0, 11},    {399, 383, 12}, {150, 75, 13}, {151, 74, 14}};
+
+    // Reference: dense HitMap path.
+    HitMap hitmap(HitVec{hits});
+    Encoder enc_map(intf::Options{}, EncoderOptions{});
+    enc_map.initialize();
+    enc_map.encode(0, hitmap);
+    enc_map.finalize();
+    const std::vector<uint64_t> frames_map = enc_map.get_data();
+
+    // vector<Hit> path (sorts internally).
+    Encoder enc_vec(intf::Options{}, EncoderOptions{});
+    enc_vec.initialize();
+    enc_vec.encode(0, hits);
+    enc_vec.finalize();
+    const std::vector<uint64_t> frames_vec = enc_vec.get_data();
+
+    // encode_ordered path: caller sorts by quarter-core index up front.
+    std::vector<Hit> ordered = hits;
+    std::sort(ordered.begin(), ordered.end(),
+              [](const Hit& a, const Hit& b) { return a.get_qcore_index() < b.get_qcore_index(); });
+    Encoder enc_ord(intf::Options{}, EncoderOptions{});
+    enc_ord.initialize();
+    enc_ord.encode_ordered(0, ordered);
+    enc_ord.finalize();
+    const std::vector<uint64_t> frames_ord = enc_ord.get_data();
+
+    // All three encoders must emit byte-identical frames.
+    REQUIRE(frames_vec == frames_map);
+    REQUIRE(frames_ord == frames_map);
+
+    // And the frames must decode back to the original hitmap.
+    HitMapRecordCallback cb;
+    DecCore dec_core(intf::Options{}, cb);
+    dec_core.initialize();
+    dec_core.decode(frames_ord);
+    dec_core.finalize();
+    REQUIRE(cb.get_records().size() == 1);
+    REQUIRE(cb.get_records().at(0).hits == hitmap);
+}
+
+TEST_CASE("Reused Encoder matches freshly constructed encoders", "[Codec]") {
+    std::vector<std::vector<Hit>> events = {
+        {{346, 104, 1}, {347, 104, 2}},
+        {{395, 92, 3}, {395, 91, 4}, {396, 91, 5}},
+        {{0, 0, 11}, {399, 383, 12}},
     };
+
+    // Encode each event with a fresh Encoder.
+    std::vector<std::vector<uint64_t>> fresh;
+    for (const auto& ev : events) {
+        Encoder enc(intf::Options{}, EncoderOptions{});
+        enc.initialize();
+        enc.encode(0, ev);
+        enc.finalize();
+        fresh.push_back(enc.get_data());
+    }
+
+    // Encode all events reusing a single Encoder.
+    Encoder reused(intf::Options{}, EncoderOptions{});
+    for (size_t i = 0; i < events.size(); ++i) {
+        reused.clear();
+        reused.initialize();
+        reused.encode(0, events[i]);
+        reused.finalize();
+        REQUIRE(reused.get_data() == fresh[i]);
+    }
+}
+
+TEST_CASE("Encoder puts ES on RD53C filler frame", "[Codec]") {
+    // Two hits in one quarter core: the payload fills the first frame with <6 bits left, so
+    // finalize() must emit a trailing pure-filler frame carrying the end-of-stream bit.
+    std::vector<Hit> hits = {{0, 0, 0}, {0, 13, 13}};
     Encoder encoder(intf::Options{.en_eos = true}, EncoderOptions{.chip_type = ChipType::RD53C});
     encoder.initialize();
     encoder.encode(0, hits);

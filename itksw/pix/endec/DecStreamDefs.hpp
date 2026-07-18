@@ -94,6 +94,11 @@ concept DecStreamProvider = requires(T t, size_t n_bits, uint64_t* out, bool pad
      * If FetchResult is not Okay, the result should not be used.
      */
     { t.fetch(n_bits, out) } -> std::same_as<bool>;
+    /** Advance the read pointer past the next n_bits bits without materializing them.
+     * Semantically fetch() with the value discarded, but providers may skip the per-bit
+     * extraction. Returns false (leaving the position unchanged) if the stream ends first.
+     */
+    { t.skip(n_bits) } -> std::same_as<bool>;
     /**
      * @brief Signal EOS to bit source, to e.g. skip the remaining 0's of the frame
      */

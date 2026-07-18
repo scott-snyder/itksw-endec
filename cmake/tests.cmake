@@ -32,6 +32,33 @@ target_link_libraries(histograms_roundtrip PRIVATE itksw::pix_endec)
 target_link_libraries(debug_print_example PRIVATE itksw::pix_endec)
 target_link_libraries(test_header_only PRIVATE itksw::pix_endec)
 
+# Parallel-decode throughput benchmark (uses OpenMP if available).
+add_executable(bench_parallel tests/bench_parallel.cpp)
+target_compile_options(bench_parallel PRIVATE -O3)
+target_link_libraries(bench_parallel PRIVATE itksw::pix_endec)
+find_package(OpenMP QUIET)
+if(OpenMP_CXX_FOUND)
+    target_link_libraries(bench_parallel PRIVATE OpenMP::OpenMP_CXX)
+else()
+    message(STATUS "OpenMP not found: bench_parallel will run single-threaded")
+endif()
+
+# Multiprocess (fork + shared memory) histogram-decode benchmark.
+add_executable(bench_multiprocess tests/bench_multiprocess.cpp)
+target_compile_options(bench_multiprocess PRIVATE -O3)
+target_link_libraries(bench_multiprocess PRIVATE itksw::pix_endec)
+if(OpenMP_CXX_FOUND)
+    target_link_libraries(bench_multiprocess PRIVATE OpenMP::OpenMP_CXX)
+endif()
+
+# Calibration-scan accumulation benchmark (reset-every-N-events, per-thread result maps).
+add_executable(bench_calib_scan tests/bench_calib_scan.cpp)
+target_compile_options(bench_calib_scan PRIVATE -O3)
+target_link_libraries(bench_calib_scan PRIVATE itksw::pix_endec)
+if(OpenMP_CXX_FOUND)
+    target_link_libraries(bench_calib_scan PRIVATE OpenMP::OpenMP_CXX)
+endif()
+
 enable_testing()
 include(CTest)
 include(Catch)

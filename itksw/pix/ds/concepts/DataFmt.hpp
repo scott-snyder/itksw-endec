@@ -31,6 +31,7 @@ concept HitContainer =
         { self.set_hit(col, row, tot) } -> std::same_as<void>;
         { self.set_hit(hit) } -> std::same_as<void>;
         { self.set_hit(std::move(hit)) } -> std::same_as<void>;
+        { self.append_hit(col, row, tot) } -> std::same_as<void>;
 
         { const_self.get_qcore(qcol, qrow) } -> std::same_as<uint64_t>;
         { self.set_qcore(qcol, qrow, qtot) } -> std::same_as<void>;

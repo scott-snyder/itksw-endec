@@ -212,6 +212,20 @@ struct HitMap final {
     }
 
     /**
+     * @brief Append a hit; equivalent to @ref set_hit for a dense map.
+     *
+     * Provided so decode hot paths can call a single scan-free entry point uniformly across hit
+     * containers (see @ref HitVec::append_hit). Writing into the dense array is already O(1).
+     *
+     * @param col The column index
+     * @param row The row index
+     * @param tot The ToT value
+     */
+    void append_hit(uint16_t col, uint16_t row, uint16_t tot) {
+        tots(col, row) = tot;
+    }
+
+    /**
      * @brief Get the quarter core ToT value at the specified quarter core column and row
      *
      * @param qcol The quarter core column index

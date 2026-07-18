@@ -22,12 +22,21 @@ double occ = 0.2;
 intf::Options opt;
 
 void generate() {
-    // generate and encode events
     std::cout << "Generate n = " << n << " events\n";
     auto start = std::chrono::high_resolution_clock::now();
     FixedProbHitGen gen(seed, occ);
     for (int i = 0; i < n; ++i) {
         gen.apply(hit_maps[i]);
+    }
+    auto end = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double, std::milli> duration = end - start;
+    std::cout << "Generation time: " << duration.count() << " ms\n";
+}
+
+void encode() {
+    std::cout << "Encode n = " << n << " events\n";
+    auto start = std::chrono::high_resolution_clock::now();
+    for (int i = 0; i < n; ++i) {
         Encoder encoder(opt, EncoderOptions{});
         encoder.initialize();
         encoder.encode(0xff, hit_maps[i]);
@@ -38,7 +47,13 @@ void generate() {
     }
     auto end = std::chrono::high_resolution_clock::now();
     std::chrono::duration<double, std::milli> duration = end - start;
-    std::cout << "Generation time: " << duration.count() << " ms\n";
+    std::cout << "Encode time: " << duration.count() << " ms\n";
+    double n_bits = 0;
+    for (int i = 0; i < n; ++i) {
+        n_bits += static_cast<double>(streams[i].size()) * 64;
+    }
+    std::cout << "Number of bits: " << n_bits << std::endl;
+    std::cout << "Encode throughput: " << n_bits / (duration.count()) / 1'000'000 << " Gbps\n";
 }
 void decode() {
     std::cout << "Decode n = " << n << " events\n";
@@ -116,6 +131,7 @@ int main(int argc, char* argv[]) {
     hit_maps = std::vector<HitMap>(n);
     callback.reserve(n);
     generate();
+    encode();
     // for (auto& stream : streams) {
     //   for (int i = 0; i < stream.size(); i++) {
     //     stream[i] = (stream[i] >> 32) | (stream[i] << 32);

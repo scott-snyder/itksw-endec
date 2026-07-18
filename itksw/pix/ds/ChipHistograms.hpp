@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <cstddef>
@@ -256,6 +257,81 @@ struct ChipHistograms {
         num_errors += 1;
         error_dist.increment(error_code, QCOL_BIN, QROW_BIN);
         error_per_basetag_dist.increment(cur_tag >> 2, 0);
+    }
+
+    /**
+     * \brief Merge another set of histograms into this one by summing all bins.
+     *
+     * All per-pixel and global histograms are additive, so a combined result over multiple
+     * decoded shards is obtained by summing them bin-by-bin. This enables a parallel
+     * decode-then-reduce: each worker fills a private \ref ChipHistograms, and the parent
+     * merges them. The layouts (and hence histogram dimensions) must match.
+     *
+     * \param[in] other Histograms to add into this instance.
+     * \return \c true on success; \c false if any histogram dimension mismatches (nothing merged).
+     */
+    bool merge(const ChipHistograms& other) {
+        if (pixel_layout.channel_count() != other.pixel_layout.channel_count()) {
+            return false;
+        }
+        const bool ok = pixel_hists.merge(other.pixel_hists) && global_tot_stats.merge(other.global_tot_stats) &&
+                        tot_dist.merge(other.tot_dist) && tag_dist.merge(other.tag_dist) &&
+                        error_dist.merge(other.error_dist) &&
+                        error_per_basetag_dist.merge(other.error_per_basetag_dist);
+        if (!ok) {
+            return false;
+        }
+        num_events += other.num_events;
+        return true;
+    }
+
+    /// \brief The six additive histograms, in a fixed order, for (de)serialization.
+    std::array<HistogramType*, 6> flat_members() {
+        return {&pixel_hists, &global_tot_stats, &tot_dist, &tag_dist, &error_dist, &error_per_basetag_dist};
+    }
+    /// \brief Const overload of \ref flat_members.
+    std::array<const HistogramType*, 6> flat_members() const {
+        return {&pixel_hists, &global_tot_stats, &tot_dist, &tag_dist, &error_dist, &error_per_basetag_dist};
+    }
+
+    /**
+     * \brief Number of \ref CountType values needed to serialize all histogram bins.
+     *
+     * This is the flat buffer size for \ref flatten_into / \ref accumulate_from. It excludes the
+     * scalar \c num_events (carried separately). Determined solely by the layout, so all instances
+     * with the same \ref PixelStorageMode agree.
+     */
+    [[nodiscard]] std::size_t flat_size() const {
+        std::size_t n = 0;
+        for (const auto* h : flat_members()) {
+            n += h->size();
+        }
+        return n;
+    }
+
+    /**
+     * \brief Serialize all histogram bins into a flat buffer (for IPC / MPI reduction).
+     * \param[out] out Destination of at least \ref flat_size values.
+     */
+    void flatten_into(CountType* out) const {
+        for (const auto* h : flat_members()) {
+            const auto& v = h->values();
+            std::copy(v.begin(), v.end(), out);
+            out += v.size();
+        }
+    }
+
+    /**
+     * \brief Add a flat buffer produced by \ref flatten_into (from another process) into this one.
+     * \param[in] in Source of at least \ref flat_size values, same layout as this instance.
+     */
+    void accumulate_from(const CountType* in) {
+        for (auto* h : flat_members()) {
+            auto& v = h->values();
+            for (auto& bin : v) {
+                bin += *in++;
+            }
+        }
     }
 
     /// \brief Return whether per-pixel ToT statistics are stored.

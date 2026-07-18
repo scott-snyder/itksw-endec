@@ -77,7 +77,9 @@ class EventRecordCallback : public intf::EventCallback {
     }
 
     void add_hit(uint16_t col, uint16_t row, uint16_t tot) override {
-        current_.hits.set_hit(col, row, tot);
+        // The decoder emits each pixel at most once per event, so the uniqueness scan in set_hit
+        // is unnecessary here; append_hit skips it (O(hits) instead of O(hits^2) per event).
+        current_.hits.append_hit(col, row, tot);
     }
 
     void add_hmap(uint8_t, uint8_t, uint16_t, uint64_t) override {

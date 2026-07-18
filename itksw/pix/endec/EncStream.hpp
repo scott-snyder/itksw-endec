@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <bit>
 #include <cassert>
 #include <cstdint>
 
@@ -98,6 +99,34 @@ class EncStream {
     }
 
     /**
+     * @brief Add a fully-built quarter core directly.
+     *
+     * Fast path for callers (e.g. dense HitMap encoding) that already gather a whole quarter core's
+     * hitmap and packed ToTs. This bypasses the per-hit coordinate conversion (global_to_qcore) and
+     * the current-qcore accumulation done by add_hit(); it feeds straight into the two-level
+     * buffering that determines the is_last / is_neighbour bits.
+     *
+     * Quarter cores must be supplied in ascending quarter-core order (qcol major, qrow minor),
+     * matching add_hit()'s contract. hitmap must be non-zero (empty qcores are skipped by the
+     * caller). No bounds checking is performed; the caller guarantees a valid, non-empty qcore.
+     *
+     * @param qcol The quarter core column
+     * @param qrow The quarter core row
+     * @param hitmap The 16-bit hitmap of the quarter core
+     * @param qtot The packed 16x4-bit ToTs (empty pixels are 0xf)
+     */
+    void add_complete_qcore(uint16_t qcol, uint16_t qrow, uint16_t hitmap, uint64_t qtot) {
+        if (current_qcore_valid_) {
+            flush_current_qcore();
+        }
+        current_qcore_.set_qcol(qcol);
+        current_qcore_.set_qrow(qrow);
+        current_qcore_.set_hitmap(hitmap);
+        current_qcore_.set_qtot(qtot);
+        current_qcore_valid_ = true;
+    }
+
+    /**
      * @brief Add hits of a QCore by hitmap
      * @param qcol The quarter core column
      * @param qrow The quarter core row
@@ -168,16 +197,14 @@ class EncStream {
     // This is more or less a consequence of add_hit
     // being part of the interfaces
     void add_hit_internal(uint16_t col, uint16_t row, uint16_t tot) {
-        ds::Hit hit(col, row, tot);
+        // Resolve the global coordinate into the quarter-core location and in-qcore offsets exactly
+        // once; the previous code re-derived these (integer div/mod) up to three times per hit via
+        // QCoreHit's constructor/set_hit.
         int qcol;
         int qrow;
         int qcol_off;
         int qrow_off;
         std::tie(qcol, qrow, qcol_off, qrow_off) = defs::global_to_qcore(col, row);
-
-        // std::cout << "add_hit_internal(" << col << ", " << row << ", " << tot << ")" << std::endl;
-        // std::cout << "\t" << "qcol=" << qcol+1 << " qrow=" << qrow
-        //     << " qcol_off=" << qcol_off << " qrow_off=" << qrow_off << std::endl;
 
         // Bound checking
         if (qcol < 0 || qcol >= defs::ItkChip::N_C_COL) {
@@ -196,21 +223,16 @@ class EncStream {
             }
         }
 
-        if (current_qcore_valid_) {
-            if (current_qcore_.get_qcol() == qcol && current_qcore_.get_qrow() == qrow) {
-                current_qcore_.set_hit(hit);  // accumulate
-            } else {
-                flush_current_qcore();
-                current_qcore_ = ds::QCoreHit(hit);
-                current_qcore_valid_ = true;
-            }
+        if (current_qcore_valid_ && current_qcore_.get_qcol() == qcol && current_qcore_.get_qrow() == qrow) {
+            current_qcore_.set_offset_hit(qcol_off, qrow_off, static_cast<uint8_t>(tot));  // accumulate
         } else {
-            current_qcore_ = ds::QCoreHit(hit);
+            if (current_qcore_valid_) {
+                flush_current_qcore();
+            }
+            current_qcore_.reset_to(static_cast<uint16_t>(qcol), static_cast<uint16_t>(qrow), qcol_off, qrow_off,
+                                    static_cast<uint8_t>(tot));
             current_qcore_valid_ = true;
         }
-
-        // printf("- current: %016lx\n", current_qcore_.get_qtot());
-        // printf("- buffer : %016lx\n", buffered_qcore_.get_qtot());
     }
 
     void flush_current_qcore() {
@@ -252,24 +274,13 @@ class EncStream {
             cb_.stream_bits(buffered_qcore_.get_qrow(), 8);
         }
 
-        // QCore encoding code adapted from original encoder
-        int hits{};
-        uint16_t lut_index = 0x0000;
-        std::array<uint8_t, 16> tots{};
-        int i = 0;
-        for (uint32_t pix_row = 0; pix_row < defs::ItkChip::N_ROW_IN_Q_ROW; pix_row++) {
-            for (uint32_t pix_col = 0; pix_col < defs::ItkChip::N_COL_IN_C_COL; pix_col++) {
-                uint8_t tot = buffered_qcore_.get_tot(pix_col, pix_row);
-                bool has_hit = buffered_qcore_.has_hit(pix_col, pix_row);
-                if (has_hit) {
-                    lut_index |= (0x1 << defs::qcore_offset_to_index(pix_col, pix_row));
-                    tots[hits++] = tot;
-                }
-                i++;
-            }
-        }
-        // std::cout << "LUT INDEX qcore=" << buffered_qcol << "," << buffered_qrow << " " << std::hex << lut_index
-        // << std::dec <<std::endl;
+        // The QCoreHit already stores the hitmap and packed ToTs. The old code re-scanned all 16
+        // pixels (calling qcore_offset_to_index per pixel) to rebuild a lut_index that is, by
+        // construction, identical to the stored hitmap. Use the hitmap directly and gather the ToTs
+        // by walking its set bits in ascending index order (BMI2 tzcnt + clear-lowest-set-bit),
+        // matching the decoder-side hitmap handling.
+        uint16_t lut_index = buffered_qcore_.get_hitmap();
+
         if (!opt_.raw_hitmap) {
             uint32_t encoded;
             auto len = BinaryTreeLUT::encode(lut_index, encoded);
@@ -278,8 +289,12 @@ class EncStream {
             cb_.stream_bits(lut_index, 16);
         }
         if (!opt_.drop_tot) {
-            for (int i = 0; i < hits; i++) {
-                cb_.stream_bits(tots[i], 4);
+            uint64_t qtot = buffered_qcore_.get_qtot();
+            uint16_t bits = lut_index;
+            while (bits != 0) {
+                int index = std::countr_zero(bits);
+                cb_.stream_bits((qtot >> (index * 4)) & 0xf, 4);
+                bits &= static_cast<uint16_t>(bits - 1);  // clear lowest set bit
             }
         }
 
