@@ -1,0 +1,7 @@
+# Build for the host CPU's full instruction set (BMI2/POPCNT/AVX2, …).
+# This makes the decode bit-ops (`bit_extract`, popcount in `hit_count`) noticeably
+# faster, but the resulting binaries only run on CPUs with the same feature set as the
+# build machine. If you need a portable artifact, replace "native" with a baseline such
+# as "x86-64-v3" (AVX2/BMI2, ~2015+ CPUs).
+[build]
+rustflags = ["-C", "target-cpu=native"]
