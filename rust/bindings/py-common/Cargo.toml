@@ -1,0 +1,16 @@
+[package]
+name = "itksw-py-common"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared PyO3 class definitions for the itksw.pix extension modules"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+itksw-defs = { workspace = true }
+itksw-ds = { workspace = true }
+itksw-endec = { workspace = true }
+pyo3 = { workspace = true }
+numpy = { workspace = true }
