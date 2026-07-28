@@ -25,7 +25,7 @@ class Vec64OutputCallback : public intf::OutputCallback {
     }
     intf::ErrorRecoveryStrategy on_error(intf::OutputError error) override {
         errors.emplace_back(error);
-        return intf::ErrorRecoveryStrategy::ContinueDecoding;
+        return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
     }
 
     std::vector<uint64_t> frames;
