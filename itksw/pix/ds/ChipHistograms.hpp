@@ -153,7 +153,7 @@ struct ChipHistograms {
 
     static constexpr std::size_t TOT_BINS = 16;
     static constexpr std::size_t TAG_BINS = 256;
-    static constexpr std::size_t ERROR_CODE_BINS = 11;
+    static constexpr std::size_t ERROR_CODE_BINS = 14;
     static constexpr std::size_t ERROR_QCOL_BINS = defs::ItkChip::N_C_COL + 1;
     static constexpr std::size_t ERROR_QROW_BINS = defs::ItkChip::N_Q_ROW + 1;
     static constexpr std::size_t ERROR_QCOL_OVERFLOW_BIN = ERROR_QCOL_BINS - 1;
