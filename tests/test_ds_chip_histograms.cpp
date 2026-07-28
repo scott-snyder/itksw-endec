@@ -4,6 +4,10 @@
 #include "itksw/pix/ds/ChipHistograms.hpp"
 #include "itksw/pix/endec/intf/Errors.hpp"
 
+TEST_CASE("ChipHistograms error code bins stay consistent with endec errors", "[DS]") {
+    REQUIRE(itksw::pix::ds::ChipHistograms::ERROR_CODE_BINS == itksw::pix::endec::intf::EVENT_ERROR_COUNT);
+}
+
 TEST_CASE("PixelHistogramLayout defines the per-pixel channel assignment", "[DS]") {
     using itksw::pix::ds::PixelHistogramLayout;
     using itksw::pix::ds::PixelHistogramValueType;
