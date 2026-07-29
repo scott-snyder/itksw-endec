@@ -186,6 +186,8 @@ struct ChipHistograms {
 
     /// \brief Number of observed events.
     CountType num_events = 0;
+    /// \brief Number of observed decode errors.
+    CountType num_errors = 0;
     /// \brief Most recent event tag.
     uint8_t cur_tag = 0;
     /// \brief Optional user-side identifier.
@@ -200,6 +202,7 @@ struct ChipHistograms {
         error_dist.fill(0);
         error_per_basetag_dist.fill(0);
         num_events = 0;
+        num_errors = 0;
         cur_tag = 0;
     }
 
@@ -250,6 +253,7 @@ struct ChipHistograms {
 
         const std::size_t QCOL_BIN = qcol < defs::ItkChip::N_C_COL ? qcol : ERROR_QCOL_OVERFLOW_BIN;
         const std::size_t QROW_BIN = qrow < defs::ItkChip::N_Q_ROW ? qrow : ERROR_QROW_OVERFLOW_BIN;
+        num_errors += 1;
         error_dist.increment(error_code, QCOL_BIN, QROW_BIN);
         error_per_basetag_dist.increment(cur_tag >> 2, 0);
     }
