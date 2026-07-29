@@ -195,6 +195,21 @@ struct HitVec {
     }
 
     /**
+     * @brief Append a hit unconditionally, without the uniqueness/empty-ToT checks of add_hit.
+     *
+     * This skips the O(n) duplicate scan in @ref add_hit and is intended for callers (e.g. the
+     * decoder) that already guarantee each pixel is emitted at most once per event. Using this on
+     * the hot path turns the per-event insert cost from O(hits^2) back into O(hits).
+     *
+     * @param col The pixel column
+     * @param row The pixel row
+     * @param tot The pixel ToT
+     */
+    void append_hit(uint16_t col, uint16_t row, uint16_t tot) {
+        hits.emplace_back(col, row, tot);
+    }
+
+    /**
      * @brief Add hits from an iterable of Hit objects.
      *
      * @param hits The source hits

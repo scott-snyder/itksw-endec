@@ -104,6 +104,21 @@ class EncCore : intf::StreamCallback {
     }
 
     /**
+     * @brief Add a fully-built, non-empty quarter core directly to the current event.
+     *
+     * Bypasses the per-hit coordinate conversion and accumulation of add_hit(). Quarter cores must
+     * be supplied in ascending quarter-core order (qcol major, qrow minor).
+     *
+     * @param qcol The quarter core column
+     * @param qrow The quarter core row
+     * @param hitmap The 16-bit hitmap of the quarter core (must be non-zero)
+     * @param qtot The packed 16x4-bit ToTs (empty pixels marked 0xf)
+     */
+    void add_complete_qcore(uint16_t qcol, uint16_t qrow, uint16_t hitmap, uint64_t qtot) {
+        enc_stream_.add_complete_qcore(qcol, qrow, hitmap, qtot);
+    }
+
+    /**
      * @brief Add hits for a quarter core based on a hitmap
      * @param qcol The quarter core column
      * @param qrow The quarter core row

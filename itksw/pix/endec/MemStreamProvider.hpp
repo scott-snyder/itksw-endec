@@ -66,6 +66,18 @@ class MemStreamProvider {
     }
 
     /**
+     * @brief Advance the read pointer past n_bits without materializing them.
+     *
+     * This provider filters frames by chip ID, so a skipped span may cross over non-matching
+     * frames; deferring to fetch() keeps that frame-skipping logic in one place (matching the
+     * Rust MemStreamProvider, which uses the same fetch-based fallback).
+     */
+    bool skip(size_t n_bits) {
+        uint64_t discard = 0;
+        return fetch(n_bits, &discard);
+    }
+
+    /**
      * @brief Read N bits from the stream into out without advancing the read position.
      *
      * @param n_bits The number of bits to read from the stream

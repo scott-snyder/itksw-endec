@@ -20,6 +20,8 @@ using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
 namespace {
 size_t n = 1000;
 std::vector<HitMap> hit_maps;
+// Per-event, quarter-core-ordered sparse hit lists (extracted once, outside timed loops).
+std::vector<std::vector<Hit>> hit_lists;
 HitMapRecordCallback callback;
 using EncodedStream = std::vector<uint64_t>;
 std::vector<EncodedStream> streams;
@@ -28,23 +30,80 @@ double occ = 0.2;
 intf::Options opt{.en_eos = false};
 
 void generate() {
-    // generate and encode events
     std::cout << "Generate n = " << n << " events\n";
     auto start = std::chrono::high_resolution_clock::now();
     FixedProbHitGen gen(seed, occ);
     for (int i = 0; i < n; ++i) {
         gen.apply(hit_maps[i]);
-        Encoder encoder(opt, EncoderOptions{});
-        encoder.initialize();
-        encoder.encode(0xff, hit_maps[i]);
-        encoder.finalize();
-        // add additional word to stream
-        // stream.push_back(0);
-        streams.emplace_back(encoder.get_data());
     }
     auto end = std::chrono::high_resolution_clock::now();
     std::chrono::duration<double, std::milli> duration = end - start;
     std::cout << "Generation time: " << duration.count() << " ms\n";
+
+    // Extract hits in quarter-core iteration order (matches iterate_by_q_core), so the encoder
+    // receives them already in a protocol-valid, canonical order -- no per-event sort needed.
+    hit_lists.resize(n);
+    for (int i = 0; i < n; ++i) {
+        auto& hl = hit_lists[i];
+        ItkChip::iterate_by_q_core([&](int col, int row) {
+            uint16_t tot = hit_maps[i](col, row);
+            if (tot != ZERO_TOT) hl.emplace_back(col, row, tot);
+        });
+    }
+}
+
+// Dense path: encode from the full HitMap, scanning every chip pixel per event.
+void encode() {
+    std::cout << "Encode (dense HitMap) n = " << n << " events\n";
+    streams.clear();
+    auto start = std::chrono::high_resolution_clock::now();
+    for (int i = 0; i < n; ++i) {
+        Encoder encoder(opt, EncoderOptions{});
+        encoder.initialize();
+        encoder.encode(0xff, hit_maps[i]);
+        encoder.finalize();
+        streams.emplace_back(encoder.get_data());
+    }
+    auto end = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double, std::milli> duration = end - start;
+    std::cout << "Encode time: " << duration.count() << " ms\n";
+    double n_bits = 0;
+    for (int i = 0; i < n; ++i) {
+        n_bits += static_cast<double>(streams[i].size()) * 64;
+    }
+    std::cout << "Encode throughput: " << n_bits / (duration.count()) / 1'000'000 << " Gbps\n";
+}
+
+// Sparse path: encode from pre-ordered sparse hit lists via encode_ordered, reusing one Encoder.
+// Work is proportional to the number of hits rather than the whole chip.
+void encode_sparse() {
+    std::cout << "Encode (sparse encode_ordered) n = " << n << " events\n";
+    std::vector<EncodedStream> local;
+    local.reserve(n);
+    Encoder encoder(opt, EncoderOptions{});
+    auto start = std::chrono::high_resolution_clock::now();
+    for (int i = 0; i < n; ++i) {
+        encoder.clear();
+        encoder.initialize();
+        encoder.encode_ordered(0xff, hit_lists[i]);
+        encoder.finalize();
+        local.emplace_back(encoder.get_data());
+    }
+    auto end = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double, std::milli> duration = end - start;
+    std::cout << "Encode time: " << duration.count() << " ms\n";
+    double n_bits = 0;
+    for (int i = 0; i < n; ++i) {
+        n_bits += static_cast<double>(local[i].size()) * 64;
+    }
+    std::cout << "Encode throughput: " << n_bits / (duration.count()) / 1'000'000 << " Gbps\n";
+
+    // Sparse output must be byte-identical to the dense path.
+    bool identical = local.size() == streams.size();
+    for (int i = 0; identical && i < n; ++i) {
+        identical = (local[i] == streams[i]);
+    }
+    std::cout << "Sparse matches dense output: " << (identical ? "YES" : "NO") << "\n";
 }
 void decode() {
     std::cout << "Decode n = " << n << " events\n";
@@ -119,6 +178,8 @@ int main(int argc, char* argv[]) {
     hit_maps = std::vector<HitMap>(n);
     callback.reserve(n);
     generate();
+    encode();
+    encode_sparse();
     // for (auto& stream : streams) {
     //   for (int i = 0; i < stream.size(); i++) {
     //     stream[i] = (stream[i] >> 32) | (stream[i] << 32);

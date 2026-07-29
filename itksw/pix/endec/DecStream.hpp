@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <bit>
 #include <cassert>
 #include <cstdint>
 
@@ -137,7 +138,7 @@ class DecStream {
             return false;  // NOLINT(readability-simplify-boolean-expr)
         }
         on_token(out, len, TokenType::HITMAP);
-        cur_hits_ = BinaryTreeLUT::hit_lut_length[cur_hitmap_];
+        cur_hits_ = std::popcount(static_cast<uint16_t>(cur_hitmap_));
 
         return true;
     }
@@ -166,12 +167,15 @@ class DecStream {
         if (cur_qcol_ <= MAX_QCOL && cur_qrow_ <= MAX_QROW) {
             if (cb_behav_ == DecCBType::HIT) {
                 int hit_count = cur_hits_;
-                auto h = BinaryTreeLUT::hit_lut[cur_hitmap_];
                 uint16_t col_base = cur_qcol_ * defs::ItkChip::N_COL_IN_C_COL;
                 uint16_t row_base = cur_qrow_ * defs::ItkChip::N_ROW_IN_Q_ROW;
-                for (int i = 0; i < cur_hits_; ++i) {
-                    uint16_t col = col_base + uint16_t(h[i].first);
-                    uint16_t row = row_base + uint16_t(h[i].second);
+                // Walk the set bits directly (tzcnt + blsr) instead of indexing a 2 MB position LUT.
+                uint32_t remaining = cur_hitmap_ & 0xffff;
+                while (remaining != 0) {
+                    uint32_t bit = std::countr_zero(remaining);
+                    remaining &= remaining - 1;  // clear lowest set bit
+                    uint16_t col = col_base + static_cast<uint16_t>(bit & 7);
+                    uint16_t row = row_base + static_cast<uint16_t>(bit >> 3);
                     hit_count--;
 
                     uint16_t tot = 0;  // Report 0 ToT when dropping ToTs

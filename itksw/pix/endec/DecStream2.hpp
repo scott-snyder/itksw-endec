@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cassert>
 #include <cstdint>
 #include <optional>
@@ -74,11 +75,13 @@ inline bool decode_hitmap(DecStreamState& state, TStreamProvider& source, TDebug
     if (!source.peek(30, &out, true)) return false;
 
     auto len = BinaryTreeLUT::decode(out, state.cur_hitmap);
-    if (!source.fetch(len, &out)) {
+    // Advance past the token without re-extracting it (the value is already in `out` from the
+    // peek above); left-justify the consumed bits to match what fetch(len) would have returned.
+    if (!source.skip(len)) {
         return false;
     }
-    on_token(source, debug_cb, out, len, TokenType::HITMAP);
-    state.cur_hits = BinaryTreeLUT::hit_lut_length[state.cur_hitmap];
+    on_token(source, debug_cb, out >> (30 - len), len, TokenType::HITMAP);
+    state.cur_hits = std::popcount(static_cast<uint16_t>(state.cur_hitmap));
 
     return true;
 }
@@ -98,12 +101,15 @@ inline bool decode_tots(DecStreamState& state, TCallback& cb, TStreamProvider& s
 
     if (state.cur_qcol <= MAX_QCOL && state.cur_qrow <= MAX_QROW) {
         int hit_count = state.cur_hits;
-        auto h = BinaryTreeLUT::hit_lut[state.cur_hitmap];
         uint16_t col_base = state.cur_qcol * defs::ItkChip::N_COL_IN_C_COL;
         uint16_t row_base = state.cur_qrow * defs::ItkChip::N_ROW_IN_Q_ROW;
-        for (int i = 0; i < state.cur_hits; ++i) {
-            uint16_t col = col_base + uint16_t(h[i].first);
-            uint16_t row = row_base + uint16_t(h[i].second);
+        // Walk the set bits directly (tzcnt + blsr) instead of indexing a 2 MB position LUT.
+        uint32_t remaining = state.cur_hitmap & 0xffff;
+        while (remaining != 0) {
+            uint32_t bit = std::countr_zero(remaining);
+            remaining &= remaining - 1;  // clear lowest set bit
+            uint16_t col = col_base + static_cast<uint16_t>(bit & 7);
+            uint16_t row = row_base + static_cast<uint16_t>(bit >> 3);
             hit_count--;
 
             uint16_t tot = 0;

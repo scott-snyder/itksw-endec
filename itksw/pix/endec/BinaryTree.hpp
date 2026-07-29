@@ -52,36 +52,11 @@ class BinaryTreeLUT {
     }
 
    private:
-    using HitLutEntry = std::pair<uint8_t, uint8_t>;
-    using HitLutRow = std::array<HitLutEntry, 16>;
-    using HitLutType = std::array<HitLutRow, 1 << 16>;
-    static constexpr auto create_hit_lut_length() {
-        std::array<uint8_t, 1 << 16> result{};
-        for (uint32_t i = 0; i < (1 << 16); i++) {
-            result[i] = std::popcount(i);
-        }
-        return result;
-    }
-    static constexpr auto create_hit_lut() {
-        HitLutType result{};
-        for (uint32_t hitmap = 0; hitmap < (1 << 16); ++hitmap) {
-            int index{};
-            for (uint8_t bit = 0; bit < 16; ++bit) {
-                if ((hitmap & (1 << bit)) == 0) {
-                    continue;
-                }
-                result[hitmap][index++] = {bit % 8, bit / 8};
-            }
-        }
-        return result;
-    }
-
-   public:
-    static inline HitLutType hit_lut{create_hit_lut()};  // NOLINT(bugprone-throwing-static-initialization)
-    static inline std::array<uint8_t, (1 << 16)> hit_lut_length{
-        create_hit_lut_length()};  // NOLINT(bugprone-throwing-static-initialization)
-
-   private:
+    // Note: the hit-count and hit-position lookup tables that used to live here (`hit_lut_length`,
+    // a 64 KB popcount table, and `hit_lut`, a 2 MB per-hitmap (col,row) position table) have been
+    // removed. The decoder now derives both directly from the hitmap with `std::popcount` and a
+    // `std::countr_zero` + clear-lowest-set-bit walk (POPCNT/BMI2), avoiding the table loads and
+    // the static data. See `DecStream2.hpp::decode_hitmap`/`decode_tots`.
     using LUT1_entry = std::tuple<uint16_t, uint8_t, uint8_t>;
     using LUT2_entry = std::tuple<uint8_t, uint8_t>;
     using LUT1_type = std::conditional_t<use_lut, std::array<LUT1_entry, 1 << LUT_LEN>, void*>;
