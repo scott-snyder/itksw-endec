@@ -55,6 +55,7 @@ TEST_CASE("ChipHistograms accumulates per-pixel and global ToT information", "[D
     hist.record_error(static_cast<std::size_t>(EventErrorCode::QROW_RANGE_ERROR), 3, 7);
 
     REQUIRE(hist.num_events == 1);
+    REQUIRE(hist.num_errors == 1);
     REQUIRE(hist.cur_tag == 12);
     REQUIRE(hist.tag_dist(12, 0) == 1);
     REQUIRE(hist.has_pixel_tot_stats());
@@ -93,6 +94,7 @@ TEST_CASE("ChipHistograms stores out-of-range error positions in overflow bins",
     hist.record_error(static_cast<std::size_t>(EventErrorCode::QCOL_RANGE_ERROR),
                       ChipHistograms::ERROR_QCOL_OVERFLOW_BIN + 10, ChipHistograms::ERROR_QROW_OVERFLOW_BIN + 10);
 
+    REQUIRE(hist.num_errors == 1);
     REQUIRE(hist.error_dist(static_cast<std::size_t>(EventErrorCode::QCOL_RANGE_ERROR),
                             ChipHistograms::ERROR_QCOL_OVERFLOW_BIN, ChipHistograms::ERROR_QROW_OVERFLOW_BIN) == 1);
 }

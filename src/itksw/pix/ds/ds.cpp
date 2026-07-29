@@ -256,6 +256,7 @@ NB_MODULE(_ds, m) {
         .def("global_tot_stddev", &ChipHistograms::global_tot_stddev)
         .def("global_hit_count", &ChipHistograms::global_hit_count)
         .def_rw("num_events", &ChipHistograms::num_events)
+        .def_rw("num_errors", &ChipHistograms::num_errors)
         .def_rw("cur_tag", &ChipHistograms::cur_tag)
         .def_rw("uuid", &ChipHistograms::uuid)
         .def_prop_ro(
