@@ -103,6 +103,46 @@ TEST_CASE("ChipHistograms stores out-of-range error positions in overflow bins",
                             ChipHistograms::ERROR_QCOL_OVERFLOW_BIN, ChipHistograms::ERROR_QROW_OVERFLOW_BIN) == 1);
 }
 
+TEST_CASE("ChipHistograms merge sums events, errors, and all histograms", "[DS]") {
+    using itksw::pix::ds::ChipHistograms;
+    using itksw::pix::endec::intf::EventErrorCode;
+
+    ChipHistograms a;
+    a.record_event(10);
+    a.record_hit(3, 4, 5);
+    a.record_error(static_cast<std::size_t>(EventErrorCode::QROW_RANGE_ERROR), 3, 7);
+
+    ChipHistograms b;
+    b.record_event(12);
+    b.record_hit(3, 4, 6);
+    b.record_error(static_cast<std::size_t>(EventErrorCode::QROW_RANGE_ERROR), 3, 7);
+    b.record_error(static_cast<std::size_t>(EventErrorCode::QCOL_RANGE_ERROR), 2, 1);
+
+    REQUIRE(a.merge(b));
+
+    REQUIRE(a.num_events == 2);
+    REQUIRE(a.num_errors == 3);
+    REQUIRE(a.pixel_hists(a.pixel_layout.hit_count_channel(), 3, 4) == 2);
+    REQUIRE(a.error_dist(static_cast<std::size_t>(EventErrorCode::QROW_RANGE_ERROR), 3, 7) == 2);
+    REQUIRE(a.error_dist(static_cast<std::size_t>(EventErrorCode::QCOL_RANGE_ERROR), 2, 1) == 1);
+}
+
+TEST_CASE("ChipHistograms merge fails and leaves both instances unchanged on layout mismatch", "[DS]") {
+    using itksw::pix::ds::ChipHistograms;
+    using itksw::pix::ds::PixelStorageMode;
+
+    ChipHistograms a(PixelStorageMode::HIT_COUNT);
+    a.record_event(1);
+    a.record_hit(3, 4, 5);
+
+    ChipHistograms b(PixelStorageMode::FULL);
+    b.record_event(2);
+    b.record_hit(3, 4, 5);
+
+    REQUIRE_FALSE(a.merge(b));
+    REQUIRE(a.num_events == 1);
+}
+
 TEST_CASE("ChipHistograms supports hit-count-only pixel storage", "[DS]") {
     using itksw::pix::ds::ChipHistograms;
     using itksw::pix::ds::PixelStorageMode;
