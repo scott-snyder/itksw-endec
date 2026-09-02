@@ -14,3 +14,4 @@ docs/sphinx/_build/
 venv
 *.so
 __pycache__
+*~
