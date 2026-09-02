@@ -282,6 +282,7 @@ struct ChipHistograms {
             return false;
         }
         num_events += other.num_events;
+        num_errors += other.num_errors;
         return true;
     }
 
@@ -298,8 +299,8 @@ struct ChipHistograms {
      * \brief Number of \ref CountType values needed to serialize all histogram bins.
      *
      * This is the flat buffer size for \ref flatten_into / \ref accumulate_from. It excludes the
-     * scalar \c num_events (carried separately). Determined solely by the layout, so all instances
-     * with the same \ref PixelStorageMode agree.
+     * scalars \c num_events and \c num_errors (carried separately). Determined solely by the
+     * layout, so all instances with the same \ref PixelStorageMode agree.
      */
     [[nodiscard]] std::size_t flat_size() const {
         std::size_t n = 0;
