@@ -1,0 +1,6 @@
+Bottom: b0225943d1b90ed713b957cbc19db97497984008
+Top:    b0225943d1b90ed713b957cbc19db97497984008
+Author: sss <sss@karma>
+Date:   2026-03-11 12:37:45 -0400
+
+Fix compilation warnings.
