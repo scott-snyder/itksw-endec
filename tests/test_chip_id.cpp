@@ -1,45 +1,60 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #include <optional>
 #include <vector>
 
 #include "catch2/catch_test_macros.hpp"
-#include "itksw/pix/defs/PrintUtils.hpp"
-#include "itksw/pix/ds/Hit.hpp"
+#include "itksw/pix/defs/ChipUtils.hpp"
+#include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/DecodeBuffer.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
-
-using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::defs;   // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
+#include "itksw/pix/endec/intf/Errors.hpp"
 
 namespace {
-struct TestErrorCallback {
-    std::vector<intf::EventError> errors;
 
-    intf::ErrorRecoveryStrategy on_error(intf::EventError error, std::optional<ErrorContext>) {
+using itksw::pix::defs::bit_flip;
+using itksw::pix::defs::ChipType;
+using itksw::pix::defs::frames_as_bytes;
+using itksw::pix::ds::HitMap;
+using itksw::pix::ds::HitVec;
+using itksw::pix::endec::DecCore;
+using itksw::pix::endec::DecodeBuffer;
+using itksw::pix::endec::ErrorContext;
+using itksw::pix::endec::HitMapRecordCallback;
+using itksw::pix::endec::intf::ErrorRecoveryStrategy;
+using itksw::pix::endec::intf::EventError;
+using itksw::pix::endec::intf::Options;
+
+struct TestErrorCallback {
+    std::vector<EventError> errors;
+
+    ErrorRecoveryStrategy on_error(EventError error, std::optional<ErrorContext>) {
         errors.push_back(error);
-        return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
+        return ErrorRecoveryStrategy::CONTINUE_DECODING;
     }
 };
+
 }  // namespace
 
 TEST_CASE("ChipID", "[Codec]") {
     // From FELIG-Pixel...
     std::vector<uint64_t> frames_rd53c = {
-        0x608b559103536cad,  //[h=0,id=3]
-        0x008e0e28aa894682,  //[h=0,id=0]
-        0x20864222542bf544,  //[h=0,id=1]
-        0x4088c7f544b04620,  //[h=0,id=2]
-        0xee41a55551b80800,  //[h=1,id=3]  << (sz=40)
-        0x8f9516b9cd4c0000,  //[h=1,id=0]  << (sz=8)
-        0xb5afe2abe0090400,  //[h=1,id=1]  << (sz=8)
-        0xd2ec4d7cd2570000,  //[h=1,id=2]  << (sz=8)
+        0x608b559103536cad,  // [h=0,id=3]
+        0x008e0e28aa894682,  // [h=0,id=0]
+        0x20864222542bf544,  // [h=0,id=1]
+        0x4088c7f544b04620,  // [h=0,id=2]
+        0xee41a55551b80800,  // [h=1,id=3]  << (sz=40)
+        0x8f9516b9cd4c0000,  // [h=1,id=0]  << (sz=8)
+        0xb5afe2abe0090400,  // [h=1,id=1]  << (sz=8)
+        0xd2ec4d7cd2570000,  // [h=1,id=2]  << (sz=8)
     };
     std::vector<uint64_t> frames_rd53b;
+    frames_rd53b.reserve(frames_rd53c.size());
     for (auto frame : frames_rd53c) {
-        frames_rd53b.push_back(bit_flip(frame, 63));
+        frames_rd53b.push_back(bit_flip(frame, 63));  // cppcheck-suppress[useStlAlgorithm]
     }
 
     HitVec hits0 = {{217, 325, 6}, {219, 227, 10}, {249, 248, 5}, {337, 231, 12}};
@@ -52,10 +67,10 @@ TEST_CASE("ChipID", "[Codec]") {
     HitMap hm3(hits3);
 
     HitMapRecordCallback cb_rd53b;
-    DecCore dec_core_rd53b(intf::Options{.en_chip_id = true}, cb_rd53b, nullptr, ChipType::RD53B);
+    DecCore dec_core_rd53b(Options{.en_chip_id = true}, cb_rd53b, nullptr, ChipType::RD53B);
 
     HitMapRecordCallback cb_rd53c;
-    DecCore dec_core_rd53c(intf::Options{.en_chip_id = true}, cb_rd53c, nullptr, ChipType::RD53C);
+    DecCore dec_core_rd53c(Options{.en_chip_id = true}, cb_rd53c, nullptr, ChipType::RD53C);
 
     std::vector<uint8_t> masks = {0b0001, 0b0010, 0b0100, 0b1000};
     for (auto mask : masks) {

@@ -1,8 +1,9 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #pragma once
 
 #include <cassert>
-#include <memory>
-#include <vector>
+#include <iostream>
 
 #include "itksw/pix/defs/PrintUtils.hpp"
 #include "itksw/pix/endec/intf/OutputCallback.hpp"
@@ -18,17 +19,17 @@ class PrintStreamCallback : public intf::StreamCallback {
     ~PrintStreamCallback() override = default;
 
     void stream_init() override {
-        std::cout << "stream_init()" << std::endl;
+        std::cout << "stream_init()" << '\n';
     }
     void stream_done() override {
-        std::cout << "stream_done()" << std::endl;
+        std::cout << "stream_done()" << '\n';
     }
     void stream_bits(uint64_t data, uint8_t num) override {
-        std::cout << "out_data(" << defs::HexFmt(data) << ", " << num << ")" << std::endl;
+        std::cout << "out_data(" << defs::HexFmt(data) << ", " << num << ")" << '\n';
     }
     intf::ErrorRecoveryStrategy on_error(intf::OutputError error) override {
-        std::cout << "on_error(" << error.to_string() << ")" << std::endl;
-        return intf::ErrorRecoveryStrategy::ContinueDecoding;
+        std::cout << "on_error(" << error.to_string() << ")" << '\n';
+        return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
     }
 };
 

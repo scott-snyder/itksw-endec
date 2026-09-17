@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
 #include <nanobind/operators.h>
@@ -8,6 +10,8 @@
 #include <cstdint>
 #include <new>
 #include <tuple>
+#include <utility>
+#include <vector>
 
 #include "itksw/pix/ds/ChipHistograms.hpp"
 #include "itksw/pix/ds/FixedOccHitGen.hpp"
@@ -104,7 +108,7 @@ NB_MODULE(_ds, m) {
              [](const HitMap& hmap, std::tuple<size_t, size_t> index) {
                  return hmap(std::get<0>(index), std::get<1>(index));
              })
-        .def("__setitem__", [](HitMap& hmap, std::tuple<size_t, size_t> index,
+        .def("__setitem__", [](HitMap& hmap, std::tuple<size_t, size_t> index,  // cppcheck-suppress[constParameter]
                                uint16_t value) { hmap(std::get<0>(index), std::get<1>(index)) = value; })
         .def("__repr__",
              [](HitMap& hmap) {
@@ -117,7 +121,10 @@ NB_MODULE(_ds, m) {
         .def("set_hit", [](HitMap& hmap, Hit&& hit) { hmap.set_hit(std::move(hit)); })
         .def("set_hit", [](HitMap& hmap, Hit& hit) { hmap.set_hit(hit); })
         .def("get_hit", &HitMap::get_hit)
-        .def("iterate_hits", [](const HitMap& hmap, nb::callable fn) { hmap.iterate_hits([&](Hit hit) { fn(hit); }); })
+        .def("iterate_hits",
+             [](const HitMap& hmap, nb::callable fn) {
+                 hmap.iterate_hits([&](Hit hit) { fn(hit); });
+             })  // NOLINT(whitespace/newline)
         .def("to_list", &hits_to_list<HitMap>)
         .def("count_hits", &HitMap::count_hits)
         .def("occupancy", &HitMap::occupancy)
@@ -149,7 +156,10 @@ NB_MODULE(_ds, m) {
         .def("set_hit", [](HitVec& hvec, Hit&& hit) { hvec.set_hit(std::move(hit)); })
         .def("set_hit", [](HitVec& hvec, Hit& hit) { hvec.set_hit(hit); })
         .def("get_hit", &HitVec::get_hit)
-        .def("iterate_hits", [](const HitVec& hvec, nb::callable fn) { hvec.iterate_hits([&](Hit hit) { fn(hit); }); })
+        .def("iterate_hits",
+             [](const HitVec& hvec, nb::callable fn) {
+                 hvec.iterate_hits([&](Hit hit) { fn(hit); });
+             })  // NOLINT(whitespace/newline)
         .def("to_list", &hits_to_list<HitVec>)
         .def("count_hits", &HitVec::count_hits)
         .def("occupancy", &HitVec::occupancy)
@@ -206,9 +216,9 @@ NB_MODULE(_ds, m) {
                  return histogram(std::get<0>(index), std::get<1>(index), std::get<2>(index));
              })
         .def("__setitem__",
-             [](Histogram& histogram, std::tuple<std::size_t, std::size_t, std::size_t> index, uint32_t value) {
-                 histogram(std::get<0>(index), std::get<1>(index), std::get<2>(index)) = value;
-             })
+             [](Histogram& histogram,  // cppcheck-suppress[constParameter]
+                std::tuple<std::size_t, std::size_t, std::size_t> index,
+                uint32_t value) { histogram(std::get<0>(index), std::get<1>(index), std::get<2>(index)) = value; })
         .def("get_count", &Histogram::get_count, nb::arg("stats"), nb::arg("column") = 0, nb::arg("row") = 0)
         .def("get_mean", &Histogram::get_mean, nb::arg("stats"), nb::arg("column") = 0, nb::arg("row") = 0)
         .def("get_variance", &Histogram::get_variance, nb::arg("stats"), nb::arg("column") = 0, nb::arg("row") = 0)
@@ -260,26 +270,28 @@ NB_MODULE(_ds, m) {
         .def_rw("cur_tag", &ChipHistograms::cur_tag)
         .def_rw("uuid", &ChipHistograms::uuid)
         .def_prop_ro(
-            "pixel_layout", [](ChipHistograms& histograms) -> PixelHistogramLayout& { return histograms.pixel_layout; },
+            "pixel_layout",
+            [](ChipHistograms const& histograms) -> PixelHistogramLayout const& { return histograms.pixel_layout; },
             nb::rv_policy::reference_internal)
         .def_prop_ro(
-            "pixel_hists", [](ChipHistograms& histograms) -> Histogram& { return histograms.pixel_hists; },
+            "pixel_hists", [](ChipHistograms const& histograms) -> Histogram const& { return histograms.pixel_hists; },
             nb::rv_policy::reference_internal)
         .def_prop_ro(
-            "global_tot_stats", [](ChipHistograms& histograms) -> Histogram& { return histograms.global_tot_stats; },
+            "global_tot_stats",
+            [](ChipHistograms const& histograms) -> Histogram const& { return histograms.global_tot_stats; },
             nb::rv_policy::reference_internal)
         .def_prop_ro(
-            "tot_dist", [](ChipHistograms& histograms) -> Histogram& { return histograms.tot_dist; },
+            "tot_dist", [](ChipHistograms const& histograms) -> Histogram const& { return histograms.tot_dist; },
             nb::rv_policy::reference_internal)
         .def_prop_ro(
-            "tag_dist", [](ChipHistograms& histograms) -> Histogram& { return histograms.tag_dist; },
+            "tag_dist", [](ChipHistograms const& histograms) -> Histogram const& { return histograms.tag_dist; },
             nb::rv_policy::reference_internal)
         .def_prop_ro(
-            "error_dist", [](ChipHistograms& histograms) -> Histogram& { return histograms.error_dist; },
+            "error_dist", [](ChipHistograms const& histograms) -> Histogram const& { return histograms.error_dist; },
             nb::rv_policy::reference_internal)
         .def_prop_ro(
             "error_per_basetag_dist",
-            [](ChipHistograms& histograms) -> Histogram& { return histograms.error_per_basetag_dist; },
+            [](ChipHistograms const& histograms) -> Histogram const& { return histograms.error_per_basetag_dist; },
             nb::rv_policy::reference_internal)
         .def_prop_ro("pixel_hists_values",
                      [](ChipHistograms& histograms) { return flat_values_array(histograms.pixel_hists); })

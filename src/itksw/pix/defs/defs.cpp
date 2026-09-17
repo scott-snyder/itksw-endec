@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/optional.h>
 #include <nanobind/stl/tuple.h>
@@ -6,12 +8,38 @@
 #include <cstdint>
 #include <vector>
 
+#include "itksw/pix/defs/BitUtils.hpp"
 #include "itksw/pix/defs/ChipUtils.hpp"
 #include "itksw/pix/defs/ItkChip.hpp"
 
 namespace nb = nanobind;
 
-using namespace itksw::pix::defs;
+using itksw::pix::defs::align_msb;
+using itksw::pix::defs::bit_extract;
+using itksw::pix::defs::bit_flip;
+using itksw::pix::defs::bit_set;
+using itksw::pix::defs::check_chip_id;
+using itksw::pix::defs::ChipType;
+using itksw::pix::defs::find_eos_rd53b;
+using itksw::pix::defs::find_eos_rd53c;
+using itksw::pix::defs::global_to_qcore;
+using itksw::pix::defs::hitmap_count_hits;
+using itksw::pix::defs::hitmap_from_qtot;
+using itksw::pix::defs::insert_lsb_in_msb;
+using itksw::pix::defs::iterate_hitmap;
+using itksw::pix::defs::iterate_qtot;
+using itksw::pix::defs::ItkChip;
+using itksw::pix::defs::lsb_head;
+using itksw::pix::defs::mask;
+using itksw::pix::defs::qcore_index_to_offset;
+using itksw::pix::defs::qcore_offset_to_index;
+using itksw::pix::defs::qcore_to_global;
+using itksw::pix::defs::QCORE_ZERO_TOT;
+using itksw::pix::defs::qtot_get_hit;
+using itksw::pix::defs::qtot_set_hit;
+using itksw::pix::defs::read_chip_id;
+using itksw::pix::defs::read_header;
+using itksw::pix::defs::ZERO_TOT;
 
 NB_MODULE(_defs, m) {
     nb::class_<ItkChip>(m, "ItkChip")

@@ -1,9 +1,13 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #define CATCH_CONFIG_MAIN
+
+#include <vector>
 
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/endec/MemStreamProvider.hpp"
 
-using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
+using itksw::pix::endec::MemStreamProvider;
 
 TEST_CASE("MemStreamProvider_1", "[MemStreamProvider]") {  // NOLINT(readability-function-cognitive-complexity)
     std::vector<uint64_t> data = {0b1010101010101010101010101010101010101010101010101010101010101010};

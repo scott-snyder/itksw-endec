@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #pragma once
 
 #include <cassert>
@@ -42,7 +44,13 @@ class EncCore : intf::StreamCallback {
      * @param enc_opt Other encoding-related options not present in the normal chip options
      */
     EncCore(intf::Options opt, OutputCallback& cb, EncoderOptions enc_opt = EncoderOptions{})
-        : opt_(opt), cb_(cb), enc_opt_{enc_opt}, reserved_bits_(reserved_bits(opt)), enc_stream_(opt, *this) {
+        : opt_(opt),
+          cb_(cb),
+          enc_opt_{enc_opt},
+          reserved_bits_(reserved_bits(opt)),
+          enc_stream_(opt, *this),
+          buf_(0),
+          buf_used_(0) {
         // Check for unimplemented options
         assert(!opt.en_l1id);
         assert(!opt.en_bcid);

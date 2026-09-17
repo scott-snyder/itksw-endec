@@ -1,22 +1,32 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #include <cstdint>
 #include <span>
 #include <vector>
 
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/defs/ChipUtils.hpp"
-#include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
+#include "itksw/pix/endec/DecodeBuffer.hpp"
 #include "itksw/pix/endec/DecoderV1.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
+#include "itksw/pix/endec/EncoderOptions.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
-
-using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
+#include "itksw/pix/endec/intf/Options.hpp"
 
 namespace {
 
-std::vector<uint64_t> encode_hits_v1(intf::Options opt, uint8_t chip_id, const HitVec& hits) {
+using itksw::pix::ds::HitMap;
+using itksw::pix::ds::HitVec;
+using itksw::pix::endec::ChipIDBehaviour;
+using itksw::pix::endec::DecoderV1;
+using itksw::pix::endec::Encoder;
+using itksw::pix::endec::EncoderOptions;
+using itksw::pix::endec::HitMapRecordCallback;
+using itksw::pix::endec::intf::Options;
+
+std::vector<uint64_t> encode_hits_v1(Options opt, uint8_t chip_id, const HitVec& hits) {
     Encoder encoder(opt, EncoderOptions{.chip_type = itksw::pix::defs::ChipType::RD53B, .chip_id = chip_id});
     encoder.initialize();
     encoder.encode(0x42, hits);
@@ -27,7 +37,7 @@ std::vector<uint64_t> encode_hits_v1(intf::Options opt, uint8_t chip_id, const H
 }
 
 void require_decoder_v1_roundtrip(ChipIDBehaviour behaviour, bool reorder) {
-    intf::Options opt{.en_chip_id = true, .en_eos = true};
+    Options opt{.en_chip_id = true, .en_eos = true};
     uint8_t encoded_chip_id = 2;
     uint8_t decoder_chip_id = behaviour == ChipIDBehaviour::IGNORE ? 1 : encoded_chip_id;
     HitVec hits = {

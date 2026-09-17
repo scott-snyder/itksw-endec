@@ -1,11 +1,15 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #pragma once
 
 #include <cassert>
+#include <cstdint>
 #include <type_traits>
+#include <utility>
 
 namespace itksw::itkpix::endec {
 template <typename T>
-[[gnu::always_inline]] static inline constexpr T bit_extract(T value, std::size_t start, std::size_t len)
+[[gnu::always_inline]] static constexpr T bit_extract(T value, std::size_t start, std::size_t len)
     requires(std::is_unsigned_v<T>)
 {
     T result;
@@ -14,7 +18,7 @@ template <typename T>
 }
 
 template <typename T>
-[[gnu::always_inline]] static inline constexpr void bit_insert(T value, T& dst, std::size_t start, std::size_t len)
+[[gnu::always_inline]] static constexpr void bit_insert(T value, T& dst, std::size_t start, std::size_t len)
     requires(std::is_unsigned_v<T>)
 {
     T extracted_bits = bit_extract(value, 0, len);
@@ -27,7 +31,7 @@ template <class T>
 concept UnsignedArray = (sizeof(typename T::value_type) == 8) && std::unsigned_integral<typename T::value_type> &&
                         requires(T a, std::size_t b) {
                             { a.size() } -> std::same_as<std::size_t>;
-                            { a[b] };
+                            { a[b] };  // NOLINT(readability/braces)
                         };
 
 template <class T>
@@ -36,7 +40,7 @@ concept UnsignedVector =
     std::unsigned_integral<typename T::value_type> && requires(T a, T::value_type b, std::size_t c) {
         { a.size() } -> std::same_as<std::size_t>;
         { a.push_back(b) } -> std::same_as<void>;
-        { a[c] };
+        { a[c] };  // NOLINT(readability/braces)
     };
 
 template <typename Buffer>
@@ -72,7 +76,7 @@ struct BitStreamReader {
         return true;
     }
 
-    [[gnu::always_inline]] inline bool advance(std::size_t const N) {
+    [[gnu::always_inline]] bool advance(std::size_t const N) {
         if (_index + N > size) return false;
         auto i_bit = _index % nBits;
         auto left = nBits - i_bit;
@@ -88,12 +92,12 @@ struct BitStreamReader {
             if (w2 == nBitsInWord) _index += Offset;
             return true;
         }
-        _index += (2 * Offset + N);
+        _index += ((2 * Offset) + N);
         return true;
     }
 
     template <bool Advance>
-    [[gnu::always_inline]] inline result_type _fetch(std::size_t const N) {
+    [[gnu::always_inline]] result_type _fetch(std::size_t const N) {
         value_type value{};
         if (_index + N > size) return {false, value};
         auto i_word = _index / nBits;
@@ -124,16 +128,16 @@ struct BitStreamReader {
         auto word_3 = bit_extract(data[i_word + 2], nBitsInWord - w3, w3);
         value = (word_1 << i_bit) | (word_2 << (i_bit - nBitsInWord)) | word_3;
         if constexpr (Advance) {
-            _index += (2 * Offset + N);
+            _index += ((2 * Offset) + N);
         }
         return {true, value};
     }
 
-    [[gnu::always_inline]] inline result_type prefetch(const std::size_t sz) {
+    [[gnu::always_inline]] result_type prefetch(const std::size_t sz) {
         return _fetch<false>(sz);
     }
 
-    [[gnu::always_inline]] inline result_type fetch(const std::size_t sz) {
+    [[gnu::always_inline]] result_type fetch(const std::size_t sz) {
         return _fetch<true>(sz);
     }
 
@@ -162,8 +166,8 @@ struct BitStreamWriter {
     }
     using value_type = typename Buffer::value_type;
     using buffer_type = Buffer;
-    static inline constexpr std::size_t nBits = sizeof(value_type) * 8;
-    static inline constexpr bool has_push_back() {
+    static constexpr std::size_t nBits = sizeof(value_type) * 8;
+    static constexpr bool has_push_back() {
         return UnsignedVector<Buffer>;
     }
     explicit BitStreamWriter(Buffer& data, const std::size_t offset)
@@ -174,7 +178,7 @@ struct BitStreamWriter {
         return size() - index;
     }
 
-    [[gnu::always_inline]] inline bool write(value_type value, std::size_t N) {
+    [[gnu::always_inline]] bool write(value_type value, std::size_t N) {
         if constexpr (has_push_back()) {
             if (index + N > size()) {
                 data.push_back(0);
@@ -209,16 +213,16 @@ struct BitStreamWriter {
         bit_insert(word_1, data[i_word], 0, left);
         bit_insert(word_2, data[i_word + 1], 0, nBitsInWord);
         bit_insert(word_3, data[i_word + 2], nBitsInWord - w3, w3);
-        index += (2 * Offset + N);
+        index += ((2 * Offset) + N);
         return true;
     }
 
-    [[gnu::always_inline]] inline void setHeaders(uint32_t value) {
+    [[gnu::always_inline]] void setHeaders(uint32_t value) {
         value_type mask = (value_type(1) << nBitsInWord) - 1;
         for (int i = 0; i < index / nBits; i++) {
             data[i] &= mask;
             data[i] |= value_type(value) << nBitsInWord;
-            data[0] |= (uint64_t(1) << 63);
+            data[0] |= (1ULL << 63);
         }
     }
     std::size_t wordSize() const {

@@ -1,7 +1,10 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #pragma once
 
 #include <cassert>
 #include <memory>
+#include <utility>
 #include <vector>
 
 #include "itksw/pix/endec/intf/OutputCallback.hpp"
@@ -53,10 +56,10 @@ class OutputCallbackDispatcher : public intf::OutputCallback {
     }
 
     intf::ErrorRecoveryStrategy on_error(intf::OutputError error) override {
-        auto result = intf::ErrorRecoveryStrategy::ContinueDecoding;
+        auto result = intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
         for (auto& callback : callbacks_) {
-            if (callback->on_error(error) == intf::ErrorRecoveryStrategy::DropEvent) {
-                result = intf::ErrorRecoveryStrategy::DropEvent;
+            if (callback->on_error(error) == intf::ErrorRecoveryStrategy::DROP_EVENT) {
+                result = intf::ErrorRecoveryStrategy::DROP_EVENT;
             }
         }
         return result;

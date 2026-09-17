@@ -35,9 +35,11 @@ repos:
       #- id: clang-format
       #  args: ['--dry-run', '--Werror', '--style=file']
       #  types_or: [c++, c]
+      # According to the cppcheck developers header files must NOT be checked
+      # https://stackoverflow.com/a/37112132
       - id: cppcheck
         args: ['--error-exitcode=1', '--inline-suppr']
-        types_or: [c++, c]
+        files: \.(c|cpp|cxx)$
       - id: cpplint
         args: ['--linelength=120']
         types_or: [c++, c]
@@ -60,8 +62,11 @@ repos:
         exclude: '\.(svg|lock|min\.js)$'
 
   # License compliance check
+  # NOTE: pinned to v5.1.1 — the last release compatible with Python 3.9,
+  # which is the interpreter available on the CI pre-commit runner.
+  # reuse >= v6.0.0 requires Python >= 3.10.
   - repo: https://github.com/fsfe/reuse-tool
-    rev: v3.0.1
+    rev: v5.1.1
     hooks:
       - id: reuse
 

@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #include <cstdint>
 #include <memory>
 #include <span>
@@ -6,16 +8,33 @@
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/defs/ChipUtils.hpp"
 #include "itksw/pix/ds/FixedProbHitGen.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
+#include "itksw/pix/endec/DecStreamDefs.hpp"
+#include "itksw/pix/endec/DecodeBuffer.hpp"
 #include "itksw/pix/endec/DecoderV1.hpp"
 #include "itksw/pix/endec/DecoderV2.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
+#include "itksw/pix/endec/EncoderOptions.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
-
-using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::defs;   // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
+#include "itksw/pix/endec/intf/Options.hpp"
 
 namespace {
+
+using itksw::pix::defs::frame_as_bytes;
+using itksw::pix::defs::frames_as_bytes;
+using itksw::pix::ds::FixedProbHitGen;
+using itksw::pix::ds::HitMap;
+using itksw::pix::endec::ChipIDBehaviour;
+using itksw::pix::endec::DecoderV1;
+using itksw::pix::endec::DecoderV2;
+using itksw::pix::endec::Encoder;
+using itksw::pix::endec::EncoderOptions;
+using itksw::pix::endec::HitMapRecordCallback;
+using itksw::pix::endec::MemStreamContext;
+using itksw::pix::endec::MemStreamState;
+using itksw::pix::endec::TokenType;
+using itksw::pix::endec::intf::Options;
+
 struct DebugCaptureData {
     std::vector<size_t> context_sizes;
     std::vector<size_t> frame_sizes;
@@ -38,7 +57,7 @@ struct DebugCapture {
     }
 };
 
-std::vector<uint64_t> encode_hitmap(intf::Options opt, itksw::pix::defs::ChipType chip_type, uint8_t chip_id,
+std::vector<uint64_t> encode_hitmap(Options opt, itksw::pix::defs::ChipType chip_type, uint8_t chip_id,
                                     const HitMap& hit_map) {
     Encoder encoder(opt, EncoderOptions{.chip_type = chip_type, .chip_id = chip_id});
     encoder.initialize();
@@ -50,7 +69,7 @@ std::vector<uint64_t> encode_hitmap(intf::Options opt, itksw::pix::defs::ChipTyp
 }
 
 template <typename TDecoder>
-void require_frame_by_frame_continuation(intf::Options opt, itksw::pix::defs::ChipType chip_type) {
+void require_frame_by_frame_continuation(Options opt, itksw::pix::defs::ChipType chip_type) {
     constexpr size_t N_EVENTS = 16;
     constexpr uint8_t CHIP_ID = 0;
 
@@ -84,7 +103,7 @@ void require_frame_by_frame_continuation(intf::Options opt, itksw::pix::defs::Ch
 }
 
 template <typename TDecoder>
-void require_debug_context(intf::Options opt, itksw::pix::defs::ChipType chip_type) {
+void require_debug_context(Options opt, itksw::pix::defs::ChipType chip_type) {
     constexpr uint8_t CHIP_ID = 0;
 
     HitMap hit_map;
@@ -111,17 +130,17 @@ void require_debug_context(intf::Options opt, itksw::pix::defs::ChipType chip_ty
 }  // namespace
 
 TEST_CASE("Decoders resume frame-by-frame input", "[DecoderContinuation]") {
-    require_frame_by_frame_continuation<DecoderV1<HitMapRecordCallback>>(
-        intf::Options{.en_chip_id = true, .en_eos = true}, itksw::pix::defs::ChipType::RD53B);
+    require_frame_by_frame_continuation<DecoderV1<HitMapRecordCallback>>(Options{.en_chip_id = true, .en_eos = true},
+                                                                         itksw::pix::defs::ChipType::RD53B);
 
-    require_frame_by_frame_continuation<DecoderV2<HitMapRecordCallback>>(
-        intf::Options{.en_chip_id = true, .en_eos = false}, itksw::pix::defs::ChipType::RD53C);
+    require_frame_by_frame_continuation<DecoderV2<HitMapRecordCallback>>(Options{.en_chip_id = true, .en_eos = false},
+                                                                         itksw::pix::defs::ChipType::RD53C);
 }
 
 TEST_CASE("Decoders pass debug context and token positions", "[DecoderContinuation]") {
-    require_debug_context<DecoderV1<HitMapRecordCallback, DebugCapture>>(
-        intf::Options{.en_chip_id = true, .en_eos = true}, itksw::pix::defs::ChipType::RD53B);
+    require_debug_context<DecoderV1<HitMapRecordCallback, DebugCapture>>(Options{.en_chip_id = true, .en_eos = true},
+                                                                         itksw::pix::defs::ChipType::RD53B);
 
-    require_debug_context<DecoderV2<HitMapRecordCallback, DebugCapture>>(
-        intf::Options{.en_chip_id = true, .en_eos = false}, itksw::pix::defs::ChipType::RD53C);
+    require_debug_context<DecoderV2<HitMapRecordCallback, DebugCapture>>(Options{.en_chip_id = true, .en_eos = false},
+                                                                         itksw::pix::defs::ChipType::RD53C);
 }

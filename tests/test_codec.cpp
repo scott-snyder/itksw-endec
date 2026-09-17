@@ -1,27 +1,37 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <iostream>
 #include <vector>
 
 #include "catch2/catch_test_macros.hpp"
-#include "itksw/pix/defs/ChipUtils.hpp"
-#include "itksw/pix/ds/Event.hpp"
+#include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
+#include "itksw/pix/endec/EncoderOptions.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
-
-using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::defs;   // NOLINT(google-build-using-namespace)
+#include "itksw/pix/endec/intf/Options.hpp"
 
 namespace {
+
+using itksw::pix::defs::ChipType;
+using itksw::pix::defs::ItkChip;
+using itksw::pix::ds::Hit;
+using itksw::pix::ds::HitMap;
+using itksw::pix::ds::HitVec;
+using itksw::pix::endec::DecCore;
+using itksw::pix::endec::Encoder;
+using itksw::pix::endec::EncoderOptions;
+using itksw::pix::endec::HitMapRecordCallback;
+using itksw::pix::endec::intf::Options;
+
 bool test_encode_decode(const std::vector<Hit>& event) {
     HitMap hitmap(HitVec{event});
     // print_hmap(hitmap);
     // std::cout << "Prev hits " << hitmap.hits() << std::endl;
-    Encoder encoder(intf::Options{}, EncoderOptions{});
+    Encoder encoder(Options{}, EncoderOptions{});
     encoder.initialize();
     encoder.encode(0, event);
     encoder.finalize();
@@ -29,7 +39,7 @@ bool test_encode_decode(const std::vector<Hit>& event) {
     // defs::print_buffer(encoder.get_data());
 
     HitMapRecordCallback cb;
-    DecCore dec_core(intf::Options{}, cb);
+    DecCore dec_core(Options{}, cb);
     dec_core.initialize();
     dec_core.decode(encoder.get_data());
     dec_core.finalize();
@@ -65,14 +75,14 @@ TEST_CASE("HitMap, vector<Hit> and encode_ordered produce identical frames", "[C
 
     // Reference: dense HitMap path.
     HitMap hitmap(HitVec{hits});
-    Encoder enc_map(intf::Options{}, EncoderOptions{});
+    Encoder enc_map(Options{}, EncoderOptions{});
     enc_map.initialize();
     enc_map.encode(0, hitmap);
     enc_map.finalize();
     const std::vector<uint64_t> frames_map = enc_map.get_data();
 
     // vector<Hit> path (sorts internally).
-    Encoder enc_vec(intf::Options{}, EncoderOptions{});
+    Encoder enc_vec(Options{}, EncoderOptions{});
     enc_vec.initialize();
     enc_vec.encode(0, hits);
     enc_vec.finalize();
@@ -82,7 +92,7 @@ TEST_CASE("HitMap, vector<Hit> and encode_ordered produce identical frames", "[C
     std::vector<Hit> ordered = hits;
     std::sort(ordered.begin(), ordered.end(),
               [](const Hit& a, const Hit& b) { return a.get_qcore_index() < b.get_qcore_index(); });
-    Encoder enc_ord(intf::Options{}, EncoderOptions{});
+    Encoder enc_ord(Options{}, EncoderOptions{});
     enc_ord.initialize();
     enc_ord.encode_ordered(0, ordered);
     enc_ord.finalize();
@@ -94,7 +104,7 @@ TEST_CASE("HitMap, vector<Hit> and encode_ordered produce identical frames", "[C
 
     // And the frames must decode back to the original hitmap.
     HitMapRecordCallback cb;
-    DecCore dec_core(intf::Options{}, cb);
+    DecCore dec_core(Options{}, cb);
     dec_core.initialize();
     dec_core.decode(frames_ord);
     dec_core.finalize();
@@ -112,7 +122,7 @@ TEST_CASE("Reused Encoder matches freshly constructed encoders", "[Codec]") {
     // Encode each event with a fresh Encoder.
     std::vector<std::vector<uint64_t>> fresh;
     for (const auto& ev : events) {
-        Encoder enc(intf::Options{}, EncoderOptions{});
+        Encoder enc(Options{}, EncoderOptions{});
         enc.initialize();
         enc.encode(0, ev);
         enc.finalize();
@@ -120,7 +130,7 @@ TEST_CASE("Reused Encoder matches freshly constructed encoders", "[Codec]") {
     }
 
     // Encode all events reusing a single Encoder.
-    Encoder reused(intf::Options{}, EncoderOptions{});
+    Encoder reused(Options{}, EncoderOptions{});
     for (size_t i = 0; i < events.size(); ++i) {
         reused.clear();
         reused.initialize();
@@ -134,7 +144,7 @@ TEST_CASE("Encoder puts ES on RD53C filler frame", "[Codec]") {
     // Two hits in one quarter core: the payload fills the first frame with <6 bits left, so
     // finalize() must emit a trailing pure-filler frame carrying the end-of-stream bit.
     std::vector<Hit> hits = {{0, 0, 0}, {0, 13, 13}};
-    Encoder encoder(intf::Options{.en_eos = true}, EncoderOptions{.chip_type = ChipType::RD53C});
+    Encoder encoder(Options{.en_eos = true}, EncoderOptions{.chip_type = ChipType::RD53C});
     encoder.initialize();
     encoder.encode(0, hits);
     encoder.finalize();

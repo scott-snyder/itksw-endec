@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #pragma once
 
 #include <cassert>
@@ -6,10 +8,10 @@
 #include <cstring>
 #include <optional>
 #include <span>
+#include <vector>
 
 #include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/endec/DataFormat.hpp"
-#include "itksw/pix/endec/DecStream.hpp"
 #include "itksw/pix/endec/DecStream2.hpp"
 #include "itksw/pix/endec/MemStreamProvider.hpp"
 #include "itksw/pix/endec/concepts/DebugEventCallback.hpp"

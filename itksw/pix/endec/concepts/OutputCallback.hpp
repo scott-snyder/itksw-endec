@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #pragma once
 
 /*!
@@ -10,22 +12,22 @@
 namespace itksw::pix::endec::concepts {
 
 template <typename T>
-concept OutputCallback = std::destructible<T> and requires(T self) {
+concept OutputCallback = std::destructible<T> && requires(T self) {
     { self.out_init() } -> std::same_as<void>;
     { self.out_done() } -> std::same_as<void>;
-} and requires(T self, uint64_t data) {
+} && requires(T self, uint64_t data) {
     { self.out_data(data) } -> std::same_as<void>;
-} and requires(T self, intf::OutputError error) {
+} && requires(T self, intf::OutputError error) {
     { self.on_error(error) } -> std::same_as<intf::ErrorRecoveryStrategy>;
 };
 
 template <typename T>
-concept StreamCallback = std::destructible<T> and requires(T self) {
+concept StreamCallback = std::destructible<T> && requires(T self) {
     { self.stream_init() } -> std::same_as<void>;
     { self.stream_done() } -> std::same_as<void>;
-} and requires(T self, uint64_t data, uint8_t num) {
+} && requires(T self, uint64_t data, uint8_t num) {
     { self.stream_bits(data, num) } -> std::same_as<void>;
-} and requires(T self, intf::OutputError error) {
+} && requires(T self, intf::OutputError error) {
     { self.on_error(error) } -> std::same_as<intf::ErrorRecoveryStrategy>;
 };
 
