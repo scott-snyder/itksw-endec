@@ -1,3 +1,7 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
+#include "itksw/pix/ds/HitMapView.hpp"
+#include "itksw/pix/endec/EncoderOptions.hpp"
 #define CATCH_CONFIG_MAIN
 
 #include <iostream>
@@ -12,11 +16,17 @@
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 #include "itksw/pix/endec/intf/Options.hpp"
 
-using namespace itksw::pix::endec;        // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::endec::intf;  // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::ds;           // NOLINT(google-build-using-namespace)
-
 namespace {
+
+using itksw::pix::ds::FixedOccHitGen;
+using itksw::pix::ds::HitMapView;
+using itksw::pix::ds::HitVec;
+using itksw::pix::endec::BitFlipper;
+using itksw::pix::endec::Encoder;
+using itksw::pix::endec::EncoderOptions;
+using itksw::pix::endec::HitVecRecordCallback;
+using itksw::pix::endec::intf::Options;
+
 void perform_bitflip_test(int n, int occ, double ber, Options opt, EncoderOptions enc_opt) {
     std::vector<HitVec> vecs;
     FixedOccHitGen gen(0, occ);
@@ -36,16 +46,17 @@ void perform_bitflip_test(int n, int occ, double ber, Options opt, EncoderOption
         data.insert(data.end(), enc.get_data().begin(), enc.get_data().end());
     }
 
-    std::cout << "Encoded " << n << " hitmaps into " << data.size() << " frames" << std::endl;
+    std::cout << "Encoded " << n << " hitmaps into " << data.size() << " frames" << '\n';
 
     auto flipper = BitFlipper(10, ber);
     flipper.flip(data);
-    std::cout << "Flipped " << flipper.get_flip_count() << "/" << flipper.get_bit_count() << " bits" << std::endl;
-    std::cout << "Expected " << ber * flipper.get_bit_count() << "/" << flipper.get_bit_count() << " bits" << std::endl;
-    std::cout << "Data ptr " << data.data() << std::endl;
+    std::cout << "Flipped " << flipper.get_flip_count() << "/" << flipper.get_bit_count() << " bits" << '\n';
+    std::cout << "Expected " << ber * static_cast<double>(flipper.get_bit_count()) << "/" << flipper.get_bit_count()
+              << " bits" << '\n';
+    std::cout << "Data ptr " << data.data() << '\n';
 
     // for (int i = 0; i < data.size(); i++) {
-    //   std::cout << "[" << i << "] " << std::hex << std::setw(16) << data[i] << std::endl;
+    //   std::cout << "[" << i << "] " << std::hex << std::setw(16) << data[i] << '\n';
     // }
 
     HitVecRecordCallback cb;
@@ -54,8 +65,8 @@ void perform_bitflip_test(int n, int occ, double ber, Options opt, EncoderOption
     dec.decode(data);
     dec.finalize();
 
-    std::cout << "Decoded " << cb.get_records().size() << " events" << std::endl;
-    std::cout << "Found " << cb.get_orphan_errors().size() << " orphan errors" << std::endl;
+    std::cout << "Decoded " << cb.get_records().size() << " events" << '\n';
+    std::cout << "Found " << cb.get_orphan_errors().size() << " orphan errors" << '\n';
 }
 
 }  // namespace

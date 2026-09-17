@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #pragma once
 
 // The objects in this file wrap HitMap types to be able to use
@@ -72,10 +74,10 @@ class HitMapView {
     }
     void set_hit(uint16_t col, uint16_t row, uint16_t tot) {
         adapter_->set_hit(col, row, tot);
-    };
+    }
     uint16_t get_hit(uint16_t col, uint16_t row) {
         return adapter_->get_hit(col, row);
-    };
+    }
 
    private:
     std::unique_ptr<HitMapInterface> adapter_;

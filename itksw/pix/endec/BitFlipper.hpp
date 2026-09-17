@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #pragma once
 
 #include <cassert>
@@ -10,17 +12,6 @@
 namespace itksw::pix::endec {
 
 class BitFlipper {
-   private:
-    void flip_bit(std::span<uint64_t> frames, size_t bit_pos) {
-        size_t bit_idx = bit_pos & 0b111111;  // 0 - 63
-        size_t frame_idx = bit_pos >> 6;
-        // std::cout << "Frame before: " << std::hex << frames[frame_idx] << std::endl;
-        assert(frame_idx < frames.size());
-        frames[frame_idx] = defs::bit_flip(frames[frame_idx], bit_idx);
-        // std::cout << "Frame after: " << std::hex << frames[frame_idx] << std::endl;
-        flip_count_++;
-    }
-
    public:
     BitFlipper(uint32_t seed, double bit_error_rate) : seed_(seed), rng_(seed) {
         set_ber(bit_error_rate);
@@ -65,11 +56,11 @@ class BitFlipper {
         bit_count_ += n_bits;
     }
 
-    size_t get_flip_count() {
+    size_t get_flip_count() const {
         return flip_count_;
     }
 
-    size_t get_bit_count() {
+    size_t get_bit_count() const {
         return bit_count_;
     }
 
@@ -87,6 +78,16 @@ class BitFlipper {
     double ber_ = 0.0;
     uint32_t seed_ = 0;
     std::mt19937 rng_;
+
+    void flip_bit(std::span<uint64_t> frames, size_t bit_pos) {
+        size_t bit_idx = bit_pos & 0b111111;  // 0 - 63
+        size_t frame_idx = bit_pos >> 6;
+        // std::cout << "Frame before: " << std::hex << frames[frame_idx] << std::endl;
+        assert(frame_idx < frames.size());
+        frames[frame_idx] = defs::bit_flip(frames[frame_idx], bit_idx);
+        // std::cout << "Frame after: " << std::hex << frames[frame_idx] << std::endl;
+        flip_count_++;
+    }
 };
 
 }  // namespace itksw::pix::endec

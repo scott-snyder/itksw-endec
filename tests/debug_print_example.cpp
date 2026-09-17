@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #include <cstdint>
 #include <iostream>
 #include <vector>
@@ -5,16 +7,27 @@
 #include "itksw/pix/defs/ChipUtils.hpp"
 #include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/endec/BitFlipper.hpp"
+#include "itksw/pix/endec/DecodeBuffer.hpp"
 #include "itksw/pix/endec/DecoderV2.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
+#include "itksw/pix/endec/EncoderOptions.hpp"
 #include "itksw/pix/endec/callbacks/PrintDebugEventCallback.hpp"
+#include "itksw/pix/endec/intf/Options.hpp"
 
-using namespace itksw::pix::defs;   // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
+namespace {
+using itksw::pix::defs::frames_as_bytes;
+using itksw::pix::ds::Hit;
+using itksw::pix::endec::BitFlipper;
+using itksw::pix::endec::ChipIDBehaviour;
+using itksw::pix::endec::DecoderV2;
+using itksw::pix::endec::Encoder;
+using itksw::pix::endec::EncoderOptions;
+using itksw::pix::endec::PrintDebugEventCallback;
+using itksw::pix::endec::intf::Options;
+}  // namespace
 
 int main() {
-    intf::Options opt{.en_chip_id = true, .en_eos = false};
+    Options opt{.en_chip_id = true, .en_eos = false};
     std::vector<Hit> hits = {
         {13, 9, 1}, {36, 71, 4}, {144, 128, 7}, {257, 319, 3}, {385, 381, 12},
     };

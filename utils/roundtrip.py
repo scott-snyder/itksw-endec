@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 import itksw.pix.endec as e
 
 def print_itkchip_params():

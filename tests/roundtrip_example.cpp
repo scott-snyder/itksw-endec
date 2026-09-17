@@ -1,25 +1,36 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #include <chrono>
 #include <cstdint>
 #include <iostream>
+#include <vector>
 
 #include "itksw/pix/ds/FixedProbHitGen.hpp"
+#include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/EncoderOptions.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
-
-using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
+#include "itksw/pix/endec/intf/Options.hpp"
 
 namespace {
+
+using itksw::pix::ds::FixedProbHitGen;
+using itksw::pix::ds::HitMap;
+using itksw::pix::endec::DecCore;
+using itksw::pix::endec::Encoder;
+using itksw::pix::endec::EncoderOptions;
+using itksw::pix::endec::HitMapRecordCallback;
+using itksw::pix::endec::intf::Options;
+
 size_t n = 1000;
 std::vector<HitMap> hit_maps;
 HitMapRecordCallback callback;
 using EncodedStream = std::vector<uint64_t>;
 std::vector<EncodedStream> streams;
 uint32_t seed = 42;
-double occ = 0.2;
-intf::Options opt;
+float occ = 0.2;
+Options opt;
 
 void generate() {
     std::cout << "Generate n = " << n << " events\n";
@@ -52,7 +63,7 @@ void encode() {
     for (int i = 0; i < n; ++i) {
         n_bits += static_cast<double>(streams[i].size()) * 64;
     }
-    std::cout << "Number of bits: " << n_bits << std::endl;
+    std::cout << "Number of bits: " << n_bits << '\n';
     std::cout << "Encode throughput: " << n_bits / (duration.count()) / 1'000'000 << " Gbps\n";
 }
 void decode() {
@@ -76,7 +87,7 @@ void decode() {
         // std::cout << streams[i].size() << "\n";
         n_bits += static_cast<double>(streams[i].size()) * 64;
     }
-    std::cout << "Number of bits: " << n_bits << std::endl;
+    std::cout << "Number of bits: " << n_bits << '\n';
     std::cout << "Decode throughput: " << n_bits / (duration.count()) / 1'000'000 << " Gbps\n";
 }
 
@@ -87,7 +98,7 @@ bool validate() {
 
     const auto& output = callback.get_records();
     if (output.size() != hit_maps.size()) {
-        std::cout << "Decoded " << output.size() << " hitmaps, expected " << hit_maps.size() << std::endl;
+        std::cout << "Decoded " << output.size() << " hitmaps, expected " << hit_maps.size() << '\n';
         return false;
     }
 
@@ -104,7 +115,6 @@ bool validate() {
             // save_hitmap_calls(hit_maps[i], "failed.txt");
             std::cout << "Validation failed for hit map #" << i << "\n";
             return false;
-            success = false;
         }
     }
     auto end = std::chrono::high_resolution_clock::now();
@@ -116,13 +126,13 @@ bool validate() {
 }  // namespace
 
 int main(int argc, char* argv[]) {
-    if (argc != 1 and argc < 4) {
+    if (argc != 1 && argc < 4) {
         std::cerr << "Usage: " << argv[0] << " <Events> <Occupancy> <Seed>\n";
         return 1;
     }
     if (argc == 4) {
         n = std::atoi(argv[1]);
-        occ = std::atof(argv[2]);
+        occ = static_cast<float>(std::atof(argv[2]));
         seed = std::atoi(argv[3]);
     }
     std::cout << "n : " << n << "\n";

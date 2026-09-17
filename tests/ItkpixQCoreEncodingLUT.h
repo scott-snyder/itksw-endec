@@ -1,9 +1,11 @@
-#ifndef ITKPIXV2QCOREENCODINGLUT_H
-#define ITKPIXV2QCOREENCODINGLUT_H
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
+#ifndef TESTS_ITKPIXQCOREENCODINGLUT_H_
+#define TESTS_ITKPIXQCOREENCODINGLUT_H_
 #include <cstdint>
 
-namespace ItkpixEncoding {                                          // NOLINT(readability-identifier-naming)
-static constexpr uint32_t Itkpixv2QCoreEncodingLUT_Tree[65536] = {  // NOLINT(readability-identifier-naming)
+namespace ItkpixEncoding {
+static constexpr uint32_t Itkpixv2QCoreEncodingLUT_Tree[65536] = {
     0,          0xaa,       0x54,       0xab,       0x52,       0x2ba,      0x15a,      0x2be,      0x28,
     0x15c,      0xac,       0x15e,      0x53,       0x2bb,      0x15b,      0x2bf,      0x4a,       0xbaa,
     0x5d2,      0xbae,      0x5aa,      0x2faa,     0x17ca,     0x2fba,     0x2d2,      0x17d2,     0xbe2,
@@ -7286,7 +7288,7 @@ static constexpr uint32_t Itkpixv2QCoreEncodingLUT_Tree[65536] = {  // NOLINT(re
     0x1ffcffff, 0x1ecffff,  0xff8ffff,  0x7f8ffff,  0xffcffff,  0x3deffff,  0x1ff6ffff, 0xff6ffff,  0x1ffeffff,
     0x6fffff,   0xfbbffff,  0x7dbffff,  0xfbfffff,  0x7bbffff,  0x3febffff, 0x1febffff, 0x3ffbffff, 0x3dbffff,
     0x1ff3ffff, 0xff3ffff,  0x1ffbffff, 0x7bfffff,  0x3fefffff, 0x1fefffff, 0x3fffffff};
-static constexpr uint32_t Itkpixv2QCoreEncodingLUT_Length[65536] = {  // NOLINT(readability-identifier-naming)
+static constexpr uint32_t Itkpixv2QCoreEncodingLUT_Length[65536] = {
     0,  8,  7,  8,  7,  10, 9,  10, 6,  9,  8,  9,  7,  10, 9,  10, 7,  12, 11, 12, 11, 14, 13, 14, 10, 13, 12, 13, 11,
     14, 13, 14, 6,  11, 10, 11, 10, 13, 12, 13, 9,  12, 11, 12, 10, 13, 12, 13, 7,  12, 11, 12, 11, 14, 13, 14, 10, 13,
     12, 13, 11, 14, 13, 14, 6,  11, 10, 11, 10, 13, 12, 13, 9,  12, 11, 12, 10, 13, 12, 13, 9,  14, 13, 14, 13, 16, 15,
@@ -9548,4 +9550,4 @@ static constexpr uint32_t Itkpixv2QCoreEncodingLUT_Length[65536] = {  // NOLINT(
     25, 26, 24, 27, 26, 27, 23, 28, 27, 28, 27, 30, 29, 30, 26, 29, 28, 29, 27, 30, 29, 30, 22, 27, 26, 27, 26, 29, 28,
     29, 25, 28, 27, 28, 26, 29, 28, 29, 23, 28, 27, 28, 27, 30, 29, 30, 26, 29, 28, 29, 27, 30, 29, 30};
 }  // namespace ItkpixEncoding
-#endif
+#endif  // TESTS_ITKPIXQCOREENCODINGLUT_H_

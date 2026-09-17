@@ -59,6 +59,23 @@ if(OpenMP_CXX_FOUND)
     target_link_libraries(bench_calib_scan PRIVATE OpenMP::OpenMP_CXX)
 endif()
 
+# Benchmark from data file
+add_executable(bench_from_file_deccore tests/bench_from_file_deccore.cpp
+    tests/TxtFileReader.hpp tests/TxtFileReader.cpp)
+target_compile_options(bench_from_file_deccore PRIVATE -O3)
+target_link_libraries(bench_from_file_deccore PRIVATE itksw::pix_endec)
+
+# Benchmark from data file
+add_executable(bench_from_file_decoderv2 tests/bench_from_file_decoderv2.cpp
+    tests/TxtFileReader.hpp tests/TxtFileReader.cpp)
+target_compile_options(bench_from_file_decoderv2 PRIVATE -O3)
+target_link_libraries(bench_from_file_decoderv2 PRIVATE itksw::pix_endec)
+
+# Benchmark from data file
+add_executable(test_decoder_consistency tests/test_decoder_consistency.cpp
+    tests/TxtFileReader.hpp tests/TxtFileReader.cpp)
+target_link_libraries(test_decoder_consistency PRIVATE itksw::pix_endec)
+
 enable_testing()
 include(CTest)
 include(Catch)

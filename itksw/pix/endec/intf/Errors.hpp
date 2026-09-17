@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 /*!
  *  @file Errors.hpp
  *  @brief Interfaces for ITkPix encoder error structs.

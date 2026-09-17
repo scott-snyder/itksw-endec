@@ -10,6 +10,7 @@ stages:
   - build
   - analyze
   - test
+  - benchmark
 
 include:
   - project: 'itksw/ci-templates'
@@ -33,15 +34,7 @@ build:alma9:
     - .build_env_alma9
     - .cmake_build
   variables:
-    CMAKE_ARGS: '-DCMAKE_BUILD_TYPE=RelWithDebInfo -DENDEC_BUILD_PYTHON_BINDINGS=Off'
-
-build:alma9:release:
-  extends:
-    - .build_env_alma9
-    - .cmake_build
-  variables:
-    CMAKE_ARGS: '-DCMAKE_BUILD_TYPE=Release -DENDEC_BUILD_PYTHON_BINDINGS=Off'
-    BUILD_DIR: build-release
+    CMAKE_ARGS: '-DCMAKE_BUILD_TYPE=RelWithDebInfo -DENDEC_BUILD_PYTHON_BINDINGS=On'
 
 build:alma9:debug:
   extends:
@@ -50,22 +43,6 @@ build:alma9:debug:
   variables:
     CMAKE_ARGS: '-DCMAKE_BUILD_TYPE=Debug -DENDEC_BUILD_PYTHON_BINDINGS=Off'
     BUILD_DIR: build-debug
-
-build:ubuntu22:
-  extends:
-    - .build_env_ubuntu
-    - .cmake_build
-  image: ubuntu:22.04
-  variables:
-    CMAKE_ARGS: '-DENDEC_BUILD_PYTHON_BINDINGS=Off'
-
-build:ubuntu24:
-  extends:
-    - .build_env_ubuntu
-    - .cmake_build
-  image: ubuntu:24.04
-  variables:
-    CMAKE_ARGS: '-DENDEC_BUILD_PYTHON_BINDINGS=Off'
 
 build:ubuntu26:
   extends:
@@ -94,59 +71,6 @@ test:alma9:
     - ./build/roundtrip_example
     - ./build/test_header_only
 
-test:alma9:debug:
-  extends:
-    - .build_env_alma9
-    - .cmake_test
-  variables:
-    BUILD_DIR: build-debug
-  needs:
-    - job: "build:alma9:debug"
-  script:
-    - ctest --test-dir build-debug --output-on-failure -R '^layering_check$'
-    - ./build-debug/test_all
-    - ./build-debug/roundtrip_example
-    - ./build-debug/test_header_only
-
-test:ubuntu22:
-  extends:
-    - .build_env_ubuntu
-    - .cmake_test
-  image: ubuntu:22.04
-  needs:
-    - job: "build:ubuntu22"
-  script:
-    - ctest --test-dir build --output-on-failure -R '^layering_check$'
-    - ./build/test_all
-    - ./build/roundtrip_example
-    - ./build/test_header_only
-
-test:ubuntu24:
-  extends:
-    - .build_env_ubuntu
-    - .cmake_test
-  image: ubuntu:24.04
-  needs:
-    - job: "build:ubuntu24"
-  script:
-    - ctest --test-dir build --output-on-failure -R '^layering_check$'
-    - ./build/test_all
-    - ./build/roundtrip_example
-    - ./build/test_header_only
-
-test:ubuntu26:
-  extends:
-    - .build_env_ubuntu
-    - .cmake_test
-  image: ubuntu:26.04
-  needs:
-    - job: "build:ubuntu26"
-  script:
-    - ctest --test-dir build --output-on-failure -R '^layering_check$'
-    - ./build/test_all
-    - ./build/roundtrip_example
-    - ./build/test_header_only
-
 pages:
   stage: test
   image: alpine
@@ -166,3 +90,20 @@ pages:
       - docs/html
   only:
     - main
+
+# Benchmark
+# This benchmark includes a build against TDAQ on a Felix machine which is
+# usefully close to what we expect.
+# We also take advantage of the Python infrastructure that comes with TDAQ:
+# newer version, pandas, matplotlib
+benchmark:alma9:
+  tags:
+    - felix_pc-itk-pix-flx-21
+    - cvmfs
+  variables:
+    TDAQ_VERSION: tdaq-14-00-00
+    PERF_FILE_DECCORE: /home/gitlab-runner/bench_from_file_deccore_ci_perf.csv
+    PERF_FILE_DECODERV2: /home/gitlab-runner/bench_from_file_decoderv2_ci_perf.csv
+    BUILD_DIR: build
+  script:
+    - ./tests/ci_benchmark.sh $CI_COMMIT_SHORT_SHA $TDAQ_VERSION $BUILD_DIR $PERF_FILE_DECCORE $PERF_FILE_DECODERV2

@@ -1,8 +1,11 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #pragma once
 
-#include <iostream>
 #include <memory>
 #include <optional>
+#include <utility>
+#include <vector>
 
 #include "itksw/pix/endec/intf/EventCallback.hpp"
 
@@ -71,10 +74,10 @@ class EventCallbackDispatcher : public intf::EventCallback {
     }
 
     intf::ErrorRecoveryStrategy on_error(intf::EventError error, std::optional<ErrorContext> context) override {
-        auto result = intf::ErrorRecoveryStrategy::ContinueDecoding;
+        auto result = intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
         for (auto& callback : callbacks_) {
-            if (callback->on_error(error, context) == intf::ErrorRecoveryStrategy::DropEvent) {
-                result = intf::ErrorRecoveryStrategy::DropEvent;
+            if (callback->on_error(error, context) == intf::ErrorRecoveryStrategy::DROP_EVENT) {
+                result = intf::ErrorRecoveryStrategy::DROP_EVENT;
             }
         }
         return result;

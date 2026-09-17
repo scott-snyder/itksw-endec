@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 // Data Formats for ITkPix
 // as taken from https://gitlab.cern.ch/orion/interfaces/itk-daq
 
@@ -7,11 +9,11 @@
  */
 #pragma once
 
-#include <functional>
+#include <cstdint>
 #include <span>
 
-#include "EventCallback.hpp"
 #include "itksw/pix/endec/concepts/DecCore.hpp"
+#include "itksw/pix/endec/intf/EventCallback.hpp"
 #include "itksw/pix/endec/intf/Options.hpp"
 
 namespace itksw::pix::endec::intf {

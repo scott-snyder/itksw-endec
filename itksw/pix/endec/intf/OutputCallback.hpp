@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 // Data Formats for ITkPix
 // as taken from https://gitlab.cern.ch/orion/interfaces/itk-daq
 

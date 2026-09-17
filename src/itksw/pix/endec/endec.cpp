@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #include <nanobind/nanobind.h>
 #include <nanobind/operators.h>
 #include <nanobind/stl/optional.h>
@@ -6,25 +8,45 @@
 #include <nanobind/stl/vector.h>
 
 #include <new>
+#include <vector>
 
+#include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/BitFlipper.hpp"
 #include "itksw/pix/endec/DataFormat.hpp"
-#include "itksw/pix/endec/DecCore.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
+#include "itksw/pix/endec/EncoderOptions.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
 #include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
 #include "itksw/pix/endec/intf/Errors.hpp"
 #include "itksw/pix/endec/intf/Options.hpp"
 namespace nb = nanobind;
 
-using namespace itksw::pix::endec::intf;
-using namespace itksw::pix::endec;
-using namespace itksw::pix::defs;
-using namespace itksw::pix::ds;
-
 namespace {
+
+using itksw::pix::defs::ChipType;
+using itksw::pix::ds::ChipHistograms;
+using itksw::pix::ds::Hit;
+using itksw::pix::ds::HitMap;
+using itksw::pix::ds::HitVec;
+using itksw::pix::ds::PixelStorageMode;
+using itksw::pix::endec::BitFlipper;
+using itksw::pix::endec::DataFormat;
+using itksw::pix::endec::Encoder;
+using itksw::pix::endec::EncoderOptions;
+using itksw::pix::endec::HistogramCallback;
+using itksw::pix::endec::HitMapRecordCallback;
+using itksw::pix::endec::HitVecRecordCallback;
+using itksw::pix::endec::intf::DecCore;
+using itksw::pix::endec::intf::ErrorRecoveryStrategy;
+using itksw::pix::endec::intf::EVENT_ERROR_COUNT;
+using itksw::pix::endec::intf::EventError;
+using itksw::pix::endec::intf::EventErrorCode;
+using itksw::pix::endec::intf::Options;
+using itksw::pix::endec::intf::OUTPUT_ERROR_COUNT;
+using itksw::pix::endec::intf::OutputError;
+using itksw::pix::endec::intf::OutputErrorCode;
 
 template <typename TCallback>
 void bind_record_callback_specialization(nb::module_& m, const char* record_name, const char* drain_result_name,
@@ -72,7 +94,7 @@ void bind_record_callback_specialization(nb::module_& m, const char* record_name
             nb::rv_policy::reference_internal)
         .def_prop_ro(
             "orphan_errors",
-            [](TCallback& callback) -> const std::vector<intf::EventError>& { return callback.get_orphan_errors(); },
+            [](TCallback& callback) -> const std::vector<EventError>& { return callback.get_orphan_errors(); },
             nb::rv_policy::reference_internal);
 }
 
@@ -103,7 +125,7 @@ NB_MODULE(_endec, m) {
             },
             nb::arg("chip_type"), nb::arg("options"), "Create a data format.")
         .def("__repr__",
-             [](DataFormat& fmt) {
+             [](DataFormat const& fmt) {
                  const char* chip_type = fmt.chip_type == ChipType::RD53B ? "RD53B" : "RD53C";
                  return nb::str("DataFormat(chip_type=") + nb::str(chip_type) + nb::str(")");
              })
@@ -172,20 +194,19 @@ NB_MODULE(_endec, m) {
         .def_rw("qcol", &EventError::qcol)
         .def_rw("qrow", &EventError::qrow);
 
-    nb::class_<intf::DecCore>(m, "DecCore")
-        .def("initialize", &intf::DecCore::initialize)
-        .def("finalize", &intf::DecCore::finalize)
-        .def("set_chip_id_filter", &intf::DecCore::set_chip_id_filter)
-        .def("set_chip_id", [](intf::DecCore& decoder,
-                               uint8_t chip_id) { decoder.set_chip_id_filter(static_cast<uint8_t>(1U << chip_id)); })
-        .def("decode", nb::overload_cast<uint64_t>(&intf::DecCore::decode))
-        .def("decode", [](intf::DecCore& decoder, const std::vector<uint64_t>& data) {
+    nb::class_<DecCore>(m, "DecCore")
+        .def("initialize", &DecCore::initialize)
+        .def("finalize", &DecCore::finalize)
+        .def("set_chip_id_filter", &DecCore::set_chip_id_filter)
+        .def("set_chip_id",
+             [](DecCore& decoder, uint8_t chip_id) { decoder.set_chip_id_filter(static_cast<uint8_t>(1U << chip_id)); })
+        .def("decode", nb::overload_cast<uint64_t>(&DecCore::decode))
+        .def("decode", [](DecCore& decoder, const std::vector<uint64_t>& data) {
             decoder.decode(std::span<const uint64_t>(data.data(), data.size()));
         });
 
     nb::class_<Encoder>(m, "Encoder")
-        .def(nb::init<intf::Options, EncoderOptions>(), nb::arg("options"), nb::arg("encoder_options"),
-             "Create an encoder.")
+        .def(nb::init<Options, EncoderOptions>(), nb::arg("options"), nb::arg("encoder_options"), "Create an encoder.")
         .def("initialize", &Encoder::initialize)
         .def("finalize", &Encoder::finalize)
         .def("encode", nb::overload_cast<uint8_t, const HitMap&>(&Encoder::encode))
@@ -221,7 +242,8 @@ NB_MODULE(_endec, m) {
         .def("make_decoder", [](HistogramCallback& callback,
                                 DataFormat fmt) { return callback.make_decoder(fmt.options, fmt.chip_type); })
         .def_prop_ro(
-            "histograms", [](HistogramCallback& callback) -> ChipHistograms& { return callback.histograms; },
+            "histograms",
+            [](HistogramCallback const& callback) -> ChipHistograms const& { return callback.histograms; },
             nb::rv_policy::reference_internal);
 
     bind_record_callback_specialization<HitVecRecordCallback>(m, "HitVecRecord", "HitVecDrainResult",

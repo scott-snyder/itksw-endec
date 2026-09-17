@@ -1,12 +1,21 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
+#include "itksw/pix/defs/ItkChip.hpp"
+#include "itksw/pix/ds/Hit.hpp"
 #define CATCH_CONFIG_MAIN
+
+#include <vector>
 
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/defs/ChipUtils.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
 
-using namespace itksw::pix::ds;    // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::defs;  // NOLINT(google-build-using-namespace)
+using itksw::pix::defs::ItkChip;
+using itksw::pix::defs::ZERO_TOT;
+using itksw::pix::ds::Hit;
+using itksw::pix::ds::HitMap;
+using itksw::pix::ds::HitVec;
 
 TEST_CASE("Hit operations", "[DataFmt]") {
     Hit hit{1, 2, 3};

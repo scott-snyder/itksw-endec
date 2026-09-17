@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #pragma once
 
 #include <array>
@@ -44,7 +46,7 @@ class BinaryTreeLUT {
             auto enc_bottom = (enc_masked >> off_top) & 0x3fff;
             auto [hitmap2, length2] = lut_bottom[enc_bottom];
             decoded &= 0xff;
-            decoded |= uint16_t(hitmap2) << 8;
+            decoded |= static_cast<uint16_t>(hitmap2) << 8;
             return len_top + length2;
         } else {
             return decode_(encoded, decoded);
@@ -78,7 +80,7 @@ class BinaryTreeLUT {
             lut[i] = {decoded & 0xffff, offset & 0xff, length & 0xff};
         }
         return lut;
-    };
+    }
 
    public:
     static inline LUT1_type lut_top{create_lut_top()};  // NOLINT(bugprone-throwing-static-initialization)
@@ -165,7 +167,7 @@ class BinaryTreeLUT {
 
         auto read_two = [&](uint32_t& dst) {
             uint32_t val = (encoded >> (28 - pos)) & 0x3;
-            if (val == 0b00 or val == 0b01) {
+            if (val == 0b00 || val == 0b01) {
                 dst = 0b01;
                 pos++;
             } else {
@@ -187,6 +189,8 @@ class BinaryTreeLUT {
                 case 0b11:
                     read_two(left);
                     read_two(right);
+                    break;
+                default:
                     break;
             }
         };

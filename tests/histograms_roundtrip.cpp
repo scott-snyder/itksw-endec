@@ -1,6 +1,9 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #include <chrono>
 #include <cstdlib>
 #include <iostream>
+#include <vector>
 
 #include "itksw/pix/ds/FixedProbHitGen.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
@@ -76,7 +79,7 @@ int main(int argc, char* argv[]) {
     }
     if (argc == 4) {
         n = std::atoi(argv[1]);
-        occ = std::atof(argv[2]);
+        occ = static_cast<float>(std::atof(argv[2]));
         seed = std::atoi(argv[3]);
     }
     std::cout << "n : " << n << "\n";

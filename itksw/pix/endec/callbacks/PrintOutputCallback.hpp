@@ -1,8 +1,9 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #pragma once
 
 #include <cassert>
-#include <memory>
-#include <vector>
+#include <iostream>
 
 #include "itksw/pix/defs/PrintUtils.hpp"
 #include "itksw/pix/endec/intf/OutputCallback.hpp"
@@ -28,27 +29,27 @@ class PrintOutputCallback : public intf::OutputCallback {
 
     void out_init() override {
         if (!data_only_) {
-            std::cout << "out_init()" << std::endl;
+            std::cout << "out_init()" << '\n';
         }
     }
 
     void out_done() override {
         if (!data_only_) {
-            std::cout << "out_done()" << std::endl;
+            std::cout << "out_done()" << '\n';
         }
     }
 
     void out_data(uint64_t data) override {
         if (data_only_) {
-            std::cout << defs::HexFmt(data) << std::endl;
+            std::cout << defs::HexFmt(data) << '\n';
         } else {
-            std::cout << "out_data(" << defs::HexFmt(data) << ")" << std::endl;
+            std::cout << "out_data(" << defs::HexFmt(data) << ")" << '\n';
         }
     }
 
     intf::ErrorRecoveryStrategy on_error(intf::OutputError error) override {
-        std::cerr << "on_error(" << error.to_string() << ")" << std::endl;
-        return intf::ErrorRecoveryStrategy::ContinueDecoding;
+        std::cerr << "on_error(" << error.to_string() << ")" << '\n';
+        return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
     }
 
    private:

@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #pragma once
 
 #include <concepts>
@@ -15,16 +17,16 @@ concept EventErrorCallback = requires(T self, intf::EventError error, std::optio
 };
 
 template <typename T>
-concept EventCallback = std::destructible<T> and EventErrorCallback<T> and requires(T self, uint8_t tag) {
+concept EventCallback = std::destructible<T> && EventErrorCallback<T> && requires(T self, uint8_t tag) {
     { self.evt_init(tag) } -> std::same_as<void>;
     { self.evt_next(tag) } -> std::same_as<void>;
-} and requires(T self) {
+} && requires(T self) {
     { self.evt_done() } -> std::same_as<void>;
-} and requires(T self, uint16_t col, uint16_t row, uint16_t tot) {
+} && requires(T self, uint16_t col, uint16_t row, uint16_t tot) {
     { self.add_hit(col, row, tot) } -> std::same_as<void>;
-} and requires(T self, uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
+} && requires(T self, uint8_t qcol, uint8_t qrow, uint16_t hmap, uint64_t tots) {
     { self.add_hmap(qcol, qrow, hmap, tots) } -> std::same_as<void>;
-} and requires(T self, uint8_t qcol, uint8_t qrow, uint64_t qtot) {
+} && requires(T self, uint8_t qcol, uint8_t qrow, uint64_t qtot) {
     { self.add_qcore(qcol, qrow, qtot) } -> std::same_as<void>;
 };
 

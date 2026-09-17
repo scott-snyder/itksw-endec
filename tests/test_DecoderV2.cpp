@@ -1,22 +1,31 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #include <cstdint>
 #include <span>
 #include <vector>
 
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/defs/ChipUtils.hpp"
-#include "itksw/pix/ds/Hit.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
 #include "itksw/pix/ds/HitVec.hpp"
 #include "itksw/pix/endec/DecoderV2.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/callbacks/EventRecordCallback.hpp"
-
-using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::ds;     // NOLINT(google-build-using-namespace)
+#include "itksw/pix/endec/intf/Errors.hpp"
 
 namespace {
 
-std::vector<uint64_t> encode_hits(intf::Options opt, uint8_t chip_id, const HitVec& hits) {
+using itksw::pix::ds::HitMap;
+using itksw::pix::ds::HitVec;
+using itksw::pix::endec::ChipIDBehaviour;
+using itksw::pix::endec::DecoderV2;
+using itksw::pix::endec::Encoder;
+using itksw::pix::endec::EncoderOptions;
+using itksw::pix::endec::HitMapRecordCallback;
+using itksw::pix::endec::intf::EventErrorCode;
+using itksw::pix::endec::intf::Options;
+
+std::vector<uint64_t> encode_hits(Options opt, uint8_t chip_id, const HitVec& hits) {
     Encoder encoder(opt, EncoderOptions{.chip_id = chip_id});
     encoder.initialize();
     encoder.encode(0x42, hits);
@@ -27,7 +36,7 @@ std::vector<uint64_t> encode_hits(intf::Options opt, uint8_t chip_id, const HitV
 }
 
 void require_decoder_v2_roundtrip(ChipIDBehaviour behaviour, bool reorder) {
-    intf::Options opt{.en_chip_id = true, .en_eos = false};
+    Options opt{.en_chip_id = true, .en_eos = false};
     uint8_t encoded_chip_id = 2;
     uint8_t decoder_chip_id = behaviour == ChipIDBehaviour::IGNORE ? 1 : encoded_chip_id;
     HitVec hits = {
@@ -71,11 +80,11 @@ TEST_CASE("DecoderV2 roundtrip supports chip ID modes and FELIX reordering", "[D
 }
 
 TEST_CASE("DecoderV2 rejects EOS option", "[DecoderV2]") {
-    intf::Options opt{.en_eos = true};
+    Options opt{.en_eos = true};
     HitMapRecordCallback cb;
 
     DecoderV2 decoder(opt, cb, ChipIDBehaviour::IGNORE, 0);
 
     REQUIRE(cb.get_orphan_errors().size() == 1);
-    REQUIRE(cb.get_orphan_errors().at(0).code == intf::EventErrorCode::INVALID_SETTINGS);
+    REQUIRE(cb.get_orphan_errors().at(0).code == EventErrorCode::INVALID_SETTINGS);
 }

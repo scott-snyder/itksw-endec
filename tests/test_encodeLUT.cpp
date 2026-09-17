@@ -1,9 +1,11 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #include "ItkpixQCoreEncodingLUT.h"
 #include "catch2/catch_test_macros.hpp"
 #include "itksw/pix/endec/BinaryTree.hpp"
 
 TEST_CASE("Compare to YARR encoding LUT", "[YARR LUT]") {
-    using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
+    using itksw::pix::endec::BinaryTreeLUT;
 
     for (int i = 0; i < (1 << 16); i++) {
         uint32_t hitmap1 = 0;

@@ -1,0 +1,12 @@
+version = 1
+
+# Bulk licensing information for the pixdaq project, following the REUSE
+# specification (https://reuse.software). Individual files may still carry
+# their own SPDX headers; this file provides the copyright and license
+# information for everything else so the repository is REUSE-compliant.
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "CERN for the benefit of the ATLAS collaboration"
+SPDX-License-Identifier = "Apache-2.0"

@@ -1,5 +1,9 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 #pragma once
 
+#include <cassert>
+#include <cstddef>
 #include <cstdint>
 
 namespace itksw::pix::defs {

@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 // Multiprocess histogram-decode benchmark (fork + shared memory).
 //
 // Demonstrates the true-multiprocess reduction path for histograms, contrasted with the threaded
@@ -36,26 +38,35 @@
 #include "itksw/pix/endec/StreamSplit.hpp"
 #include "itksw/pix/endec/callbacks/HistogramCallback.hpp"
 
-using namespace itksw::pix;         // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
-
 namespace {
 
 using Clock = std::chrono::steady_clock;
+using itksw::pix::defs::ChipType;
+using itksw::pix::ds::ChipHistograms;
+using itksw::pix::ds::FixedProbHitGen;
+using itksw::pix::ds::HitMap;
+using itksw::pix::ds::PixelStorageMode;
+using itksw::pix::endec::DataFormat;
+using itksw::pix::endec::Encoder;
+using itksw::pix::endec::EncoderOptions;
+using itksw::pix::endec::HistogramCallback;
+using itksw::pix::endec::split_streams;
+using itksw::pix::endec::intf::Options;
+
 double ms_since(Clock::time_point t0) {
     return std::chrono::duration<double, std::milli>(Clock::now() - t0).count();
 }
 
-ds::PixelStorageMode parse_mode(const char* m) {
+PixelStorageMode parse_mode(const char* m) {
     std::string s = m;
-    if (s == "hit_count") return ds::PixelStorageMode::HIT_COUNT;
-    if (s == "stats") return ds::PixelStorageMode::HIT_COUNT_AND_STATS;
-    return ds::PixelStorageMode::FULL;
+    if (s == "hit_count") return PixelStorageMode::HIT_COUNT;
+    if (s == "stats") return PixelStorageMode::HIT_COUNT_AND_STATS;
+    return PixelStorageMode::FULL;
 }
 
 // Decode a contiguous subrange of stream slices into a private histogram.
-ds::ChipHistograms decode_range(const std::vector<std::span<const uint64_t>>& streams, size_t begin, size_t end,
-                                const DataFormat& fmt, ds::PixelStorageMode mode) {
+ChipHistograms decode_range(const std::vector<std::span<const uint64_t>>& streams, size_t begin, size_t end,
+                            const DataFormat& fmt, PixelStorageMode mode) {
     HistogramCallback cb(mode);
     for (size_t i = begin; i < end; ++i) {
         decode_one_stream(streams[i], fmt, cb);
@@ -70,21 +81,21 @@ int main(int argc, char** argv) {
     float occ = 0.01F;
     uint32_t seed = 42;
     int n_procs = 8;
-    ds::PixelStorageMode pmode = ds::PixelStorageMode::FULL;
+    PixelStorageMode pmode = PixelStorageMode::FULL;
     if (argc >= 2) n_streams = std::stoul(argv[1]);
     if (argc >= 3) occ = std::stof(argv[2]);
     if (argc >= 4) seed = static_cast<uint32_t>(std::stoul(argv[3]));
     if (argc >= 5) n_procs = std::stoi(argv[4]);
     if (argc >= 6) pmode = parse_mode(argv[5]);
 
-    const intf::Options opt{.en_eos = false};
-    const DataFormat fmt{.chip_type = defs::ChipType::RD53C, .options = opt};
+    const Options opt{.en_eos = false};
+    const DataFormat fmt{.chip_type = ChipType::RD53C, .options = opt};
 
     // --- Build the buffer of independent streams once ---
-    ds::FixedProbHitGen gen(seed, occ);
+    FixedProbHitGen gen(seed, occ);
     std::vector<uint64_t> buffer;
     for (size_t i = 0; i < n_streams; ++i) {
-        ds::HitMap hm;
+        HitMap hm;
         gen.apply(hm);
         Encoder encoder(opt, EncoderOptions{});
         encoder.initialize();
@@ -100,7 +111,7 @@ int main(int argc, char** argv) {
     const size_t n = streams.size();
 
     // Flat-buffer geometry (same for every worker, fixed by the storage mode).
-    ds::ChipHistograms probe(pmode);
+    ChipHistograms probe(pmode);
     const size_t flat = probe.flat_size();
 
     printf("bench_multiprocess: n_streams=%zu occ=%.4f seed=%u n_procs=%d\n", n_streams, occ, seed, n_procs);
@@ -124,7 +135,7 @@ int main(int argc, char** argv) {
     }
 
     // --- Multiprocess: shared mmap holds one flat slot per worker + a num_events slot ---
-    using CountType = ds::ChipHistograms::CountType;
+    using CountType = ChipHistograms::CountType;
     const size_t slot = flat + 1;  // +1 to also pass num_events back
     const size_t shm_words = slot * static_cast<size_t>(n_procs);
     void* shm = mmap(nullptr, shm_words * sizeof(CountType), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
@@ -143,8 +154,8 @@ int main(int argc, char** argv) {
             // child: decode its shard, flatten into its slot, exit
             const size_t begin = n * static_cast<size_t>(p) / static_cast<size_t>(n_procs);
             const size_t end = n * static_cast<size_t>(p + 1) / static_cast<size_t>(n_procs);
-            ds::ChipHistograms part = decode_range(streams, begin, end, fmt, pmode);
-            CountType* my_slot = shared + slot * static_cast<size_t>(p);
+            ChipHistograms part = decode_range(streams, begin, end, fmt, pmode);
+            CountType* my_slot = shared + (slot * static_cast<size_t>(p));
             part.flatten_into(my_slot);
             my_slot[flat] = part.num_events;
             _exit(0);
@@ -162,9 +173,9 @@ int main(int argc, char** argv) {
 
     // parent: sum the per-worker flat arrays (the "combine" step)
     auto t_reduce = Clock::now();
-    ds::ChipHistograms combined(pmode);
+    ChipHistograms combined(pmode);
     for (int p = 0; p < n_procs; ++p) {
-        const CountType* my_slot = shared + slot * static_cast<size_t>(p);
+        const CountType* my_slot = shared + (slot * static_cast<size_t>(p));
         combined.accumulate_from(my_slot);
         combined.num_events += my_slot[flat];
     }

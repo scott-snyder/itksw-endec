@@ -1,3 +1,5 @@
+// Copyright (C) 2024-2026 CERN for the benefit of the ATLAS collaboration.
+// Licensed under the Apache License, version 2.0.
 // Calibration-scan accumulation benchmark (reset-every-N-events, multi-thread reduce).
 //
 // Models the inner loop of an ITkPix calibration scan (threshold / ToT / analog scan). A scan is a
@@ -37,24 +39,36 @@
 #include "itksw/pix/defs/ItkChip.hpp"
 #include "itksw/pix/ds/FixedProbHitGen.hpp"
 #include "itksw/pix/ds/HitMap.hpp"
+#include "itksw/pix/endec/DecStreamDefs.hpp"
 #include "itksw/pix/endec/Encoder.hpp"
 #include "itksw/pix/endec/ParallelDecode.hpp"
 #include "itksw/pix/endec/StreamSplit.hpp"
+#include "itksw/pix/endec/concepts/EventCallback.hpp"
 #include "itksw/pix/endec/intf/Errors.hpp"
 
 #ifdef _OPENMP
 #include <omp.h>
 #endif
 
-using namespace itksw::pix;         // NOLINT(google-build-using-namespace)
-using namespace itksw::pix::endec;  // NOLINT(google-build-using-namespace)
-
 namespace {
 
 using Clock = std::chrono::steady_clock;
+using itksw::pix::defs::ChipType;
+using itksw::pix::defs::ItkChip;
+using itksw::pix::ds::FixedProbHitGen;
+using itksw::pix::ds::HitMap;
+using itksw::pix::endec::DataFormat;
+using itksw::pix::endec::Encoder;
+using itksw::pix::endec::EncoderOptions;
+using itksw::pix::endec::ErrorContext;
+using itksw::pix::endec::split_streams;
+using itksw::pix::endec::concepts::EventCallback;
+using itksw::pix::endec::intf::ErrorRecoveryStrategy;
+using itksw::pix::endec::intf::EventError;
+using itksw::pix::endec::intf::Options;
 
-constexpr int N_COL = defs::ItkChip::N_COL;
-constexpr int N_ROW = defs::ItkChip::N_ROW;
+constexpr int N_COL = ItkChip::N_COL;
+constexpr int N_ROW = ItkChip::N_ROW;
 
 double ms_since(Clock::time_point t0) {
     return std::chrono::duration<double, std::milli>(Clock::now() - t0).count();
@@ -129,11 +143,11 @@ struct ScanStepCallback {
     }
     void add_qcore(uint8_t /*qcol*/, uint8_t /*qrow*/, uint64_t /*qtot*/) {
     }
-    intf::ErrorRecoveryStrategy on_error(intf::EventError /*error*/, std::optional<ErrorContext> /*ctx*/) {
-        return intf::ErrorRecoveryStrategy::CONTINUE_DECODING;
+    ErrorRecoveryStrategy on_error(EventError /*error*/, std::optional<ErrorContext> /*ctx*/) {
+        return ErrorRecoveryStrategy::CONTINUE_DECODING;
     }
 };
-static_assert(concepts::EventCallback<ScanStepCallback>);
+static_assert(EventCallback<ScanStepCallback>);
 
 void set_threads(int nt) {
 #ifdef _OPENMP
@@ -146,7 +160,7 @@ void set_threads(int nt) {
 std::vector<int> thread_counts(int max_threads) {
     std::vector<int> out;
     for (int nt : {1, 2, 4, 8, 16, 32}) {
-        if (nt <= max_threads) out.push_back(nt);
+        if (nt <= max_threads) out.push_back(nt);  // cppcheck-suppress[useStlAlgorithm]
     }
     if (out.empty() || out.back() != max_threads) out.push_back(max_threads);
     return out;
@@ -188,18 +202,18 @@ int main(int argc, char** argv) {
     if (argc >= 5) events_per_step = std::stoul(argv[4]);
     if (events_per_step == 0) events_per_step = 1;
 
-    const intf::Options opt{.en_eos = false};
-    const DataFormat fmt{.chip_type = defs::ChipType::RD53C, .options = opt};
+    const Options opt{.en_eos = false};
+    const DataFormat fmt{.chip_type = ChipType::RD53C, .options = opt};
 
     // --- Build a buffer of independent single-event streams ONCE (outside all timing) ---
     // As in bench_parallel, each event is its own ES-terminated stream so streams decode
     // independently; here streams.size() == n_events, and a scan step is EVENTS_PER_STEP
     // consecutive streams.
     auto gen_t0 = Clock::now();
-    ds::FixedProbHitGen gen(seed, occ);
+    FixedProbHitGen gen(seed, occ);
     std::vector<uint64_t> buffer;
     for (size_t i = 0; i < n_events; ++i) {
-        ds::HitMap hm;
+        HitMap hm;
         gen.apply(hm);
         Encoder encoder(opt, EncoderOptions{});
         encoder.initialize();
