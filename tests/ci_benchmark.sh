@@ -49,12 +49,12 @@ LATENCY_DECCORE=`echo $THROUGHPUT_LATENCY_DECCORE | sed 's/.*;//'`
 
 THROUGHPUT_LATENCY_DECODERV2=`$BUILD_DIR/bench_from_file_decoderv2 ./tests/ttbar_event.txt \
   | awk 'BEGIN{tput=0;lat=0} /throughput/{tput=$2} /latency/{lat=$2} END{printf "%s;%s\n", tput, lat}'`
-if [ $? -ne 0 -o "$THROUGHPUT_LATENCY_DECCORE" = "0;0" ]; then
+if [ $? -ne 0 -o "$THROUGHPUT_LATENCY_DECODERV2" = "0;0" ]; then
   echo "decoderv2 failed: $THROUGHPUT_LATENCY_DECODERV2"
   exit 1
 fi
-THROUGHPUT_DECODERV2=`echo $THROUGHPUT_LATENCY_DECCORE | sed 's/;.*//'`
-LATENCY_DECODERV2=`echo $THROUGHPUT_LATENCY_DECCORE | sed 's/.*;//'`
+THROUGHPUT_DECODERV2=`echo $THROUGHPUT_LATENCY_DECODERV2 | sed 's/;.*//'`
+LATENCY_DECODERV2=`echo $THROUGHPUT_LATENCY_DECODERV2 | sed 's/.*;//'`
 
 echo "DecCore   throughput [B/s]: $THROUGHPUT_DECCORE ; latency [ms/event]: $LATENCY_DECCORE"
 echo "DecoderV2 throughput [B/s]: $THROUGHPUT_DECODERV2 ; latency [ms/event]: $LATENCY_DECODERV2"
@@ -67,10 +67,12 @@ echo "DecCore:"
   --throughput $THROUGHPUT_DECCORE \
   --latency $LATENCY_DECCORE \
   --commit $CI_COMMIT_SHORT_SHA \
-  -s 1
+  -s 1 \
+  || exit 1
 echo "DecocderV2:"
 ./tests/bench_from_file_check_perf.py --file $PERF_FILE_DECODERV2 \
   --throughput $THROUGHPUT_DECODERV2 \
   --latency $LATENCY_DECODERV2 \
   --commit $CI_COMMIT_SHORT_SHA \
-  -s 1
+  -s 1 \
+  || exit 1

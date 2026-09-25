@@ -40,7 +40,7 @@ latest_value = args.latency
 # for latency degradation means latest_value > history_average 
 degradation = 100 * (latest_value - history_average) / history_average
 
-print(f"avg[ms/evt] = {history_average:.3f}, latest[ms/evt] = {latest_value:.3f}, degradation[%] = {degradation:.2f}")
+print(f"avg [ms/evt] = {history_average:.3f}, latest [ms/evt] = {latest_value:.3f}, degradation [%] = {degradation:.2f}")
 
 if degradation >= args.threshold:
   print("degradation above threshold")
