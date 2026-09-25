@@ -36,7 +36,7 @@ class DecoderV2 {
         buffer_.clear();
     }
 
-    void decode(std::span<uint8_t> data) {
+    void decode(std::span<const uint8_t> data) {
         if (opt_.en_chip_id) {
             switch (cid_behav_) {
                 case itksw::pix::endec::ChipIDBehaviour::IGNORE:
@@ -55,7 +55,7 @@ class DecoderV2 {
         decode_buffer();
     }
 
-    void decode_reorder(std::span<uint8_t> data) {
+    void decode_reorder(std::span<const uint8_t> data) {
         if (opt_.en_chip_id) {
             switch (cid_behav_) {
                 case itksw::pix::endec::ChipIDBehaviour::IGNORE:

@@ -83,7 +83,7 @@ inline bool check_ns(uint64_t frame) {
     return defs::bit_check(frame, 63);
 }
 
-inline size_t find_es(std::span<uint64_t> data) {
+inline size_t find_es(std::span<const uint64_t> data) {
     ssize_t i = 0;
     for (; i < data.size(); i++) {
         if (check_es(data[i])) {
@@ -105,7 +105,7 @@ inline bool check_ns_reorder(uint64_t frame) {
     return defs::bit_check(frame, 31);
 }
 
-inline size_t find_es_reorder(std::span<uint64_t> data) {
+inline size_t find_es_reorder(std::span<const uint64_t> data) {
     ssize_t i = 0;
     for (; i < data.size(); i++) {
         if (check_es_reorder(data[i])) {
@@ -116,7 +116,7 @@ inline size_t find_es_reorder(std::span<uint64_t> data) {
 }
 
 template <concepts::EventErrorCallback TErrCallback>
-inline size_t find_es_check_id(std::span<uint64_t> data, uint8_t chip_id, TErrCallback& err_cb) {
+inline size_t find_es_check_id(std::span<const uint64_t> data, uint8_t chip_id, TErrCallback& err_cb) {
     ssize_t i = 0;
     bool had_id_error = false;
     for (; i < data.size(); i++) {
@@ -134,7 +134,7 @@ inline size_t find_es_check_id(std::span<uint64_t> data, uint8_t chip_id, TErrCa
 }
 
 template <concepts::EventErrorCallback TErrCallback>
-inline size_t find_es_check_id_reorder(std::span<uint64_t> data, uint8_t chip_id, TErrCallback& err_cb) {
+inline size_t find_es_check_id_reorder(std::span<const uint64_t> data, uint8_t chip_id, TErrCallback& err_cb) {
     ssize_t i = 0;
     bool had_id_error = false;
     for (; i < data.size(); i++) {
@@ -151,7 +151,7 @@ inline size_t find_es_check_id_reorder(std::span<uint64_t> data, uint8_t chip_id
     return i;
 }
 
-inline size_t find_es_filter_id(std::span<uint64_t> data, uint8_t chip_id) {
+inline size_t find_es_filter_id(std::span<const uint64_t> data, uint8_t chip_id) {
     uint64_t exp_header = 0b100UL | chip_id;
 
     ssize_t i = 0;
@@ -164,7 +164,7 @@ inline size_t find_es_filter_id(std::span<uint64_t> data, uint8_t chip_id) {
     return i;
 }
 
-inline size_t find_es_filter_id_reorder(std::span<uint64_t> data, uint8_t chip_id) {
+inline size_t find_es_filter_id_reorder(std::span<const uint64_t> data, uint8_t chip_id) {
     uint64_t exp_header = 0b100UL | chip_id;
 
     ssize_t i = 0;
@@ -180,7 +180,7 @@ inline size_t find_es_filter_id_reorder(std::span<uint64_t> data, uint8_t chip_i
 // === COPY
 
 /// @brief: Append event to buff, filtering by chip_id
-inline void copy_filtered(std::vector<uint64_t>& buff, std::span<uint64_t> event, uint8_t chip_id) {
+inline void copy_filtered(std::vector<uint64_t>& buff, std::span<const uint64_t> event, uint8_t chip_id) {
     for (uint64_t frame : event) {
         if (check_chip_id(frame, chip_id)) {
             buff.push_back(frame);
@@ -189,7 +189,7 @@ inline void copy_filtered(std::vector<uint64_t>& buff, std::span<uint64_t> event
 }
 
 /// @brief: Append event to buff, undoing the FELIX reordering
-inline void copy_reorder(std::vector<uint64_t>& buff, std::span<uint64_t> event) {
+inline void copy_reorder(std::vector<uint64_t>& buff, std::span<const uint64_t> event) {
     for (uint64_t frame : event) {
         frame = (frame >> 32) | (frame << 32);
         buff.push_back(frame);
@@ -197,7 +197,7 @@ inline void copy_reorder(std::vector<uint64_t>& buff, std::span<uint64_t> event)
 }
 
 /// @brief: Append event to buff, filtering by chip_id and reordering
-inline void copy_filtered_reorder(std::vector<uint64_t>& buff, std::span<uint64_t> event, uint8_t chip_id) {
+inline void copy_filtered_reorder(std::vector<uint64_t>& buff, std::span<const uint64_t> event, uint8_t chip_id) {
     for (uint64_t frame : event) {
         if (check_chip_id_reorder(frame, chip_id)) {
             frame = (frame >> 32) | (frame << 32);
@@ -210,7 +210,7 @@ inline void copy_filtered_reorder(std::vector<uint64_t>& buff, std::span<uint64_
 
 /// @brief: Generic ITkPixV2 data copy.
 template <concepts::EventErrorCallback TErrCallback, typename TFindEs, typename TInsert, typename TIsComplete>
-inline void copy_single_fe_v2_generic(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb,
+inline void copy_single_fe_v2_generic(DecodeBuffer& buff, std::span<const uint8_t> data, TErrCallback& err_cb,
                                       TFindEs find_es_fn, TInsert insert_fn, TIsComplete is_complete_fn) {
     size_t n_frames = data.size() / 8;
     if (n_frames * 8 != data.size()) {
@@ -220,8 +220,8 @@ inline void copy_single_fe_v2_generic(DecodeBuffer& buff, std::span<uint8_t> dat
     if (n_frames == 0) {
         return;
     }
-    auto* frames_ptr = reinterpret_cast<uint64_t*>(data.data());
-    std::span<uint64_t> frames = {frames_ptr, n_frames};
+    const auto* frames_ptr = reinterpret_cast<const uint64_t*>(data.data());
+    std::span<const uint64_t> frames = {frames_ptr, n_frames};
 
     size_t cur_idx = 0;
     bool first_evt = true;
@@ -265,10 +265,10 @@ inline void copy_single_fe_v2_generic(DecodeBuffer& buff, std::span<uint8_t> dat
 
 /// @brief: ITkPixV2 data copy without considering ID.
 template <concepts::EventErrorCallback TErrCallback>
-inline void copy_single_fe_v2_ignore_id(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb) {
+inline void copy_single_fe_v2_ignore_id(DecodeBuffer& buff, std::span<const uint8_t> data, TErrCallback& err_cb) {
     copy_single_fe_v2_generic(
-        buff, data, err_cb, [](std::span<uint64_t> frames, TErrCallback& err_cb) { return find_es(frames); },
-        [](std::vector<uint64_t>& buff, std::span<uint64_t> event) {
+        buff, data, err_cb, [](std::span<const uint64_t> frames, TErrCallback& err_cb) { return find_es(frames); },
+        [](std::vector<uint64_t>& buff, std::span<const uint64_t> event) {
             buff.insert(buff.end(), event.begin(), event.end());
         },
         [](uint64_t frame) { return check_es(frame); });
@@ -276,14 +276,14 @@ inline void copy_single_fe_v2_ignore_id(DecodeBuffer& buff, std::span<uint8_t> d
 
 /// @brief: Generic ITkPixV2 data copy with ID check.
 template <concepts::EventErrorCallback TErrCallback>
-inline void copy_single_fe_v2_check_id(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb,
+inline void copy_single_fe_v2_check_id(DecodeBuffer& buff, std::span<const uint8_t> data, TErrCallback& err_cb,
                                        uint8_t chip_id) {
     copy_single_fe_v2_generic(
         buff, data, err_cb,
-        [&chip_id](std::span<uint64_t> frames, TErrCallback& err_cb) {
+        [&chip_id](std::span<const uint64_t> frames, TErrCallback& err_cb) {
             return find_es_check_id(frames, chip_id, err_cb);
         },
-        [](std::vector<uint64_t>& buff, std::span<uint64_t> event) {
+        [](std::vector<uint64_t>& buff, std::span<const uint64_t> event) {
             buff.insert(buff.end(), event.begin(), event.end());
         },
         [](uint64_t frame) { return check_es(frame); });
@@ -291,47 +291,47 @@ inline void copy_single_fe_v2_check_id(DecodeBuffer& buff, std::span<uint8_t> da
 
 /// @brief: Generic ITkPixV2 data copy with ID filter.
 template <concepts::EventErrorCallback TErrCallback>
-inline void copy_single_fe_v2_filter_id(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb,
+inline void copy_single_fe_v2_filter_id(DecodeBuffer& buff, std::span<const uint8_t> data, TErrCallback& err_cb,
                                         uint8_t chip_id) {
     copy_single_fe_v2_generic(
         buff, data, err_cb,
-        [&chip_id](std::span<uint64_t> frames, TErrCallback& err_cb) { return find_es_filter_id(frames, chip_id); },
-        [&chip_id](std::vector<uint64_t>& buff, std::span<uint64_t> event) { copy_filtered(buff, event, chip_id); },
+        [&chip_id](std::span<const uint64_t> frames, TErrCallback& err_cb) { return find_es_filter_id(frames, chip_id); },
+        [&chip_id](std::vector<uint64_t>& buff, std::span<const uint64_t> event) { copy_filtered(buff, event, chip_id); },
         [&chip_id](uint64_t frame) { return check_es(frame) && check_chip_id(frame, chip_id); });
 }
 
 /// @brief: ITkPixV2 data copy without considering ID.
 template <concepts::EventErrorCallback TErrCallback>
-inline void copy_single_fe_v2_reorder_ignore_id(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb) {
+inline void copy_single_fe_v2_reorder_ignore_id(DecodeBuffer& buff, std::span<const uint8_t> data, TErrCallback& err_cb) {
     copy_single_fe_v2_generic(
-        buff, data, err_cb, [](std::span<uint64_t> frames, TErrCallback& err_cb) { return find_es_reorder(frames); },
-        [](std::vector<uint64_t>& buff, std::span<uint64_t> event) { copy_reorder(buff, event); },
+        buff, data, err_cb, [](std::span<const uint64_t> frames, TErrCallback& err_cb) { return find_es_reorder(frames); },
+        [](std::vector<uint64_t>& buff, std::span<const uint64_t> event) { copy_reorder(buff, event); },
         [](uint64_t frame) { return check_es_reorder(frame); });
 }
 
 /// @brief: Generic ITkPixV2 data copy with ID check and reorder.
 template <concepts::EventErrorCallback TErrCallback>
-inline void copy_single_fe_v2_reorder_check_id(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb,
+inline void copy_single_fe_v2_reorder_check_id(DecodeBuffer& buff, std::span<const uint8_t> data, TErrCallback& err_cb,
                                                uint8_t chip_id) {
     copy_single_fe_v2_generic(
         buff, data, err_cb,
-        [&chip_id](std::span<uint64_t> frames, TErrCallback& err_cb) {
+        [&chip_id](std::span<const uint64_t> frames, TErrCallback& err_cb) {
             return find_es_check_id_reorder(frames, chip_id, err_cb);
         },
-        [](std::vector<uint64_t>& buff, std::span<uint64_t> event) { copy_reorder(buff, event); },
+        [](std::vector<uint64_t>& buff, std::span<const uint64_t> event) { copy_reorder(buff, event); },
         [](uint64_t frame) { return check_es_reorder(frame); });
 }
 
 /// @brief: Generic ITkPixV2 data copy with ID filter.
 template <concepts::EventErrorCallback TErrCallback>
-inline void copy_single_fe_v2_reorder_filter_id(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb,
+inline void copy_single_fe_v2_reorder_filter_id(DecodeBuffer& buff, std::span<const uint8_t> data, TErrCallback& err_cb,
                                                 uint8_t chip_id) {
     copy_single_fe_v2_generic(
         buff, data, err_cb,
-        [&chip_id](std::span<uint64_t> frames, TErrCallback& err_cb) {
+        [&chip_id](std::span<const uint64_t> frames, TErrCallback& err_cb) {
             return find_es_filter_id_reorder(frames, chip_id);
         },
-        [&chip_id](std::vector<uint64_t>& buff, std::span<uint64_t> event) {
+        [&chip_id](std::vector<uint64_t>& buff, std::span<const uint64_t> event) {
             copy_filtered_reorder(buff, event, chip_id);
         },
         [&chip_id](uint64_t frame) { return check_es_reorder(frame) && check_chip_id_reorder(frame, chip_id); });
@@ -340,7 +340,7 @@ inline void copy_single_fe_v2_reorder_filter_id(DecodeBuffer& buff, std::span<ui
 // === V1
 
 template <concepts::EventErrorCallback TErrCallback, typename TIsStart, typename TInsertFrame, typename TIsRelevant>
-inline void copy_single_fe_v1_generic(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb,
+inline void copy_single_fe_v1_generic(DecodeBuffer& buff, std::span<const uint8_t> data, TErrCallback& err_cb,
                                       TIsStart is_start_fn, TInsertFrame insert_frame_fn, TIsRelevant is_relevant_fn) {
     size_t n_frames = data.size() / 8;
     if (n_frames * 8 != data.size()) {
@@ -351,8 +351,8 @@ inline void copy_single_fe_v1_generic(DecodeBuffer& buff, std::span<uint8_t> dat
         return;
     }
 
-    auto* frames_ptr = reinterpret_cast<uint64_t*>(data.data());
-    std::span<uint64_t> frames = {frames_ptr, n_frames};
+    const auto* frames_ptr = reinterpret_cast<const uint64_t*>(data.data());
+    std::span<const uint64_t> frames = {frames_ptr, n_frames};
 
     for (uint64_t frame : frames) {
         bool frame_relevant = is_relevant_fn(frame);
@@ -376,14 +376,14 @@ inline void copy_single_fe_v1_generic(DecodeBuffer& buff, std::span<uint8_t> dat
 }
 
 template <concepts::EventErrorCallback TErrCallback>
-inline void copy_single_fe_v1_ignore_id(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb) {
+inline void copy_single_fe_v1_ignore_id(DecodeBuffer& buff, std::span<const uint8_t> data, TErrCallback& err_cb) {
     copy_single_fe_v1_generic(
         buff, data, err_cb, [](uint64_t frame, TErrCallback&) { return check_ns(frame); },
         [](std::vector<uint64_t>& buff, uint64_t frame) { buff.push_back(frame); }, [](uint64_t) { return true; });
 }
 
 template <concepts::EventErrorCallback TErrCallback>
-inline void copy_single_fe_v1_check_id(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb,
+inline void copy_single_fe_v1_check_id(DecodeBuffer& buff, std::span<const uint8_t> data, TErrCallback& err_cb,
                                        uint8_t chip_id) {
     bool had_id_error = false;
     copy_single_fe_v1_generic(
@@ -400,7 +400,7 @@ inline void copy_single_fe_v1_check_id(DecodeBuffer& buff, std::span<uint8_t> da
 }
 
 template <concepts::EventErrorCallback TErrCallback>
-inline void copy_single_fe_v1_filter_id(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb,
+inline void copy_single_fe_v1_filter_id(DecodeBuffer& buff, std::span<const uint8_t> data, TErrCallback& err_cb,
                                         uint8_t chip_id) {
     copy_single_fe_v1_generic(
         buff, data, err_cb,
@@ -410,7 +410,7 @@ inline void copy_single_fe_v1_filter_id(DecodeBuffer& buff, std::span<uint8_t> d
 }
 
 template <concepts::EventErrorCallback TErrCallback>
-inline void copy_single_fe_v1_reorder_ignore_id(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb) {
+inline void copy_single_fe_v1_reorder_ignore_id(DecodeBuffer& buff, std::span<const uint8_t> data, TErrCallback& err_cb) {
     copy_single_fe_v1_generic(
         buff, data, err_cb, [](uint64_t frame, TErrCallback&) { return check_ns_reorder(frame); },
         [](std::vector<uint64_t>& buff, uint64_t frame) {
@@ -421,7 +421,7 @@ inline void copy_single_fe_v1_reorder_ignore_id(DecodeBuffer& buff, std::span<ui
 }
 
 template <concepts::EventErrorCallback TErrCallback>
-inline void copy_single_fe_v1_reorder_check_id(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb,
+inline void copy_single_fe_v1_reorder_check_id(DecodeBuffer& buff, std::span<const uint8_t> data, TErrCallback& err_cb,
                                                uint8_t chip_id) {
     bool had_id_error = false;
     copy_single_fe_v1_generic(
@@ -442,7 +442,7 @@ inline void copy_single_fe_v1_reorder_check_id(DecodeBuffer& buff, std::span<uin
 }
 
 template <concepts::EventErrorCallback TErrCallback>
-inline void copy_single_fe_v1_reorder_filter_id(DecodeBuffer& buff, std::span<uint8_t> data, TErrCallback& err_cb,
+inline void copy_single_fe_v1_reorder_filter_id(DecodeBuffer& buff, std::span<const uint8_t> data, TErrCallback& err_cb,
                                                 uint8_t chip_id) {
     copy_single_fe_v1_generic(
         buff, data, err_cb,
