@@ -37,8 +37,11 @@ repos:
       #  types_or: [c++, c]
       # According to the cppcheck developers header files must NOT be checked
       # https://stackoverflow.com/a/37112132
+      # missingInclude is suppressed: cppcheck is run without the project include
+      # paths on purpose (headers must not be checked, see above), so every project
+      # header would be reported as missing and would fail the hook.
       - id: cppcheck
-        args: ['--error-exitcode=1', '--inline-suppr']
+        args: ['--error-exitcode=1', '--inline-suppr', '--suppress=missingInclude', '--check-level=exhaustive']
         files: \.(c|cpp|cxx)$
       - id: cpplint
         args: ['--linelength=120']

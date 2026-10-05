@@ -125,7 +125,7 @@ bool validate() {
 
 }  // namespace
 
-int main(int argc, char* argv[]) {
+int main(int argc, char** argv) {
     if (argc != 1 && argc < 4) {
         std::cerr << "Usage: " << argv[0] << " <Events> <Occupancy> <Seed>\n";
         return 1;

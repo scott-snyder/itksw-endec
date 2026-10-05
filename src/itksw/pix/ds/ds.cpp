@@ -108,7 +108,8 @@ NB_MODULE(_ds, m) {
              [](const HitMap& hmap, std::tuple<size_t, size_t> index) {
                  return hmap(std::get<0>(index), std::get<1>(index));
              })
-        .def("__setitem__", [](HitMap& hmap, std::tuple<size_t, size_t> index,  // cppcheck-suppress[constParameter]
+        // cppcheck-suppress constParameterReference ; the lambda assigns through HitMap::operator()
+        .def("__setitem__", [](HitMap& hmap, std::tuple<size_t, size_t> index,
                                uint16_t value) { hmap(std::get<0>(index), std::get<1>(index)) = value; })
         .def("__repr__",
              [](HitMap& hmap) {
@@ -216,9 +217,10 @@ NB_MODULE(_ds, m) {
                  return histogram(std::get<0>(index), std::get<1>(index), std::get<2>(index));
              })
         .def("__setitem__",
-             [](Histogram& histogram,  // cppcheck-suppress[constParameter]
-                std::tuple<std::size_t, std::size_t, std::size_t> index,
-                uint32_t value) { histogram(std::get<0>(index), std::get<1>(index), std::get<2>(index)) = value; })
+             // cppcheck-suppress constParameterReference ; the lambda assigns through Histogram::operator()
+             [](Histogram& histogram, std::tuple<std::size_t, std::size_t, std::size_t> index, uint32_t value) {
+                 histogram(std::get<0>(index), std::get<1>(index), std::get<2>(index)) = value;
+             })
         .def("get_count", &Histogram::get_count, nb::arg("stats"), nb::arg("column") = 0, nb::arg("row") = 0)
         .def("get_mean", &Histogram::get_mean, nb::arg("stats"), nb::arg("column") = 0, nb::arg("row") = 0)
         .def("get_variance", &Histogram::get_variance, nb::arg("stats"), nb::arg("column") = 0, nb::arg("row") = 0)
