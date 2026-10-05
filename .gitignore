@@ -12,6 +12,14 @@ docs/rtf/
 docs/sphinx/generated/
 docs/sphinx/_build/
 venv
+.venv
+
+# pre-commit hook cache. CI sets PRE_COMMIT_HOME inside the project directory
+# (GitLab can only cache paths under CI_PROJECT_DIR), and the `reuse` hook runs
+# with pass_filenames: false, i.e. it lints the whole working tree and skips
+# only git-ignored paths. Without this entry reuse lints the cloned hook repos
+# and their site-packages and fails on their MIT/GPL/BSD/CC0 licenses.
+.pre-commit-cache/
 *.so
 __pycache__
 compile_commands.json
