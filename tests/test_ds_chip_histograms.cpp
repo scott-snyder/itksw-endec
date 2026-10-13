@@ -145,6 +145,25 @@ TEST_CASE("ChipHistograms merge fails and leaves both instances unchanged on lay
     REQUIRE(a.num_events == 1);
 }
 
+TEST_CASE("ChipHistograms merge adds nothing when a later histogram mismatches", "[DS]") {
+    using itksw::pix::ds::ChipHistograms;
+    using itksw::pix::ds::PixelStorageMode;
+
+    ChipHistograms a(PixelStorageMode::HIT_COUNT);
+    a.record_event(1);
+    a.record_hit(3, 4, 5);
+
+    ChipHistograms b(PixelStorageMode::HIT_COUNT);
+    b.record_event(2);
+    b.record_hit(3, 4, 5);
+    b.error_dist.resize(1);  // pixel_hists still matches; error_dist, merged later, does not
+
+    REQUIRE_FALSE(a.merge(b));
+    REQUIRE(a.num_events == 1);
+    REQUIRE(a.pixel_hists(a.pixel_layout.hit_count_channel(), 3, 4) == 1);
+    REQUIRE(a.tot_dist(5, 0) == 1);
+}
+
 TEST_CASE("ChipHistograms supports hit-count-only pixel storage", "[DS]") {
     using itksw::pix::ds::ChipHistograms;
     using itksw::pix::ds::PixelStorageMode;

@@ -154,20 +154,18 @@ class Histogram {
     }
 
     /**
-     * \brief Merge data of other histogram
+     * \brief Merge data of other histogram by adding every bin.
+     *
+     * Both histograms have the same dimensions and memory order, so the bins are added in memory order:
+     * the loop walks both buffers contiguously and can be vectorized.
      * \return Merge succeeded, if false nothing was merged
      */
     bool merge(const Histogram& other) {
         if (!same_dimensions(other)) {
             return false;
         }
-
-        for (std::size_t col = 0; col < columns_; col++) {
-            for (std::size_t row = 0; row < rows_; row++) {
-                for (std::size_t ch = 0; ch < channels_; ch++) {
-                    increment(ch, col, row, other(ch, col, row));
-                }
-            }
+        for (std::size_t i = 0; i < values_.size(); ++i) {
+            values_[i] += other.values_[i];
         }
         return true;
     }
