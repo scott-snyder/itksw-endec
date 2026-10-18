@@ -276,15 +276,19 @@ struct ChipHistograms {
      * \return \c true on success; \c false if any histogram dimension mismatches (nothing merged).
      */
     bool merge(const ChipHistograms& other) {
-        const auto MINE = flat_members();
-        const auto THEIRS = other.flat_members();
-        for (std::size_t i = 0; i < MINE.size(); ++i) {
-            if (!MINE[i]->same_dimensions(*THEIRS[i])) {
+        const auto mine = flat_members();
+        const auto theirs = other.flat_members();
+        for (std::size_t i = 0; i < mine.size(); ++i) {
+            if ( mine[i]->same_dimensions( theirs[i])) {
                 return false;
             }
         }
-        for (std::size_t i = 0; i < MINE.size(); ++i) {
-            MINE[i]->merge(*THEIRS[i]);
+        for (std::size_t i = 0; i < mine.size(); ++i) {
+            bool const ok = mine[i]->merge( theirs[i]);
+            // merge fails only if dimensions do not match. Since this was checked
+            //  just above, should never happen
+            assert(ok);
+
         }
         num_events += other.num_events;
         num_errors += other.num_errors;

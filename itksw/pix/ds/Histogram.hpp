@@ -156,8 +156,8 @@ class Histogram {
     /**
      * \brief Merge data of other histogram by adding every bin.
      *
-     * Both histograms have the same dimensions and memory order, so the bins are added in memory order:
-     * the loop walks both buffers contiguously and can be vectorized.
+     * Both histograms must have the same dimensions and memory order, so the bins are added in memory
+     * order: the loop walks both buffers contiguously and can be vectorized.
      * \return Merge succeeded, if false nothing was merged
      */
     bool merge(const Histogram& other) {
