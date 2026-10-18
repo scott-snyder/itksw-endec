@@ -279,16 +279,15 @@ struct ChipHistograms {
         const auto mine = flat_members();
         const auto theirs = other.flat_members();
         for (std::size_t i = 0; i < mine.size(); ++i) {
-            if ( mine[i]->same_dimensions( theirs[i])) {
+            if (!mine[i]->same_dimensions(*theirs[i])) {
                 return false;
             }
         }
         for (std::size_t i = 0; i < mine.size(); ++i) {
-            bool const ok = mine[i]->merge( theirs[i]);
+            [[maybe_unused]] const bool ok = mine[i]->merge(*theirs[i]);
             // merge fails only if dimensions do not match. Since this was checked
             //  just above, should never happen
             assert(ok);
-
         }
         num_events += other.num_events;
         num_errors += other.num_errors;
