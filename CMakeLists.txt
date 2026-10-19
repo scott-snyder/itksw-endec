@@ -74,7 +74,7 @@ install(
 
 write_basic_package_version_file(
     "${CMAKE_CURRENT_BINARY_DIR}/itksw_endecConfigVersion.cmake"
-    VERSION 4.0.0
+    VERSION 4.1.0
     COMPATIBILITY AnyNewerVersion
 )
 

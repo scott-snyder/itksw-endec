@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [unreleased]
 
+## [v4.1.0] (2026-10-19)
+
 Histograms (ds):
 
 - `Histogram::merge` adds the bins in memory order instead of looping column, row, channel through
@@ -15,6 +17,25 @@ Histograms (ds):
 - Fix: `ChipHistograms::merge` checks the dimensions of all six histograms before adding anything. It used to
   merge them one after another and stop at the first mismatch, leaving the earlier ones already added,
   although its documentation promised "nothing merged".
+
+Performance:
+
+- Different decoder optimizations.
+- Added single-stream DecoderV1/DecoderV2 that use DecodeBuffer.
+- Added DecodeBuffer to handle input data reordering.
+
+Testing:
+
+- Removed cppcheck.
+- Added tests that checks the behavior or the different decoders with respect to
+  end-of-stream marker configuration and presence.
+- Fixed pre-commit hooks.
+- Added CI performance validation tests (run on pc-itk-pix-flx-21).
+
+Interface:
+
+- Decoding interface now uses const input parameters.
+- Removed Rust bindings. They are in https://gitlab.cern.ch/itksw/endec-rust.
 
 ## [v4.0.0] (2026-06-09)
 
