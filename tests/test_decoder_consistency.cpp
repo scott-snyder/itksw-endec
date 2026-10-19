@@ -48,7 +48,7 @@ std::ostream& operator<<(std::ostream& os, HitVecRecord const& rec) {
     os << "id: " << static_cast<unsigned>(rec.id) << ", tag: " << static_cast<unsigned>(rec.tag) << ", hits ("
        << rec.hits.hits.size() << "): [";
     for (itksw::pix::ds::Hit const& hit : rec.hits.hits) {
-        std::cout << "(" << hit.col << ", " << hit.row << ", " << hit.tot << "), ";
+        std::cout << "{" << hit.col << ", " << hit.row << ", " << hit.tot << "}, ";
     }
     os << "], errors (" << rec.errors.size() << "): [";
     for (EventError const& error : rec.errors) {
@@ -88,7 +88,7 @@ int main(int argc, char** argv) {
 
     if (deccore_cb.get_records().size() != decoderv2_cb.get_records().size()) {
         std::cout << "size mismatch: "
-                  << "deccore: " << deccore_cb.get_records().size()
+                  << "deccore: " << deccore_cb.get_records().size() << ", "
                   << "decoderv2: " << decoderv2_cb.get_records().size() << '\n';
         return 1;
     }

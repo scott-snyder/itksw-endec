@@ -18,6 +18,7 @@ set(TEST_SOURCES
     tests/test_ds_histogram.cpp
     tests/test_ds_chip_histograms.cpp
     tests/test_ds_histogram_callback.cpp
+    tests/test_eos_decoding.cpp
 )
 
 add_executable(test_all ${TEST_SOURCES})
@@ -75,6 +76,10 @@ target_link_libraries(bench_from_file_decoderv2 PRIVATE itksw::pix_endec)
 add_executable(test_decoder_consistency tests/test_decoder_consistency.cpp
     tests/TxtFileReader.hpp tests/TxtFileReader.cpp)
 target_link_libraries(test_decoder_consistency PRIVATE itksw::pix_endec)
+
+# Simple test execs for quick debugging
+add_executable(test_decoding_simple tests/test_decoding_simple.cpp)
+target_link_libraries(test_decoding_simple PRIVATE itksw::pix_endec)
 
 enable_testing()
 include(CTest)
