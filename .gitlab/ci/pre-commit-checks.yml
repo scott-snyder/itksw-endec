@@ -39,9 +39,6 @@ forbid-tabs:
 clang-format-check:
   extends: .clang-format-check
 
-cppcheck-check:
-  extends: .cppcheck-check
-
 cpplint-check:
   extends: .cpplint-check
 

@@ -54,7 +54,7 @@ TEST_CASE("ChipID", "[Codec]") {
     std::vector<uint64_t> frames_rd53b;
     frames_rd53b.reserve(frames_rd53c.size());
     for (auto frame : frames_rd53c) {
-        frames_rd53b.push_back(bit_flip(frame, 63));  // cppcheck-suppress[useStlAlgorithm]
+        frames_rd53b.push_back(bit_flip(frame, 63));
     }
 
     HitVec hits0 = {{217, 325, 6}, {219, 227, 10}, {249, 248, 5}, {337, 231, 12}};

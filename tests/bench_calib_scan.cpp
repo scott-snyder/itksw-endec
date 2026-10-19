@@ -160,7 +160,7 @@ void set_threads(int nt) {
 std::vector<int> thread_counts(int max_threads) {
     std::vector<int> out;
     for (int nt : {1, 2, 4, 8, 16, 32}) {
-        if (nt <= max_threads) out.push_back(nt);  // cppcheck-suppress[useStlAlgorithm]
+        if (nt <= max_threads) out.push_back(nt);
     }
     if (out.empty() || out.back() != max_threads) out.push_back(max_threads);
     return out;
