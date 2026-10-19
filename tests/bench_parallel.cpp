@@ -92,7 +92,7 @@ void set_threads(int nt) {
 std::vector<int> thread_counts(int max_threads) {
     std::vector<int> out;
     for (int nt : {1, 2, 4, 8, 16, 32}) {
-        if (nt <= max_threads) out.push_back(nt);  // cppcheck-suppress[useStlAlgorithm]
+        if (nt <= max_threads) out.push_back(nt);
     }
     if (out.empty() || out.back() != max_threads) out.push_back(max_threads);
     return out;
@@ -182,7 +182,7 @@ int main(int argc, char** argv) {
         set_threads(nt);
         // warm up once, then measure
         auto combined = decode_histograms_parallel<HistogramCallback>(frames, fmt, pmode);
-        static_cast<void>(combined);  // make cppcheck happy
+        static_cast<void>(combined);
         auto t0 = Clock::now();
         combined = decode_histograms_parallel<HistogramCallback>(frames, fmt, pmode);
         double ms = ms_since(t0);
@@ -214,7 +214,7 @@ int main(int argc, char** argv) {
         set_threads(nt);
         // warm up
         auto recs = decode_events_parallel<HitVecRecordCallback>(frames, fmt);
-        static_cast<void>(recs);  // make cppcheck happy
+        static_cast<void>(recs);
         auto t0 = Clock::now();
         recs = decode_events_parallel<HitVecRecordCallback>(frames, fmt);
         double ms = ms_since(t0);

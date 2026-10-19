@@ -108,7 +108,6 @@ NB_MODULE(_ds, m) {
              [](const HitMap& hmap, std::tuple<size_t, size_t> index) {
                  return hmap(std::get<0>(index), std::get<1>(index));
              })
-        // cppcheck-suppress constParameterReference ; the lambda assigns through HitMap::operator()
         .def("__setitem__", [](HitMap& hmap, std::tuple<size_t, size_t> index,
                                uint16_t value) { hmap(std::get<0>(index), std::get<1>(index)) = value; })
         .def("__repr__",
@@ -217,7 +216,6 @@ NB_MODULE(_ds, m) {
                  return histogram(std::get<0>(index), std::get<1>(index), std::get<2>(index));
              })
         .def("__setitem__",
-             // cppcheck-suppress constParameterReference ; the lambda assigns through Histogram::operator()
              [](Histogram& histogram, std::tuple<std::size_t, std::size_t, std::size_t> index, uint32_t value) {
                  histogram(std::get<0>(index), std::get<1>(index), std::get<2>(index)) = value;
              })

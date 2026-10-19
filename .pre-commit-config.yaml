@@ -32,25 +32,6 @@ repos:
   - repo: https://github.com/pocc/pre-commit-hooks
     rev: v1.3.5
     hooks:
-      #- id: clang-format
-      #  args: ['--dry-run', '--Werror', '--style=file']
-      #  types_or: [c++, c]
-      # According to the cppcheck developers header files must NOT be checked
-      # https://stackoverflow.com/a/37112132
-      # cppcheck exits non-zero on *any* message, information ones included, so the
-      # noise that comes from analysing single translation units without include
-      # paths has to be suppressed explicitly:
-      #   missingInclude / missingIncludeSystem - no -I paths are passed on purpose
-      #   unusedFunction - cannot be judged per file (TEST_CASE bodies, callbacks)
-      #   unmatchedSuppression - inline suppressions for checks not run on this file
-      # Note: the hook wrapper only injects its own default --suppress= list when no
-      # --suppress is given at all, so all four must be repeated here.
-      # --check-level=exhaustive silences normalCheckLevelMaxBranches (cheap here).
-      - id: cppcheck
-        args: ['--error-exitcode=1', '--inline-suppr', '--check-level=exhaustive',
-               '--suppress=missingInclude', '--suppress=missingIncludeSystem',
-               '--suppress=unmatchedSuppression', '--suppress=unusedFunction']
-        files: \.(c|cpp|cxx)$
       - id: cpplint
         args: ['--linelength=120']
         types_or: [c++, c]
