@@ -269,19 +269,25 @@ struct ChipHistograms {
      * decode-then-reduce: each worker fills a private \ref ChipHistograms, and the parent
      * merges them. The layouts (and hence histogram dimensions) must match.
      *
+     * All six dimensions are checked before anything is added. The pixel storage mode only changes the
+     * channel count of \c pixel_hists, so a layout mismatch is one of these dimension mismatches.
+     *
      * \param[in] other Histograms to add into this instance.
      * \return \c true on success; \c false if any histogram dimension mismatches (nothing merged).
      */
     bool merge(const ChipHistograms& other) {
-        if (pixel_layout.channel_count() != other.pixel_layout.channel_count()) {
-            return false;
+        const auto mine = flat_members();
+        const auto theirs = other.flat_members();
+        for (std::size_t i = 0; i < mine.size(); ++i) {
+            if (!mine[i]->same_dimensions(*theirs[i])) {
+                return false;
+            }
         }
-        const bool ok = pixel_hists.merge(other.pixel_hists) && global_tot_stats.merge(other.global_tot_stats) &&
-                        tot_dist.merge(other.tot_dist) && tag_dist.merge(other.tag_dist) &&
-                        error_dist.merge(other.error_dist) &&
-                        error_per_basetag_dist.merge(other.error_per_basetag_dist);
-        if (!ok) {
-            return false;
+        for (std::size_t i = 0; i < mine.size(); ++i) {
+            [[maybe_unused]] const bool ok = mine[i]->merge(*theirs[i]);
+            // merge fails only if dimensions do not match. Since this was checked
+            //  just above, should never happen
+            assert(ok);
         }
         num_events += other.num_events;
         num_errors += other.num_errors;

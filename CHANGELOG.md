@@ -8,6 +8,14 @@ and this project adheres to
 
 ## [unreleased]
 
+Histograms (ds):
+
+- `Histogram::merge` adds the bins in memory order instead of looping column, row, channel through
+  `operator()`. Same result, faster: the loop walks both buffers contiguously and can be vectorized.
+- Fix: `ChipHistograms::merge` checks the dimensions of all six histograms before adding anything. It used to
+  merge them one after another and stop at the first mismatch, leaving the earlier ones already added,
+  although its documentation promised "nothing merged".
+
 ## [v4.0.0] (2026-06-09)
 
 Refactoring:
