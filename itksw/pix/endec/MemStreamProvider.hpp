@@ -28,9 +28,9 @@ class MemStreamProvider {
                       size_t frame_size,  // number of bits in frame excluding status bits
                       uint8_t chip_id_filter = 0b1111)
         : state_(MemStreamState{.index = 0, .bit = frame_size}),
+          FRAME_SIZE(frame_size),
           data_(data),
           DATA_SIZE(data_size),
-          FRAME_SIZE(frame_size),
           CHIP_ID_FILTER(chip_id_filter) {
         assert(frame_size > 1 && frame_size <= 64);
     }
